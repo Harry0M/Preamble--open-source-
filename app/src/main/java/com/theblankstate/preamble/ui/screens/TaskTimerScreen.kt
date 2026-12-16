@@ -1,7 +1,6 @@
 package com.theblankstate.preamble.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -12,11 +11,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -71,7 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.theblankstate.preamble.ui.components.CircularWavyProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import com.theblankstate.preamble.ui.components.CustomDurationBottomSheet
 import com.theblankstate.preamble.ui.viewmodels.TaskTimerViewModel
 import kotlinx.coroutines.delay
@@ -99,7 +97,7 @@ fun TaskTimerScreen(
     initialTaskId: String? = null,
     initialTaskTitle: String? = null,
     onBack: () -> Unit,
-    onOpenStats: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Hardware / Gesture Back Press Handler
@@ -107,15 +105,18 @@ fun TaskTimerScreen(
 
     val haptic = LocalHapticFeedback.current
 
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val scaleFactor: Float = (screenWidthDp / 360f).coerceIn(0.85f, 1.15f)
+    val configuration = LocalConfiguration.current
+    val scaleFactor = (configuration.screenWidthDp / 360f).coerceIn(0.85f, 1.15f)
+    // Leave room for pause/stop on short screens, even with the three-button navigation bar.
+    val ringSize = minOf(270f * scaleFactor, (configuration.screenHeightDp * 0.38f).coerceAtLeast(184f))
+    val ringScale = ringSize / 270f
 
     val timerState by timerViewModel.timerState.collectAsState()
     val selectedPresetMinutes by timerViewModel.selectedPresetMinutes.collectAsState()
     val showCustomSheet by timerViewModel.showCustomDurationSheet.collectAsState()
 
-    val currentTaskId = timerState.taskId ?: initialTaskId
-    val currentTaskTitle = timerState.taskTitle ?: initialTaskTitle
+    val currentTaskId = if (timerState.isRunning) timerState.taskId else initialTaskId
+    val currentTaskTitle = if (timerState.isRunning) timerState.taskTitle else initialTaskTitle
 
     // Extension Pulsing Ripple Wave feedback trigger state
     var showExtensionRipple by remember { mutableStateOf(false) }
@@ -147,8 +148,7 @@ fun TaskTimerScreen(
                     .padding(horizontal = 20.dp * scaleFactor),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Generous top clearance spacer so task title badge never crowds floating top header FABs
-                Spacer(modifier = Modifier.height(115.dp * scaleFactor))
+                Spacer(Modifier.statusBarsPadding().height(68.dp * scaleFactor))
 
                 // ═══════════════════════════════════════════════════════════════
                 // TASK BADGE / STANDALONE INDICATOR
@@ -176,7 +176,7 @@ fun TaskTimerScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                         Text(
-                            text = if (!currentTaskTitle.isNullOrBlank()) currentTaskTitle else "Standalone Session",
+                            text = currentTaskTitle?.takeIf { it.isNotBlank() } ?: if (currentTaskId != null) "Untitled task" else "Standalone session",
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp * scaleFactor
@@ -194,10 +194,10 @@ fun TaskTimerScreen(
                 Spacer(modifier = Modifier.height(8.dp * scaleFactor))
 
                 // ═══════════════════════════════════════════════════════════════
-                // MATERIAL ALIVE WAVY TIMER RING DISPLAY
+                // TIMER RING DISPLAY
                 // ═══════════════════════════════════════════════════════════════
-                val remainingSec = timerState.remainingSeconds
-                val totalSec = if (timerState.totalSeconds > 0) timerState.totalSeconds else (selectedPresetMinutes * 60)
+                val totalSec = if (timerState.isRunning) timerState.totalSeconds else selectedPresetMinutes * 60
+                val remainingSec = if (timerState.isRunning) timerState.remainingSeconds else totalSec
                 val rawProgress = if (totalSec > 0) (remainingSec.toFloat() / totalSec.toFloat()).coerceIn(0f, 1f) else 1f
 
                 val animatedProgress by animateFloatAsState(
@@ -212,7 +212,7 @@ fun TaskTimerScreen(
 
                 Box(
                     modifier = Modifier
-                        .size(270.dp * scaleFactor)
+                        .size(ringSize.dp)
                         .padding(12.dp * scaleFactor),
                     contentAlignment = Alignment.Center
                 ) {
@@ -221,11 +221,11 @@ fun TaskTimerScreen(
                         RipplePulseRing(scaleFactor = scaleFactor)
                     }
 
-                    // Material Alive Wavy Circular Progress Indicator
-                    CircularWavyProgressIndicator(
-                        progress = animatedProgress,
+                    // A determinate arc does no continuous path animation while idle or paused.
+                    CircularProgressIndicator(
+                        progress = { animatedProgress },
                         strokeWidth = 14.dp * scaleFactor,
-                        amplitude = if (timerState.isRunning) 6f else 2f,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxSize()
                     )
 
@@ -236,7 +236,7 @@ fun TaskTimerScreen(
                             text = formattedTime,
                             style = MaterialTheme.typography.displayLarge.copy(
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 48.sp * scaleFactor
+                                fontSize = 48.sp * ringScale
                             ),
                             color = MaterialTheme.colorScheme.onBackground
                         )
@@ -254,22 +254,15 @@ fun TaskTimerScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp * scaleFactor))
+                Spacer(modifier = Modifier.height(12.dp * scaleFactor))
 
-                // ═══════════════════════════════════════════════════════════════
-                // DYNAMIC RUNNING TIME INCREASE BUBBLES
-                // ═══════════════════════════════════════════════════════════════
-                AnimatedVisibility(
-                    visible = timerState.isRunning,
-                    enter = fadeIn() + androidx.compose.animation.expandVertically(),
-                    exit = fadeOut() + androidx.compose.animation.shrinkVertically()
-                ) {
+                if (timerState.isRunning) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(bottom = 16.dp * scaleFactor)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Extend Running Session",
+                            text = "Add time",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 11.sp * scaleFactor
@@ -279,6 +272,7 @@ fun TaskTimerScreen(
                         )
 
                         Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp * scaleFactor),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -333,117 +327,113 @@ fun TaskTimerScreen(
                             }
                         }
                     }
-                }
+                } else {
+                    Text(
+                        text = "Session length",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp * scaleFactor
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp * scaleFactor)
+                    )
 
-                // ═══════════════════════════════════════════════════════════════
-                // PRESETS SELECTION ROW
-                // ═══════════════════════════════════════════════════════════════
-                Text(
-                    text = "Session Duration Presets",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp * scaleFactor
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp * scaleFactor)
-                )
+                    val presets = listOf(25, 30, 45, 60)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp * scaleFactor),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        presets.forEach { preset ->
+                            val isSelected = selectedPresetMinutes == preset
+                            val interactionSource = remember { MutableInteractionSource() }
 
-                val presets = listOf(25, 30, 45, 60)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp * scaleFactor),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    presets.forEach { preset ->
-                        val isSelected = selectedPresetMinutes == preset
-                        val interactionSource = remember { MutableInteractionSource() }
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (isSelected)
+                                    MaterialTheme.colorScheme.primary
+                                else
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null
+                                    ) {
+                                        timerViewModel.selectPreset(preset)
+                                    }
+                                    .expressivePressScale(interactionSource)
+                            ) {
+                                Text(
+                                    text = "${preset}m",
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 13.sp * scaleFactor
+                                    ),
+                                    color = if (isSelected)
+                                        MaterialTheme.colorScheme.onPrimary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 12.dp * scaleFactor, vertical = 8.dp * scaleFactor)
+                                )
+                            }
+                        }
+
+                        // Auto-scaling Custom preset pill
+                        val isCustomSelected = !presets.contains(selectedPresetMinutes)
+                        val customInteractionSource = remember { MutableInteractionSource() }
+                        val customLabel = if (isCustomSelected) "${selectedPresetMinutes}m" else "Custom"
 
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = if (isSelected)
+                            color = if (isCustomSelected)
                                 MaterialTheme.colorScheme.primary
                             else
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = null,
-                                    enabled = !timerState.isRunning
+                                    interactionSource = customInteractionSource,
+                                    indication = null
                                 ) {
-                                    timerViewModel.selectPreset(preset)
+                                    timerViewModel.openCustomDurationSheet()
                                 }
-                                .expressivePressScale(interactionSource)
+                                .expressivePressScale(customInteractionSource)
                         ) {
-                            Text(
-                                text = "${preset}m",
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    fontSize = 13.sp * scaleFactor
-                                ),
-                                color = if (isSelected)
-                                    MaterialTheme.colorScheme.onPrimary
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 12.dp * scaleFactor, vertical = 8.dp * scaleFactor)
-                            )
-                        }
-                    }
-
-                    // Auto-scaling Custom preset pill
-                    val isCustomSelected = !presets.contains(selectedPresetMinutes)
-                    val customInteractionSource = remember { MutableInteractionSource() }
-                    val customLabel = if (isCustomSelected) "${selectedPresetMinutes}m" else "Custom"
-
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = if (isCustomSelected)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .clickable(
-                                interactionSource = customInteractionSource,
-                                indication = null,
-                                enabled = !timerState.isRunning
+                            Row(
+                                modifier = Modifier
+                                    .padding(horizontal = 10.dp * scaleFactor, vertical = 8.dp * scaleFactor),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                timerViewModel.openCustomDurationSheet()
+                                Text(
+                                    text = customLabel,
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = if (isCustomSelected) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = if (customLabel.length > 4) (10.sp * scaleFactor) else (12.sp * scaleFactor)
+                                    ),
+                                    color = if (isCustomSelected)
+                                        MaterialTheme.colorScheme.onPrimary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.width(3.dp * scaleFactor))
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "Custom duration",
+                                    tint = if (isCustomSelected)
+                                        MaterialTheme.colorScheme.onPrimary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(13.dp * scaleFactor)
+                                )
                             }
-                            .expressivePressScale(customInteractionSource)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(horizontal = 10.dp * scaleFactor, vertical = 8.dp * scaleFactor),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = customLabel,
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = if (isCustomSelected) FontWeight.Bold else FontWeight.Medium,
-                                    fontSize = if (customLabel.length > 4) (10.sp * scaleFactor) else (12.sp * scaleFactor)
-                                ),
-                                color = if (isCustomSelected)
-                                    MaterialTheme.colorScheme.onPrimary
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.width(3.dp * scaleFactor))
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "Custom duration",
-                                tint = if (isCustomSelected)
-                                    MaterialTheme.colorScheme.onPrimary
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(13.dp * scaleFactor)
-                            )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp * scaleFactor))
+                Spacer(modifier = Modifier.height(18.dp * scaleFactor))
 
                 // ═══════════════════════════════════════════════════════════════
                 // CONTROLS ROW
@@ -563,7 +553,7 @@ fun TaskTimerScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(36.dp * scaleFactor))
+                Spacer(modifier = Modifier.height(16.dp * scaleFactor))
             }
 
             // ═══════════════════════════════════════════════════════════════
@@ -618,8 +608,8 @@ fun TaskTimerScreen(
                     )
                 }
 
-                // Focus Stats Shortcut FAB
-                val statsInteraction = remember { MutableInteractionSource() }
+                // Focus history
+                val historyInteraction = remember { MutableInteractionSource() }
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
@@ -627,15 +617,15 @@ fun TaskTimerScreen(
                         .size(44.dp * scaleFactor)
                         .clip(CircleShape)
                         .clickable(
-                            interactionSource = statsInteraction,
+                            interactionSource = historyInteraction,
                             indication = null
-                        ) { onOpenStats() }
-                        .expressivePressScale(statsInteraction)
+                        ) { onOpenHistory() }
+                        .expressivePressScale(historyInteraction)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Default.Insights,
-                            contentDescription = "Focus Stats",
+                            imageVector = Icons.Default.History,
+                            contentDescription = "Focus History",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp * scaleFactor)
                         )

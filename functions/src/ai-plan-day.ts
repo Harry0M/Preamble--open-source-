@@ -15,26 +15,31 @@
  *
  * Flow:
  *   1. Verify auth (401 if missing).
- *   2. Resolve model via getAiConfig(db) (kill-switch honored).
+ *   2. Resolve model via getRuntimeConfig(db) (kill-switch honored).
  *   3. Server-side balance check mirroring aiChat (402 INSUFFICIENT_CREDITS if empty).
  *   4. Build the server-held planning prompt + call Gemini/Mistral.
  *   5. Parse a STRICT JSON array [{ id, time }] (robust: best-effort parse).
  *   6. Deduct usage post-call like aiChat, return { success, assignments, model }.
  */
+import { hasPremiumAccess } from "./entitlement";
 import { onRequest } from "firebase-functions/v2/https";
 import { GoogleGenAI } from "@google/genai";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
-import { getAiConfig } from "./ai-config";
+import {
+  getRuntimeConfig,
+  tokensRemaining as computeTokensRemaining,
+  flashMessagesRemaining,
+} from "./runtime-config";
+import { AI_SECRETS } from "./ai-chat";
 import {
   DEFAULT_MODEL,
+  isAdminUid,
   isMistralModel,
   isMistralPremium,
   flashDailyMsgField,
-  getFlashMsgsRemaining,
   mistralUsedField,
   mistralBonusField,
-  getMistralTokensRemaining,
   mistralWeightedTokens,
 } from "./config";
 
@@ -257,7 +262,7 @@ function parsePlanResponse(text: string): ParsedPlanDayResponse {
 }
 
 export const aiPlanDay = onRequest(
-  { cors: true, timeoutSeconds: 30, memory: "256MiB" },
+  { cors: true, timeoutSeconds: 30, memory: "256MiB", secrets: AI_SECRETS },
   async (req, res) => {
     if (req.method !== "POST") {
       res.status(405).json({ error: "Method not allowed" });
@@ -292,7 +297,9 @@ export const aiPlanDay = onRequest(
 
     try {
       // --- Resolve model (server-side config; kill-switch honored like aiChat) ---
-      const config = await getAiConfig(db);
+      const runtime = await getRuntimeConfig(db);
+      const config = runtime.models;
+      const limits = runtime.limits;
       if (config.killSwitch) {
         res.status(503).json({ error: "AI is temporarily disabled by admin." });
         return;
@@ -305,20 +312,22 @@ export const aiPlanDay = onRequest(
       const userDoc = await userDocRef.get();
       const userData = userDoc.data() || {};
 
-      if (isMistralPremium(model)) {
+      const isAdmin = isAdminUid(uid);
+      const isPro = isAdmin || hasPremiumAccess(userData);
+      if (!isAdmin && isMistralPremium(model)) {
         const usedField = mistralUsedField(model);
         const bonusField = mistralBonusField(model);
         const usedToday = (userData[usedField] ?? 0) as number;
         const bonusToday = (userData[bonusField] ?? 0) as number;
-        const tokensLeft = getMistralTokensRemaining(model, usedToday, bonusToday);
+        const tokensLeft = computeTokensRemaining(limits, model, usedToday, bonusToday, isPro);
         if (tokensLeft <= 0) {
           res.status(402).json({ success: false, error: "INSUFFICIENT_CREDITS" });
           return;
         }
-      } else {
+      } else if (!isAdmin) {
         const fmField = flashDailyMsgField(model);
         const fmUsed = (userData[fmField] ?? 0) as number;
-        const fmLeft = getFlashMsgsRemaining(model, fmUsed);
+        const fmLeft = flashMessagesRemaining(limits, model, fmUsed);
         if (fmLeft === 0) {
           res.status(402).json({ success: false, error: "INSUFFICIENT_CREDITS" });
           return;

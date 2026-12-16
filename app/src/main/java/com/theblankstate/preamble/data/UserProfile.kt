@@ -44,8 +44,6 @@ data class UserProfile(
     val tasksPerDay: TasksPerDay? = null,
     val goal: PrimaryGoal? = null,
     val goals: Set<PrimaryGoal> = emptySet(),
-    val baselineScore: Int = 0,
-    val percentile: Int = 0,
     val onboardingCompletedAt: Long = 0L,
     val preambleId: String? = null,
     val photoUrl: String? = null,
@@ -58,33 +56,6 @@ data class UserProfile(
         get() = if (goals.isNotEmpty()) goals else goal?.let { setOf(it) } ?: emptySet()
 }
 
-/**
- * Computes a baseline productivity score 0–100 from onboarding answers.
- * Score is intentionally generous (peak-end reveal moment) but driven by real inputs.
- */
-fun computeBaselineScore(p: UserProfile): Int {
-    var score = 45
-    score += when (p.tasksPerDay) {
-        TasksPerDay.LIGHT -> 5
-        TasksPerDay.MODERATE -> 12
-        TasksPerDay.HEAVY -> 18
-        null -> 0
-    }
-    score += when (p.role) {
-        UserRole.STUDENT -> 8
-        UserRole.WORKING -> 12
-        UserRole.OTHER -> 6
-        null -> 0
-    }
-    score += if (p.effectiveGoals.isNotEmpty()) 8 else 0
-    score += if (!p.name.isNullOrBlank()) 3 else 0
-    score += if (p.age != null) 3 else 0
-    score += if (p.gender != null) 3 else 0
-    return score.coerceIn(55, 96)
-}
-
-fun computePercentile(score: Int): Int = (100 - score).coerceIn(3, 40)
-
 object UserProfileStore {
     private const val PREFS = "preamble_prefs"
     private const val K_NAME = "profile_name"
@@ -94,16 +65,12 @@ object UserProfileStore {
     private const val K_TASKS = "profile_tasks_per_day"
     private const val K_GOAL = "profile_goal"
     private const val K_GOALS = "profile_goals"
-    private const val K_SCORE = "profile_baseline_score"
-    private const val K_PERCENTILE = "profile_percentile"
     private const val K_COMPLETED_AT = "profile_completed_at"
     private const val K_PREAMBLE_ID = "profile_preamble_id"
     private const val K_PHOTO_URL = "profile_photo_url"
     private const val K_PREFERRED_LANGUAGES = "profile_preferred_languages"
 
     fun save(ctx: Context, p: UserProfile) {
-        val score = if (p.baselineScore > 0) p.baselineScore else computeBaselineScore(p)
-        val pct = if (p.percentile > 0) p.percentile else computePercentile(score)
         val completedAt = if (p.onboardingCompletedAt > 0) p.onboardingCompletedAt else System.currentTimeMillis()
         val preambleIdToSave = p.preambleId ?: generatePreambleId()
         
@@ -118,8 +85,6 @@ object UserProfileStore {
                 putString(K_GOALS, goalsToSave.joinToString(",") { it.key })
                 putString(K_GOAL, goalsToSave.first().key)
             }
-            putInt(K_SCORE, score)
-            putInt(K_PERCENTILE, pct)
             putLong(K_COMPLETED_AT, completedAt)
             putString(K_PREAMBLE_ID, preambleIdToSave)
             p.photoUrl?.let { putString(K_PHOTO_URL, it) }
@@ -180,8 +145,6 @@ object UserProfileStore {
             tasksPerDay = TasksPerDay.fromKey(sp.getString(K_TASKS, null)),
             goal = PrimaryGoal.fromKey(sp.getString(K_GOAL, null)),
             goals = goalsSet,
-            baselineScore = sp.getInt(K_SCORE, 0),
-            percentile = sp.getInt(K_PERCENTILE, 0),
             onboardingCompletedAt = sp.getLong(K_COMPLETED_AT, 0L),
             preambleId = sp.getString(K_PREAMBLE_ID, null),
             photoUrl = sp.getString(K_PHOTO_URL, null),
@@ -238,8 +201,6 @@ object UserProfileStore {
                             gender = doc.getString("gender"),
                             role = UserRole.fromKey(doc.getString("role")),
                             tasksPerDay = TasksPerDay.fromKey(doc.getString("tasksPerDay")),
-                            baselineScore = doc.getLong("baselineScore")?.toInt() ?: 0,
-                            percentile = doc.getLong("percentile")?.toInt() ?: 0,
                             onboardingCompletedAt = doc.getLong("onboardingCompletedAt") ?: 0L,
                             preambleId = doc.getString("preambleId"),
                             photoUrl = doc.getString("photoUrl"),
@@ -281,8 +242,6 @@ object UserProfileStore {
             data["goals"] = goalsToSync.map { it.key }
             data["goal"] = goalsToSync.first().key
         }
-        data["baselineScore"] = profile.baselineScore
-        data["percentile"] = profile.percentile
         data["discountEligible"] = profile.discountEligible
         data["onboardingCompletedAt"] = profile.onboardingCompletedAt
         

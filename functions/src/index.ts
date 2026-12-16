@@ -18,8 +18,8 @@ export { aiPlanDay } from "./ai-plan-day";
 // aiResolveAssignees removed: assignee resolution now runs client-side in
 // AiParsingWorker via DefaultAssigneeResolver (Requirement 9.9).
 
-// Credits endpoints
-export { aiCreditsReward, aiCreditsBalance } from "./ai-credits";
+// AI quota endpoint (route name kept for installs already in the wild)
+export { aiCreditsBalance } from "./ai-quota";
 
 // User problem reports
 export { submitProblemReport } from "./problem-reports";
@@ -42,4 +42,7 @@ export { onCirclesMembershipChanged } from "./circles";
 
 // RevenueCat Subscription Webhook (server-to-server entitlement sync)
 export { revenueCatWebhook } from "./revenuecat-webhook";
+
+// Launch gift: one free month for the pre-paid-plans cohort
+export { grantLaunchGift, claimLaunchGift } from "./launch-gift";
 

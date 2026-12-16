@@ -10,11 +10,14 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // ── PREMIUM / PRO VERIFICATION (Server-Side) ───────────────────────────
+    // Server-granted access only. Ignore old client-written PROMOTIONAL tiers.
+    // Legacy PRO records used an expiry without a separate is_premium flag.
     function isCallerPremium() {
-      let userData = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-      return (userData.get('is_premium', false) == true || userData.get('entitlement_tier', '') in ['PRO', 'PROMOTIONAL'])
-        && userData.get('expires_at', 0) > request.time.toMillis();
+      let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let expiry = user.get('expires_at', 0);
+      return (user.get('is_premium', false) == true && (expiry == 0 || expiry > request.time.toMillis()))
+        || (!('is_premium' in user) && user.get('entitlement_tier', '') == 'PRO'
+            && expiry > request.time.toMillis());
     }
 
     function isValidTaskData(data) {
@@ -317,19 +320,27 @@ service cloud.firestore {
 
       // Prevent client from injecting or tampering with Pro/Premium flags on create or update
       allow create: if isOwner(uid)
-        && !request.resource.data.keys().hasAny(['is_premium', 'entitlement_tier', 'expires_at', 'plan_id']);
+        && !request.resource.data.keys().hasAny(['is_premium', 'entitlement_tier', 'expires_at', 'plan_id', 'entitlement_expires_at', 'entitlement_state']);
 
       allow update: if isOwner(uid)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-            'is_premium', 'entitlement_tier', 'expires_at', 'plan_id',
+            'is_premium', 'entitlement_tier', 'expires_at', 'plan_id', 'entitlement_expires_at', 'entitlement_state',
             'revenuecat_id', 'ai_daily_limit_override'
           ]);
 
       allow delete: if isOwner(uid);
 
-      // Task Timer focus sessions (per-user cloud sync)
+      // Local history is independent of subscriptions. Only the owner may
+      // restore or back up sessions, or delete an old backup after expiry.
       match /timer_sessions/{sessionId} {
-        allow read, write: if isOwner(uid);
+        allow read: if isOwner(uid) && isCallerPremium();
+        allow create, update: if isOwner(uid) && isCallerPremium()
+          && request.resource.data.sessionId == sessionId
+          && request.resource.data.startedAt is int
+          && request.resource.data.actualDurationCompleted is int
+          && request.resource.data.actualDurationCompleted > 0
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(uid);
       }
 
       match /friends/{friendId} {
@@ -352,18 +363,18 @@ service cloud.firestore {
         allow delete: if isOwner(uid) || (signedIn() && friendId == request.auth.uid);
       }
 
-      // Invites are Pro-only for the sender
+      // Friend invitations are free.
       match /invites/{inviteId} {
         allow get: if isOwner(uid) || (signedIn() && inviteId == request.auth.uid);
         allow list: if isOwner(uid);
-        allow create: if signedIn() && isValidInviteFor(uid, inviteId) && isCallerPremium();
+        allow create: if signedIn() && isValidInviteFor(uid, inviteId);
         allow update: if false;
         allow delete: if isOwner(uid) || (signedIn() && inviteId == request.auth.uid);
       }
 
       match /outgoingInvites/{targetId} {
         allow read: if isOwner(uid);
-        allow create: if isOwner(uid) && isCallerPremium();
+        allow create: if isOwner(uid);
         allow update: if false;
         allow delete: if isOwner(uid);
       }
@@ -375,26 +386,42 @@ service cloud.firestore {
 
     // Legacy root task mirror used by current Play Store app
     match /tasks/{taskId} {
-      allow read, delete: if isOwnLegacyDocument();
-      allow create, update: if writesOwnLegacyDocument() && isValidTask();
+      allow read: if isOwnLegacyDocument() && isCallerPremium();
+      allow create: if writesOwnLegacyDocument() && isValidTask() && isCallerPremium();
+      allow update: if isOwnLegacyDocument() && writesOwnLegacyDocument()
+        && isValidTask() && isCallerPremium();
+      allow delete: if isOwnLegacyDocument();
     }
 
     match /tagOverrides/{overrideId} {
-      allow read, delete: if isOwnLegacyDocument();
-      allow create, update: if writesOwnLegacyDocument() && isValidTagOverride();
+      allow read: if isOwnLegacyDocument() && isCallerPremium();
+      allow create: if writesOwnLegacyDocument() && isValidTagOverride() && isCallerPremium();
+      allow update: if isOwnLegacyDocument() && writesOwnLegacyDocument()
+        && isValidTagOverride() && isCallerPremium();
+      allow delete: if isOwnLegacyDocument();
+    }
+
+    // Deletion records are produced by the backend, queried by uid during delta sync.
+    match /deletedTasks/{id} {
+      allow read: if isOwnLegacyDocument() && isCallerPremium();
     }
 
     // Legacy root timer sessions rule (backward compatibility)
     match /timer_sessions/{sessionId} {
-      allow read, delete: if isOwnLegacyDocument();
-      allow create, update: if writesOwnLegacyDocument();
+      allow read: if isOwnLegacyDocument() && isCallerPremium();
+      allow create: if writesOwnLegacyDocument() && isCallerPremium();
+      allow update: if isOwnLegacyDocument() && writesOwnLegacyDocument() && isCallerPremium();
+      allow delete: if isOwnLegacyDocument();
     }
 
-    // Canonical collaborative tasks (Gated to Pro members for creating/sharing).
+    // Canonical collaborative tasks.
     match /collaborativeTasks/{taskId} {
       allow get: if isCollabMember();
       allow list: if isQueryableCollabMember();
-      allow create: if isCollaborativeAdminCreate(taskId) && isCallerPremium();
+      // Task sharing is free for every user — no premium gate. Abuse is handled
+      // server-side by functions/src/task-push-guard.ts. See the deployed ruleset
+      // (firebase-firestore-rules.rules) for the cool-off check.
+      allow create: if isCollaborativeAdminCreate(taskId);
       allow update: if isCollaborativeAdminUpdate(taskId)
         || updatesOwnMemberStatusOnly()
         || updatesOwnSubtaskStateOnly()
@@ -403,11 +430,11 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.adminUid == request.auth.uid;
     }
 
-    // Circles (Gated to Pro members for creating)
+    // Circles
     match /circles/{circleId} {
       allow get: if circleIsMember();
       allow list: if circleIsQueryableMember();
-      allow create: if isCircleAdminCreate(circleId) && isCallerPremium();
+      allow create: if isCircleAdminCreate(circleId);
       allow update: if isCircleAdminUpdate(circleId)
         || removesSelfFromCircleOnly();
       allow delete: if signedIn() && resource.data.adminUid == request.auth.uid;

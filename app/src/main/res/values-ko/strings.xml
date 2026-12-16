@@ -1,0 +1,19 @@
+<resources>
+  <!-- Korean (ko). Product name is left untranslated by design. -->
+  <string name="widget_name">Preamble 할 일</string>
+  <string name="widget_description">오늘 남은 할 일을 보여주고 바로 완료할 수 있습니다</string>
+  <string name="shortcut_add_short">할 일 추가</string>
+  <string name="shortcut_add_long">할 일 빠르게 추가</string>
+  <string name="shortcut_stats_short">집중 기록</string>
+  <string name="shortcut_stats_long">작업별 집중 시간 보기</string>
+  <!-- AI chat quota and premium -->
+  <string name="ai_limit_title">오늘 사용할 메시지를 모두 사용했습니다</string>
+  <string name="ai_limit_resets_at">%1$s에 초기화됩니다.</string>
+  <string name="ai_limit_pro_resets">사용량은 %1$s에 초기화됩니다.</string>
+  <string name="ai_premium_bigger_limit">프리미엄으로 사용량 늘리기</string>
+  <string name="action_copy">복사</string>
+  <string name="action_copy_code">코드 복사</string>
+  <string name="copied_toast">복사했습니다</string>
+  <string name="task_state_completed">완료</string>
+  <string name="task_state_not_completed">미완료</string>
+</resources>

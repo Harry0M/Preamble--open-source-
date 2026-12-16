@@ -99,7 +99,9 @@ import com.theblankstate.preamble.ui.viewmodels.FriendRemovalImpact
 import com.theblankstate.preamble.ui.viewmodels.SocialHubLoadState
 import com.theblankstate.preamble.ui.viewmodels.WorkspaceUiState
 import com.theblankstate.preamble.ui.viewmodels.WorkspaceViewModel
-import com.theblankstate.preamble.viewmodel.TaskViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 
 // A vibrant color palette for the stacked cards inspired by Cardfolio
 val CardColors = listOf(
@@ -195,7 +197,6 @@ private fun Modifier.expressivePressScale(
 @Composable
 fun FriendsScreen(
     viewModel: WorkspaceViewModel = viewModel(),
-    taskViewModel: TaskViewModel? = null,
     initialInviteId: String? = null,
     onInviteConsumed: () -> Unit = {},
     onAddFriendClick: () -> Unit = {},
@@ -212,20 +213,8 @@ fun FriendsScreen(
     // pendingRequestsCount StateFlow (outgoing + incoming) rather than recomputed inline.
     val pendingRequestsCount by viewModel.pendingRequestsCount.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
-    // Deep-link invite presentation routed through the ViewModel so it is consumed
-    // exactly once (Req 7.2, 7.3): the ViewModel exposes the pending Preamble_ID to
-    // present (or null) via DeepLinkInviteState.
-    val leaderboard by viewModel.leaderboard.collectAsState()
-    // SOCIAL_HUB LOAD STATE (social-hub-redesign Req 1.6, 1.7): Loading until the first
-    // friends/leaderboard emission, Loaded once both have emitted, or Error(message) when a
-    // list listener fails. Drives the Loading_State skeleton and the retry-able Error_State.
     val socialHubLoadState by viewModel.socialHubLoadState.collectAsState()
     val currentUserUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
-    val weeklyPointsByUid = remember(leaderboard) { leaderboard.associate { it.uid to it.weeklyPoints } }
-    val statsState = taskViewModel?.statsState?.collectAsState()?.value
-
-    val myScore = statsState?.productivityScore ?: 0
-
     val context = LocalContext.current
     // REQUESTS_LIST visibility (social-hub-redesign Req 5). Opened on a successful send via
     // the ViewModel's one-shot navigateToRequests event, and also reachable on demand from
@@ -247,7 +236,18 @@ fun FriendsScreen(
     val heroBackground = remember { RandomBackgrounds.random() }
 
     // SECTION_ORGANIZER state: unified single scroll LazyListState for smooth scrolling canvas.
-    var selectedSection by remember { mutableStateOf(SocialSection.Leaderboard) }
+    var selectedSection by remember { mutableStateOf(SocialSection.Friends) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val showScores = selectedSection == SocialSection.Leaderboard && friends.isNotEmpty()
+    val leaderboard by produceState<List<Leaderboard.Entry>>(emptyList(), viewModel, lifecycleOwner, showScores) {
+        if (showScores) {
+            lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.leaderboard.collect { value = it }
+            }
+        } else {
+            value = emptyList()
+        }
+    }
     var leaderboardQuery by remember { mutableStateOf("") }
     var friendsQuery by remember { mutableStateOf("") }
     var isLeaderboardSearchActive by remember { mutableStateOf(false) }
@@ -463,30 +463,6 @@ fun FriendsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.padding(end = 4.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = "SCORE",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = (9 * scaleFactor).sp,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
-                                        )
-                                        Text(
-                                            text = "$myScore",
-                                            fontWeight = FontWeight.Black,
-                                            fontSize = (16 * scaleFactor).sp,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                    }
-                                }
-
                                 val shareInteraction = remember { MutableInteractionSource() }
                                 IconButton(
                                     onClick = {
@@ -549,7 +525,7 @@ fun FriendsScreen(
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.background)
                     ) {
-                        val options = listOf(SocialSection.Leaderboard, SocialSection.Friends)
+                        val options = listOf(SocialSection.Friends, SocialSection.Leaderboard)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -702,7 +678,7 @@ fun FriendsScreen(
                 }
 
                 // 4. SKELETON LOADING STATE
-                if (socialHubLoadState is SocialHubLoadState.Loading) {
+                if (socialHubLoadState is SocialHubLoadState.Loading || (showScores && leaderboard.isEmpty() && currentUserUid != null)) {
                     item(key = "skeleton") {
                         SocialHubSkeleton(
                             modifier = Modifier
@@ -993,31 +969,6 @@ fun FriendsScreen(
                                                 )
                                                 Spacer(modifier = Modifier.height(20.dp * scaleFactor))
 
-                                                Surface(
-                                                    shape = RoundedCornerShape(50),
-                                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                                ) {
-                                                    Row(
-                                                        modifier = Modifier.padding(horizontal = 16.dp * scaleFactor, vertical = 8.dp * scaleFactor),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = Icons.Default.Star,
-                                                            contentDescription = null,
-                                                            tint = Color(0xFFFFD166),
-                                                            modifier = Modifier.size(18.dp * scaleFactor)
-                                                        )
-                                                        Spacer(modifier = Modifier.width(8.dp * scaleFactor))
-                                                        Text(
-                                                            text = "${weeklyPointsByUid[friend.uid] ?: 0} Points this week",
-                                                            fontWeight = FontWeight.Bold,
-                                                            fontSize = (13 * scaleFactor).sp,
-                                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                                        )
-                                                    }
-                                                }
-                                                Spacer(modifier = Modifier.height(20.dp * scaleFactor))
-
                                                 Button(
                                                     onClick = { requestFriendRemoval(friend) },
                                                     colors = ButtonDefaults.buttonColors(
@@ -1078,12 +1029,6 @@ fun FriendsScreen(
                                                     )
                                                 }
                                             }
-                                            Text(
-                                                text = "${weeklyPointsByUid[friend.uid] ?: 0} pts",
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = (14 * scaleFactor).sp,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
                                         }
                                     }
                                 }

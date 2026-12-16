@@ -111,18 +111,44 @@ function contentBlock(text: string): JsonMap {
   return { type: "answer", markdown: text };
 }
 
+/**
+ * True only when the message is *essentially all* source code.
+ *
+ * A fenced block no longer qualifies on its own: the client renders fences,
+ * tables and lists inside a normal "answer" block, so wrapping the whole
+ * message in a code card is only right when there is nothing else in it.
+ * The density test (rather than a flat count) is what stops ordinary prose
+ * containing a couple of `key = value` or `// note` lines from being dumped
+ * into a monospace card.
+ */
 function looksLikeCode(text: string): boolean {
-  if (/```[A-Za-z0-9_+\-.#]*\s*\n[\s\S]*?```/.test(text)) return true;
-  const lines = text.split("\n").filter(l => l.trim());
+  const trimmed = text.trim();
+
+  // A single fence that spans the entire message is unambiguous.
+  const wholeFence = /^```[A-Za-z0-9_+\-.#]*\s*\n[\s\S]*?```$/.test(trimmed);
+  if (wholeFence) return true;
+
+  // Any prose at all alongside a fence means it is a normal answer.
+  if (trimmed.includes("```")) return false;
+
+  // Markdown structure means prose, never code.
+  if (/^\s*#{1,6}\s/m.test(trimmed)) return false;
+  if (/^\s*[-*+]\s/m.test(trimmed)) return false;
+  if (/\|.*\|/.test(trimmed)) return false;
+
+  const lines = trimmed.split("\n").filter(l => l.trim());
+  if (lines.length < 3) return false;
+
   const codeLines = lines.filter(raw => {
     const line = raw.trim();
     return /^(def|class|import|from|print\(|if __name__|for\s+.+\s+in\s+.+:|while\s+.+:|try:|except\b|return\b|async\s+def|const|let|var|function|export|interface|typealias|fun|val|public|private)\b/.test(line) ||
-      /^[A-Za-z_][A-Za-z0-9_]*\s*=\s*.+/.test(line) ||
+      /^[A-Za-z_][A-Za-z0-9_.]*\s*=\s*.+;?$/.test(line) ||
       /^["'][^"']+["']\s*:\s*.+/.test(line) ||
-      ["{", "}", "[", "]"].includes(line) ||
+      ["{", "}", "[", "]", "};", "],"].includes(line) ||
       line.startsWith("//");
   }).length;
-  return codeLines >= 2;
+
+  return codeLines / lines.length >= 0.6;
 }
 
 function codeTitle(text: string): string {

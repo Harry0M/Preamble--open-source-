@@ -48,16 +48,11 @@ import com.theblankstate.preamble.share.ShareableContentMapper
 import com.theblankstate.preamble.share.ShareableImageRenderer
 import com.theblankstate.preamble.share.ShareableViewModel
 import com.theblankstate.preamble.share.ShareSheetLauncher
-import com.theblankstate.preamble.share.WeeklyRecapSummary
 import com.theblankstate.preamble.ui.theme.LocalAccentColor
 import com.theblankstate.preamble.ui.theme.PreambleTheme
 
 /**
- * Branded Compose shareables for the three Shareable_Moment kinds
- * (Growth-loops Requirements 7, 8, 9).
- *
- * [WeeklyRecapShareable], [StreakMilestoneShareable] and [PerfectDayShareable]
- * each consume a [ShareableContent] and render the branded card that is captured
+ * [PerfectDayShareable] renders a branded completion card that is captured
  * to a bitmap by [ShareableImageRenderer], plus a Share control that triggers the
  * non-blocking generate-and-share flow through [ShareableViewModel] (Requirement
  * 10). The caption always carries the sharer's Invite_Link built from
@@ -276,41 +271,6 @@ private fun ShareableMomentSurface(
 }
 
 /* ─────────────────────── public shareables ─────────────────────── */
-
-/**
- * Weekly recap shareable (Requirement 7). Builds [ShareableContent] from the
- * supplied [recap] summary projected from `RecapScreen`/`StatsState` data.
- */
-@Composable
-fun WeeklyRecapShareable(
-    recap: WeeklyRecapSummary,
-    normalizedPreambleId: String?,
-    modifier: Modifier = Modifier,
-    viewModel: ShareableViewModel = viewModel(),
-) {
-    ShareableMomentSurface(
-        content = ShareableContentMapper.fromWeeklyRecap(recap),
-        normalizedPreambleId = normalizedPreambleId,
-        viewModel = viewModel,
-        modifier = modifier,
-    )
-}
-
-/** Streak milestone shareable (Requirement 8); embeds the streak length in days. */
-@Composable
-fun StreakMilestoneShareable(
-    days: Int,
-    normalizedPreambleId: String?,
-    modifier: Modifier = Modifier,
-    viewModel: ShareableViewModel = viewModel(),
-) {
-    ShareableMomentSurface(
-        content = ShareableContentMapper.fromStreak(days),
-        normalizedPreambleId = normalizedPreambleId,
-        viewModel = viewModel,
-        modifier = modifier,
-    )
-}
 
 /** Perfect day shareable (Requirement 9); embeds the completed-task count. */
 @Composable

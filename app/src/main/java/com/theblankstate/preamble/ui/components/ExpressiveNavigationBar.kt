@@ -66,7 +66,7 @@ fun ExpressiveNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Main Floating Capsule for Home (Tasks), Stats, Calendar, Circles (Items 0..3)
+        // Main Floating Capsule for Tasks, Calendar and Circles
         Surface(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(50),
@@ -81,7 +81,7 @@ fun ExpressiveNavigationBar(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                items.take(4).forEachIndexed { index, item ->
+                items.dropLast(1).forEachIndexed { index, item ->
                     ExpressiveNavItemView(
                         item = item,
                         selected = selectedIndex == index,
@@ -91,10 +91,10 @@ fun ExpressiveNavigationBar(
             }
         }
 
-        // Separate Circle FAB for Settings (Item 4)
-        if (items.size > 4) {
-            val settingsItem = items[4]
-            val isSettingsSelected = selectedIndex == 4
+        // Separate Circle FAB for Settings
+        if (items.isNotEmpty()) {
+            val settingsItem = items.last()
+            val isSettingsSelected = selectedIndex == items.lastIndex
             val settingsInteraction = remember { MutableInteractionSource() }
 
             val fabColor by animateColorAsState(
@@ -116,7 +116,7 @@ fun ExpressiveNavigationBar(
             )
 
             Surface(
-                onClick = { onItemSelected(4) },
+                onClick = { onItemSelected(items.lastIndex) },
                 shape = CircleShape,
                 color = fabColor,
                 tonalElevation = 0.dp,

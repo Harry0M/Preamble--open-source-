@@ -12,7 +12,6 @@ import com.theblankstate.preamble.data.PreambleDatabase
 import com.theblankstate.preamble.notification.NotificationKeepAliveJobService
 import com.theblankstate.preamble.notification.NotificationKeepAliveScheduler
 import com.theblankstate.preamble.notification.NotificationKeepAliveWorker
-import com.theblankstate.preamble.notification.TaskNotificationManager
 import com.theblankstate.preamble.notification.TaskNotificationService
 import com.theblankstate.preamble.repository.TaskRepository
 import com.theblankstate.preamble.sync.FirebaseTaskSyncManager
@@ -40,7 +39,7 @@ class PreambleApplication : Application() {
     val syncManager: FirebaseTaskSyncManager? by lazy {
         if (isMainProcess(this)) FirebaseTaskSyncManager(this, database.taskDao()) else null
     }
-    val repository by lazy { TaskRepository(database.taskDao(), syncManager, database.focusSessionDao()) }
+    val repository by lazy { TaskRepository(database.taskDao(), syncManager) }
     val timerSessionRepository by lazy { com.theblankstate.preamble.repository.TimerSessionRepository(this, database.focusSessionDao()) }
 
     override fun onCreate() {
@@ -83,7 +82,6 @@ class PreambleApplication : Application() {
         if (!isMainProcess(this)) {
             android.util.Log.i("PreambleApp", "Secondary process started, skipping heavy initialization.")
             // Do the bare minimum for notifications
-            TaskNotificationManager.createChannel(this)
             com.theblankstate.preamble.notification.PreambleFcmService.createChannels(this)
             return
         }
@@ -92,9 +90,7 @@ class PreambleApplication : Application() {
         // before any Dispatchers.IO coroutines can attempt to initialize Firestore concurrently.
         FirebaseTaskSyncManager.enableOfflinePersistence()
 
-        // ── PostHog SDK initialization — full config ──
-        // Yeh block PostHog ko configure karta hai with session replay,
-        // lifecycle events, screen views, aur feature flag preloading.
+        // Keep events and feature flags without recording screen sessions.
         val posthogConfig = PostHogAndroidConfig(
             apiKey = BuildConfig.POSTHOG_API_KEY,
             host = BuildConfig.POSTHOG_HOST
@@ -103,11 +99,7 @@ class PreambleApplication : Application() {
             captureApplicationLifecycleEvents = true
             // Screen views auto-capture (Activity-based; Compose screens manually track hoti hain)
             captureScreenViews = true
-            // Session replay enable karo — user sessions record hongi PostHog mein
-            sessionReplay = true
-            // Session replay config — sensitive content mask karo by default
-            sessionReplayConfig.maskAllTextInputs = true   // Saare text inputs mask honge
-            sessionReplayConfig.maskAllImages = false       // Images dikhao (non-sensitive)
+            sessionReplay = false
             // Feature flags preload karo app start pe — A/B test flags turant available honge
             preloadFeatureFlags = true
             // Debug mode sirf debug builds mein (verbose logging)
@@ -127,9 +119,6 @@ class PreambleApplication : Application() {
         // Agar user already signed in hai, toh identify karo PostHog mein
         identifyCurrentUser()
 
-        syncManager?.start()
-        timerSessionRepository.startSync()
-
         // Register foreground observer: trigger a delta sync each time the app returns to
         // foreground (replaces the always-on Firestore snapshot listener for task sync).
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -137,22 +126,23 @@ class PreambleApplication : Application() {
                 // App came to foreground (from background or fresh launch)
                 android.util.Log.i("COST_OPT", "[FOREGROUND_TRIGGER] app moved to foreground — calling triggerSyncIfNeeded() (replaces always-on listener)")
                 syncManager?.triggerSyncIfNeeded()
+                timerSessionRepository.requestSync()
             }
         })
-        TaskNotificationManager.createChannel(this)
         com.theblankstate.preamble.notification.PreambleFcmService.createChannels(this)
         persistFcmToken()
         GoogleCalendarManager.init(this)
         GoogleTasksManager.init(this)
         FeatureGateManager.init(this)
         com.theblankstate.preamble.billing.RevenueCatManager.initialize(this)
+        // Must start after RevenueCat: PremiumState combines the SDK's pro flow
+        // with the server quota, and every paywall entry point reads it.
+        com.theblankstate.preamble.billing.PremiumState.start(
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+        )
+        syncManager?.start()
+        timerSessionRepository.startSync()
 
-        // PM Messages: Firestore se override messages fetch karo (background mein)
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            if (com.theblankstate.preamble.repository.PmMessageRepository.isStale(this@PreambleApplication)) {
-                com.theblankstate.preamble.repository.PmMessageRepository.fetchAndCache(this@PreambleApplication)
-            }
-        }
         // Start the persistent notification service only if user hasn't disabled it
         if (TaskNotificationService.isEnabled(this)) {
             TaskNotificationService.start(this)
@@ -172,34 +162,13 @@ class PreambleApplication : Application() {
         // Schedule daily AI-generated personalized reminder
         com.theblankstate.preamble.ai.AiReminderEngine.ensureChannel(this)
         com.theblankstate.preamble.notification.AiReminderScheduler.schedule(this)
-        // Initialize Remote Config first so the rest of the AI pipeline reads live values.
-        // Then pull cloud memory + chat history, flush any pending writes, run maintenance.
-        // All best-effort, non-blocking.
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        // Remote Config also controls non-chat features. Chat history and memory
+        // are refreshed from the AI UI, never by a background process start.
+        appScope.launch(Dispatchers.IO) {
             try {
                 com.theblankstate.preamble.ai.AiConfigService.initialize()
             } catch (e: Exception) {
                 android.util.Log.w("PreambleApp", "AiConfigService init failed", e)
-            }
-            try {
-                val mem = com.theblankstate.preamble.ai.AiMemoryRepository.get(this@PreambleApplication)
-                mem.pullRemote()
-                mem.cleanupDuplicateKeys()
-                mem.flushPending()
-            } catch (e: Exception) {
-                android.util.Log.w("PreambleApp", "Memory bootstrap failed", e)
-            }
-            try {
-                val chat = com.theblankstate.preamble.ai.ChatRepository.get(this@PreambleApplication)
-                chat.pullRemote(chat.defaultConversationId())
-                chat.flushPending()
-            } catch (e: Exception) {
-                android.util.Log.w("PreambleApp", "Chat bootstrap failed", e)
-            }
-            try {
-                com.theblankstate.preamble.ai.MemoryMaintenance.run(this@PreambleApplication)
-            } catch (e: Exception) {
-                android.util.Log.w("PreambleApp", "Memory maintenance failed", e)
             }
         }
         // Schedule periodic Google sync (every 15 min)
@@ -256,9 +225,9 @@ class PreambleApplication : Application() {
             .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
             .build()
 
-        // Periodic incremental sync every 10 min (uses syncToken — only fetches changes, very cheap)
+        // WorkManager's shortest supported periodic interval.
         val request = androidx.work.PeriodicWorkRequestBuilder<GoogleSyncWorker>(
-            10, java.util.concurrent.TimeUnit.MINUTES
+            15, TimeUnit.MINUTES
         ).setConstraints(constraints)
             .setInputData(
                 androidx.work.workDataOf(

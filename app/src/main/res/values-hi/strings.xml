@@ -1,0 +1,19 @@
+<resources>
+  <!-- Hindi (hi). Product name is left untranslated by design. -->
+  <string name="widget_name">Preamble टास्क</string>
+  <string name="widget_description">आज के बाकी टास्क दिखाता है, जिन्हें यहीं पूरा कर सकते हैं</string>
+  <string name="shortcut_add_short">टास्क जोड़ें</string>
+  <string name="shortcut_add_long">तुरंत टास्क जोड़ें</string>
+  <string name="shortcut_stats_short">फ़ोकस हिस्ट्री</string>
+  <string name="shortcut_stats_long">हर टास्क का फ़ोकस समय देखें</string>
+  <!-- AI chat quota and premium -->
+  <string name="ai_limit_title">आज के मैसेज पूरे हो गए</string>
+  <string name="ai_limit_resets_at">%1$s पर रीसेट होगा।</string>
+  <string name="ai_limit_pro_resets">आपकी लिमिट %1$s पर रीसेट होगी।</string>
+  <string name="ai_premium_bigger_limit">ज़्यादा लिमिट के लिए प्रीमियम लें</string>
+  <string name="action_copy">कॉपी</string>
+  <string name="action_copy_code">कोड कॉपी करें</string>
+  <string name="copied_toast">कॉपी हो गया</string>
+  <string name="task_state_completed">पूरा</string>
+  <string name="task_state_not_completed">अपूर्ण</string>
+</resources>

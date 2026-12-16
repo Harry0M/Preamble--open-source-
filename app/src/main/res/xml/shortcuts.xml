@@ -22,20 +22,7 @@
         android:shortcutLongLabel="@string/shortcut_stats_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="preamble://stats"
-            android:targetPackage="com.theblankstate.preamble"
-            android:targetClass="com.theblankstate.preamble.MainActivity" />
-    </shortcut>
-
-    <shortcut
-        android:shortcutId="view_recap"
-        android:enabled="true"
-        android:icon="@drawable/ic_notification"
-        android:shortcutShortLabel="@string/shortcut_recap_short"
-        android:shortcutLongLabel="@string/shortcut_recap_long">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:data="preamble://recap"
+            android:data="preamble://timer/history"
             android:targetPackage="com.theblankstate.preamble"
             android:targetClass="com.theblankstate.preamble.MainActivity" />
     </shortcut>

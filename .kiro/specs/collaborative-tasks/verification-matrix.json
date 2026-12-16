@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-22T15:47:31.181Z",
+  "generatedAt": "2026-10-02T13:23:06.318Z",
   "proposedRules": "firebase-firestore-rules.rules",
   "priorStableRules": "firebase-rules-tests/prior-stable.rules",
   "totals": {

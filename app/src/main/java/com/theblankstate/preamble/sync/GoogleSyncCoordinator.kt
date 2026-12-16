@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.sync
 
+import com.theblankstate.preamble.billing.PremiumGate
+
 import android.content.Context
 import android.util.Log
 import com.theblankstate.preamble.PreambleApplication
@@ -24,6 +26,18 @@ object GoogleSyncCoordinator {
         isBackground: Boolean = false,
         reason: String = "unspecified"
     ): GoogleSyncSummary {
+        // The managers also check direct calls from the queue and voice input.
+        // Explicit deletion remains available for cleanup after a subscription ends.
+        if (!PremiumGate.googleSyncAllowed) {
+            Log.i(TAG, "▶ SYNC_SKIPPED reason='$reason' — Google sync is Premium-only")
+            return GoogleSyncSummary(
+                calendarEvents = 0,
+                googleTasks = 0,
+                usedIncrementalCalendar = false,
+                usedIncrementalTasks = false,
+            )
+        }
+
         val app = context.applicationContext as PreambleApplication
         var calendarEvents = 0
         var googleTasks = 0
@@ -37,7 +51,7 @@ object GoogleSyncCoordinator {
         Log.i(TAG, "  isBgSyncing=${GoogleCalendarManager.isBgSyncing.value} isManualSyncing=${GoogleCalendarManager.isManualSyncing.value}")
 
         // ── Google Tasks ────────────────────────────────────────────────────────
-        if (GoogleTasksManager.isLinked.value) {
+        if (GoogleTasksManager.isLinked.value && PremiumGate.googleSyncAllowed) {
             try {
                 val autoDelete = GoogleTasksManager.autoDeleteGoogleTasks.value
                 val updatedAfter = if (forceFull) null else GoogleTasksManager.incrementalUpdatedAfterRfc()
@@ -49,6 +63,7 @@ object GoogleSyncCoordinator {
                     updatedAfter = updatedAfter,
                     onProgressUpdate = {}  // no-op: atomic write only after full fetch
                 )
+                if (!PremiumGate.googleSyncAllowed) return GoogleSyncSummary()
                 googleTasks = tasks.size
                 usedIncrementalTasks = updatedAfter != null
                 Log.i(TAG, "  TASKS_FETCHED: count=${tasks.size} mode=${if (usedIncrementalTasks) "INCREMENTAL" else "FULL"}")
@@ -74,7 +89,7 @@ object GoogleSyncCoordinator {
         }
 
         // ── Google Calendar ─────────────────────────────────────────────────────
-        if (GoogleCalendarManager.isLinked.value) {
+        if (GoogleCalendarManager.isLinked.value && PremiumGate.googleSyncAllowed) {
             try {
                 Log.i(TAG, "  CALENDAR_START: forceFull=$forceFull isManual=$isManual isBackground=$isBackground")
 
@@ -86,6 +101,7 @@ object GoogleSyncCoordinator {
                     isBackground = isBackground,
                     onProgressUpdate = {}  // no-op: atomic write only after full fetch
                 )
+                if (!PremiumGate.googleSyncAllowed) return GoogleSyncSummary()
                 calendarEvents = calendarResult.events.size
                 usedIncrementalCalendar = !forceFull && calendarResult.isIncremental
 

@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 data class DateStats(
@@ -23,6 +24,26 @@ data class SubtaskStats(
 @Dao
 interface TaskDao {
 
+    // Use local calendar dates. Measuring 24-hour intervals miscounts daylight-saving days.
+    @Query("""
+        SELECT id, title, CAST(julianday(:today) -
+            julianday(COALESCE(deferredFromDate, createdDate)) AS INTEGER) AS pendingDays
+        FROM tasks
+        WHERE isCompleted = 0 AND createdDate <= :today
+          AND parentTaskId IS NULL AND recurrenceParentId IS NULL
+          AND (recurrenceType IS NULL OR recurrenceType = 'rollover')
+          AND isHabit = 0 AND isEvent = 0 AND deletedFromGoogle = 0
+          AND source != 'google_calendar'
+          AND (eventType IS NULL OR eventType NOT IN ('holiday', 'birthday', 'focusTime', 'outOfOffice'))
+          AND (assignmentStatus IS NULL OR assignmentStatus = 'accepted')
+          AND (snoozedUntil IS NULL OR snoozedUntil <= :now)
+          AND COALESCE(deferredFromDate, createdDate) <= :cutoff
+          AND julianday(COALESCE(deferredFromDate, createdDate)) IS NOT NULL
+        ORDER BY pendingDays DESC, priority DESC, id
+        LIMIT :limit
+    """)
+    fun observeDelayedTasks(today: String, cutoff: String, now: Long, limit: Int): Flow<List<DelayedTask>>
+
     @Query("SELECT * FROM tasks WHERE ( (IFNULL(recurrenceType, '') != 'rollover' AND createdDate = :date) OR (recurrenceType = 'rollover' AND isCompleted = 0 AND createdDate <= :date) OR (recurrenceType = 'rollover' AND isCompleted = 1 AND completedDate = :date) ) AND parentTaskId IS NULL ORDER BY isCompleted ASC, CASE WHEN recurrenceType = 'rollover' AND isCompleted = 0 THEN 0 ELSE 1 END ASC, priority DESC, createdTimestamp DESC")
     fun getTasksByDate(date: String): Flow<List<Task>>
 
@@ -34,18 +55,6 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks WHERE ( (IFNULL(recurrenceType, '') != 'rollover' AND createdDate IN (:dates)) OR (recurrenceType = 'rollover' AND isCompleted = 0 AND createdDate <= :maxDate) OR (recurrenceType = 'rollover' AND isCompleted = 1 AND completedDate IN (:dates)) ) AND parentTaskId IS NULL ORDER BY isCompleted ASC, priority DESC, createdTimestamp DESC")
     suspend fun getTasksForDatesSync(dates: List<String>, maxDate: String): List<Task>
-
-    @Query("SELECT COUNT(*) FROM tasks WHERE isCompleted = 1")
-    fun getCompletedTasksCount(): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM tasks")
-    fun getTotalTasksCount(): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM tasks WHERE ( (IFNULL(recurrenceType, '') != 'rollover' AND createdDate = :date) OR (recurrenceType = 'rollover' AND isCompleted = 0 AND createdDate <= :date) OR (recurrenceType = 'rollover' AND isCompleted = 1 AND completedDate = :date) )")
-    suspend fun getTaskCountForDate(date: String): Int
-
-    @Query("SELECT COUNT(*) FROM tasks WHERE isCompleted = 1 AND ( (IFNULL(recurrenceType, '') != 'rollover' AND createdDate = :date) OR (recurrenceType = 'rollover' AND completedDate = :date) )")
-    suspend fun getCompletedCountForDate(date: String): Int
 
     @Query("SELECT * FROM tasks WHERE isCompleted = 0 AND ( (IFNULL(recurrenceType, '') != 'rollover' AND createdDate = :date) OR (recurrenceType = 'rollover' AND createdDate <= :date) ) AND parentTaskId IS NULL ORDER BY CASE WHEN recurrenceType = 'rollover' THEN 0 ELSE 1 END ASC, priority DESC, createdTimestamp DESC")
     suspend fun getPendingTasksForDate(date: String): List<Task>
@@ -71,6 +80,73 @@ interface TaskDao {
 
     @Query("DELETE FROM tasks")
     suspend fun clearAllTasks()
+
+    @Query("""INSERT OR REPLACE INTO archived_tasks (accountUid, """ + TASK_COLUMNS + """)
+        SELECT :uid, """ + TASK_COLUMNS + """ FROM tasks""")
+    suspend fun archiveTasks(uid: String)
+
+    @Query("""INSERT OR IGNORE INTO tasks (""" + TASK_COLUMNS + """)
+        SELECT """ + TASK_COLUMNS + """ FROM archived_tasks WHERE accountUid = :uid""")
+    suspend fun restoreTasks(uid: String)
+
+    @Query("DELETE FROM archived_tasks WHERE accountUid = :uid")
+    suspend fun clearArchivedTasks(uid: String)
+
+    @Query("""INSERT OR REPLACE INTO archived_task_tag_overrides (accountUid, googleId, tags, updatedTimestamp)
+        SELECT :uid, googleId, tags, updatedTimestamp FROM task_tag_overrides""")
+    suspend fun archiveTags(uid: String)
+
+    @Query("""INSERT OR IGNORE INTO task_tag_overrides (googleId, tags, updatedTimestamp)
+        SELECT googleId, tags, updatedTimestamp FROM archived_task_tag_overrides WHERE accountUid = :uid""")
+    suspend fun restoreTags(uid: String)
+
+    @Query("DELETE FROM archived_task_tag_overrides WHERE accountUid = :uid")
+    suspend fun clearArchivedTags(uid: String)
+
+    @Query("DELETE FROM task_tag_overrides")
+    suspend fun clearActiveTags()
+
+    @Query("""INSERT OR REPLACE INTO archived_sync_mutations (accountUid, id, taskId, provider, actionType, payloadJson, timestamp, attemptCount)
+        SELECT :uid, id, taskId, provider, actionType, payloadJson, timestamp, attemptCount FROM sync_mutations""")
+    suspend fun archiveMutations(uid: String)
+
+    @Query("""INSERT OR IGNORE INTO sync_mutations (id, taskId, provider, actionType, payloadJson, timestamp, attemptCount)
+        SELECT id, taskId, provider, actionType, payloadJson, timestamp, attemptCount FROM archived_sync_mutations WHERE accountUid = :uid""")
+    suspend fun restoreMutations(uid: String)
+
+    @Query("DELETE FROM archived_sync_mutations WHERE accountUid = :uid")
+    suspend fun clearArchivedMutations(uid: String)
+
+    @Query("DELETE FROM sync_mutations")
+    suspend fun clearActiveMutations()
+
+    @Transaction
+    suspend fun archiveForLogout(uid: String) {
+        require(uid.isNotBlank())
+        archiveTasks(uid)
+        archiveTags(uid)
+        archiveMutations(uid)
+        clearAllTasks()
+        clearActiveTags()
+        clearActiveMutations()
+    }
+
+    @Query("""SELECT EXISTS(SELECT 1 FROM archived_tasks WHERE accountUid = :uid)
+        OR EXISTS(SELECT 1 FROM archived_task_tag_overrides WHERE accountUid = :uid)
+        OR EXISTS(SELECT 1 FROM archived_sync_mutations WHERE accountUid = :uid)""")
+    suspend fun hasOfflineData(uid: String): Boolean
+
+    @Transaction
+    suspend fun restoreForLogin(uid: String) {
+        require(uid.isNotBlank())
+        if (!hasOfflineData(uid)) return
+        restoreTasks(uid)
+        restoreTags(uid)
+        restoreMutations(uid)
+        clearArchivedTasks(uid)
+        clearArchivedTags(uid)
+        clearArchivedMutations(uid)
+    }
 
     @Query("SELECT * FROM tasks WHERE id = :id LIMIT 1")
     suspend fun getTaskById(id: String): Task?
@@ -173,48 +249,6 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE tags LIKE '%' || :tag || '%' AND parentTaskId IS NULL ORDER BY createdDate DESC, isCompleted ASC, priority DESC, createdTimestamp DESC")
     fun getTasksByTag(tag: String): Flow<List<Task>>
 
-    // ── Advanced Stats queries ──
-
-    @Query("""
-        SELECT
-            CASE
-                WHEN recurrenceType = 'rollover' THEN 'rollover'
-                WHEN recurrenceType IS NOT NULL AND recurrenceParentId IS NULL THEN 'recurring'
-                ELSE source
-            END as source,
-            COUNT(*) as count,
-            SUM(CASE WHEN isCompleted = 1 THEN 1 ELSE 0 END) as completed
-        FROM tasks
-        WHERE parentTaskId IS NULL
-        GROUP BY CASE
-            WHEN recurrenceType = 'rollover' THEN 'rollover'
-            WHEN recurrenceType IS NOT NULL AND recurrenceParentId IS NULL THEN 'recurring'
-            ELSE source
-        END
-    """)
-    suspend fun getTaskCountBySource(): List<SourceBreakdown>
-
-    @Query("SELECT COUNT(*) FROM tasks WHERE recurrenceType = 'rollover' AND parentTaskId IS NULL")
-    suspend fun getTotalRolloverCount(): Int
-
-    @Query("SELECT COUNT(*) FROM tasks WHERE recurrenceType = 'rollover' AND isCompleted = 1 AND parentTaskId IS NULL")
-    suspend fun getCompletedRolloverCount(): Int
-
-    @Query("SELECT tags, isCompleted FROM tasks WHERE tags IS NOT NULL AND tags != '' AND parentTaskId IS NULL")
-    suspend fun getTagCompletionData(): List<TagCompletionRow>
-
-    @Query("""
-        SELECT createdDate FROM (
-            SELECT
-                CASE WHEN recurrenceType = 'rollover' AND completedDate IS NOT NULL THEN completedDate ELSE createdDate END as createdDate,
-                COUNT(*) as total,
-                SUM(CASE WHEN isCompleted = 1 THEN 1 ELSE 0 END) as completed
-            FROM tasks WHERE parentTaskId IS NULL
-            GROUP BY CASE WHEN recurrenceType = 'rollover' AND completedDate IS NOT NULL THEN completedDate ELSE createdDate END
-        ) WHERE total > 0 AND total = completed ORDER BY createdDate DESC
-    """)
-    suspend fun getAllPerfectDates(): List<String>
-
     // ── Tag Override queries (for Google Calendar/Tasks tag persistence) ──
 
     @Query("SELECT * FROM task_tag_overrides WHERE googleId = :googleId")
@@ -229,60 +263,23 @@ interface TaskDao {
     @Query("DELETE FROM task_tag_overrides WHERE googleId = :googleId")
     suspend fun deleteTagOverride(googleId: String)
 
-    // ── Deep Analytics queries ──
-
-    /** Get completedTimestamp for all completed tasks (for hourly distribution analysis) */
-    @Query("SELECT completedTimestamp FROM tasks WHERE isCompleted = 1 AND completedTimestamp IS NOT NULL AND parentTaskId IS NULL")
-    suspend fun getAllCompletionTimestamps(): List<Long>
-
-    /** Get priority distribution across all non-subtask tasks */
-    @Query("SELECT priority, COUNT(*) as cnt FROM tasks WHERE parentTaskId IS NULL GROUP BY priority ORDER BY priority")
-    suspend fun getPriorityDistribution(): List<PriorityCount>
-
-    /** Get creation-to-completion time deltas for completed tasks */
-    @Query("SELECT createdTimestamp, completedTimestamp FROM tasks WHERE isCompleted = 1 AND completedTimestamp IS NOT NULL AND parentTaskId IS NULL")
-    suspend fun getCompletionTimeDeltas(): List<CompletionTimeDelta>
-
-    /** Get pending tasks and their ages */
-    @Query("SELECT createdDate FROM tasks WHERE isCompleted = 0 AND parentTaskId IS NULL")
-    suspend fun getPendingTaskDates(): List<String>
-
     // ── Habit tracking ──
-    data class HabitDayStatus(val createdDate: String, val isCompleted: Boolean)
+    data class HabitDayStatus(
+        val habitId: String, val superStreakCount: Int, val rollover: Boolean,
+        val createdDate: String, val isCompleted: Boolean, val completedDate: String?,
+    )
 
     @Query("""
-        SELECT createdDate, isCompleted FROM tasks 
-        WHERE (id = :taskId OR recurrenceParentId = :taskId)
-        AND parentTaskId IS NULL
-        ORDER BY createdDate ASC
+        SELECT h.id AS habitId, h.habitSuperStreakCount AS superStreakCount,
+               IFNULL(h.recurrenceType = 'rollover', 0) AS rollover,
+               d.createdDate, d.isCompleted, d.completedDate
+        FROM tasks h JOIN tasks d ON (d.id = h.id OR d.recurrenceParentId = h.id)
+        WHERE h.isHabit = 1 AND h.parentTaskId IS NULL AND h.recurrenceParentId IS NULL
+          AND d.parentTaskId IS NULL
+        ORDER BY h.id, d.createdDate, (d.id = h.id) DESC, d.updatedTimestamp
     """)
-    suspend fun getHabitCompletionHistory(taskId: String): List<HabitDayStatus>
-
-    @Query("SELECT * FROM tasks WHERE isHabit = 1 AND parentTaskId IS NULL AND recurrenceParentId IS NULL")
-    suspend fun getAllHabitTasks(): List<Task>
-
-    @Query("SELECT * FROM tasks WHERE isHabit = 1 AND parentTaskId IS NULL AND recurrenceParentId IS NULL")
-    fun getAllHabitTasksFlow(): Flow<List<Task>>
-
-    @Query("""
-        SELECT * FROM tasks 
-        WHERE parentTaskId IS NULL 
-          AND source != 'google_calendar'
-          AND isEvent = 0 
-          AND (eventType IS NULL OR eventType NOT IN ('holiday', 'birthday', 'focusTime', 'outOfOffice'))
-    """)
-    suspend fun getAllTasksForStreak(): List<Task>
+    fun observeHabitDays(): Flow<List<HabitDayStatus>>
 
     @Query("SELECT * FROM tasks WHERE assignedByUid IS NOT NULL")
     suspend fun getLocalAssignedTasks(): List<Task>
 }
-
-data class PriorityCount(
-    val priority: Int,
-    val cnt: Int
-)
-
-data class CompletionTimeDelta(
-    val createdTimestamp: Long,
-    val completedTimestamp: Long
-)

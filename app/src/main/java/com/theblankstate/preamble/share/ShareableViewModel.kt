@@ -93,14 +93,6 @@ class ShareableViewModel(
         }
     }
 
-    /** Maps a streak milestone via [ShareableContentMapper] and shares it (Requirements 8.x, 10.x). */
-    fun shareStreakMilestone(
-        days: Int,
-        normalizedPreambleId: String?,
-        render: suspend (ShareableContent) -> Result<Bitmap>,
-        share: suspend (Bitmap, String) -> Result<Unit>,
-    ) = requestShare(ShareKind.STREAK_MILESTONE, ShareableContentMapper.fromStreak(days), normalizedPreambleId, render, share)
-
     /** Maps a perfect day via [ShareableContentMapper] and shares it (Requirements 9.x, 10.x). */
     fun sharePerfectDay(
         tasksCompleted: Int,
@@ -108,14 +100,6 @@ class ShareableViewModel(
         render: suspend (ShareableContent) -> Result<Bitmap>,
         share: suspend (Bitmap, String) -> Result<Unit>,
     ) = requestShare(ShareKind.PERFECT_DAY, ShareableContentMapper.fromPerfectDay(tasksCompleted), normalizedPreambleId, render, share)
-
-    /** Maps a weekly recap via [ShareableContentMapper] and shares it (Requirements 7.x, 10.x). */
-    fun shareWeeklyRecap(
-        recap: WeeklyRecapSummary,
-        normalizedPreambleId: String?,
-        render: suspend (ShareableContent) -> Result<Bitmap>,
-        share: suspend (Bitmap, String) -> Result<Unit>,
-    ) = requestShare(ShareKind.WEEKLY_RECAP, ShareableContentMapper.fromWeeklyRecap(recap), normalizedPreambleId, render, share)
 
     /** Clears a previously shown error back to [ShareUiState.Idle]. */
     fun dismissError() {

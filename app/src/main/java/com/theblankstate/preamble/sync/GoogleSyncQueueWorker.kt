@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.sync
 
+import com.theblankstate.preamble.billing.PremiumGate
+
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
@@ -56,6 +58,16 @@ class GoogleSyncQueueWorker(
         for (mutation in mutations) {
             Log.i(TAG, "[Processing] id=${mutation.id} task=${mutation.taskId} action=${mutation.actionType} provider=${mutation.provider}")
             
+            // Keep queued edits on disk while entitlement is pending or expired.
+            // Activation re-enqueues the worker. Deletions can still clean up
+            // previously synced items without forcing a subscription renewal.
+            if (mutation.actionType != "DELETE" && !PremiumGate.googleSyncAllowed) {
+                taskDao.getTaskById(mutation.taskId)?.takeIf { it.isSyncing }?.let {
+                    taskDao.updateTask(it.copy(isSyncing = false))
+                }
+                continue
+            }
+
             // Mark task as syncing optimistically (except for delete where it's already gone)
             if (mutation.actionType != "DELETE") {
                 val task = taskDao.getTaskById(mutation.taskId)
@@ -96,6 +108,7 @@ class GoogleSyncQueueWorker(
                                 eventIcon = task.eventIcon,
                                 eventColor = task.eventColor
                             )
+                            if (eventId == null && !PremiumGate.googleSyncAllowed) continue
                             if (eventId != null) {
                                 val finalTask = task.copy(
                                     id = "gcal_$eventId",
@@ -127,6 +140,7 @@ class GoogleSyncQueueWorker(
                                 taskTitle,
                                 task.createdDate
                             )
+                            if (googleId == null && !PremiumGate.googleSyncAllowed) continue
                             if (googleId != null) {
                                 val finalTask = task.copy(
                                     id = "gtask_$googleId",
@@ -161,7 +175,8 @@ class GoogleSyncQueueWorker(
                             }
                             val googleId = mutation.taskId.removePrefix("gcal_")
                             val calendarId = task.googleCalendarId ?: "primary"
-                            GoogleCalendarManager.updateCalendarEventCompletion(applicationContext, googleId, calendarId, completed)
+                            val updated = GoogleCalendarManager.updateCalendarEventCompletion(applicationContext, googleId, calendarId, completed)
+                            if (!updated && !PremiumGate.googleSyncAllowed) continue
                             taskDao.updateTask(task.copy(isSyncing = false, syncFailed = false))
                             GoogleSyncWorker.enqueueImmediate(applicationContext, forceFull = false, reason = "queue_calendar_complete")
                         } else if (mutation.provider == "GOOGLE_TASKS") {
@@ -171,7 +186,8 @@ class GoogleSyncQueueWorker(
                                 continue
                             }
                             val googleId = mutation.taskId.removePrefix("gtask_")
-                            GoogleTasksManager.updateTaskCompletion(applicationContext, googleId, completed)
+                            val updated = GoogleTasksManager.updateTaskCompletion(applicationContext, googleId, completed)
+                            if (!updated && !PremiumGate.googleSyncAllowed) continue
                             taskDao.updateTask(task.copy(isSyncing = false, syncFailed = false))
                             GoogleSyncWorker.enqueueImmediate(applicationContext, forceFull = false, reason = "queue_task_complete")
                         }
@@ -191,7 +207,7 @@ class GoogleSyncQueueWorker(
                             }
                             val eventId = mutation.taskId.removePrefix("gcal_")
                             val calendarId = task.googleCalendarId ?: "primary"
-                            GoogleCalendarManager.updateCalendarEvent(
+                            val updated = GoogleCalendarManager.updateCalendarEvent(
                                 applicationContext, eventId, calendarId, task.title, task.createdDate,
                                 task.deadlineTime, task.description,
                                 task.recurrenceType,
@@ -203,6 +219,7 @@ class GoogleSyncQueueWorker(
                                 eventIcon = task.eventIcon,
                                 eventColor = task.eventColor
                             )
+                            if (!updated && !PremiumGate.googleSyncAllowed) continue
                             taskDao.updateTask(task.copy(isSyncing = false, syncFailed = false))
                             GoogleSyncWorker.enqueueImmediate(applicationContext, forceFull = false, reason = "queue_calendar_update")
                         } else if (mutation.provider == "GOOGLE_TASKS") {
@@ -214,7 +231,8 @@ class GoogleSyncQueueWorker(
                             val googleId = mutation.taskId.removePrefix("gtask_")
                             val emojiPrefix = if (task.isEvent && task.eventIcon != null) com.theblankstate.preamble.util.EventIconHelper.getEmojiForIcon(task.eventIcon) else null
                             val taskTitle = if (emojiPrefix != null) "$emojiPrefix ${task.title}" else task.title
-                            GoogleTasksManager.updateGoogleTask(applicationContext, googleId, taskTitle, task.createdDate)
+                            val updated = GoogleTasksManager.updateGoogleTask(applicationContext, googleId, taskTitle, task.createdDate)
+                            if (!updated && !PremiumGate.googleSyncAllowed) continue
                             taskDao.updateTask(task.copy(isSyncing = false, syncFailed = false))
                             GoogleSyncWorker.enqueueImmediate(applicationContext, forceFull = false, reason = "queue_task_update")
                         }

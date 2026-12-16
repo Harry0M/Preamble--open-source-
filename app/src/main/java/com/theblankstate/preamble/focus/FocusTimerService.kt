@@ -9,16 +9,20 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.theblankstate.preamble.MainActivity
 import com.theblankstate.preamble.PreambleApplication
 import com.theblankstate.preamble.R
 import com.theblankstate.preamble.analytics.AnalyticsManager
-import com.theblankstate.preamble.data.FocusSession
-import com.theblankstate.preamble.data.FocusSessionDao
-import com.theblankstate.preamble.data.PreambleDatabase
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -30,248 +34,190 @@ import kotlinx.coroutines.launch
 
 class FocusTimerService : Service() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var timerJob: Job? = null
-    private var focusSessionDao: FocusSessionDao? = null
-    private var workPhaseStartTimestamp: Long = 0L
-
-    private var timerRepository: com.theblankstate.preamble.repository.TimerSessionRepository? = null
+    private var clock: FocusClock? = null
+    private var saving = false
+    private val snapshot by lazy { getSharedPreferences("active_focus_timer", MODE_PRIVATE) }
+    private val bootCount by lazy { Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        focusSessionDao = PreambleDatabase.getInstance(applicationContext).focusSessionDao()
-        timerRepository = (applicationContext as? PreambleApplication)?.timerSessionRepository
-            ?: com.theblankstate.preamble.repository.TimerSessionRepository(applicationContext, focusSessionDao!!)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_START -> {
-                val taskId = intent.getStringExtra(EXTRA_TASK_ID)
-                val taskTitle = intent.getStringExtra(EXTRA_TASK_TITLE)
-                val durationSeconds = intent.getIntExtra(EXTRA_DURATION_SECONDS, FocusTimerDefaults.WORK_MINUTES * 60)
-                startTimer(durationSeconds, taskId, taskTitle)
+        if (saving) return START_STICKY
+        val now = SystemClock.elapsedRealtime()
+        val action = intent?.action
+        if (clock == null) {
+            if (intent != null && action == ACTION_START) {
+                val duration = intent.getIntExtra(EXTRA_DURATION_SECONDS, FocusTimerDefaults.WORK_MINUTES * 60)
+                val newClock = FocusClock(
+                    selectedSeconds = duration.coerceAtLeast(1),
+                    startedAt = System.currentTimeMillis(),
+                    anchorMs = now,
+                    taskId = intent.getStringExtra(EXTRA_TASK_ID),
+                    taskTitle = intent.getStringExtra(EXTRA_TASK_TITLE),
+                    ownerUid = FirebaseAuth.getInstance().currentUser?.takeUnless { it.isAnonymous }?.uid
+                )
+                activate(newClock)
+                AnalyticsManager.trackFocusMode(action = "started", taskId = newClock.taskId)
+                return START_STICKY
             }
-            ACTION_PAUSE -> pauseTimer()
-            ACTION_RESUME -> resumeTimer()
-            ACTION_STOP -> stopTimer()
-            ACTION_FINISH -> finishTimer()
-            ACTION_SKIP -> skipToNext()
-            ACTION_ADD_TIME -> {
-                val extraSeconds = intent.getIntExtra(EXTRA_ADD_SECONDS, 300)
-                addTime(extraSeconds)
+            // Android can restart a sticky service with a null intent, including while paused.
+            val restored = restoreClock(now)
+            if (restored == null) {
+                snapshot.edit().clear().apply()
+                stopSelf(startId)
+                return START_NOT_STICKY
             }
+            val pendingStatus = snapshot.getString("result", null)
+            val pendingEnd = snapshot.getLong("endedAt", 0L)
+            if (pendingStatus != null) {
+                clock = restored
+                publish(restored, now)
+                promoteToForeground()
+                finish(restored, now, pendingStatus == "COMPLETED", pendingEnd)
+                return START_STICKY
+            }
+            activate(restored)
+        }
+        val current = clock ?: return START_NOT_STICKY
+        when {
+            current.remainingMs(now) == 0L -> finish(current, now, completed = true)
+            action == ACTION_PAUSE && !current.paused -> {
+                activate(current.pause(now))
+                AnalyticsManager.trackFocusMode(action = "paused", taskId = current.taskId)
+            }
+            action == ACTION_RESUME && current.paused -> {
+                activate(current.resume(now))
+                AnalyticsManager.trackFocusMode(action = "resumed", taskId = current.taskId)
+            }
+            action == ACTION_STOP || action == ACTION_SKIP -> finish(current, now, completed = false)
+            action == ACTION_FINISH -> finish(current, now, completed = true)
+            intent != null && action == ACTION_ADD_TIME -> activate(current.extend(intent.getIntExtra(EXTRA_ADD_SECONDS, 300)))
         }
         return START_STICKY
     }
 
-    private fun addTime(secondsToAdd: Int) {
-        val current = _state.value
-        if (current.isRunning) {
-            val newRemaining = current.remainingSeconds + secondsToAdd
-            val newTotal = current.totalSeconds + secondsToAdd
-            val newSelected = current.durationSelectedSeconds + secondsToAdd
-            _state.value = current.copy(
-                remainingSeconds = newRemaining,
-                totalSeconds = newTotal,
-                durationSelectedSeconds = newSelected
-            )
-            updateNotification()
+    private fun activate(current: FocusClock) {
+        clock = current
+        saveClock(current)
+        publish(current, SystemClock.elapsedRealtime())
+        // The system renders the countdown. No notification rebuild or binder call per second.
+        promoteToForeground()
+        timerJob?.cancel()
+        if (current.paused) return
+        timerJob = serviceScope.launch {
+            while (isActive) {
+                val now = SystemClock.elapsedRealtime()
+                val left = current.remainingMs(now)
+                if (left == 0L) {
+                    finish(current, now, completed = true)
+                    break
+                }
+                publish(current, now)
+                delay((left - 1L) % 1000L + 1L)
+            }
         }
     }
 
-    private fun startTimer(durationSeconds: Int, taskId: String?, taskTitle: String?) {
-        workPhaseStartTimestamp = System.currentTimeMillis()
+    private fun publish(current: FocusClock, nowMs: Long) {
         _state.value = FocusTimerState(
             isRunning = true,
-            isPaused = false,
-            remainingSeconds = durationSeconds,
-            totalSeconds = durationSeconds,
-            durationSelectedSeconds = durationSeconds,
-            taskId = taskId,
-            taskTitle = taskTitle,
-            currentPhase = FocusPhase.WORK,
-            completionStatus = "IN_PROGRESS"
-        )
-        promoteToForeground()
-        startCountdown()
-
-        AnalyticsManager.trackFocusMode(
-            action = "started",
-            taskId = taskId
+            isPaused = current.paused,
+            remainingSeconds = ((current.remainingMs(nowMs) + 999L) / 1000L).toInt(),
+            totalSeconds = current.selectedSeconds,
+            durationSelectedSeconds = current.selectedSeconds,
+            taskId = current.taskId,
+            taskTitle = current.taskTitle
         )
     }
 
-    private fun startCountdown() {
+    private fun finish(current: FocusClock, now: Long, completed: Boolean, wallTime: Long = System.currentTimeMillis()) {
+        if (saving || clock != current) return
+        saving = true
         timerJob?.cancel()
-        timerJob = serviceScope.launch {
-            while (_state.value.remainingSeconds > 0 && _state.value.isRunning) {
-                delay(1000)
-                if (!_state.value.isPaused) {
-                    _state.value = _state.value.copy(
-                        remainingSeconds = _state.value.remainingSeconds - 1
-                    )
-                    updateNotification()
-                }
-            }
-            if (_state.value.remainingSeconds <= 0 && _state.value.isRunning) {
-                onPhaseComplete()
-            }
+        val session = current.session(now, wallTime, completed)
+        if (session == null) {
+            clearTimer()
+            return
         }
-    }
-
-    private fun onPhaseComplete() {
-        val current = _state.value
-        when (current.currentPhase) {
-            FocusPhase.WORK -> {
-                val now = System.currentTimeMillis()
-                val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-                val session = FocusSession(
-                    taskId = current.taskId,
-                    taskTitle = current.taskTitle,
-                    startTimestamp = workPhaseStartTimestamp,
-                    endTimestamp = now,
-                    durationSeconds = current.durationSelectedSeconds,
-                    durationSelectedSeconds = current.durationSelectedSeconds,
-                    actualDurationCompletedSeconds = current.durationSelectedSeconds,
-                    completionStatus = "COMPLETED",
-                    createdTimestamp = workPhaseStartTimestamp,
-                    date = sdf.format(java.util.Date(now))
-                )
-                serviceScope.launch(Dispatchers.IO) {
-                    try { timerRepository?.saveSession(session) } catch (_: Exception) {}
+        // Freeze the result before writing. A sticky restart retries with the same primary key.
+        saveClock(current.pause(now), session.completionStatus, wallTime)
+        serviceScope.launch {
+            try {
+                val app = applicationContext as PreambleApplication
+                app.timerSessionRepository.saveSession(session)
+                val action = when {
+                    session.completionStatus == "STOPPED" -> "cancelled"
+                    session.actualDurationCompletedSeconds < session.durationSelectedSeconds -> "finished_early"
+                    else -> "finished"
                 }
-
                 AnalyticsManager.trackFocusMode(
-                    action = "finished",
-                    durationSeconds = current.durationSelectedSeconds,
-                    taskId = current.taskId
+                    action = action,
+                    durationSeconds = session.actualDurationCompletedSeconds,
+                    taskId = session.taskId
                 )
-
-                val newSessions = current.sessionsCompleted + 1
-                _state.value = current.copy(
-                    isRunning = false,
-                    isPaused = false,
-                    remainingSeconds = 0,
-                    sessionsCompleted = newSessions,
-                    completionStatus = "COMPLETED"
-                )
-                timerJob?.cancel()
+                clearTimer(session.completionStatus)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e("FocusTimer", "Unable to save focus session", error)
+                // Keep the frozen result for a service restart. Never report a failed write as completed.
+                _state.value = FocusTimerState(completionStatus = "STOPPED")
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
-            FocusPhase.SHORT_BREAK, FocusPhase.LONG_BREAK -> {
-                workPhaseStartTimestamp = System.currentTimeMillis()
-                val workDuration = current.durationSelectedSeconds
-                _state.value = current.copy(
-                    currentPhase = FocusPhase.WORK,
-                    remainingSeconds = workDuration,
-                    totalSeconds = workDuration
-                )
-                startCountdown()
-            }
         }
-        updateNotification()
     }
 
-    private fun finishTimer() {
-        val current = _state.value
-        val elapsed = current.totalSeconds - current.remainingSeconds
-        val actualDuration = if (elapsed > 0) elapsed else current.durationSelectedSeconds
-        val now = System.currentTimeMillis()
-        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-        val session = FocusSession(
-            taskId = current.taskId,
-            taskTitle = current.taskTitle,
-            startTimestamp = workPhaseStartTimestamp,
-            endTimestamp = now,
-            durationSeconds = current.durationSelectedSeconds,
-            durationSelectedSeconds = current.durationSelectedSeconds,
-            actualDurationCompletedSeconds = actualDuration,
-            completionStatus = "COMPLETED",
-            createdTimestamp = workPhaseStartTimestamp,
-            date = sdf.format(java.util.Date(now))
-        )
-        serviceScope.launch(Dispatchers.IO) {
-            try { timerRepository?.saveSession(session) } catch (_: Exception) {}
-        }
-
-        AnalyticsManager.trackFocusMode(
-            action = "finished_early",
-            durationSeconds = actualDuration,
-            taskId = current.taskId
-        )
-
-        timerJob?.cancel()
-        _state.value = FocusTimerState(completionStatus = "COMPLETED")
+    private fun clearTimer(status: String = "STOPPED") {
+        snapshot.edit().clear().apply()
+        clock = null
+        saving = false
+        _state.value = FocusTimerState(completionStatus = status, sessionsCompleted = if (status == "COMPLETED") 1 else 0)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
-    private fun pauseTimer() {
-        _state.value = _state.value.copy(isPaused = true)
-        updateNotification()
-
-        AnalyticsManager.trackFocusMode(
-            action = "paused",
-            taskId = _state.value.taskId
-        )
+    // Checkpoints are written only on user actions, never on countdown ticks.
+    private fun saveClock(value: FocusClock, result: String? = null, endedAt: Long = 0L) {
+        snapshot.edit()
+            .putString("id", value.id)
+            .putString("task", value.taskId)
+            .putString("title", value.taskTitle)
+            .putString("owner", value.ownerUid)
+            .putInt("duration", value.selectedSeconds)
+            .putLong("start", value.startedAt)
+            .putLong("anchor", value.anchorMs)
+            .putLong("elapsed", value.accumulatedMs)
+            .putBoolean("paused", value.paused)
+            .putInt("boot", bootCount)
+            .putString("result", result)
+            .putLong("endedAt", endedAt)
+            .apply()
     }
 
-    private fun resumeTimer() {
-        _state.value = _state.value.copy(isPaused = false)
-        updateNotification()
-
-        AnalyticsManager.trackFocusMode(
-            action = "resumed",
-            taskId = _state.value.taskId
+    private fun restoreClock(now: Long): FocusClock? {
+        val id = snapshot.getString("id", null) ?: return null
+        val anchor = snapshot.getLong("anchor", -1L)
+        val duration = snapshot.getInt("duration", 0)
+        if (anchor !in 0L..now || duration <= 0 || snapshot.getInt("boot", -1) != bootCount) return null
+        return FocusClock(
+            selectedSeconds = duration,
+            startedAt = snapshot.getLong("start", System.currentTimeMillis()),
+            anchorMs = anchor,
+            taskId = snapshot.getString("task", null),
+            taskTitle = snapshot.getString("title", null),
+            ownerUid = snapshot.getString("owner", null),
+            id = id,
+            accumulatedMs = snapshot.getLong("elapsed", 0L),
+            paused = snapshot.getBoolean("paused", false)
         )
-    }
-
-    private fun stopTimer() {
-        val current = _state.value
-        val elapsed = current.totalSeconds - current.remainingSeconds
-
-        // Save session if elapsed time is at least 10 seconds
-        if (current.currentPhase == FocusPhase.WORK && elapsed >= 10) {
-            val now = System.currentTimeMillis()
-            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-            val session = FocusSession(
-                taskId = current.taskId,
-                taskTitle = current.taskTitle,
-                startTimestamp = workPhaseStartTimestamp,
-                endTimestamp = now,
-                durationSeconds = current.durationSelectedSeconds,
-                durationSelectedSeconds = current.durationSelectedSeconds,
-                actualDurationCompletedSeconds = elapsed,
-                completionStatus = "STOPPED",
-                createdTimestamp = workPhaseStartTimestamp,
-                date = sdf.format(java.util.Date(now))
-            )
-            serviceScope.launch(Dispatchers.IO) {
-                try { timerRepository?.saveSession(session) } catch (_: Exception) {}
-            }
-        }
-
-        AnalyticsManager.trackFocusMode(
-            action = "cancelled",
-            durationSeconds = elapsed,
-            taskId = current.taskId
-        )
-
-        timerJob?.cancel()
-        _state.value = FocusTimerState(completionStatus = "STOPPED")
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
-    }
-
-    private fun skipToNext() {
-        timerJob?.cancel()
-        _state.value = _state.value.copy(remainingSeconds = 0)
-        onPhaseComplete()
     }
 
     private fun promoteToForeground() {
@@ -286,11 +232,6 @@ class FocusTimerService : Service() {
         }
     }
 
-    private fun updateNotification() {
-        val nm = getSystemService(NotificationManager::class.java)
-        nm?.notify(NOTIFICATION_ID, buildNotification())
-    }
-
     private fun buildNotification(): android.app.Notification {
         val state = _state.value
         val minutes = state.remainingSeconds / 60
@@ -298,7 +239,7 @@ class FocusTimerService : Service() {
         val timeText = String.format(java.util.Locale.US, "%02d:%02d", minutes, seconds)
 
         val title = if (state.taskTitle != null) "Focus: ${state.taskTitle}" else "Task Timer"
-        val contentText = "$timeText" + if (state.isPaused) " (Paused)" else ""
+        val deadline = System.currentTimeMillis() + (clock?.remainingMs(SystemClock.elapsedRealtime()) ?: 0L)
 
         val openIntent = PendingIntent.getActivity(
             this, 0,
@@ -309,7 +250,11 @@ class FocusTimerService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notif_timer)
             .setContentTitle(title)
-            .setContentText(contentText)
+            .setContentText(if (state.isPaused) "Paused · $timeText" else null)
+            .setWhen(deadline)
+            .setShowWhen(!state.isPaused)
+            .setUsesChronometer(!state.isPaused)
+            .setChronometerCountDown(!state.isPaused)
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setSilent(true)
@@ -357,7 +302,7 @@ class FocusTimerService : Service() {
     }
 
     override fun onDestroy() {
-        timerJob?.cancel()
+        serviceScope.cancel()
         super.onDestroy()
     }
 

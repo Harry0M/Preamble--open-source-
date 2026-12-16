@@ -7,13 +7,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.theblankstate.preamble.PreambleApplication
 import com.theblankstate.preamble.data.AdminTask
-import com.theblankstate.preamble.data.BestFocusDay
-import com.theblankstate.preamble.data.FocusSession
-import com.theblankstate.preamble.data.PerTaskTimerStats
 import com.theblankstate.preamble.data.Task
-import com.theblankstate.preamble.data.TaskFocusSummary
+import com.theblankstate.preamble.data.deferredFrom
+import com.theblankstate.preamble.billing.PremiumGate
 import com.theblankstate.preamble.data.TaskInputValidator
-import com.theblankstate.preamble.notification.TaskNotificationManager
 import com.theblankstate.preamble.repository.AdminTaskRepository
 import com.theblankstate.preamble.repository.TaskRepository
 import com.theblankstate.preamble.repository.Friend
@@ -31,6 +28,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.debounce
@@ -40,89 +38,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-data class StatsState(
-    // Existing
-    val totalCompleted: Int = 0,
-    val totalTasks: Int = 0,
-    val todayCompleted: Int = 0,
-    val todayTotal: Int = 0,
-    val streak: Int = 0,
-    val weeklyStats: List<Pair<String, Float>> = emptyList(),
-    val dailyCompleted: List<Pair<String, Int>> = emptyList(),
-    val monthlyCompleted: List<Pair<String, Int>> = emptyList(),
-    // Productivity Score
-    val productivityScore: Int = 0,
-    val productivityScoreTrend: Int = 0, // -1, 0, +1
-    // Focus Timer
-    val todayFocusMinutes: Int = 0,
-    val todayFocusSessions: Int = 0,
-    val totalFocusHours: Float = 0f,
-    val averageDailyFocusMinutes: Int = 0,
-    val bestFocusDay: String? = null,
-    val bestFocusDayMinutes: Int = 0,
-    val topFocusedTasks: List<com.theblankstate.preamble.data.TaskFocusSummary> = emptyList(),
-    val weeklyFocusData: List<Pair<String, Int>> = emptyList(),
-    val thisWeekFocusMinutes: Int = 0,
-    val thisMonthFocusMinutes: Int = 0,
-    val totalCompletedSessions: Int = 0,
-    val perTaskStatsList: List<com.theblankstate.preamble.data.PerTaskTimerStats> = emptyList(),
-    val recentSessionsList: List<com.theblankstate.preamble.data.FocusSession> = emptyList(),
-    // Task Type Breakdown
-    val taskTypeBreakdown: List<com.theblankstate.preamble.data.TaskTypeBreakdown> = emptyList(),
-    // Rollover Health
-    val activeRolloverCount: Int = 0,
-    val averageRolloverDaysPending: Float = 0f,
-    val oldestRolloverTaskTitle: String? = null,
-    val oldestRolloverDays: Int = 0,
-    val rolloverCompletionRate: Float = 0f,
-    // Streak & Consistency
-    val longestStreak: Int = 0,
-    val weeklyConsistencyDays: Int = 0,
-    val monthlyHeatmap: Map<Int, Float> = emptyMap(),
-    val yearlyHeatmap: Map<String, Float> = emptyMap(),
-    // Weekly Comparison
-    val thisWeekCompleted: Int = 0,
-    val lastWeekCompleted: Int = 0,
-    // Tag Analytics
-    val tagStats: List<com.theblankstate.preamble.data.TagStats> = emptyList(),
-    val mostActiveTag: String? = null,
-    // Karma / Level System (Todoist-inspired)
-    val karmaPoints: Int = 0,
-    val karmaLevel: String = "Beginner",
-    // Historical comparison
-    val yesterdayCompleted: Int = 0,
-    val yesterdayTotal: Int = 0,
-    val thisMonthCompleted: Int = 0,
-    val lastMonthCompleted: Int = 0,
-    // Trend Intelligence (computed client-side with regression/EMA)
-    val movingAvg7Day: Float = 0f,         // 7-day moving average of completions
-    val completionVelocity: Float = 0f,    // linear regression slope: +ve = improving
-    val momentumScore: Int = 0,            // EMA-based momentum 0–100
-    val consistencyScore: Int = 0,         // 0–100: 100 = perfectly consistent output
-    val burnoutRiskScore: Float = 0f,      // 0–1: recent drop vs baseline
-    val peakDayOfWeek: String = "",        // e.g. "Thu"
-    val weekOverWeekGrowth: Float = 0f,    // fractional e.g. 0.25 = +25%
-    val monthOverMonthGrowth: Float = 0f,
-    val dailyStatsWithDates: List<Triple<String, Int, Int>> = emptyList(), // yyyy-MM-dd, done, total
-    // ═══ NEW: Deep Analytics Fields ═══
-    val performanceGrade: String = "C",                     // A/B/C/D/F letter grade
-    val completionRateToday: Float = 0f,                    // today's completion rate 0-1
-    val completionRate7Day: Float = 0f,                     // 7-day avg completion rate
-    val completionRate30Day: Float = 0f,                    // 30-day avg completion rate
-    val stdDevDaily: Float = 0f,                            // standard deviation of daily completions
-    val forecastNext7: List<Pair<String, Float>> = emptyList(), // predicted completions next 7 days
-    val weekdayAvg: Float = 0f,                             // avg weekday completions
-    val weekendAvg: Float = 0f,                             // avg weekend completions
-    val priorityDistribution: List<Pair<String, Float>> = emptyList(), // priority label to percentage
-    val avgTaskAgeDays: Float = 0f,                         // avg days a task stays pending
-    val procrastinationIndex: Float = 0f,                   // 0-1: ratio of late completions
-    val smartInsights: List<String> = emptyList(),           // generated insight strings
-    val completionRateHistory: List<Pair<String, Float>> = emptyList(), // daily completion rates for chart
-    val productivityScoreHistory: List<Pair<String, Int>> = emptyList(), // daily scores for chart
-    val peakHourLabel: String = "",                          // e.g. "2 PM - 6 PM"
-    val hourlyDistribution: List<Pair<String, Int>> = emptyList(), // hour bucket to count
-)
 
 class TaskViewModel(
     private val repository: TaskRepository,
@@ -149,19 +64,6 @@ class TaskViewModel(
 
     init {
         refreshAdminTasks()
-        viewModelScope.launch {
-            repository.getAllHabitTasksFlow().collect { habitTasks ->
-                try {
-                    val streaks = mutableMapOf<String, TaskRepository.HabitStreakData>()
-                    for (task in habitTasks) {
-                        streaks[task.id] = repository.getHabitStreakData(task)
-                    }
-                    _habitStreaks.value = streaks
-                } catch (e: Exception) {
-                    android.util.Log.e("TaskViewModel", "Failed to update habit streaks reactively", e)
-                }
-            }
-        }
     }
 
     fun refreshAdminTasks() {
@@ -187,6 +89,7 @@ class TaskViewModel(
     val isInitialLoad: StateFlow<Boolean> = _isInitialLoad.asStateFlow()
 
     private val _allTodayTasks: StateFlow<List<Task>> = repository.getTasksForDate(today)
+        .onEach { _isInitialLoad.value = false }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val todayTasks: StateFlow<List<Task>> = combine(
@@ -204,9 +107,8 @@ class TaskViewModel(
     private val _subtaskCounts = MutableStateFlow<Map<String, Pair<Int, Int>>>(emptyMap())
     val subtaskCounts: StateFlow<Map<String, Pair<Int, Int>>> = _subtaskCounts.asStateFlow()
 
-    // Habit streak cache: taskId → HabitStreakData
-    private val _habitStreaks = MutableStateFlow<Map<String, TaskRepository.HabitStreakData>>(emptyMap())
-    val habitStreaks: StateFlow<Map<String, TaskRepository.HabitStreakData>> = _habitStreaks.asStateFlow()
+    val habitStreaks = repository.observeHabitStreaks()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     private val _expandedTasks = MutableStateFlow<Set<String>>(emptySet())
     val expandedTasks: StateFlow<Set<String>> = _expandedTasks.asStateFlow()
@@ -281,43 +183,18 @@ class TaskViewModel(
     )
 
 
-    // Plain HashMap — NOT reactive. Read/write only on Main thread.
-    // Zero Compose overhead. No recomposition triggered by mutations.
-    private val _monthCache = HashMap<String, MonthData>()
-
-    // Per-date task cache (also non-reactive)
-    private val _dateTaskCache = mutableMapOf<String, List<Task>>()
-
-    // Track current month for auto-refresh on mutations
-    private var _heatMapYear = 0
-    private var _heatMapMonth = 0
-
-    // Legacy flows for backward compat (used by non-pager views)
-    private val _calendarHeatMap = MutableStateFlow<Map<Int, Pair<Int, Int>>>(emptyMap())
-    val calendarHeatMap: StateFlow<Map<Int, Pair<Int, Int>>> = _calendarHeatMap.asStateFlow()
-    private val _calendarMonthTasks = MutableStateFlow<Map<Int, List<Task>>>(emptyMap())
-    val calendarMonthTasks: StateFlow<Map<Int, List<Task>>> = _calendarMonthTasks.asStateFlow()
+    // Limit retained task data even after a long session browsing the calendar.
+    private val _monthCache = object : LinkedHashMap<String, MonthData>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MonthData>?) = size > 4
+    }
+    private val _dateTaskCache = object : LinkedHashMap<String, List<Task>>(10, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Task>>?) = size > 10
+    }
 
     // Refresh tick — increments on every cache invalidation.
     // Used as produceState key so pager pages re-load after mutations/sync.
     private val _calendarRefreshTick = MutableStateFlow(0)
     val calendarRefreshTick: StateFlow<Int> = _calendarRefreshTick.asStateFlow()
-
-    // Warm calendar cache on ViewModel creation (Fix #4)
-    // By the time user switches to Calendar tab, current month is ready
-    // MUST be after _monthCache declaration (Kotlin init order)
-    init {
-        viewModelScope.launch {
-            val cal = java.util.Calendar.getInstance()
-            val y = cal.get(java.util.Calendar.YEAR)
-            val m = cal.get(java.util.Calendar.MONTH)
-            // Set heatmap tracking BEFORE loading, so legacy flows are also updated
-            _heatMapYear = y
-            _heatMapMonth = m
-            android.util.Log.d("CAL_PERF", "init → pre-warming cache for $y-$m")
-            loadMonthDataSuspend(y, m)
-        }
-    }
 
     /**
      * Synchronous cache lookup. Called during composition for instant initial value.
@@ -344,47 +221,7 @@ class TaskViewModel(
         android.util.Log.d("CAL_PERF", "loadMonthDataSuspend($key) → DB DONE in ${elapsed}ms | ${tasksByDay.values.sumOf { it.size }} tasks")
         val data = MonthData(heatMap, tasksByDay)
         _monthCache[key] = data
-        // Update legacy flows if this is the current month
-        if (year == _heatMapYear && month == _heatMapMonth) {
-            _calendarHeatMap.value = data.heatMap
-            _calendarMonthTasks.value = data.tasksByDay
-        }
-        // Pre-warm adjacent months in background (makes swiping instant)
-        preWarmAdjacentMonths(year, month)
         return data
-    }
-
-    /**
-     * Pre-warm prev/next month caches in background.
-     * Only loads if not already cached — zero overhead on cache hit.
-     */
-    private fun preWarmAdjacentMonths(year: Int, month: Int) {
-        val cal = java.util.Calendar.getInstance()
-        // Previous month
-        cal.set(year, month, 1)
-        cal.add(java.util.Calendar.MONTH, -1)
-        val prevY = cal.get(java.util.Calendar.YEAR)
-        val prevM = cal.get(java.util.Calendar.MONTH)
-        // Next month
-        cal.set(year, month, 1)
-        cal.add(java.util.Calendar.MONTH, 1)
-        val nextY = cal.get(java.util.Calendar.YEAR)
-        val nextM = cal.get(java.util.Calendar.MONTH)
-
-        if (_monthCache["$prevY-$prevM"] == null) {
-            viewModelScope.launch {
-                android.util.Log.d("CAL_PERF", "preWarm → loading prev $prevY-$prevM")
-                val (h, t) = repository.getMonthDataCombined(prevY, prevM)
-                _monthCache["$prevY-$prevM"] = MonthData(h, t)
-            }
-        }
-        if (_monthCache["$nextY-$nextM"] == null) {
-            viewModelScope.launch {
-                android.util.Log.d("CAL_PERF", "preWarm → loading next $nextY-$nextM")
-                val (h, t) = repository.getMonthDataCombined(nextY, nextM)
-                _monthCache["$nextY-$nextM"] = MonthData(h, t)
-            }
-        }
     }
 
     fun selectDate(date: String?) {
@@ -400,7 +237,6 @@ class TaskViewModel(
             val monthTasks = extractTasksFromMonthCache(date)
             if (monthTasks != null) {
                 _dateTaskCache[date] = monthTasks
-                if (_dateTaskCache.size > 30) _dateTaskCache.remove(_dateTaskCache.keys.first())
                 _selectedDateTasks.value = monthTasks
                 return
             }
@@ -408,7 +244,6 @@ class TaskViewModel(
             viewModelScope.launch {
                 val tasks = repository.getTasksForDateWithRecurrence(date)
                 _dateTaskCache[date] = tasks
-                if (_dateTaskCache.size > 30) _dateTaskCache.remove(_dateTaskCache.keys.first())
                 if (_selectedDate.value == date) _selectedDateTasks.value = tasks
             }
         } else {
@@ -466,56 +301,17 @@ class TaskViewModel(
             val tasks = repository.getTasksForDateWithRecurrence(date)
             _dateTaskCache[date] = tasks
             _selectedDateTasks.value = tasks
-            if (_heatMapYear > 0) {
-                loadMonthDataSuspend(_heatMapYear, _heatMapMonth)
-            }
         }
     }
-
-    fun loadHeatMap(year: Int, month: Int) {
-        android.util.Log.d("CAL_PERF", "loadHeatMap($year, $month)")
-        _heatMapYear = year
-        _heatMapMonth = month
-        // Each page handles its own data via produceState — no need to load here
-    }
-
-    private val _statsState = MutableStateFlow(StatsState())
-    val statsState: StateFlow<StatsState> = _statsState.asStateFlow()
-
-    // Debounce stats refresh to avoid 730+ queries on rapid task changes
-    private var statsRefreshJob: Job? = null
 
     init {
         viewModelScope.launch {
-            combine(
-                repository.getCompletedCount(),
-                repository.getTotalCount()
-            ) { completed, total ->
-                completed to total
-            }.collect { (completed, total) ->
-                _statsState.update { it.copy(totalCompleted = completed, totalTasks = total) }
-            }
-        }
-
-        viewModelScope.launch {
-            var isFirstEmission = true
-            todayTasks.collect { tasks ->
-                // Mark initial load as done on first emission
-                if (_isInitialLoad.value) _isInitialLoad.value = false
-                val completed = tasks.count { it.isCompleted }
-                val total = tasks.size
-                _statsState.update { it.copy(todayCompleted = completed, todayTotal = total) }
-                // Auto-refresh full stats when tasks change (skip first emission — handled by init refreshStats)
-                if (isFirstEmission) {
-                    isFirstEmission = false
-                } else {
-                    refreshStats()
+            com.theblankstate.preamble.auth.AuthManager.currentUser
+                .map { it?.uid }.distinctUntilChanged().collect {
+                    selectDate(null)
+                    invalidateAllCalendarCaches()
                 }
-            }
         }
-
-        refreshStats()
-
         // Auto-escalate priority for old rollover tasks on startup
         viewModelScope.launch {
             repository.escalateRolloverPriorities()
@@ -634,283 +430,6 @@ class TaskViewModel(
         }
     }
 
-    fun refreshStats() {
-        // Debounce: cancel previous job, wait 500ms before running
-        statsRefreshJob?.cancel()
-        statsRefreshJob = viewModelScope.launch {
-            delay(500)
-            // Run all stat queries in parallel
-            val streakDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.calculateStreak() }
-            val longestStreakDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.calculateLongestStreak() }
-            val weeklyDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getWeeklyStats() }
-            val dailyDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getDailyStatsForRange(14) }
-            val monthlyDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getDailyStatsForRange(30) }
-            val breakdownDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getTaskBreakdownByType() }
-            val rolloverDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getRolloverHealth() }
-            val tagDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getTagAnalytics() }
-            val consistencyDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getWeeklyConsistency() }
-            val heatmapDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getMonthlyHeatmap() }
-            val yearlyHeatmapDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getYearlyHeatmap() }
-            // Historical comparison & trend intelligence
-            val yesterdayDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getYesterdayStats() }
-            val monthlyCompDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getMonthlyComparison() }
-            val dailyWithDatesDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getDailyStatsWithFullDates(365) }
-            // Focus stats
-            val todayFocusDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getTodayFocusMinutes() }
-            val todayFocusCountDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getTodayFocusCount() }
-            val totalFocusDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getTotalFocusHours() }
-            val avgFocusDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getAverageDailyFocusMinutes() }
-            val bestDayDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getBestFocusDayData() }
-            val topTasksDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getTopFocusedTasks() }
-            val weeklyFocusDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getWeeklyFocusData() }
-            val allPerTaskDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getAllPerTaskTimerStats() }
-            val recentSessionsDef = async(kotlinx.coroutines.Dispatchers.IO) { (appContext as? PreambleApplication)?.timerSessionRepository?.getRecentSessions(20) ?: emptyList<FocusSession>() }
-            val totalSessionsCountDef = async(kotlinx.coroutines.Dispatchers.IO) { (appContext as? PreambleApplication)?.timerSessionRepository?.getTotalSessionCountAllTime() ?: 0 }
-            // NEW: Deep analytics queries
-            val hourlyDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getHourlyCompletionDistribution() }
-            val priorityDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getPriorityDistribution() }
-            val avgAgeDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getAvgTaskAgeDays() }
-            val procrastDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getProcrastinationIndex() }
-            val wdweDef = async(kotlinx.coroutines.Dispatchers.IO) { repository.getWeekdayWeekendComparison() }
-
-            val (yesterdayDone, yesterdayTot) = yesterdayDef.await()
-            val (thisMonthDone, lastMonthDone) = monthlyCompDef.await()
-            val dailyWithDatesDb = dailyWithDatesDef.await()
-            val streak = streakDef.await()
-            val longestStreak = longestStreakDef.await()
-            val weekly = weeklyDef.await()
-            val daily = dailyDef.await()
-            val monthly = monthlyDef.await()
-            val breakdown = breakdownDef.await()
-            val rollover = rolloverDef.await()
-            val tags = tagDef.await()
-            val consistency = consistencyDef.await()
-            val heatmap = heatmapDef.await()
-            val yearlyHeatmap = yearlyHeatmapDef.await()
-            val todayFocus = todayFocusDef.await()
-            val todayFocusCount = todayFocusCountDef.await()
-            val totalFocus = totalFocusDef.await()
-            val avgFocus = avgFocusDef.await()
-            val bestDay = bestDayDef.await()
-            val topTasks = topTasksDef.await()
-            val weeklyFocus = weeklyFocusDef.await()
-            val allPerTask = allPerTaskDef.await()
-            val recentSessions = recentSessionsDef.await()
-            val totalSessionsCount = totalSessionsCountDef.await()
-            // NEW: deep analytics results
-            val hourlyDist = hourlyDef.await()
-            val priorityDist = priorityDef.await()
-            val avgTaskAge = avgAgeDef.await()
-            val procrastIdx = procrastDef.await()
-            val (weekdayAvg, weekendAvg) = wdweDef.await()
-
-            val currentState = _statsState.value
-            val dailyWithDates = dailyWithDatesDb.toMutableList()
-            if (dailyWithDates.isNotEmpty()) {
-                val lastIdx = dailyWithDates.lastIndex
-                dailyWithDates[lastIdx] = Triple(dailyWithDates[lastIdx].first, currentState.todayCompleted, currentState.todayTotal)
-            }
-
-            // Accurate weekly stats
-            val thisWeek = dailyWithDates.takeLast(7).sumOf { it.second }
-            val lastWeek = dailyWithDates.dropLast(7).takeLast(7).sumOf { it.second }
-
-            // Compute productivity score
-            val completionRate = if (currentState.totalTasks > 0)
-                currentState.totalCompleted.toFloat() / currentState.totalTasks else 0f
-            val streakBonus = (streak.toFloat() / 30f).coerceAtMost(1f)
-            val focusRatio = (todayFocus.toFloat() / 120f).coerceAtMost(1f)
-            val consistencyRate = consistency.toFloat() / 7f
-            val score = ((completionRate * 40f + streakBonus * 20f + focusRatio * 20f + consistencyRate * 20f)).toInt().coerceIn(0, 100)
-
-            // Approximate previous score for trend (simple: compare this vs last week completion)
-            val trend = when {
-                thisWeek > lastWeek -> 1
-                thisWeek < lastWeek -> -1
-                else -> 0
-            }
-
-            // Karma: tasks completed (10pts) + streak longevity (5pts/day) + focus hours (30pts/hr)
-            val karmaPoints = (currentState.totalCompleted * 10 + longestStreak * 5 + (totalFocus * 30).toInt()).coerceAtLeast(0)
-            val karmaLevel = when {
-                karmaPoints >= 7000 -> "Enlightened"
-                karmaPoints >= 4000 -> "Master"
-                karmaPoints >= 2000 -> "Expert"
-                karmaPoints >= 1000 -> "Productive"
-                karmaPoints >= 600  -> "Focused"
-                karmaPoints >= 300  -> "Consistent"
-                karmaPoints >= 100  -> "Getting Started"
-                else                -> "Beginner"
-            }
-
-            // Trend intelligence computations
-            val raw14 = dailyWithDates.takeLast(14).map { it.second }
-            val raw30 = dailyWithDates.takeLast(30).map { it.second }
-            val velocity = linearRegressionSlope(raw14)
-            val emaVal = ema(raw14)
-            val maxEmaBase = raw14.maxOrNull()?.toFloat()?.coerceAtLeast(1f) ?: 1f
-            val momentumScoreVal = ((emaVal / maxEmaBase) * 100).toInt().coerceIn(0, 100)
-            val consistencyScoreVal = consistencyScore(raw30)
-            val burnoutRiskVal = burnoutRisk(dailyWithDates.takeLast(10).map { it.second })
-            val peakDay = peakDayOfWeek(dailyWithDates.takeLast(60))
-            val movingAvg7 = raw14.takeLast(7).average().toFloat()
-            val weekGrowth = if (lastWeek > 0) (thisWeek - lastWeek).toFloat() / lastWeek else 0f
-            val monthGrowth = if (lastMonthDone > 0) (thisMonthDone - lastMonthDone).toFloat() / lastMonthDone else 0f
-
-            val bestDayFormatted = bestDay?.let {
-                try {
-                    val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-                    val displaySdf = java.text.SimpleDateFormat("MMM dd", java.util.Locale.getDefault())
-                    displaySdf.format(sdf.parse(it.date)!!)
-                } catch (_: Exception) { it.date }
-            }
-
-            // ═══ NEW: Deep Analytics Computations ═══
-
-            // Performance Grade (A-F based on score)
-            val grade = when {
-                score >= 85 -> "A"
-                score >= 70 -> "B"
-                score >= 55 -> "C"
-                score >= 40 -> "D"
-                else -> "F"
-            }
-
-            // Completion rate history
-            val completionRateHist = dailyWithDates.takeLast(30).map { (date, done, total) ->
-                date to (if (total > 0) done.toFloat() / total else 0f)
-            }
-
-            // Completion rates for different periods
-            val todayRate = if (currentState.todayTotal > 0) currentState.todayCompleted.toFloat() / currentState.todayTotal else 0f
-            val last7 = dailyWithDates.takeLast(7)
-            val rate7 = if (last7.isNotEmpty()) {
-                val d = last7.sumOf { it.second }
-                val t = last7.sumOf { it.third }.coerceAtLeast(1)
-                d.toFloat() / t
-            } else 0f
-            val last30 = dailyWithDates.takeLast(30)
-            val rate30 = if (last30.isNotEmpty()) {
-                val d = last30.sumOf { it.second }
-                val t = last30.sumOf { it.third }.coerceAtLeast(1)
-                d.toFloat() / t
-            } else 0f
-
-            // Standard deviation of daily completions
-            val stdDev = standardDeviation(raw30)
-
-            // Forecast next 7 days using double exponential smoothing
-            val sdfForecast = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-            val forecastValues = doubleExponentialSmooth(raw30, 7)
-            val forecast7 = (1..7).map { i ->
-                val cal = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, i) }
-                val dateStr = sdfForecast.format(cal.time)
-                dateStr to (forecastValues.getOrNull(i - 1) ?: movingAvg7)
-            }
-
-            // Peak hour from hourly distribution
-            val peakBucket = hourlyDist.maxByOrNull { it.second }
-            val peakHourStr = peakBucket?.first ?: ""
-
-            // Productivity score history (approximate from daily data)
-            val scoreHist = dailyWithDates.takeLast(30).mapIndexed { idx, (date, done, total) ->
-                val r = if (total > 0) done.toFloat() / total else 0f
-                val dayScore = (r * 40 + 60).toInt().coerceIn(0, 100)
-                date to dayScore
-            }
-
-            // Smart insights generation
-            val insights = generateSmartInsights(
-                streak = streak,
-                longestStreak = longestStreak,
-                peakDay = peakDay,
-                weekdayAvg = weekdayAvg,
-                weekendAvg = weekendAvg,
-                velocity = velocity,
-                burnoutRisk = burnoutRiskVal,
-                activeRolloverCount = rollover.activeCount,
-                avgRolloverDays = rollover.averageDaysPending,
-                todayDone = currentState.todayCompleted,
-                todayTotal = currentState.todayTotal,
-                procrastIdx = procrastIdx,
-                consistency = consistencyScoreVal,
-                score = score,
-                avgAge = avgTaskAge,
-                movingAvg = movingAvg7
-            )
-
-            _statsState.update {
-                it.copy(
-                    streak = streak,
-                    longestStreak = longestStreak,
-                    weeklyStats = weekly,
-                    dailyCompleted = daily,
-                    monthlyCompleted = monthly,
-                    productivityScore = score,
-                    productivityScoreTrend = trend,
-                    todayFocusMinutes = todayFocus,
-                    todayFocusSessions = todayFocusCount,
-                    totalFocusHours = totalFocus,
-                    averageDailyFocusMinutes = avgFocus,
-                    bestFocusDay = bestDayFormatted,
-                    bestFocusDayMinutes = (bestDay?.totalSeconds ?: 0) / 60,
-                    topFocusedTasks = topTasks,
-                    weeklyFocusData = weeklyFocus,
-                    thisWeekFocusMinutes = weeklyFocus.sumOf { it.second } / 60,
-                    thisMonthFocusMinutes = (totalFocus * 60).toInt(),
-                    totalCompletedSessions = totalSessionsCount,
-                    perTaskStatsList = allPerTask,
-                    recentSessionsList = recentSessions,
-                    taskTypeBreakdown = breakdown,
-                    activeRolloverCount = rollover.activeCount,
-                    averageRolloverDaysPending = rollover.averageDaysPending,
-                    oldestRolloverTaskTitle = rollover.oldestTaskTitle,
-                    oldestRolloverDays = rollover.oldestDaysPending,
-                    rolloverCompletionRate = rollover.completionRate,
-                    weeklyConsistencyDays = consistency,
-                    monthlyHeatmap = heatmap,
-                    yearlyHeatmap = yearlyHeatmap,
-                    thisWeekCompleted = thisWeek,
-                    lastWeekCompleted = lastWeek,
-                    tagStats = tags,
-                    mostActiveTag = tags.firstOrNull()?.tag,
-                    karmaPoints = karmaPoints,
-                    karmaLevel = karmaLevel,
-                    yesterdayCompleted = yesterdayDone,
-                    yesterdayTotal = yesterdayTot,
-                    thisMonthCompleted = thisMonthDone,
-                    lastMonthCompleted = lastMonthDone,
-                    movingAvg7Day = movingAvg7,
-                    completionVelocity = velocity,
-                    momentumScore = momentumScoreVal,
-                    consistencyScore = consistencyScoreVal,
-                    burnoutRiskScore = burnoutRiskVal,
-                    peakDayOfWeek = peakDay,
-                    weekOverWeekGrowth = weekGrowth,
-                    monthOverMonthGrowth = monthGrowth,
-                    dailyStatsWithDates = dailyWithDates,
-                    // NEW deep analytics fields
-                    performanceGrade = grade,
-                    completionRateToday = todayRate,
-                    completionRate7Day = rate7,
-                    completionRate30Day = rate30,
-                    stdDevDaily = stdDev,
-                    forecastNext7 = forecast7,
-                    weekdayAvg = weekdayAvg,
-                    weekendAvg = weekendAvg,
-                    priorityDistribution = priorityDist,
-                    avgTaskAgeDays = avgTaskAge,
-                    procrastinationIndex = procrastIdx,
-                    smartInsights = insights,
-                    completionRateHistory = completionRateHist,
-                    productivityScoreHistory = scoreHist,
-                    peakHourLabel = peakHourStr,
-                    hourlyDistribution = hourlyDist,
-                )
-            }
-        }
-    }
-
     fun addTask(
         title: String,
         date: String? = null,
@@ -1017,7 +536,7 @@ class TaskViewModel(
                         repository.addSubtasks(finalTask.id, subtasks)
                     }
                 }
-            } else if (syncToCalendar && GoogleCalendarManager.isLinked.value) {
+            } else if (syncToCalendar && PremiumGate.googleSyncAllowed && GoogleCalendarManager.isLinked.value) {
                 val tempId = java.util.UUID.randomUUID().toString()
                 val task = com.theblankstate.preamble.data.Task(
                     id = tempId,
@@ -1049,7 +568,7 @@ class TaskViewModel(
                 syncMutationDao.insert(mutation)
                 com.theblankstate.preamble.sync.GoogleSyncQueueWorker.enqueue(appContext)
                 
-            } else if (syncToGoogle && GoogleTasksManager.isLinked.value) {
+            } else if (syncToGoogle && PremiumGate.googleSyncAllowed && GoogleTasksManager.isLinked.value) {
                 val tempId = java.util.UUID.randomUUID().toString()
                 val task = com.theblankstate.preamble.data.Task(
                     id = tempId,
@@ -1112,9 +631,7 @@ class TaskViewModel(
             scheduleOrCancelAlarm(taskWithReminder)
             if (isHabit) {
                 repository.toggleHabit(finalTask.id, true)
-                refreshHabitStreaks()
             }
-            refreshStats()
             invalidateCalendarForDate(taskDate)
 
             // PostHog: Task create event track karo
@@ -1304,12 +821,10 @@ class TaskViewModel(
 
             if (isHabit) {
                 repository.toggleHabit(task.id, true)
-                refreshHabitStreaks()
             }
             if (validRecurrence != null) {
                 triggerRecurrenceGeneration()
             }
-            refreshStats()
             invalidateCalendarForDate(taskDate)
 
             AnalyticsManager.trackTaskCreated(
@@ -1328,7 +843,6 @@ class TaskViewModel(
     sealed class CelebrationEvent {
         object Standard : CelebrationEvent()
         data class Milestone(val count: Int) : CelebrationEvent()
-        data class StreakDay(val days: Int) : CelebrationEvent()
         data class PerfectDay(val tasks: Int) : CelebrationEvent()
     }
 
@@ -1340,26 +854,18 @@ class TaskViewModel(
 
     data class SnackbarEvent(val message: String, val actionLabel: String? = null, val onAction: (() -> Unit)? = null)
 
-    private fun emitCelebrationEvent() {
+    private fun emitCelebrationEvent(completedId: String) {
         try {
             val prefs = appContext.getSharedPreferences("preamble_prefs", android.content.Context.MODE_PRIVATE)
             val next = prefs.getInt("celebration_total_count", 0) + 1
             prefs.edit().putInt("celebration_total_count", next).apply()
 
-            val stats = _statsState.value
-            val currentStreak = stats.streak
-            val streakShownKey = "celebration_streak_day_shown_$currentStreak"
-            val streakAlreadyShown = prefs.getBoolean(streakShownKey, false)
-            // +1 because this completion hasn't been reflected in stats yet (stats recompute async)
-            val effectiveDone = stats.todayCompleted + 1
-            val total = stats.todayTotal
-
+            // Use the unfiltered tasks. The Room update may arrive before or after this event.
+            val tasks = _allTodayTasks.value.filterNot { it.isInfoOnly }
+            val finishedToday = tasks.any { it.id == completedId } &&
+                tasks.all { it.isCompleted || it.id == completedId }
             val event = when {
-                currentStreak in listOf(3, 7, 14, 21, 30, 60, 100, 200, 365) && !streakAlreadyShown -> {
-                    prefs.edit().putBoolean(streakShownKey, true).apply()
-                    CelebrationEvent.StreakDay(currentStreak)
-                }
-                total > 0 && effectiveDone >= total -> CelebrationEvent.PerfectDay(total)
+                finishedToday -> CelebrationEvent.PerfectDay(tasks.size)
                 next % 10 == 0 -> CelebrationEvent.Milestone(next)
                 else -> CelebrationEvent.Standard
             }
@@ -1373,10 +879,6 @@ class TaskViewModel(
         viewModelScope.launch {
             // Optimistic: toggle locally FIRST
             repository.toggleTask(task)
-            if (task.isHabit) {
-                refreshHabitStreaks()
-            }
-            refreshStats()
             refreshCalendarDate()
 
             val newCompleted = !task.isCompleted
@@ -1390,7 +892,7 @@ class TaskViewModel(
                 } catch (_: Exception) { 0 }
                 AnalyticsManager.trackTaskCompleted(taskId = task.id, daysOld = daysOld)
 
-                emitCelebrationEvent()
+                emitCelebrationEvent(task.id)
             }
 
             // Cancel or reschedule alarms based on new completion state
@@ -1401,7 +903,7 @@ class TaskViewModel(
                 val updatedTask = repository.getTaskById(task.id)
                 if (updatedTask != null) scheduleOrCancelAlarm(updatedTask)
             }
-            if (task.source == "google_tasks" && task.id.startsWith("gtask_")) {
+            if (PremiumGate.googleSyncAllowed && task.source == "google_tasks" && task.id.startsWith("gtask_")) {
                 repository.getTaskById(task.id)?.let {
                     repository.updateTask(it.copy(isSyncing = true))
                 }
@@ -1414,7 +916,7 @@ class TaskViewModel(
                 syncMutationDao.insert(mutation)
                 com.theblankstate.preamble.sync.GoogleSyncQueueWorker.enqueue(appContext)
             }
-            if (task.source == "google_calendar" && task.id.startsWith("gcal_")) {
+            if (PremiumGate.googleSyncAllowed && task.source == "google_calendar" && task.id.startsWith("gcal_")) {
                 repository.getTaskById(task.id)?.let {
                     repository.updateTask(it.copy(isSyncing = true))
                 }
@@ -1433,22 +935,6 @@ class TaskViewModel(
     fun toggleHabit(task: com.theblankstate.preamble.data.Task) {
         viewModelScope.launch {
             repository.toggleHabit(task.id, !task.isHabit)
-            refreshHabitStreaks()
-        }
-    }
-
-    fun refreshHabitStreaks() {
-        viewModelScope.launch {
-            try {
-                val habitTasks = repository.getAllHabitTasks()
-                val streaks = mutableMapOf<String, TaskRepository.HabitStreakData>()
-                for (task in habitTasks) {
-                    streaks[task.id] = repository.getHabitStreakData(task)
-                }
-                _habitStreaks.value = streaks
-            } catch (e: Exception) {
-                android.util.Log.e("TaskViewModel", "Failed to refresh habit streaks", e)
-            }
         }
     }
 
@@ -1470,7 +956,6 @@ class TaskViewModel(
             
             // Delete locally first for Optimistic UI
             repository.deleteTask(task)
-            refreshStats()
             invalidateCalendarForDate(task.createdDate)
 
             // PostHog: Task delete event track karo
@@ -1569,7 +1054,6 @@ class TaskViewModel(
                 commitDelete(template)
             }
 
-            refreshStats()
             // Invalidate calendar for the task's date so calendar updates immediately
             val dateToInvalidate = task.createdDate
             invalidateCalendarForDate(dateToInvalidate)
@@ -1592,7 +1076,6 @@ class TaskViewModel(
             repository.insertTask(task)
             // Re-schedule alarm if it had one
             scheduleOrCancelAlarm(task)
-            refreshStats()
         }
     }
 
@@ -1610,6 +1093,7 @@ class TaskViewModel(
             val updated = task.copy(
                 title = normalizedTitle,
                 createdDate = newDate ?: task.createdDate,
+                deferredFromDate = task.deferredFrom(newDate, TaskRepository.todayString()),
                 deadlineTime = newDeadlineTime,
                 updatedTimestamp = System.currentTimeMillis(),
                 priority = newPriority,
@@ -1630,10 +1114,9 @@ class TaskViewModel(
                 repository.saveTagOverride(task.id, newTags)
             }
             scheduleOrCancelAlarm(updated)
-            refreshStats()
 
             // Then sync to Google in background via WorkManager
-            if (task.source == "google_tasks" && task.id.startsWith("gtask_")) {
+            if (PremiumGate.googleSyncAllowed && task.source == "google_tasks" && task.id.startsWith("gtask_")) {
                 repository.updateTask(updated.copy(isSyncing = true))
                 val mutation = com.theblankstate.preamble.data.SyncMutation(
                     taskId = task.id,
@@ -1644,7 +1127,7 @@ class TaskViewModel(
                 syncMutationDao.insert(mutation)
                 com.theblankstate.preamble.sync.GoogleSyncQueueWorker.enqueue(appContext)
             }
-            if (task.source == "google_calendar" && task.id.startsWith("gcal_")) {
+            if (PremiumGate.googleSyncAllowed && task.source == "google_calendar" && task.id.startsWith("gcal_")) {
                 repository.updateTask(updated.copy(isSyncing = true))
                 val mutation = com.theblankstate.preamble.data.SyncMutation(
                     taskId = task.id,
@@ -1665,7 +1148,6 @@ class TaskViewModel(
                 updatedTimestamp = System.currentTimeMillis()
             )
             repository.updateTask(updated)
-            refreshStats()
         }
     }
 
@@ -1710,7 +1192,6 @@ class TaskViewModel(
             )
             repository.updateTask(updated)
             scheduleOrCancelAlarm(updated)
-            refreshStats()
         }
     }
 
@@ -1773,7 +1254,7 @@ class TaskViewModel(
             val taskDate = date ?: TaskRepository.todayString()
             val now = System.currentTimeMillis()
             var createdTaskId: String? = null
-            if (syncToCalendar && GoogleCalendarManager.isLinked.value) {
+            if (syncToCalendar && PremiumGate.googleSyncAllowed && GoogleCalendarManager.isLinked.value) {
                 val tempId = java.util.UUID.randomUUID().toString()
                 createdTaskId = tempId
                 val task = com.theblankstate.preamble.data.Task(
@@ -1830,10 +1311,8 @@ class TaskViewModel(
             }
             if (isHabit && createdTaskId != null) {
                 repository.toggleHabit(createdTaskId, true)
-                refreshHabitStreaks()
             }
             triggerRecurrenceGeneration()
-            refreshStats()
             invalidateCalendarForDate(taskDate)
 
             // PostHog: Task create event track karo
@@ -1851,23 +1330,11 @@ class TaskViewModel(
         androidx.work.WorkManager.getInstance(appContext).enqueue(workRequest)
     }
 
-    /** Clears ALL month caches and forces calendar pages to reload.
-     *  Used after sync or external data changes (e.g. notification quick-add).
-     *  Loads fresh data into cache BEFORE incrementing tick — so when pages
-     *  re-render, getCachedMonthData() returns fresh data instantly (no flicker). */
+    /** Visible calendar pages reload on demand. No month query while browsing other tabs. */
     fun invalidateAllCalendarCaches() {
         _monthCache.clear()
         _dateTaskCache.clear()
-        android.util.Log.d("CAL_PERF", "invalidateAllCalendarCaches → cleared all, pre-loading before tick bump")
-        viewModelScope.launch {
-            // Pre-load current month into cache FIRST
-            if (_heatMapYear > 0) {
-                loadMonthDataSuspend(_heatMapYear, _heatMapMonth)
-            }
-            // THEN increment tick — pages re-render with initialValue = fresh cached data
-            _calendarRefreshTick.value++
-            android.util.Log.d("CAL_PERF", "invalidateAllCalendarCaches → tick=${_calendarRefreshTick.value} (data pre-loaded)")
-        }
+        _calendarRefreshTick.value++
     }
 
     /** Clears the month cache for [taskDate] and forces calendar pages to reload. */
@@ -1887,7 +1354,6 @@ class TaskViewModel(
             _monthCache.clear()
         }
         _calendarRefreshTick.value++
-        if (_heatMapYear > 0) loadMonthDataSuspend(_heatMapYear, _heatMapMonth)
     }
 
     // ── Subtask methods ──
@@ -1907,28 +1373,24 @@ class TaskViewModel(
         if (!TaskInputValidator.isValidTitle(normalizedTitle)) return
         viewModelScope.launch {
             if (repository.addSubtask(parentId, normalizedTitle) == null) return@launch
-            refreshStats()
         }
     }
 
     fun toggleSubtaskCompletion(subtaskId: String, isCompleted: Boolean) {
         viewModelScope.launch {
             repository.updateSubtaskCompletion(subtaskId, isCompleted)
-            refreshStats()
         }
     }
 
     fun completeAllSubtasks(parentId: String) {
         viewModelScope.launch {
             repository.completeAllSubtasks(parentId)
-            refreshStats()
         }
     }
 
     fun deleteSubtask(subtaskId: String) {
         viewModelScope.launch {
             repository.deleteSubtask(subtaskId)
-            refreshStats()
         }
     }
 
@@ -1955,8 +1417,8 @@ class TaskViewModel(
             val newId = java.util.UUID.randomUUID().toString()
 
             // Determine source based on original task's source for Google sync
-            val syncToCalendar = task.source == "google_calendar" && com.theblankstate.preamble.sync.GoogleCalendarManager.isLinked.value
-            val syncToGoogleTasks = task.source == "google_tasks" && com.theblankstate.preamble.sync.GoogleTasksManager.isLinked.value
+            val syncToCalendar = PremiumGate.googleSyncAllowed && task.source == "google_calendar" && com.theblankstate.preamble.sync.GoogleCalendarManager.isLinked.value
+            val syncToGoogleTasks = PremiumGate.googleSyncAllowed && task.source == "google_tasks" && com.theblankstate.preamble.sync.GoogleTasksManager.isLinked.value
 
             val newTask = Task(
                 id = newId,
@@ -2021,7 +1483,6 @@ class TaskViewModel(
             }
 
             scheduleOrCancelAlarm(newTask)
-            refreshStats()
         }
     }
 
@@ -2034,10 +1495,10 @@ class TaskViewModel(
     // ── Retry failed sync ──
 
     fun retrySync(task: Task) {
-        if (!task.syncFailed) return
+        if (!task.syncFailed || !PremiumGate.googleSyncAllowed) return
         viewModelScope.launch {
             repository.updateTask(task.copy(syncFailed = false, isSyncing = true))
-            if (task.source == "google_tasks" && task.id.startsWith("gtask_")) {
+            if (PremiumGate.googleSyncAllowed && task.source == "google_tasks" && task.id.startsWith("gtask_")) {
                 val mutation = com.theblankstate.preamble.data.SyncMutation(
                     taskId = task.id,
                     provider = "GOOGLE_TASKS",
@@ -2047,7 +1508,7 @@ class TaskViewModel(
                 syncMutationDao.insert(mutation)
                 com.theblankstate.preamble.sync.GoogleSyncQueueWorker.enqueue(appContext)
             }
-            if (task.source == "google_calendar" && task.id.startsWith("gcal_")) {
+            if (PremiumGate.googleSyncAllowed && task.source == "google_calendar" && task.id.startsWith("gcal_")) {
                 val mutation = com.theblankstate.preamble.data.SyncMutation(
                     taskId = task.id,
                     provider = "GOOGLE_CALENDAR",
@@ -2069,182 +1530,4 @@ class TaskViewModel(
             return TaskViewModel(repository, appContext) as T
         }
     }
-}
-
-// ── Trend Intelligence Math Helpers ──────────────────────────────────────────
-
-/** Ordinary least-squares slope over [values] indexed 0..n-1. +ve = improving. */
-private fun linearRegressionSlope(values: List<Int>): Float {
-    val n = values.size
-    if (n < 2) return 0f
-    val sx = (n * (n - 1) / 2).toFloat()
-    val sy = values.sum().toFloat()
-    val sxy = values.mapIndexed { i, v -> i.toFloat() * v }.sum()
-    val sx2 = (0 until n).sumOf { it * it }.toFloat()
-    val d = n * sx2 - sx * sx
-    if (d == 0f) return 0f
-    return (n * sxy - sx * sy) / d
-}
-
-/** Exponential moving average — recent values weighted more heavily (alpha = 0.30). */
-private fun ema(values: List<Int>, alpha: Float = 0.30f): Float {
-    if (values.isEmpty()) return 0f
-    var e = values.first().toFloat()
-    for (v in values.drop(1)) e = alpha * v + (1f - alpha) * e
-    return e
-}
-
-/**
- * Consistency score 0–100.
- * Uses inverse coefficient of variation on non-zero days:
- * low CV (stable output) → high score.
- */
-private fun consistencyScore(values: List<Int>): Int {
-    if (values.isEmpty()) return 0
-    val mean = values.average()
-    if (mean <= 0.001) return 0
-    val variance = values.sumOf { v -> (v - mean) * (v - mean) } / values.size
-    val stdDev = Math.sqrt(variance)
-    val cv = stdDev / mean
-    return (100.0 - cv * 50.0).toInt().coerceIn(0, 100)
-}
-
-/**
- * Burnout risk 0–1.
- * Compares average of last 3 days vs previous 7 days.
- * A sharp recent drop relative to baseline = risk.
- */
-private fun burnoutRisk(values: List<Int>): Float {
-    if (values.size < 7) return 0f
-    val recent3 = values.takeLast(3).average()
-    val prev7 = values.dropLast(3).takeLast(7).average()
-    if (prev7 < 1.0) return 0f
-    return ((prev7 - recent3) / prev7).toFloat().coerceIn(0f, 1f)
-}
-
-/**
- * Returns 3-letter abbreviation of the day of week with highest average completions
- * over the provided date-stamped values.
- */
-private fun peakDayOfWeek(datedValues: List<Triple<String, Int, Int>>): String {
-    val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-    val names = arrayOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
-    val totals = IntArray(7)
-    val counts = IntArray(7)
-    datedValues.forEach { (date, comp, _) ->
-        try {
-            val cal = java.util.Calendar.getInstance().apply { time = sdf.parse(date)!! }
-            val dow = cal.get(java.util.Calendar.DAY_OF_WEEK) - 1
-            totals[dow] += comp
-            counts[dow]++
-        } catch (_: Exception) {}
-    }
-    val avgs = totals.mapIndexed { i, t -> if (counts[i] > 0) t.toFloat() / counts[i] else 0f }
-    val peak = avgs.indexOf(avgs.maxOrNull() ?: 0f)
-    return if (peak >= 0 && avgs[peak] > 0f) names[peak] else "—"
-}
-
-/** Standard deviation of daily completions (population σ). */
-private fun standardDeviation(values: List<Int>): Float {
-    if (values.size < 2) return 0f
-    val mean = values.average()
-    val variance = values.sumOf { v -> (v - mean) * (v - mean) } / values.size
-    return Math.sqrt(variance).toFloat()
-}
-
-/**
- * Double Exponential Smoothing (Holt's method) for trend-aware forecasting.
- * Returns [horizon] predicted future values.
- * alpha controls level smoothing, beta controls trend smoothing.
- */
-private fun doubleExponentialSmooth(
-    values: List<Int>,
-    horizon: Int,
-    alpha: Float = 0.3f,
-    beta: Float = 0.1f
-): List<Float> {
-    if (values.isEmpty()) return List(horizon) { 0f }
-    if (values.size == 1) return List(horizon) { values[0].toFloat() }
-
-    var level = values[0].toFloat()
-    var trend = (values[1] - values[0]).toFloat()
-
-    for (i in 1 until values.size) {
-        val newLevel = alpha * values[i] + (1f - alpha) * (level + trend)
-        val newTrend = beta * (newLevel - level) + (1f - beta) * trend
-        level = newLevel
-        trend = newTrend
-    }
-
-    return (1..horizon).map { h -> (level + h * trend).coerceAtLeast(0f) }
-}
-
-/**
- * Generates smart insights based on stats data.
- * Returns a list of human-readable insight strings with emoji prefixes.
- */
-private fun generateSmartInsights(
-    streak: Int,
-    longestStreak: Int,
-    peakDay: String,
-    weekdayAvg: Float,
-    weekendAvg: Float,
-    velocity: Float,
-    burnoutRisk: Float,
-    activeRolloverCount: Int,
-    avgRolloverDays: Float,
-    todayDone: Int,
-    todayTotal: Int,
-    procrastIdx: Float,
-    consistency: Int,
-    score: Int,
-    avgAge: Float,
-    movingAvg: Float
-): List<String> {
-    val insights = mutableListOf<String>()
-
-    // Streak insights
-    if (streak >= 7) insights.add("Amazing ${streak}-day streak — your longest is $longestStreak days")
-    else if (streak >= 3) insights.add("${streak}-day streak going — push past your record of $longestStreak")
-    else if (streak == 0) insights.add("Start a streak today by completing all your tasks")
-
-    // Peak day insight
-    if (peakDay.isNotBlank() && peakDay != "—") {
-        if (weekdayAvg > 0 && weekendAvg > 0) {
-            val ratio = weekdayAvg / weekendAvg
-            if (ratio > 1.5f) insights.add("You're ${String.format("%.0f", (ratio - 1) * 100)}% more productive on weekdays")
-            else if (ratio < 0.7f) insights.add("You're ${String.format("%.0f", (1 / ratio - 1) * 100)}% more productive on weekends")
-        }
-        insights.add("Peak day is $peakDay — schedule important tasks then")
-    }
-
-    // Velocity insight
-    if (velocity > 0.1f) insights.add("Velocity +${String.format("%.1f", velocity)} tasks/day — trending up")
-    else if (velocity < -0.2f) insights.add("Velocity dipping — try smaller, tighter tasks")
-
-    // Burnout risk
-    if (burnoutRisk >= 0.65f) insights.add("High burnout risk — consider a lighter day")
-    else if (burnoutRisk >= 0.35f) insights.add("Moderate burnout risk — watch your pace")
-
-    // Rollover health
-    if (activeRolloverCount > 5) insights.add("$activeRolloverCount pending rollover tasks (avg ${String.format("%.0f", avgRolloverDays)} days)")
-    else if (activeRolloverCount > 0) insights.add("$activeRolloverCount rollover tasks — tackle the oldest first")
-
-    // Today's progress
-    if (todayTotal > 0) {
-        if (todayDone == todayTotal) insights.add("All done for today — clean slate")
-        else if (todayDone.toFloat() / todayTotal >= 0.75f) insights.add("Almost there — ${todayTotal - todayDone} tasks left today")
-    }
-
-    // Procrastination
-    if (procrastIdx > 0.5f) insights.add("${(procrastIdx * 100).toInt()}% of tasks completed after their due date")
-
-    // Consistency
-    if (consistency >= 80) insights.add("Exceptional consistency: $consistency/100")
-    else if (consistency < 30) insights.add("Consistency $consistency/100 — try 1 task every day")
-
-    // Moving average
-    if (movingAvg > 0) insights.add("7-day average: ${String.format("%.1f", movingAvg)} tasks/day")
-
-    return insights.take(6) // Cap at 6 most relevant insights
 }

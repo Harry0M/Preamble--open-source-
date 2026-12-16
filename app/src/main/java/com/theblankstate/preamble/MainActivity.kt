@@ -9,13 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -26,22 +22,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.theblankstate.preamble.ai.AiChatViewModel
-import com.theblankstate.preamble.notification.TaskNotificationManager
 import com.theblankstate.preamble.notification.TaskNotificationService
-import com.theblankstate.preamble.ui.screens.AiChatScreen
 import com.theblankstate.preamble.ui.screens.CalendarScreen
 import com.theblankstate.preamble.ui.screens.HomeScreen
 import com.theblankstate.preamble.ui.screens.OnboardingScreen
 import com.theblankstate.preamble.ui.screens.SettingsScreen
-import com.theblankstate.preamble.ui.screens.StatsScreenHost
+import com.theblankstate.preamble.ui.components.FocusTimerSheet
 import com.theblankstate.preamble.sync.GoogleSyncCoordinator
 import com.theblankstate.preamble.ui.theme.PreambleTheme
 import com.theblankstate.preamble.ui.theme.ThemePreferences
@@ -62,9 +54,6 @@ class MainActivity : ComponentActivity() {
     /** Deep link target parsed from the incoming intent (preamble://…). */
     private val _deepLinkTarget = mutableStateOf<String?>(null)
 
-    /** Set true when the launch (or new) intent asks us to open the Weekly Recap. */
-    private val _openRecap = mutableStateOf(false)
-
     /** Set true when VoiceEntryActivity redirects here to ask for mic permission */
     private val _requestMicPermission = mutableStateOf(false)
 
@@ -81,11 +70,6 @@ class MainActivity : ComponentActivity() {
         // Parse deep link from launch intent
         _deepLinkTarget.value = parseDeepLink(intent)
         captureReferrerIfPresent(_deepLinkTarget.value)
-
-        // Weekly Recap deep-link from notification
-        if (intent.getBooleanExtra(com.theblankstate.preamble.notification.WeeklyRecapReceiver.EXTRA_OPEN_RECAP, false)) {
-            _openRecap.value = true
-        }
 
         if (intent.action == "REQUEST_MIC_PERMISSION") {
             _requestMicPermission.value = true
@@ -120,13 +104,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Schedule Weekly Recap notification for the user's chosen day (reschedules itself after firing)
-        try {
-            com.theblankstate.preamble.notification.WeeklyRecapScheduler.schedule(this)
-        } catch (e: Exception) {
-            android.util.Log.e("MainActivity", "Failed to schedule weekly recap", e)
-        }
-
         setContent {
             PreambleTheme {
                 var showOnboarding by remember { mutableStateOf(!onboardingDone) }
@@ -151,21 +128,6 @@ class MainActivity : ComponentActivity() {
                     )
                     val workspaceViewModel: WorkspaceViewModel = viewModel()
 
-                    // Profile collected during onboarding now. Back-fill Firestore if user
-                    // had already onboarded pre-v2 but is missing the new fields.
-                    LaunchedEffect(Unit) {
-                        if (AuthManager.isSignedIn()) {
-                            val stored = com.theblankstate.preamble.data.UserProfileStore.load(this@MainActivity)
-                            if (stored.baselineScore > 0) {
-                                com.theblankstate.preamble.data.UserProfileStore.syncToFirestore(stored)
-                            }
-                            // Entitlement: seed promo if first time, then pull latest from Firestore.
-                            com.theblankstate.preamble.data.EntitlementStore.seedPromotionalIfFirstTime(this@MainActivity)
-                            com.theblankstate.preamble.data.EntitlementStore.syncFromFirestore(this@MainActivity)
-                        }
-                    }
-
-                    val openRecap by _openRecap
                     var showChangelog by remember {
                         mutableStateOf(prefs.getInt("last_changelog_version", 0) < BuildConfig.VERSION_CODE)
                     }
@@ -178,16 +140,7 @@ class MainActivity : ComponentActivity() {
                             workspaceViewModel = workspaceViewModel,
                             deepLinkTarget = deepLinkTarget,
                             onDeepLinkConsumed = { _deepLinkTarget.value = null },
-                            onOpenRecap = { _openRecap.value = true },
                         )
-                        if (openRecap) {
-                            val statsState = viewModel.statsState.collectAsState().value
-                            com.theblankstate.preamble.ui.screens.RecapScreen(
-                                statsState = statsState,
-                                onDismiss = { _openRecap.value = false },
-                                modifier = androidx.compose.ui.Modifier.fillMaxSize()
-                            )
-                        }
                         if (showChangelog) {
                             com.theblankstate.preamble.ui.components.ChangelogSheet(
                                 onDismissRequest = {
@@ -233,9 +186,6 @@ class MainActivity : ComponentActivity() {
             _deepLinkTarget.value = target
             captureReferrerIfPresent(target)
         }
-        if (intent.getBooleanExtra(com.theblankstate.preamble.notification.WeeklyRecapReceiver.EXTRA_OPEN_RECAP, false)) {
-            _openRecap.value = true
-        }
         if (intent.action == "REQUEST_MIC_PERMISSION") {
             _requestMicPermission.value = true
         }
@@ -269,6 +219,8 @@ class MainActivity : ComponentActivity() {
      *   preamble://calendar
      */
     private fun parseDeepLink(intent: Intent?): String? {
+        // Old shortcuts and already-delivered recap notifications open the new history.
+        if (intent?.getBooleanExtra("open_recap", false) == true) return "stats"
         val data = intent?.data ?: return null
         if (data.scheme == "preamble" || data.scheme == "https") {
             // Handle https://preamble.theblankstate.com/invite/XXXXXX
@@ -389,86 +341,50 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private enum class MainTab(val screen: String) {
+    TASKS("HomeScreen"), CALENDAR("CalendarScreen"), CIRCLES("WorkspaceScreen"), SETTINGS("SettingsScreen")
+}
+
 @Composable
 fun PreambleApp(
     viewModel: TaskViewModel,
     workspaceViewModel: WorkspaceViewModel,
     deepLinkTarget: String? = null,
     onDeepLinkConsumed: () -> Unit = {},
-    onOpenRecap: () -> Unit = {},
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(MainTab.TASKS) }
     var quickAddTrigger by remember { mutableIntStateOf(0) }
 
-    var lastTab by remember { mutableIntStateOf(selectedTab) }
-    var lastTabStartTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
-
-    // PostHog: Har tab change pe screen view track karo
-    // Compose mein traditional Activity nahi hota, toh manually track karna padta hai
-    // NOTE: index 4's analytics key stays "WorkspaceScreen"/"workspace_screen" on purpose even
-    // though the tab is now labeled "Circles" in the UI (SocialHubScreen) — this keeps existing
-    // PostHog funnels/dashboards built on that key intact. Only the user-facing label changed.
-    val screenNames = remember { listOf("HomeScreen", "StatsScreen", "CalendarScreen", "AiChatScreen", "WorkspaceScreen", "SettingsScreen") }
-    androidx.compose.runtime.LaunchedEffect(selectedTab) {
-        val now = System.currentTimeMillis()
-        val elapsedSec = (now - lastTabStartTime) / 1000.0
-
-        if (elapsedSec > 0.1) {
-            if (lastTab == 1) { // StatsScreen
-                AnalyticsManager.trackScreenClosed("stats_screen", elapsedSec)
-            } else if (lastTab == 3) { // AiChatScreen
-                AnalyticsManager.trackScreenClosed("ai_chat_screen", elapsedSec)
-            } else if (lastTab == 4) { // WorkspaceScreen
-                AnalyticsManager.trackScreenClosed("workspace_screen", elapsedSec)
-            }
-        }
-
-        AnalyticsManager.trackScreenView(screenNames[selectedTab])
-        if (selectedTab == 1) {
-            AnalyticsManager.trackScreenOpened("stats_screen")
-        } else if (selectedTab == 3) {
-            AnalyticsManager.trackScreenOpened("ai_chat_screen")
-        } else if (selectedTab == 4) {
-            AnalyticsManager.trackScreenOpened("workspace_screen")
-        }
-
-        lastTab = selectedTab
-        lastTabStartTime = now
+    LaunchedEffect(selectedTab) {
+        AnalyticsManager.trackScreenView(selectedTab.screen)
     }
-
-    val tabLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(tabLifecycleOwner, selectedTab) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
-                val elapsedSec = (System.currentTimeMillis() - lastTabStartTime) / 1000.0
-                if (selectedTab == 1) {
-                    AnalyticsManager.trackScreenClosed("stats_screen", elapsedSec)
-                } else if (selectedTab == 3) {
-                    AnalyticsManager.trackScreenClosed("ai_chat_screen", elapsedSec)
-                }
-            } else if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                lastTabStartTime = System.currentTimeMillis()
-                if (selectedTab == 1) {
-                    AnalyticsManager.trackScreenOpened("stats_screen")
-                } else if (selectedTab == 3) {
-                    AnalyticsManager.trackScreenOpened("ai_chat_screen")
+    if (selectedTab == MainTab.CIRCLES) {
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        androidx.compose.runtime.DisposableEffect(owner) {
+            var openedAt: Long? = null
+            fun close() {
+                openedAt?.let { AnalyticsManager.trackScreenClosed("workspace_screen", (android.os.SystemClock.elapsedRealtime() - it) / 1000.0) }
+                openedAt = null
+            }
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                when (event) {
+                    androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
+                        openedAt = android.os.SystemClock.elapsedRealtime()
+                        AnalyticsManager.trackScreenOpened("workspace_screen")
+                    }
+                    androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> close()
+                    else -> Unit
                 }
             }
-        }
-        tabLifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            tabLifecycleOwner.lifecycle.removeObserver(observer)
+            owner.lifecycle.addObserver(observer)
+            onDispose { owner.lifecycle.removeObserver(observer); close() }
         }
     }
 
     val tasks by viewModel.todayTasks.collectAsState()
     val pastTasks by viewModel.pastTasks.collectAsState()
-    val stats by viewModel.statsState.collectAsState()
     val habitStreaks by viewModel.habitStreaks.collectAsState()
-    var isAiChatVisible by remember { mutableStateOf(false) }
-    val density = LocalDensity.current
-    val isImeVisible = WindowInsets.ime.getBottom(density) > 0
-    val showBottomBar = !isAiChatVisible && !(selectedTab == 3 && isImeVisible)
+    var isAiChatVisible by remember(selectedTab) { mutableStateOf(false) }
 
     val incomingAssignments by workspaceViewModel.incomingAssignments.collectAsState()
     val requestsSections by workspaceViewModel.requestsSections.collectAsState()
@@ -491,7 +407,6 @@ fun PreambleApp(
     val expressiveNavItems = remember(socialHubBadgeCount) {
         listOf(
             ExpressiveNavItem("Tasks", Icons.Default.Home),
-            ExpressiveNavItem("Stats", Icons.Filled.Analytics),
             ExpressiveNavItem("Calendar", Icons.Default.DateRange),
             // "Circles" (formerly "Workspace"): the single merged entry point for Friends,
             // Leaderboard, Circles, and shared/assigned Tasks (SocialHubScreen).
@@ -501,8 +416,9 @@ fun PreambleApp(
     }
 
     var initialInviteId by remember { mutableStateOf<String?>(null) }
-    var showTimerScreen by remember { mutableStateOf(false) }
-    var timerTargetTask by remember { mutableStateOf<Pair<String?, String?>?>(null) }
+    var timerOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var openHistory by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var timerTask by remember { mutableStateOf<com.theblankstate.preamble.data.Task?>(null) }
 
     // Handle deep link navigation
     androidx.compose.runtime.LaunchedEffect(deepLinkTarget) {
@@ -511,33 +427,36 @@ fun PreambleApp(
             viewModel.refreshAdminTasks()
             when {
                 deepLinkTarget == "home/add" -> {
-                    selectedTab = 0
+                    selectedTab = MainTab.TASKS
                     quickAddTrigger += 1
                 }
-                deepLinkTarget == "recap" -> onOpenRecap()
-                deepLinkTarget.startsWith("home") -> selectedTab = 0
-                deepLinkTarget.startsWith("stats") -> {
-                    selectedTab = 1
-                    viewModel.refreshStats()
+                deepLinkTarget.startsWith("home") -> selectedTab = MainTab.TASKS
+                deepLinkTarget == "recap" || deepLinkTarget.startsWith("stats") ||
+                    deepLinkTarget == "timer/history" -> {
+                    timerTask = null
+                    openHistory = true
+                    timerOpen = true
                 }
-                deepLinkTarget.startsWith("calendar") -> selectedTab = 2
+                deepLinkTarget.startsWith("calendar") -> selectedTab = MainTab.CALENDAR
                 deepLinkTarget.startsWith("invite/") -> {
                     initialInviteId = deepLinkTarget.removePrefix("invite/")
                     socialHubInitialRoute = SocialHubRoute.Friends
-                    selectedTab = 3
+                    selectedTab = MainTab.CIRCLES
                 }
                 deepLinkTarget == "social" -> {
                     socialHubInitialRoute = SocialHubRoute.Friends
-                    selectedTab = 3
+                    selectedTab = MainTab.CIRCLES
                 }
                 deepLinkTarget.startsWith("task/") -> {
                     socialHubInitialRoute = SocialHubRoute.Tasks
-                    selectedTab = 3
+                    selectedTab = MainTab.CIRCLES
                 }
                 deepLinkTarget.startsWith("timer") -> {
-                    showTimerScreen = true
+                    timerTask = null
+                    openHistory = false
+                    timerOpen = true
                 }
-                deepLinkTarget.startsWith("settings") -> selectedTab = 4
+                deepLinkTarget.startsWith("settings") -> selectedTab = MainTab.SETTINGS
             }
             onDeepLinkConsumed()
         }
@@ -562,41 +481,28 @@ fun PreambleApp(
         )
     )
 
-    val timerViewModel: com.theblankstate.preamble.ui.viewmodels.TaskTimerViewModel = viewModel(
-        factory = com.theblankstate.preamble.ui.viewmodels.TaskTimerViewModel.Factory(
-            androidx.compose.ui.platform.LocalContext.current.applicationContext as android.app.Application
-        )
-    )
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (showBottomBar) {
+            if (!isAiChatVisible) {
                 ExpressiveNavigationBar(
                     items = expressiveNavItems,
-                    selectedIndex = selectedTab,
-                    onItemSelected = { index ->
-                        selectedTab = index
-                        if (index == 1) viewModel.refreshStats()
-                    },
+                    selectedIndex = selectedTab.ordinal,
+                    onItemSelected = { selectedTab = MainTab.entries[it] },
                 )
             }
         }
     ) { innerPadding ->
         when (selectedTab) {
-            0 -> HomeScreen(
+            MainTab.TASKS -> HomeScreen(
                 onOpenFriends = {
                     socialHubInitialRoute = if (socialHubBadgeCount > 0) SocialHubRoute.Tasks else SocialHubRoute.Friends
-                    selectedTab = 4
-                },
-                onOpenSettings = {
-                    selectedTab = 3
+                    selectedTab = MainTab.CIRCLES
                 },
                 pendingRequestsCount = pendingRequestsCount,
                 pendingAssignmentsCount = pendingAssignmentsCount,
                 tasks = tasks,
                 pastTasks = pastTasks,
-                streak = stats.streak,
                 onAddTask = { title, date, deadlineTime, syncToGoogle, syncToCalendar, priority, description, tags, subtasks, isHabit, isEvent, eventIcon, eventColor, assignedToFriends ->
                     viewModel.addTask(title, date, deadlineTime, syncToGoogle, syncToCalendar, priority, description, tags, subtasks, isHabit, isEvent, eventIcon, eventColor, assignedToFriends)
                 },
@@ -650,26 +556,17 @@ fun PreambleApp(
                 onAiChatVisibilityChanged = { isAiChatVisible = it },
                 modifier = Modifier.padding(innerPadding)
             )
-            1 -> StatsScreenHost(
-                statsState = stats,
-                onRefreshStats = { viewModel.refreshStats() },
-                onOpenRecap = onOpenRecap,
-                modifier = Modifier.padding(innerPadding)
-            )
-            2 -> {
+            MainTab.CALENDAR -> {
                 var calendarDetailTask by remember { mutableStateOf<com.theblankstate.preamble.data.Task?>(null) }
                 var showCalendarAddSheet by remember { mutableStateOf(false) }
                 var calendarEditTask by remember { mutableStateOf<com.theblankstate.preamble.data.Task?>(null) }
 
                 CalendarScreen(
                     selectedDateTasks = viewModel.selectedDateTasks.collectAsState().value,
-                    heatMap = viewModel.calendarHeatMap.collectAsState().value,
-                    monthTasksByDay = viewModel.calendarMonthTasks.collectAsState().value,
                     getCachedMonthData = { key -> viewModel.getCachedMonthData(key) },
                     loadMonthData = { y, m -> viewModel.loadMonthDataSuspend(y, m) },
                     refreshTick = viewModel.calendarRefreshTick.collectAsState().value,
                     onDateSelected = { viewModel.selectDate(it) },
-                    onMonthChanged = { year, month -> viewModel.loadHeatMap(year, month) },
                     onToggleTask = { viewModel.toggleTask(it) },
                     onDeleteTask = { viewModel.deleteTask(it) },
                     onTaskDetail = { calendarDetailTask = it },
@@ -686,6 +583,18 @@ fun PreambleApp(
                     com.theblankstate.preamble.ui.components.TaskDetailBottomSheet(
                         task = task,
                         onDismiss = { calendarDetailTask = null },
+                        onStartFocus = if (task.isInfoOnly) null else {{
+                            calendarDetailTask = null
+                            timerTask = task
+                            openHistory = false
+                            timerOpen = true
+                        }},
+                        onViewFocusHistory = {
+                            calendarDetailTask = null
+                            timerTask = task
+                            openHistory = true
+                            timerOpen = true
+                        },
                         onEdit = if (!isPast && !task.isInfoOnly) {{ calendarEditTask = task; calendarDetailTask = null }} else null,
                         onDelete = {
                             if (!isPast) viewModel.deleteTask(task)
@@ -738,11 +647,10 @@ fun PreambleApp(
                     )
                 }
             }
-            3 -> {
+            MainTab.CIRCLES -> {
                 // Circles hub: merges Friends, Leaderboard, Circles, and shared/assigned Tasks
                 SocialHubScreen(
                     workspaceViewModel = workspaceViewModel,
-                    taskViewModel = viewModel,
                     initialInviteId = initialInviteId,
                     onInviteConsumed = { initialInviteId = null },
                     initialRoute = socialHubInitialRoute,
@@ -750,37 +658,18 @@ fun PreambleApp(
                     modifier = Modifier.padding(innerPadding)
                 )
             }
-            4 -> SettingsScreen(
-                yearlyHeatmap = stats.yearlyHeatmap,
+            MainTab.SETTINGS -> SettingsScreen(
                 modifier = Modifier.padding(innerPadding)
             )
         }
     }
 
-    if (showTimerScreen) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showTimerScreen = false },
-            properties = androidx.compose.ui.window.DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false
-            )
-        ) {
-            com.theblankstate.preamble.ui.screens.TaskTimerScreen(
-                timerViewModel = timerViewModel,
-                initialTaskId = timerTargetTask?.first,
-                initialTaskTitle = timerTargetTask?.second,
-                onBack = { showTimerScreen = false },
-                onOpenStats = {
-                    showTimerScreen = false
-                    selectedTab = 1
-                    viewModel.refreshStats()
-                }
-            )
-        }
+    if (timerOpen) {
+        FocusTimerSheet(
+            onDismiss = { timerOpen = false },
+            taskId = timerTask?.id,
+            taskTitle = timerTask?.title,
+            initialHistory = openHistory,
+        )
     }
-    // Friends and Circles used to render here as separate full-screen overlays reached only via
-    // the Home avatar shortcut / deep links. They're now organized routes inside SocialHubScreen
-    // (selectedTab == 4 above), reached the same way (avatar shortcut + deep links still work,
-    // see onOpenFriends and the deep-link handling above) but consolidated behind the single
-    // "Circles" bottom-nav tab per the merged-navigation redesign.
 }

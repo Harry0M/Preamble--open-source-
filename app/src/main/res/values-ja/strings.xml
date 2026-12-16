@@ -1,0 +1,19 @@
+<resources>
+  <!-- Japanese (ja). Product name is left untranslated by design. -->
+  <string name="widget_name">Preamble タスク</string>
+  <string name="widget_description">今日の未完了タスクを表示し、その場で完了できます</string>
+  <string name="shortcut_add_short">タスク追加</string>
+  <string name="shortcut_add_long">タスクをすばやく追加</string>
+  <string name="shortcut_stats_short">集中履歴</string>
+  <string name="shortcut_stats_long">タスクごとの集中時間を見る</string>
+  <!-- AI chat quota and premium -->
+  <string name="ai_limit_title">本日のメッセージ上限に達しました</string>
+  <string name="ai_limit_resets_at">%1$s にリセットされます。</string>
+  <string name="ai_limit_pro_resets">上限は %1$s にリセットされます。</string>
+  <string name="ai_premium_bigger_limit">プレミアムで上限を増やす</string>
+  <string name="action_copy">コピー</string>
+  <string name="action_copy_code">コードをコピー</string>
+  <string name="copied_toast">コピーしました</string>
+  <string name="task_state_completed">完了</string>
+  <string name="task_state_not_completed">未完了</string>
+</resources>

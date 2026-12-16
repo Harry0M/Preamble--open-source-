@@ -236,8 +236,13 @@ fun AddTaskSheet(
     var eventIcon by remember { mutableStateOf<String?>(null) }
     var eventColor by remember { mutableStateOf<String?>(null) }
     var showEventDialog by remember { mutableStateOf(false) }
-    val googleLinked = GoogleTasksManager.isLinked.collectAsState().value
-    val calendarLinked = GoogleCalendarManager.isLinked.collectAsState().value
+    val premium by com.theblankstate.preamble.billing.PremiumState.snapshot.collectAsState()
+    val googleLinked = GoogleTasksManager.isLinked.collectAsState().value && premium.isPro
+    val calendarLinked = GoogleCalendarManager.isLinked.collectAsState().value && premium.isPro
+    androidx.compose.runtime.LaunchedEffect(googleLinked, calendarLinked) {
+        if (!googleLinked) syncToGoogle = false
+        if (!calendarLinked) syncToCalendar = false
+    }
     var isListening by remember { mutableStateOf(false) }
     var wantsToListen by remember { mutableStateOf(false) }
     var showScheduleSheet by remember { mutableStateOf(false) }

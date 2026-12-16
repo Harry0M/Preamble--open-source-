@@ -138,13 +138,14 @@ class AiMemoryRepository private constructor(
     }
 
     /**
-     * Pull remote memory into local Room. Call after sign-in / app start.
+     * Pull remote memory into local Room when chat or memory settings needs it.
      */
     suspend fun pullRemote(): Int = withContext(Dispatchers.IO) {
         if (!isLoggedIn()) return@withContext 0
         val u = uid()
         val now = System.currentTimeMillis()
-        val lastSync = prefs.getLong(AI_MEMORY_LAST_SYNC_AT, 0L)
+        val syncKey = "${AI_MEMORY_LAST_SYNC_AT}_$u"
+        val lastSync = prefs.getLong(syncKey, 0L)
 
         // TTL guard: skip if synced within last 6 hours
         if (lastSync > 0L && (now - lastSync) < AI_MEMORY_TTL_MS) {
@@ -183,7 +184,7 @@ class AiMemoryRepository private constructor(
             Log.i("COST_OPT", "[DELTA_RESULT] ai_memory: read ${remote.size} docs")
             if (remote.isNotEmpty()) dao.upsertAll(remote)
             pruneDuplicateKeys(u)
-            prefs.edit().putLong(AI_MEMORY_LAST_SYNC_AT, now).apply()
+            if (!snapshot.metadata.isFromCache) prefs.edit().putLong(syncKey, now).apply()
             remote.size
         }.onFailure { Log.w(TAG, "pullRemote failed", it) }.getOrDefault(0)
     }
@@ -242,6 +243,7 @@ class AiMemoryRepository private constructor(
     private suspend fun syncOne(entity: AiMemoryEntity) {
         if (!isLoggedIn()) return
         val u = uid()
+        if (entity.userId != u) return
         runCatching {
             val data = mapOf(
                 "key" to entity.key,
@@ -382,7 +384,7 @@ class AiMemoryRepository private constructor(
 
     /**
      * Call after user signs in. Migrates any memories saved under LOCAL_USER
-     * to the real Firebase uid, then flushes everything to Firestore.
+     * to the Firebase uid. Remote work waits for the first AI screen.
      */
     suspend fun migrateOnLogin() = withContext(Dispatchers.IO) {
         val realUid = FirebaseAuth.getInstance().currentUser?.uid ?: return@withContext
@@ -393,9 +395,6 @@ class AiMemoryRepository private constructor(
             dao.clear(LOCAL_USER)
             Log.d(TAG, "Migrated ${migrated.size} local memories to uid=$realUid")
         }
-        // Pull remote first, then flush pending
-        pullRemote()
-        flushPending()
     }
 
     companion object {

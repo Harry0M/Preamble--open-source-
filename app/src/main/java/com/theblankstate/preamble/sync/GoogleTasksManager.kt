@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.sync
 
+import com.theblankstate.preamble.billing.PremiumGate
+
 import android.content.Context
 import android.util.Log
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -136,6 +138,7 @@ object GoogleTasksManager {
         updatedAfter: String? = null,
         onProgressUpdate: suspend (List<Task>) -> Unit = {}
     ): List<Task> = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext emptyList()
         val account = GoogleSignIn.getLastSignedInAccount(context)
         if (account == null) {
             Log.e(TAG, "No signed-in account found")
@@ -401,6 +404,7 @@ object GoogleTasksManager {
         title: String,
         date: String? = null
     ): String? = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext null
         if (!_isLinked.value) return@withContext null
         try {
             retryOnFailure {
@@ -466,6 +470,7 @@ object GoogleTasksManager {
         title: String,
         date: String? = null
     ): Boolean = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext false
         if (!_isLinked.value) return@withContext false
         try {
             retryOnFailure {
@@ -498,6 +503,7 @@ object GoogleTasksManager {
         googleTaskId: String,
         completed: Boolean
     ): Boolean = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext false
         if (!_isLinked.value) return@withContext false
         try {
             retryOnFailure {

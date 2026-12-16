@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Locales Preamble ships translations for.
+
+  Declaring this (plus android:localeConfig on <application>) is what makes
+  Android show Preamble in Settings → Apps → Preamble → Language on Android 13+,
+  so a user can run the app in Japanese while their phone stays in English.
+  Without it there is no per-app language picker at all.
+
+  Add a locale here only once res/values-<locale>/strings.xml actually exists,
+  otherwise the picker offers a language that silently falls back to English.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="hi" />
+    <locale android:name="ja" />
+    <locale android:name="ko" />
+    <locale android:name="zh-CN" />
+    <locale android:name="zh-TW" />
+</locale-config>

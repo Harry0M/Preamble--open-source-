@@ -1,0 +1,19 @@
+<resources>
+  <!-- Simplified Chinese (zh-rCN). Product name is left untranslated by design. -->
+  <string name="widget_name">Preamble 任务</string>
+  <string name="widget_description">显示今天未完成的任务，可直接标记完成</string>
+  <string name="shortcut_add_short">添加任务</string>
+  <string name="shortcut_add_long">快速添加任务</string>
+  <string name="shortcut_stats_short">专注记录</string>
+  <string name="shortcut_stats_long">按任务查看专注时间</string>
+  <!-- AI chat quota and premium -->
+  <string name="ai_limit_title">今天的消息次数已用完</string>
+  <string name="ai_limit_resets_at">将在 %1$s 重置。</string>
+  <string name="ai_limit_pro_resets">你的额度将在 %1$s 重置。</string>
+  <string name="ai_premium_bigger_limit">升级会员，获得更高额度</string>
+  <string name="action_copy">复制</string>
+  <string name="action_copy_code">复制代码</string>
+  <string name="copied_toast">已复制</string>
+  <string name="task_state_completed">已完成</string>
+  <string name="task_state_not_completed">未完成</string>
+</resources>

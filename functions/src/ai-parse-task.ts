@@ -7,12 +7,16 @@
  *  - Task context sent by client from local Room DB
  *  - Preferred languages sent by client from SharedPreferences
  */
+import { hasPremiumAccess } from "./entitlement";
 import { onRequest } from "firebase-functions/v2/https";
 import { GoogleGenAI } from "@google/genai";
 import { getAuth } from "firebase-admin/auth";
 import { buildSystemPrompt, TaskSnapshot } from "./prompt-builder";
 import { TASK_TOOLS_V2, TASK_TOOLS, toGeminiFunctionDeclarations } from "./tools-schema";
-import { PARSE_MODEL, isMistralModel } from "./config";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { isMistralModel } from "./config";
+import { getRuntimeConfig } from "./runtime-config";
+import { AI_SECRETS } from "./ai-chat";
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
 const MISTRAL_KEY = process.env.MISTRAL_API_KEY || "";
@@ -28,7 +32,7 @@ async function verifyAuth(authHeader: string | undefined): Promise<string | null
 }
 
 export const aiParseTask = onRequest(
-  { cors: true, timeoutSeconds: 30, memory: "256MiB" },
+  { cors: true, timeoutSeconds: 30, memory: "256MiB", secrets: AI_SECRETS },
   async (req, res) => {
     if (req.method !== "POST") {
       res.status(405).json({ error: "Method not allowed" });
@@ -85,7 +89,30 @@ export const aiParseTask = onRequest(
         preferredLanguages: langs.length > 0 ? langs : undefined,
       });
 
-      const parseModel = PARSE_MODEL;
+      // Model comes from Firestore config/ai (cached 60s) so it can be swapped
+      // from the Firebase Console without a redeploy.
+      const db = getFirestore("preamble");
+      const runtime = await getRuntimeConfig(db);
+      if (runtime.models.killSwitch) {
+        res.status(503).json({ error: "AI is paused for maintenance." });
+        return;
+      }
+
+      // Anti-abuse cap. Parsing is free for everyone by design — it is what
+      // makes typing "gym tomorrow 7am" work — but every call is a paid model
+      // request, so it cannot stay unmetered. The limit is set well above real
+      // human use, so this only ever stops a script.
+      const parseGate = await consumeParseQuota(db, uid, runtime.limits);
+      if (!parseGate.allowed) {
+        res.status(429).json({
+          error: "PARSE_LIMIT_REACHED",
+          message: "You've hit today's limit for AI task parsing. Resets at midnight UTC.",
+          parsesRemaining: 0,
+        });
+        return;
+      }
+
+      const parseModel = runtime.models.parseModel;
       const isMistral = isMistralModel(parseModel);
 
       let toolCalls: Array<{ name: string; args: Record<string, string> }> = [];
@@ -179,3 +206,41 @@ export const aiParseTask = onRequest(
     }
   }
 );
+
+/**
+ * Counts one AI parse against the caller's daily allowance.
+ *
+ * Uses a date-stamped counter field on the user document, matching how chat and
+ * task-push quotas are tracked, so the reset at midnight UTC needs no scheduled
+ * job — yesterday's field simply stops being read.
+ *
+ * Fails **open** on a read error: a Firestore blip should degrade to an
+ * unmetered parse, not to a user who cannot add a task. The cap exists to stop
+ * runaway scripts, and a script cannot rely on provoking Firestore errors.
+ */
+async function consumeParseQuota(
+  db: FirebaseFirestore.Firestore,
+  uid: string,
+  limits: { parseDailyLimitFree: number; parseDailyLimitPro: number },
+): Promise<{ allowed: boolean; remaining: number }> {
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const field = `ai_parse_${stamp}`;
+  const userRef = db.doc(`users/${uid}`);
+
+  try {
+    const snap = await userRef.get();
+    const data = snap.data() || {};
+
+    const isPro = hasPremiumAccess(data);
+    const cap = isPro ? limits.parseDailyLimitPro : limits.parseDailyLimitFree;
+
+    const used = Number(data[field] || 0);
+    if (used >= cap) return { allowed: false, remaining: 0 };
+
+    await userRef.set({ [field]: FieldValue.increment(1) }, { merge: true });
+    return { allowed: true, remaining: Math.max(0, cap - used - 1) };
+  } catch (err: any) {
+    console.warn("consumeParseQuota: failing open", { uid, error: err?.message });
+    return { allowed: true, remaining: -1 };
+  }
+}

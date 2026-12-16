@@ -234,51 +234,41 @@ object CloudAiService {
         }
     }
 
-    /** Get credit balance from server */
-    suspend fun getBalance(): CreditBalance? = withContext(Dispatchers.IO) {
+    /**
+     * Fetches today's quota from the server.
+     *
+     * The server is the only authority on how many messages remain, what one ad
+     * is worth, and whether ads are enabled at all — the app never computes or
+     * caches those numbers itself, so limits can be retuned from the Firebase
+     * Console without an app release.
+     */
+    suspend fun getQuota(): AiQuota? = withContext(Dispatchers.IO) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return@withContext null
         val token = runCatching { getAuthToken() }.getOrNull() ?: return@withContext null
+        if (FirebaseAuth.getInstance().currentUser?.uid != uid) return@withContext null
         val request = Request.Builder()
             .url("$BASE_URL/aiCreditsBalance")
             .addHeader("Authorization", "Bearer $token")
             .get().build()
         try {
-            val response = client.newCall(request).execute()
-            if (!response.isSuccessful) return@withContext null
-            val json = JSONObject(response.body!!.string())
-            CreditBalance(
-                balance = json.optInt("balance", 0),
-                totalEarned = json.optInt("totalEarned", 0),
-                totalSpent = json.optInt("totalSpent", 0),
-            )
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@withContext null
+                parseQuota(JSONObject(response.body!!.string())).copy(userId = uid)
+            }
         } catch (e: Exception) {
-            Log.w(TAG, "Balance check failed", e)
+            Log.w(TAG, "Quota check failed", e)
             null
         }
     }
 
-    /** Reward credits after ad watch */
-    suspend fun rewardCredits(): RewardResult? = withContext(Dispatchers.IO) {
-        val token = runCatching { getAuthToken() }.getOrNull() ?: return@withContext null
-        val request = Request.Builder()
-            .url("$BASE_URL/aiCreditsReward")
-            .addHeader("Authorization", "Bearer $token")
-            .post("{}".toRequestBody(JSON_MEDIA))
-            .build()
-        try {
-            val response = client.newCall(request).execute()
-            val json = JSONObject(response.body!!.string())
-            if (!response.isSuccessful) return@withContext null
-            RewardResult(
-                creditsAdded = json.optInt("creditsAdded", 10),
-                firstTimeBonus = json.optInt("firstTimeBonus", 0),
-                newBalance = json.optInt("balance", 0),
-                adsRemainingToday = json.optInt("adsRemainingToday", -1).takeIf { it >= 0 },
-            )
-        } catch (e: Exception) {
-            Log.w(TAG, "Reward failed", e)
-            null
-        }
-    }
+    private fun parseQuota(json: JSONObject): AiQuota = AiQuota(
+        messagesRemaining = json.optInt("messagesRemaining", -1),
+        messagesPerDay = json.optInt("messagesPerDay", -1),
+        isPro = json.optBoolean("isPro", false),
+        entitlementState = json.optString("entitlementState", "none"),
+        expiresAtMs = json.optLong("expiresAtMs", 0L),
+        resetAt = json.optString("resetAt", "midnight UTC"),
+    )
 
     /**
      * Parse raw task text via Cloud Function — used by voice input, notification edit, task sheet.
@@ -581,8 +571,29 @@ data class CloudChatResult(
     val outputTokens: Int = 0,
     val renderBlocksJson: String? = null,
 )
-data class CreditBalance(val balance: Int, val totalEarned: Int, val totalSpent: Int)
-data class RewardResult(val creditsAdded: Int, val firstTimeBonus: Int, val newBalance: Int, val adsRemainingToday: Int? = null)
+/**
+ * Server-owned view of the user's AI allowance for today.
+ *
+ * Every field is supplied by the backend; nothing here is derived client-side.
+ * [messagesRemaining] and [messagesPerDay] use -1 to mean "unlimited".
+ */
+data class AiQuota(
+    val messagesRemaining: Int = -1,
+    val messagesPerDay: Int = -1,
+    val isPro: Boolean = false,
+    /**
+     * Subscription lifecycle as the server sees it: one of none / trialing /
+     * active / cancelled / grace / paused / expired. Written by the RevenueCat
+     * webhook, so it already accounts for Play's grace period.
+     */
+    val entitlementState: String = "none",
+    val resetAt: String = "midnight UTC",
+    val userId: String? = null,
+    val expiresAtMs: Long = 0L,
+) {
+    val isExhausted: Boolean get() = messagesRemaining == 0
+    val isUnlimited: Boolean get() = messagesRemaining < 0
+}
 data class ToolResult(val name: String, val result: String)
 data class ParseTaskResult(val toolCalls: List<CloudToolCall>, val text: String, val model: String)
 

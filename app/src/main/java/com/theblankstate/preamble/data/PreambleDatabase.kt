@@ -8,8 +8,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Task::class, TaskTagOverride::class, FocusSession::class, AiMemoryEntity::class, AiProcessLogEntity::class, ChatMessageEntity::class, SyncMutation::class],
-    version = 32,
+    entities = [Task::class, TaskTagOverride::class, FocusSession::class, AiMemoryEntity::class, AiProcessLogEntity::class, ChatMessageEntity::class, SyncMutation::class,
+        ArchivedTask::class, ArchivedTaskTagOverride::class, ArchivedSyncMutation::class],
+    version = 34,
     exportSchema = false
 )
 abstract class PreambleDatabase : RoomDatabase() {
@@ -32,7 +33,7 @@ abstract class PreambleDatabase : RoomDatabase() {
                     PreambleDatabase::class.java,
                     "preamble_db"
                 )
-                .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32)
+                .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34)
                 .fallbackToDestructiveMigration()
                 .build()
                 INSTANCE = instance
@@ -428,6 +429,60 @@ abstract class PreambleDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `focus_sessions` ADD COLUMN `actualDurationCompletedSeconds` INTEGER NOT NULL DEFAULT 1500")
                 db.execSQL("ALTER TABLE `focus_sessions` ADD COLUMN `completionStatus` TEXT NOT NULL DEFAULT 'COMPLETED'")
                 db.execSQL("ALTER TABLE `focus_sessions` ADD COLUMN `createdTimestamp` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        val MIGRATION_33_34 = object : Migration(33, 34) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN deferredFromDate TEXT")
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS archived_tasks (
+                        accountUid TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, isCompleted INTEGER NOT NULL,
+                        createdDate TEXT NOT NULL, createdTimestamp INTEGER NOT NULL, completedTimestamp INTEGER, completedDate
+                        TEXT, deadlineTime TEXT, updatedTimestamp INTEGER NOT NULL, source TEXT NOT NULL, deletedFromGoogle
+                        INTEGER NOT NULL, isSyncing INTEGER NOT NULL, syncFailed INTEGER NOT NULL, priority INTEGER NOT NULL,
+                        description TEXT, recurrenceType TEXT, recurrenceInterval INTEGER, recurrenceDays TEXT, recurrenceEndDate
+                        TEXT, recurrenceParentId TEXT, parentTaskId TEXT, tags TEXT, googleCalendarId TEXT, googleRecurrenceInfo
+                        TEXT, eventType TEXT, calendarName TEXT, location TEXT, endTime TEXT, meetingLink TEXT, attendeesJson
+                        TEXT, remindersJson TEXT, htmlLink TEXT, organizerJson TEXT, visibility TEXT, attachmentsJson TEXT,
+                        conferencePhone TEXT, webViewLink TEXT, taskLinksJson TEXT, customAlarmTimeMs INTEGER, isAlarmPaused
+                        INTEGER NOT NULL, mediaJson TEXT, linksJson TEXT, subtasksJson TEXT, syncMetadataJson TEXT, snoozedUntil
+                        INTEGER, isHabit INTEGER NOT NULL, habitSuperStreakCount INTEGER NOT NULL, isEvent INTEGER NOT NULL,
+                        eventIcon TEXT, eventColor TEXT, assignedByUid TEXT, assignedByName TEXT, assignedToUid TEXT,
+                        assignedToName TEXT, assignmentStatus TEXT, collabAssigneesJson TEXT, collabAdminUid TEXT,
+                        collabAdminName TEXT, reactionsJson TEXT, deferredFromDate TEXT, collabSendStatus TEXT, PRIMARY
+                        KEY(accountUid, id)
+                    )
+                """)
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS archived_task_tag_overrides (
+                        accountUid TEXT NOT NULL, googleId TEXT NOT NULL, tags TEXT NOT NULL, updatedTimestamp INTEGER NOT NULL,
+                        PRIMARY KEY(accountUid, googleId)
+                    )
+                """)
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS archived_sync_mutations (
+                        accountUid TEXT NOT NULL, id INTEGER NOT NULL, taskId TEXT NOT NULL, provider TEXT NOT NULL, actionType
+                        TEXT NOT NULL, payloadJson TEXT NOT NULL, timestamp INTEGER NOT NULL, attemptCount INTEGER NOT NULL,
+                        PRIMARY KEY(accountUid, id)
+                    )
+                """)
+            }
+        }
+
+        val MIGRATION_32_33 = object : Migration(32, 33) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE focus_sessions ADD COLUMN ownerUid TEXT")
+                db.execSQL("ALTER TABLE focus_sessions ADD COLUMN backupPending INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("CREATE INDEX index_focus_sessions_ownerUid_backupPending_startTimestamp ON focus_sessions(ownerUid, backupPending, startTimestamp)")
+                // v31 had only durationSeconds. v32 filled every old session with a 25-minute placeholder.
+                db.execSQL("""
+                    UPDATE focus_sessions
+                    SET actualDurationCompletedSeconds = durationSeconds,
+                        durationSelectedSeconds = durationSeconds, createdTimestamp = startTimestamp
+                    WHERE createdTimestamp = 0 AND actualDurationCompletedSeconds = 1500
+                        AND durationSelectedSeconds = 1500
+                """.trimIndent())
             }
         }
     }

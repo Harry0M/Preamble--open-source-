@@ -120,8 +120,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 import com.theblankstate.preamble.ai.AiChatScreenViewModel
-import com.theblankstate.preamble.ai.AiCreditsManager
+import com.theblankstate.preamble.ai.AiQuota
+import com.theblankstate.preamble.ai.AiQuotaManager
+import com.theblankstate.preamble.ui.components.markdown.MarkdownText
 import com.theblankstate.preamble.data.ChatConversationPreview
 import com.theblankstate.preamble.data.ChatMessageEntity
 import com.theblankstate.preamble.data.UserProfileStore
@@ -146,6 +151,8 @@ fun AiChatScreen(
     externalShowChatSheet: Boolean = false,
     onDismissChatSheet: () -> Unit = {},
     onClose: (() -> Unit)? = null,
+    /** Opens the premium sheet. When null, the limit card omits the upgrade row. */
+    onOpenPremium: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val messages by viewModel.messages.collectAsState()
@@ -175,6 +182,12 @@ fun AiChatScreen(
     val activity = context as? Activity
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+
+    // Quota is server-owned: how many messages are left and whether the user is
+    // on Premium both come from the backend, never from the app.
+    val quota by AiQuotaManager.quota.collectAsState()
+
+    LaunchedEffect(Unit) { AiQuotaManager.refreshQuota(scope) }
     val showScrollToBottom by remember {
         derivedStateOf {
             val info = listState.layoutInfo
@@ -356,6 +369,8 @@ fun AiChatScreen(
 
         if (isDailyLimitReached) {
             AiChatDailyLimitCard(
+                quota = quota,
+                onUpgrade = onOpenPremium,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
@@ -504,8 +519,18 @@ private fun Modifier.expressivePressScale(
     return this.scale(scale)
 }
 
+/**
+ * Shown in place of the composer once today's messages are used up.
+ *
+ * There are exactly two ways forward now that the app serves no ads: upgrade, or
+ * wait for the daily reset. The reset time comes from [quota] rather than being
+ * hardcoded, so the copy stays truthful when limits are retuned from the
+ * Firebase Console.
+ */
 @Composable
 private fun AiChatDailyLimitCard(
+    quota: AiQuota,
+    onUpgrade: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
@@ -518,43 +543,108 @@ private fun AiChatDailyLimitCard(
         tonalElevation = 1.dp,
         shadowElevation = 0.dp,
     ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 16.dp * scaleFactor, vertical = 12.dp * scaleFactor),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp * scaleFactor),
+        Column(
+            modifier = Modifier.padding(
+                horizontal = 16.dp * scaleFactor,
+                vertical = 12.dp * scaleFactor,
+            ),
+            verticalArrangement = Arrangement.spacedBy(10.dp * scaleFactor),
         ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(36.dp * scaleFactor)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp * scaleFactor),
             ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Filled.AutoAwesome,
-                        contentDescription = "Daily limit reached",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp * scaleFactor)
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(36.dp * scaleFactor),
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.AutoAwesome,
+                            contentDescription = "Daily limit reached",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp * scaleFactor),
+                        )
+                    }
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.ai_limit_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp * scaleFactor,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = if (quota.isPro) {
+                            stringResource(R.string.ai_limit_pro_resets, quota.resetAt)
+                        } else {
+                            stringResource(R.string.ai_limit_resets_at, quota.resetAt)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 11.5.sp * scaleFactor,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                     )
                 }
             }
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Daily limit reached",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp * scaleFactor,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "Daily message limit over, continue tomorrow.",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontSize = 11.5.sp * scaleFactor,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+            if (onUpgrade != null && !quota.isPro) {
+                LimitActionButton(
+                    label = stringResource(R.string.ai_premium_bigger_limit),
+                    icon = Icons.Filled.AutoAwesome,
+                    container = MaterialTheme.colorScheme.secondaryContainer,
+                    content = MaterialTheme.colorScheme.onSecondaryContainer,
+                    scaleFactor = scaleFactor,
+                    onClick = onUpgrade,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun LimitActionButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    container: Color,
+    content: Color,
+    scaleFactor: Float,
+    onClick: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp * scaleFactor))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label },
+        shape = RoundedCornerShape(16.dp * scaleFactor),
+        color = container,
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = 14.dp * scaleFactor,
+                vertical = 10.dp * scaleFactor,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(17.dp * scaleFactor),
+            )
+            Spacer(Modifier.width(8.dp * scaleFactor))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontSize = 12.5.sp * scaleFactor,
+                fontWeight = FontWeight.SemiBold,
+                color = content,
+            )
         }
     }
 }
@@ -2093,7 +2183,7 @@ private val AI_CHAT_50_SUGGESTIONS = listOf(
     AiSuggestionItem("How many habits did I complete?", "fully_dotted"),
     AiSuggestionItem("Reschedule missed tasks to tomorrow", "half_dotted"),
     AiSuggestionItem("Plan a productive 4-hour sprint", "solid"),
-    AiSuggestionItem("Show my productivity stats", "fully_dotted"),
+    AiSuggestionItem("Which tasks are still pending?", "fully_dotted"),
     AiSuggestionItem("Set reminder for dentist on Monday", "solid"),
     AiSuggestionItem("Draft my daily to-do list", "solid"),
     AiSuggestionItem("Clear my afternoon schedule", "half_dotted"),
@@ -2252,379 +2342,27 @@ private fun EmptyChatPlaceholder(modifier: Modifier = Modifier, onSuggestion: (S
 
 // ───────────── Rich Markdown Text ─────────────
 
+/**
+ * Renders assistant prose. The markdown work itself lives in
+ * [com.theblankstate.preamble.ui.components.markdown.MarkdownText]; this wrapper
+ * only strips the `[SUGGEST:{…}]` control markers the model appends, which are
+ * consumed by the suggestion cards and must never reach the screen.
+ */
 @Composable
 private fun RichMarkdownText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    val codeBackground = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-    val lines = normalizeMarkdownLines(text)
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        var index = 0
-        while (index < lines.size) {
-            val line = lines[index]
-            val trimmed = line.trimStart()
-            if (trimmed.startsWith("```")) {
-                val language = trimmed.removePrefix("```").trim().takeIf { it.isNotBlank() }
-                val codeLines = mutableListOf<String>()
-                index++
-                while (index < lines.size && !lines[index].trimStart().startsWith("```")) {
-                    codeLines += lines[index]
-                    index++
-                }
-                if (index < lines.size) index++
-                CodeFenceBlock(language = language, code = codeLines.joinToString("\n"))
-            } else {
-                MarkdownTextLine(line = line, codeBackground = codeBackground, color = color)
-                index++
-            }
-        }
-    }
+    val cleaned = remember(text) { stripSuggestionMarkers(text) }
+    if (cleaned.isBlank()) return
+    MarkdownText(text = cleaned, modifier = modifier, color = color)
 }
 
-private fun normalizeMarkdownLines(raw: String): List<String> {
-    val rawLines = raw.lines()
-    val merged = mutableListOf<String>()
-    var i = 0
-    while (i < rawLines.size) {
-        val current = rawLines[i].trimEnd()
-        val trimmed = current.trim()
+private val SUGGEST_MARKER = Regex("""\[SUGGEST:\s*\{[\s\S]*?}\s*]""")
 
-        // 1. If current line is an orphan bullet symbol ("◦", "•", "-", "*", "+", "○", "▪", "–", "—") and next line has content
-        if (trimmed.matches(Regex("^[-*+•◦○▪–—]$")) && i + 1 < rawLines.size && rawLines[i + 1].isNotBlank()) {
-            val indent = if (current.startsWith("  ") || current.startsWith("\t")) "  " else ""
-            val next = rawLines[i + 1].trimStart()
-            merged.add("$indent- $next")
-            i += 2
-            continue
-        }
-
-        // 2. If current line is an orphan number ("1.", "2)", "3.") and next line has content
-        if (trimmed.matches(Regex("^\\(?\\d+[.)]$")) && i + 1 < rawLines.size && rawLines[i + 1].isNotBlank()) {
-            val next = rawLines[i + 1].trimStart()
-            merged.add("$trimmed $next")
-            i += 2
-            continue
-        }
-
-        merged.add(current)
-        i++
-    }
-    return merged
-}
-
-@Composable
-private fun MarkdownTextLine(line: String, codeBackground: Color, color: Color) {
-    // Strip SUGGEST markers from display entirely
-    if (line.trimStart().startsWith("[SUGGEST:")) return
-
-    val trimmed = line.trim()
-    val accentColor = MaterialTheme.colorScheme.primary
-
-    when {
-        // Blank line → small spacer
-        line.isBlank() -> Spacer(Modifier.height(4.dp))
-
-        // Horizontal rule: "---", "***", "___" (3+ hyphens/stars/underscores)
-        trimmed.matches(Regex("^[-*_]{3,}$")) -> {
-            Spacer(Modifier.height(6.dp))
-            androidx.compose.material3.HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp),
-                thickness = 0.8.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-            )
-            Spacer(Modifier.height(6.dp))
-        }
-
-        // Headings: "#", "##", "###", "####", etc.
-        trimmed.startsWith("#") -> {
-            val hashCount = trimmed.takeWhile { it == '#' }.length
-            val headingText = trimmed.drop(hashCount).trimStart()
-            when {
-                hashCount == 1 -> Text(
-                    parseInlineMarkdown(headingText, codeBackground),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = color,
-                    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
-                )
-                hashCount == 2 -> Text(
-                    parseInlineMarkdown(headingText, codeBackground),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = color,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
-                )
-                else -> Text(
-                    parseInlineMarkdown(headingText, codeBackground),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = color,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 1.dp),
-                )
-            }
-        }
-
-        // Blockquote: "> Text", ">> Text", ">Text" → left accent bar + italic text
-        trimmed.startsWith(">") -> {
-            val content = trimmed.replaceFirst(Regex("^>+\\s*"), "")
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(3.5.dp)
-                        .heightIn(min = 20.dp)
-                        .background(
-                            accentColor.copy(alpha = 0.7f),
-                            RoundedCornerShape(2.dp),
-                        )
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    parseInlineMarkdown(content, codeBackground),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontStyle = FontStyle.Italic,
-                    ),
-                    color = color.copy(alpha = 0.85f),
-                )
-            }
-        }
-
-        // Bullet list item: "-", "*", "+", "•", "◦", "○", "▪"
-        trimmed.matches(Regex("^[-*+•◦○▪–—]\\s+.*")) || trimmed.matches(Regex("^[•◦○▪–—].*")) -> {
-            val isNested = line.startsWith("  ") || line.startsWith("\t")
-            val content = trimmed.replaceFirst(Regex("^[-*+•◦○▪–—]\\s*"), "")
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = if (isNested) 20.dp else 6.dp, top = 2.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Text(
-                    text = if (isNested) "◦ " else "• ",
-                    color = if (isNested) color.copy(alpha = 0.6f) else accentColor,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    parseInlineMarkdown(content, codeBackground),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
-        // Numbered list: "1. text", "1) text", "(1) text"
-        trimmed.matches(Regex("^\\(?\\d+[.)]\\s+.*")) -> {
-            val match = Regex("^\\(?(\\d+)[.)]\\s+(.*)").find(trimmed)
-            val num = match?.groupValues?.getOrNull(1) ?: "1"
-            val content = match?.groupValues?.getOrNull(2) ?: trimmed
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 6.dp, top = 2.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Text(
-                    "$num. ",
-                    color = accentColor,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.width(2.dp))
-                Text(
-                    parseInlineMarkdown(content, codeBackground),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
-        // Plain text fallback (clean any stray unparsed markers)
-        else -> {
-            Text(
-                parseInlineMarkdown(trimmed, codeBackground),
-                style = MaterialTheme.typography.bodyLarge,
-                color = color,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CodeFenceBlock(language: String?, code: String) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            language?.let {
-                Text(
-                    it.uppercase(Locale.getDefault()),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 9.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Text(
-                code,
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
-
-private fun parseInlineMarkdown(text: String, codeBg: Color): androidx.compose.ui.text.AnnotatedString {
-    return buildAnnotatedString {
-        var i = 0
-        while (i < text.length) {
-            when {
-                // Bold + Italic: ***text*** or ___text___
-                text.startsWith("***", i) || text.startsWith("___", i) -> {
-                    val delim = text.substring(i, i + 3)
-                    val end = text.indexOf(delim, i + 3)
-                    if (end > i) {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
-                            append(text.substring(i + 3, end))
-                        }
-                        i = end + 3
-                    } else {
-                        // Unclosed *** → treat remainder as Bold+Italic (strip delimiter)
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
-                            append(text.substring(i + 3))
-                        }
-                        i = text.length
-                    }
-                }
-
-                // Bold: **text** or __text__
-                text.startsWith("**", i) || text.startsWith("__", i) -> {
-                    val delim = text.substring(i, i + 2)
-                    val end = text.indexOf(delim, i + 2)
-                    if (end > i) {
-                        val inner = text.substring(i + 2, end)
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                            if (inner.contains("*")) {
-                                append(parseItalicsOnly(inner))
-                            } else {
-                                append(inner)
-                            }
-                        }
-                        i = end + 2
-                    } else {
-                        // Unclosed ** → treat remainder as bold (strip delimiter)
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                            append(text.substring(i + 2))
-                        }
-                        i = text.length
-                    }
-                }
-
-                // Strikethrough: ~~text~~
-                text.startsWith("~~", i) -> {
-                    val end = text.indexOf("~~", i + 2)
-                    if (end > i) {
-                        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
-                            append(text.substring(i + 2, end))
-                        }
-                        i = end + 2
-                    } else {
-                        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
-                            append(text.substring(i + 2))
-                        }
-                        i = text.length
-                    }
-                }
-
-                // Inline code: `code`
-                text.startsWith("`", i) && !text.startsWith("``", i) -> {
-                    val end = text.indexOf("`", i + 1)
-                    if (end > i) {
-                        withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, background = codeBg)) {
-                            append(" ${text.substring(i + 1, end)} ")
-                        }
-                        i = end + 1
-                    } else {
-                        withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, background = codeBg)) {
-                            append(" ${text.substring(i + 1)} ")
-                        }
-                        i = text.length
-                    }
-                }
-
-                // Italic: *text* or _text_
-                (text.startsWith("*", i) || text.startsWith("_", i)) -> {
-                    val delim = text[i].toString()
-                    val end = text.indexOf(delim, i + 1)
-                    if (end > i + 1 && !text[i + 1].isWhitespace()) {
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                            append(text.substring(i + 1, end))
-                        }
-                        i = end + 1
-                    } else if (end > i + 1) {
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                            append(text.substring(i + 1, end))
-                        }
-                        i = end + 1
-                    } else {
-                        // Stray delimiter — omit if at boundaries so raw asterisks don't leak
-                        if (i == text.length - 1 || text[i + 1].isWhitespace() || (i > 0 && text[i - 1].isWhitespace())) {
-                            i++
-                        } else {
-                            append(text[i])
-                            i++
-                        }
-                    }
-                }
-
-                else -> {
-                    append(text[i])
-                    i++
-                }
-            }
-        }
-    }
-}
-
-private fun parseItalicsOnly(text: String): androidx.compose.ui.text.AnnotatedString {
-    return buildAnnotatedString {
-        var i = 0
-        while (i < text.length) {
-            if (text.startsWith("*", i)) {
-                val end = text.indexOf("*", i + 1)
-                if (end > i) {
-                    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                        append(text.substring(i + 1, end))
-                    }
-                    i = end + 1
-                } else {
-                    i++
-                }
-            } else {
-                append(text[i])
-                i++
-            }
-        }
-    }
-}
+private fun stripSuggestionMarkers(raw: String): String =
+    SUGGEST_MARKER.replace(raw, "")
+        // A stripped marker can leave a dangling blank run behind it.
+        .replace(Regex("""\n{3,}"""), "\n\n")
+        .trim()

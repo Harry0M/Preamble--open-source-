@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
  *      identify {duplicates_to_merge, contradictions_to_replace, low_value_to_drop}.
  *      Output is bounded JSON so we can apply changes safely.
  *
- * Designed to run opportunistically — once on app start, plus on demand from settings.
+ * Runs opportunistically when the user opens chat with smart mode enabled.
  * Idempotent: running it twice in a row is harmless.
  */
 object MemoryMaintenance {

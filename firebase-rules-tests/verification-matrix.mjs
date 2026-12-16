@@ -445,6 +445,11 @@ function actorDb(env, actorUid) {
 async function evaluateInEnv(env, op) {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
+    if (op.scope === "Legacy_Task" && op.actorUid) {
+      await setDoc(doc(ctx.firestore(), "users", op.actorUid), {
+        is_premium: true, expires_at: Date.now() + 86_400_000,
+      });
+    }
     await op.seed(ctx.firestore());
   });
   const db = actorDb(env, op.actorUid);

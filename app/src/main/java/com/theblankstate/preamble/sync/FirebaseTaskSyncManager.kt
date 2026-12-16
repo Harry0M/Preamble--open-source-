@@ -1,5 +1,13 @@
 package com.theblankstate.preamble.sync
 
+import androidx.annotation.Keep
+import com.theblankstate.preamble.billing.PremiumGate
+import com.theblankstate.preamble.billing.PremiumState
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
@@ -34,16 +42,19 @@ class FirebaseTaskSyncManager(
     private val pendingDeletes = ConcurrentHashMap.newKeySet<String>()
     private val recentLocalWrites = ConcurrentHashMap<String, Long>()
 
-    private var activeUid: String? = null
-    private var parityCheckedUid: String? = null
+    private val applicationContext = context.applicationContext
+    private val reconcileMutex = Mutex()
+    // Only local database work holds this lock. A slow network must never block sign-out.
+    private val accountMutex = Mutex()
+    private var restoredUid: String? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var started = false
 
-    private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-        appScope.launch {
-            handleAuthChanged(firebaseAuth.currentUser?.uid)
-        }
-    }
+    private fun canSync(uid: String): Boolean =
+        auth.currentUser?.uid == uid && PremiumGate.cloudBackupAllowed
+
+    private fun taskSyncKey(uid: String) = "$PREFS_LAST_TASK_SYNC:$uid"
+    private fun tagSyncKey(uid: String) = "$PREFS_LAST_TAG_SYNC:$uid"
 
     fun start() {
         if (started) {
@@ -53,20 +64,74 @@ class FirebaseTaskSyncManager(
         started = true
         Log.i(TAG, "FirebaseTaskSyncManager started, database=$FIRESTORE_DATABASE_ID")
         registerNetworkCallback()
-        auth.addAuthStateListener(authStateListener)
+        // A paid user can sign in before the quota response or upgrade in place.
+        // Reconcile only on activation, never on each change to the AI balance.
         appScope.launch {
-            handleAuthChanged(auth.currentUser?.uid)
+            PremiumState.snapshot.map { Triple(it.userId, it.isPro, it.cloudBackupAllowed) }
+                .distinctUntilChanged().collect { (uid, pro, backup) ->
+                    if (uid == null) return@collect
+                    // Restore offline data on Free too, before starting either sync.
+                    if (!restoreAccount(uid)) return@collect
+                    if (pro && PremiumGate.googleSyncAllowed &&
+                        (GoogleCalendarManager.isLinked.value || GoogleTasksManager.isLinked.value)) {
+                        GoogleSyncQueueWorker.enqueue(applicationContext)
+                        GoogleSyncWorker.enqueueImmediate(applicationContext, reason = "premium_active")
+                    }
+                    if (backup) appScope.launch { reconcile(uid) }
+                }
+        }
+    }
+
+    private suspend fun restoreAccount(uid: String): Boolean = accountMutex.withLock {
+        if (auth.currentUser?.uid != uid) return@withLock false
+        if (restoredUid != uid) {
+            try {
+                dao.restoreForLogin(uid)
+                restoredUid = uid
+            } catch (e: android.database.SQLException) {
+                Log.e(TAG, "Unable to restore offline tasks", e)
+                return@withLock false
+            }
+        }
+        true
+    }
+
+    suspend fun signOutKeepingLocalData() {
+        val uid = auth.currentUser?.uid ?: return
+        if (canSync(uid)) flushPendingWrites(timeoutMs = 2_000L)
+        accountMutex.withLock {
+            if (auth.currentUser?.uid != uid) return@withLock
+            // Finish the move even if Settings is dismissed mid-transaction.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                dao.archiveForLogout(uid)
+                restoredUid = null
+                if (GoogleCalendarManager.isLinked.value) GoogleCalendarManager.unlink(applicationContext)
+                if (GoogleTasksManager.isLinked.value) GoogleTasksManager.unlink(applicationContext)
+                com.theblankstate.preamble.auth.AuthManager.signOut()
+            }
         }
     }
 
     suspend fun runParityCheckNow(): MirrorParitySummary? {
         val uid = auth.currentUser?.uid ?: return null
+        if (!canSync(uid)) return null
         Log.i(TAG, "Manual parity check requested for uid=$uid")
         return verifyMirrorParity(uid)
     }
 
     suspend fun pushTask(task: Task) {
         Log.d(TAG, "pushTask called: id=${task.id} title=${task.title} source=${task.source}")
+
+        // Cloud backup is the headline Premium capability. On the free plan tasks
+        // stay in Room on the device and are never uploaded — note this only
+        // stops *new* uploads. Anything already in Firestore from a previous
+        // subscription is deliberately left untouched, so a lapsed subscriber
+        // loses syncing, never data.
+        if (!PremiumGate.cloudBackupAllowed) {
+            Log.d(TAG, "Skipping pushTask(${task.id}) - cloud backup is Premium-only")
+            return
+        }
+
         // Don't push calendar events or Google Tasks to Firebase
         if (task.source != "local") {
             Log.d(TAG, "Skipping pushTask(${task.id}) - source is ${task.source}, not local")
@@ -84,7 +149,7 @@ class FirebaseTaskSyncManager(
         
         appScope.launch {
             try {
-                ensureUserProfile(uid)
+                if (!canSync(uid)) return@launch
                 val remoteTask = RemoteTask.fromLocal(task, uid)
                 taskDoc(uid, task.id).set(remoteTask).await()
                 Log.i(TAG, "Firestore pushTask SUCCESS: uid=$uid taskId=${task.id}")
@@ -102,13 +167,14 @@ class FirebaseTaskSyncManager(
             Log.d(TAG, "Skipping deleteTask($taskId) because no authenticated user")
             return
         }
+        if (!canSync(uid) && !prefs.contains(taskSyncKey(uid))) return
         Log.d(TAG, "Deleting task from Firestore: uid=$uid taskId=$taskId")
         rememberLocalWrite(taskId)
         pendingUpserts.remove(taskId)
         pendingDeletes.add(taskId)
         appScope.launch {
             try {
-                ensureUserProfile(uid)
+                if (auth.currentUser?.uid != uid) return@launch
                 taskDoc(uid, taskId).delete().await()
                 Log.i(TAG, "Firestore deleteTask SUCCESS: uid=$uid taskId=$taskId")
             } catch (exception: Exception) {
@@ -128,6 +194,7 @@ class FirebaseTaskSyncManager(
      */
     suspend fun pushTagOverride(googleId: String, tags: String) {
         val uid = auth.currentUser?.uid ?: return
+        if (!canSync(uid)) return
         Log.d(TAG, "pushTagOverride called: uid=$uid googleId=$googleId tagsLen=${tags.length}")
         val updatedTimestamp = System.currentTimeMillis()
         pushTagOverrideToDatastores(
@@ -146,9 +213,11 @@ class FirebaseTaskSyncManager(
      */
     suspend fun deleteTagOverride(googleId: String) {
         val uid = auth.currentUser?.uid ?: return
+        if (!canSync(uid) && !prefs.contains(tagSyncKey(uid))) return
         Log.d(TAG, "deleteTagOverride called: uid=$uid googleId=$googleId")
         appScope.launch {
             try {
+                if (auth.currentUser?.uid != uid) return@launch
                 tagOverrideDoc(uid, googleId).delete().await()
                 Log.i(TAG, "deleteTagOverride SUCCESS: uid=$uid googleId=$googleId")
             } catch (e: Exception) {
@@ -159,50 +228,51 @@ class FirebaseTaskSyncManager(
     }
 
     suspend fun syncAllLocalToRemote() {
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
-            Log.d(TAG, "Skipping syncAllLocalToRemote because no authenticated user")
-            return
-        }
-        val localTasks = dao.getAllTasks().filter { it.source == "local" }
-        Log.d(TAG, "syncAllLocalToRemote: pushing ${localTasks.size} local tasks for uid=$uid")
-        ensureUserProfile(uid)
-        localTasks.forEach { task ->
-            rememberLocalWrite(task.id)
-            pendingUpserts.add(task.id)
-            val remoteTask = RemoteTask.fromLocal(task, uid)
-            appScope.launch {
-                try {
-                    taskDoc(uid, task.id).set(remoteTask).await()
-                    Log.d(TAG, "syncAllLocalToRemote: pushed task ${task.id}")
-                } catch (exception: Exception) {
-                    Log.e(TAG, "Firestore syncAllLocalToRemote failed for uid=$uid taskId=${task.id}", exception)
-                } finally {
-                    pendingUpserts.remove(task.id)
-                }
-            }
-        }
+        val uid = auth.currentUser?.uid ?: return
+        if (!canSync(uid)) return
+        uploadLocalChanges(uid, 0L, 0L)
+    }
 
-        val localOverrides = dao.getAllTagOverrides()
-        Log.d(TAG, "syncAllLocalToRemote: pushing ${localOverrides.size} tag overrides for uid=$uid")
-        localOverrides.forEach { override ->
+    private suspend fun uploadLocalChanges(uid: String, taskSince: Long, tagSince: Long) {
+        if (!canSync(uid)) return
+        // Bound concurrent writes and avoid re-uploading the full database on
+        // every foreground transition or reconnect. Firestore queues offline writes.
+        val tasks = dao.getAllLocalTasks().filter { taskSince == 0L || it.updatedTimestamp >= taskSince }
+        for (chunk in tasks.chunked(100)) {
+            if (!canSync(uid)) return
+            val batch = firestore.batch()
+            chunk.forEach { task ->
+                batch.set(taskDoc(uid, task.id), RemoteTask.fromLocal(task, uid))
+            }
+            batch.commit().await()
+        }
+        val overrides = dao.getAllTagOverrides().filter { tagSince == 0L || it.updatedTimestamp >= tagSince }
+        for (override in overrides) {
+            if (!canSync(uid)) return
             pushTagOverrideToDatastores(uid, override)
         }
-        Log.i(TAG, "syncAllLocalToRemote completed for uid=$uid")
     }
 
     suspend fun forceSyncBidirectional() {
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
-            Log.d(TAG, "Skipping forceSyncBidirectional — no authenticated user")
-            return
+        val uid = auth.currentUser?.uid ?: return
+        reconcile(uid, force = true)
+    }
+
+    // Restore before upload so a stale device cannot overwrite newer cloud edits.
+    // Missing remote rows may be perfectly valid local tasks created on Free.
+    private suspend fun reconcile(uid: String, force: Boolean = false) = reconcileMutex.withLock {
+        if (!canSync(uid) || !restoreAccount(uid)) return@withLock
+        if (force) prefs.edit().remove(taskSyncKey(uid)).remove(tagSyncKey(uid)).apply()
+        val taskSince = prefs.getLong(taskSyncKey(uid), 0L)
+        val tagSince = prefs.getLong(tagSyncKey(uid), 0L)
+        try {
+            ensureUserProfile(uid)
+            if (syncDelta(uid)) uploadLocalChanges(uid, taskSince, tagSince)
+        } catch (e: Exception) {
+            // Retry the same interval on reconnection instead of dropping offline changes.
+            prefs.edit().putLong(taskSyncKey(uid), taskSince).putLong(tagSyncKey(uid), tagSince).apply()
+            Log.w(TAG, "Backup reconciliation failed", e)
         }
-        Log.i(TAG, "forceSyncBidirectional started for uid=$uid")
-        // Reset last sync timestamps to force a full re-fetch
-        prefs.edit().remove(PREFS_LAST_TASK_SYNC).remove(PREFS_LAST_TAG_SYNC).apply()
-        syncAllLocalToRemote()
-        syncDelta()
-        Log.i(TAG, "forceSyncBidirectional completed for uid=$uid")
     }
 
     suspend fun flushPendingWrites(timeoutMs: Long = 8000L): Boolean {
@@ -223,37 +293,16 @@ class FirebaseTaskSyncManager(
         }
     }
 
-    private suspend fun handleAuthChanged(uid: String?) {
-        Log.d(TAG, "handleAuthChanged: uid=$uid activeUid=$activeUid")
-        if (uid == activeUid) return
-        activeUid = uid
-        parityCheckedUid = null
-        if (uid == null) {
-            Log.d(TAG, "User signed out, resetting sync timestamps")
-            prefs.edit().remove(PREFS_LAST_TASK_SYNC).remove(PREFS_LAST_TAG_SYNC).apply()
-            return
-        }
-        Log.d(TAG, "User signed in: uid=$uid, starting delta sync")
-        ensureUserProfile(uid)
-        syncAllLocalToRemote()  // push local → remote (existing)
-        syncDelta()             // pull remote → local (delta)
-        if (parityCheckedUid != uid) {
-            verifyMirrorParity(uid)
-            parityCheckedUid = uid
-        }
-        Log.i(TAG, "handleAuthChanged completed for uid=$uid")
-    }
-
     /**
      * Incrementally sync tasks changed since lastSyncAt.
      * Reads only the delta — drastically cheaper than a full collection snapshot listener.
      */
-    suspend fun syncDelta() {
-        val uid = auth.currentUser?.uid ?: return
+    private suspend fun syncDelta(uid: String): Boolean {
+        if (!canSync(uid)) return false
         Log.d(TAG, "syncDelta started for uid=$uid")
         try {
             // -- Tasks delta --
-            val lastTaskSync = prefs.getLong(PREFS_LAST_TASK_SYNC, 0L)
+            val lastTaskSync = prefs.getLong(taskSyncKey(uid), 0L)
             val now = System.currentTimeMillis()
 
             val deltaQuery = if (lastTaskSync > 0L) {
@@ -269,8 +318,9 @@ class FirebaseTaskSyncManager(
                 remote.toLocal(decodeFirestoreDocId(doc.id))
             }
             Log.i(COST_OPT_TAG, "[DELTA_RESULT] tasks: read ${changedTasks.size} docs (vs full collection without optimization)")
-            if (changedTasks.isNotEmpty()) {
-                mergeRemoteIntoLocal(changedTasks, isFull = lastTaskSync == 0L)
+            accountMutex.withLock {
+                if (!canSync(uid)) return false
+                if (changedTasks.isNotEmpty()) mergeRemoteIntoLocal(changedTasks, isFull = lastTaskSync == 0L)
             }
 
             // -- Deleted tasks (tombstone collection) --
@@ -282,16 +332,18 @@ class FirebaseTaskSyncManager(
                     .get().await()
                     .documents.mapNotNull { it.getString("taskId") }
                 Log.i(COST_OPT_TAG, "[TOMBSTONE] found ${deletedIds.size} deleted tasks to remove locally")
-                for (taskId in deletedIds) {
-                    if (!pendingUpserts.contains(taskId) && !isRecentLocalWrite(taskId, now)) {
-                        dao.deleteTaskById(taskId)
-                        Log.d(COST_OPT_TAG, "[TOMBSTONE] removed local task $taskId")
+                accountMutex.withLock {
+                    if (!canSync(uid)) return false
+                    for (taskId in deletedIds) {
+                        if (!pendingUpserts.contains(taskId) && !isRecentLocalWrite(taskId, now)) {
+                            dao.deleteTaskById(taskId)
+                        }
                     }
                 }
             }
 
             // -- Tag overrides delta --
-            val lastTagSync = prefs.getLong(PREFS_LAST_TAG_SYNC, 0L)
+            val lastTagSync = prefs.getLong(tagSyncKey(uid), 0L)
             val tagDeltaQuery = if (lastTagSync > 0L) {
                 Log.i(COST_OPT_TAG, "[DELTA_QUERY] tagOverrides: fetching only changed since ${lastTagSync}ms ago")
                 tagOverridesQueryForUid(uid).whereGreaterThan("updatedTimestamp", lastTagSync)
@@ -306,29 +358,39 @@ class FirebaseTaskSyncManager(
                 TaskTagOverride(googleId = googleId, tags = tags, updatedTimestamp = updatedTs)
             }
             Log.i(COST_OPT_TAG, "[DELTA_RESULT] tagOverrides: read ${changedOverrides.size} docs")
-            if (changedOverrides.isNotEmpty()) {
-                mergeTagOverridesFromRemote(changedOverrides)
+            accountMutex.withLock {
+                if (!canSync(uid)) return false
+                if (changedOverrides.isNotEmpty()) mergeTagOverridesFromRemote(changedOverrides)
             }
 
             prefs.edit()
-                .putLong(PREFS_LAST_TASK_SYNC, now)
-                .putLong(PREFS_LAST_TAG_SYNC, now)
+                .putLong(taskSyncKey(uid), now)
+                .putLong(tagSyncKey(uid), now)
                 .apply()
             Log.i(COST_OPT_TAG, "[SYNC_DONE] syncDelta completed — tasks:${changedTasks.size} tagOverrides:${changedOverrides.size} uid=$uid")
+            return true
         } catch (e: Exception) {
             Log.e(TAG, "syncDelta failed", e)
+            return false
         }
     }
 
     /** Called by FCM data message or foreground transition. Debounced by DELTA_SYNC_THRESHOLD_MS. */
     fun triggerSyncIfNeeded() {
         appScope.launch {
+            // Free plan: no cloud round-trip at all. Checked here as well as in
+            // pushTask so a free user costs zero Firestore reads, not just zero
+            // writes.
+            if (!PremiumGate.cloudBackupAllowed) {
+                Log.d(COST_OPT_TAG, "[GATE] delta sync skipped - cloud backup is Premium-only")
+                return@launch
+            }
             val uid = auth.currentUser?.uid ?: return@launch
-            val lastSync = prefs.getLong(PREFS_LAST_TASK_SYNC, 0L)
+            val lastSync = prefs.getLong(taskSyncKey(uid), 0L)
             val elapsed = System.currentTimeMillis() - lastSync
             if (elapsed >= DELTA_SYNC_THRESHOLD_MS) {
                 Log.i(COST_OPT_TAG, "[TRIGGER] triggerSyncIfNeeded: firing delta sync (${elapsed}ms since last sync)")
-                syncDelta()
+                reconcile(uid)
             } else {
                 Log.d(COST_OPT_TAG, "[TRIGGER_DEBOUNCED] skipped delta — only ${elapsed}ms since last sync (threshold=${DELTA_SYNC_THRESHOLD_MS}ms)")
             }
@@ -353,7 +415,6 @@ class FirebaseTaskSyncManager(
         // Only load local-origin tasks for merging (skip calendar/google-tasks)
         val localTasks = dao.getAllLocalTasks()
         val localById = localTasks.associateBy { it.id }
-        val remoteById = remoteTasks.associateBy { it.id }
 
         val upserts = remoteTasks.filter { remote ->
             if (pendingUpserts.contains(remote.id) || pendingDeletes.contains(remote.id)) {
@@ -366,33 +427,19 @@ class FirebaseTaskSyncManager(
             // Preserve local remindersJson if remote doesn't have it (backward compat:
             // old Firestore docs were pushed before remindersJson was synced)
             val local = localById[remote.id]
-            if (remote.remindersJson == null && local?.remindersJson != null) {
-                remote.copy(remindersJson = local.remindersJson)
-            } else remote
+            if (local == null) remote else remote.copy(
+                remindersJson = remote.remindersJson ?: local.remindersJson,
+                deferredFromDate = remote.deferredFromDate ?: local.deferredFromDate,
+            )
         }
 
         if (upserts.isNotEmpty()) {
             dao.insertTasks(upserts)
         }
 
-        // Only prune local tasks absent from remote when this is a FULL sync result.
-        // During delta sync, missing = not changed, NOT deleted. Deletions are handled
-        // by the tombstone mechanism in syncDelta() via the deletedTasks collection.
-        val deletions = if (isFull) {
-            val now = System.currentTimeMillis()
-            localTasks.filter { local ->
-                remoteById[local.id] == null &&
-                    !pendingUpserts.contains(local.id) &&
-                    !pendingDeletes.contains(local.id) &&
-                    !isRecentLocalWrite(local.id, now)
-            }
-        } else emptyList()
-
-        deletions.forEach { dao.deleteTask(it) }
-        Log.d(
-            TAG,
-            "mergeRemoteIntoLocal completed: local=${localTasks.size} remote=${remoteTasks.size} upserts=${upserts.size} deletions=${deletions.size} pendingUpserts=${pendingUpserts.size} pendingDeletes=${pendingDeletes.size}"
-        )
+        // Deletions require an explicit tombstone. A partial restore, interrupted
+        // sync or newly upgraded device must never prune an unbacked local task.
+        Log.d(TAG, "Merged ${upserts.size} tasks from backup")
     }
 
     private suspend fun verifyMirrorParity(uid: String): MirrorParitySummary? {
@@ -488,6 +535,7 @@ class FirebaseTaskSyncManager(
 
         appScope.launch {
             try {
+                if (!canSync(uid)) return@launch
                 tagOverrideDoc(uid, override.googleId)
                     .set(data)
                     .await()
@@ -504,9 +552,10 @@ class FirebaseTaskSyncManager(
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 Log.i(TAG, "Network became available; triggering delta sync")
-                appScope.launch {
-                    syncAllLocalToRemote() // push pending local writes
-                    syncDelta()            // pull remote changes
+                if (PremiumGate.cloudBackupAllowed) triggerSyncIfNeeded()
+                else if (auth.currentUser != null && PremiumState.isReady &&
+                    com.theblankstate.preamble.ai.AiQuotaManager.quota.value.userId == null) {
+                    PremiumState.invalidate()
                 }
             }
         }
@@ -620,6 +669,9 @@ private data class ParitySetDiff(
     val firestoreCount: Int
 )
 
+/** @Keep: deserialized by Firestore `toObject`. See WorkspaceRepository. */
+@Keep
+@Suppress("unused")
 data class RemoteTask(
     var uid: String = "",
     var id: String = "",
@@ -650,6 +702,7 @@ data class RemoteTask(
     var mediaJson: String? = null,
     var linksJson: String? = null,
     var remindersJson: String? = null,
+    var deferredFromDate: String? = null,
     var isHabit: Boolean = false,
     var habitSuperStreakCount: Int = 0,
     var isEvent: Boolean = false,
@@ -692,6 +745,7 @@ data class RemoteTask(
             mediaJson = mediaJson,
             linksJson = linksJson,
             remindersJson = remindersJson,
+            deferredFromDate = deferredFromDate,
             isHabit = isHabit,
             habitSuperStreakCount = habitSuperStreakCount,
             isEvent = isEvent,
@@ -732,6 +786,7 @@ data class RemoteTask(
                 mediaJson = task.mediaJson,
                 linksJson = task.linksJson,
                 remindersJson = task.remindersJson,
+                deferredFromDate = task.deferredFromDate,
                 isHabit = task.isHabit,
                 habitSuperStreakCount = task.habitSuperStreakCount,
                 isEvent = task.isEvent,

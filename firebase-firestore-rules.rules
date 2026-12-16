@@ -10,6 +10,16 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Server-granted access only. Ignore old client-written PROMOTIONAL tiers.
+    // Legacy PRO records used an expiry without a separate is_premium flag.
+    function isCallerPremium() {
+      let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let expiry = user.get('expires_at', 0);
+      return (user.get('is_premium', false) == true && (expiry == 0 || expiry > request.time.toMillis()))
+        || (!('is_premium' in user) && user.get('entitlement_tier', '') == 'PRO'
+            && expiry > request.time.toMillis());
+    }
+
     function isValidTaskData(data) {
       return data.title is string
         && data.title.size() >= 1
@@ -109,11 +119,25 @@ service cloud.firestore {
         && isValidTaskData(d.task);
     }
 
+    // Task sharing is free for every user — there is no premium gate here.
+    // The only restriction is an anti-abuse cool-off: when the server-side
+    // audit (functions/src/task-push-guard.ts) refuses a push it stamps
+    // `tp_blocked_until` on the sender, and this rule stops further attempts at
+    // the edge so a spam loop costs the abuser nothing and us nothing.
+    // Note the exists() guard: a brand-new account may not have written its
+    // profile document yet, and get() on a missing document would make this
+    // rule error out and deny every share. No document means nothing to serve.
+    function notCoolingOffFromSharing() {
+      let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return !exists(userPath)
+        || get(userPath).data.get('tp_blocked_until', 0) <= request.time.toMillis();
+    }
     function isCollaborativeAdminCreate(taskId) {
       return signedIn()
         && request.resource.data.adminUid == request.auth.uid
         && request.auth.uid in request.resource.data.memberUids
-        && isValidCollaborativeDocument(taskId);
+        && isValidCollaborativeDocument(taskId)
+        && notCoolingOffFromSharing();
     }
 
     function isCollaborativeAdminUpdate(taskId) {
@@ -314,8 +338,49 @@ service cloud.firestore {
     }
 
     // User profile and private subcollections.
+    // A user owns their profile, but NOT their entitlement or their usage
+    // counters. Those decide what the user is owed and what they have already
+    // consumed, so they are written only by the Admin SDK (the RevenueCat
+    // webhook and the AI/quota functions). Without this allow-list a client
+    // could grant itself Premium, mint AI messages by inflating its own ad-bonus
+    // field, or clear the anti-spam cool-off — all with a single write to its
+    // own document.
+    //
+    // Server-owned and therefore absent below: is_premium, expires_at,
+    // every ai_* field (credits, token budgets, ad counters) and every tp_*
+    // field (task-push counters and cool-off).
+    function writesOnlyOwnProfileFields(keys) {
+      return keys.hasOnly([
+        'name', 'age', 'gender', 'role', 'tasksPerDay',
+        'goal', 'goals', 'baselineScore', 'percentile',
+        'discountEligible', 'onboardingCompletedAt',
+        'preambleId', 'photoUrl', 'preferredLanguages',
+        'fcmToken', 'fcmTokenUpdatedAt',
+        'uid', 'updatedTimestamp', 'appVersionCode', 'appVersionName',
+        'email', 'displayName', 'timezone', 'createdAt', 'updatedAt', 'lastSeenAt'
+      ]);
+    }
     match /users/{uid} {
-      allow read, write: if isOwner(uid);
+      allow read: if isOwner(uid);
+      // First write of a profile: no prior document to diff against.
+      allow create: if isOwner(uid)
+        && writesOnlyOwnProfileFields(request.resource.data.keys());
+      allow update: if isOwner(uid)
+        && writesOnlyOwnProfileFields(request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isOwner(uid);
+
+      // Local history is independent of subscriptions. Only the owner may
+      // restore or back up sessions, or delete an old backup after expiry.
+      match /timer_sessions/{sessionId} {
+        allow read: if isOwner(uid) && isCallerPremium();
+        allow create, update: if isOwner(uid) && isCallerPremium()
+          && request.resource.data.sessionId == sessionId
+          && request.resource.data.startedAt is int
+          && request.resource.data.actualDurationCompleted is int
+          && request.resource.data.actualDurationCompleted > 0
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(uid);
+      }
 
       match /friends/{friendId} {
         allow read: if isOwner(uid);
@@ -371,13 +436,24 @@ service cloud.firestore {
     // Legacy root task mirror used by the current Play Store app.
     // Tightened: users can only read/delete docs whose stored uid is their own.
     match /tasks/{taskId} {
-      allow read, delete: if isOwnLegacyDocument();
-      allow create, update: if writesOwnLegacyDocument() && isValidTask();
+      allow read: if isOwnLegacyDocument() && isCallerPremium();
+      allow create: if writesOwnLegacyDocument() && isValidTask() && isCallerPremium();
+      allow update: if isOwnLegacyDocument() && writesOwnLegacyDocument()
+        && isValidTask() && isCallerPremium();
+      allow delete: if isOwnLegacyDocument();
     }
 
     match /tagOverrides/{overrideId} {
-      allow read, delete: if isOwnLegacyDocument();
-      allow create, update: if writesOwnLegacyDocument() && isValidTagOverride();
+      allow read: if isOwnLegacyDocument() && isCallerPremium();
+      allow create: if writesOwnLegacyDocument() && isValidTagOverride() && isCallerPremium();
+      allow update: if isOwnLegacyDocument() && writesOwnLegacyDocument()
+        && isValidTagOverride() && isCallerPremium();
+      allow delete: if isOwnLegacyDocument();
+    }
+
+    // Deletion records are produced by the backend, queried by uid during delta sync.
+    match /deletedTasks/{id} {
+      allow read: if isOwnLegacyDocument() && isCallerPremium();
     }
 
     // Canonical collaborative tasks.

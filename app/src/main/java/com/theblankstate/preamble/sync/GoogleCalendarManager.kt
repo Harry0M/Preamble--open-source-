@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.sync
 
+import com.theblankstate.preamble.billing.PremiumGate
+
 import android.content.Context
 import android.util.Log
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -257,6 +259,7 @@ object GoogleCalendarManager {
         isBackground: Boolean = false,
         onProgressUpdate: suspend (List<Task>) -> Unit = {}
     ): CalendarSyncResult = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext CalendarSyncResult(emptyList(), isIncremental = true)
         val account = GoogleSignIn.getLastSignedInAccount(context)
         if (account == null) {
             Log.e(TAG, "❌ FETCH_ABORTED: no signed-in Google account")
@@ -960,6 +963,7 @@ object GoogleCalendarManager {
         eventIcon: String? = null,
         eventColor: String? = null
     ): String? = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext null
         if (!_isLinked.value) return@withContext null
         try {
             retryOnFailure {
@@ -1038,6 +1042,7 @@ object GoogleCalendarManager {
         eventIcon: String? = null,
         eventColor: String? = null
     ): Boolean = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext false
         if (!_isLinked.value) return@withContext false
         try {
             retryOnFailure {
@@ -1118,6 +1123,7 @@ object GoogleCalendarManager {
         calendarId: String,
         isCompleted: Boolean
     ): Boolean = withContext(Dispatchers.IO) {
+        if (!PremiumGate.googleSyncAllowed) return@withContext false
         if (!_isLinked.value) return@withContext false
         try {
             retryOnFailure {

@@ -107,7 +107,6 @@ fun CelebrationOverlay(
             is TaskViewModel.CelebrationEvent.Standard -> 700
             is TaskViewModel.CelebrationEvent.Milestone -> 1800
             is TaskViewModel.CelebrationEvent.PerfectDay -> 2400
-            is TaskViewModel.CelebrationEvent.StreakDay -> 2800
         }
         showBanner = e !is TaskViewModel.CelebrationEvent.Standard
         progress.snapTo(0f)
@@ -129,15 +128,11 @@ fun CelebrationOverlay(
         is TaskViewModel.CelebrationEvent.PerfectDay -> listOf(
             Color(0xFFFFD54F), Color(0xFF66BB6A), Color(0xFF42A5F5)
         )
-        is TaskViewModel.CelebrationEvent.StreakDay -> listOf(
-            Color(0xFFFF7043), Color(0xFFFFCA28), Color(0xFFAB47BC), Color(0xFF111111)
-        )
     }
     val pieceCount = when (e) {
         is TaskViewModel.CelebrationEvent.Standard -> 0
         is TaskViewModel.CelebrationEvent.Milestone -> 28
         is TaskViewModel.CelebrationEvent.PerfectDay -> 60
-        is TaskViewModel.CelebrationEvent.StreakDay -> 90
     }
     val pieces = remember(event) { generatePieces(pieceCount, palette) }
 
@@ -167,14 +162,9 @@ fun CelebrationOverlay(
             val label = when (e) {
                 is TaskViewModel.CelebrationEvent.Milestone -> "${e.count} tasks crushed."
                 is TaskViewModel.CelebrationEvent.PerfectDay -> "Perfect day. ${e.tasks}/${e.tasks} done."
-                is TaskViewModel.CelebrationEvent.StreakDay -> "Day ${e.days} locked in."
                 is TaskViewModel.CelebrationEvent.Standard -> ""
             }
-            // The share content for the milestone, if this celebration is shareable
-            // (streak milestone or perfect day — Requirements 8.1, 9.1).
             val shareContent = when (e) {
-                is TaskViewModel.CelebrationEvent.StreakDay ->
-                    com.theblankstate.preamble.share.ShareableContentMapper.fromStreak(e.days)
                 is TaskViewModel.CelebrationEvent.PerfectDay ->
                     com.theblankstate.preamble.share.ShareableContentMapper.fromPerfectDay(e.tasks)
                 else -> null

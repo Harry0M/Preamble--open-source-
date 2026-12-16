@@ -76,8 +76,6 @@ class TaskNotificationService : Service() {
             return START_NOT_STICKY
         }
 
-        createNotificationChannel()
-
         if (action == ACTION_QUICK_ADD_ACK) {
             mergeOptimisticQuickAdd(intent.toOptimisticQuickAddTask())
             Log.d(TAG, "QuickAdd ack: reposting notification to clear RemoteInput")
@@ -116,6 +114,7 @@ class TaskNotificationService : Service() {
     // ── Notification Channel ──────────────────────────────────────────────
 
     private fun createNotificationChannel() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         val nm = getSystemService(NotificationManager::class.java)
         val existing = nm.getNotificationChannel(CHANNEL_ID)
 

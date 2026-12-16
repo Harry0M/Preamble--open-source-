@@ -129,24 +129,153 @@ app.get('/api/auth/me', (req, res) => {
 
 // ─── USER DIRECTORY ROUTES ───
 
-// Get paginated users
+// Normalize Firestore Timestamp / epoch ms / date string to epoch ms
+function toEpochMs(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (value && typeof value.toMillis === 'function') return value.toMillis();
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+const ACTIVITY_WINDOW_MS = {
+  now: 5 * 60 * 1000,
+  '1h': 60 * 60 * 1000,
+  today: 24 * 60 * 60 * 1000,
+  '7d': 7 * 24 * 60 * 60 * 1000,
+  '30d': 30 * 24 * 60 * 60 * 1000,
+};
+
+// Get paginated users with optional activity window, sort, and profile filters
 app.get('/api/users', requireAuth, async (req, res) => {
   try {
-    const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-    const startAfterId = req.query.startAfter;
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const startAfterId = req.query.startAfter || null;
+    const activity = String(req.query.activity || 'all');
+    const sort = String(req.query.sort || 'latest_active');
+    const status = String(req.query.status || 'all');
+    const gender = String(req.query.gender || 'all').toLowerCase();
+    const version = String(req.query.version || 'all');
+    const search = String(req.query.search || '').trim().toLowerCase();
 
-    let query = firestoreDb.collection('users').orderBy('lastSeenAt', 'desc');
+    const now = Date.now();
+    let baseQuery = firestoreDb.collection('users');
 
+    // Apply single-field range filter on lastSeenAt (no composite index required)
+    if (activity in ACTIVITY_WINDOW_MS) {
+      baseQuery = baseQuery.where('lastSeenAt', '>=', now - ACTIVITY_WINDOW_MS[activity]);
+    } else if (activity === 'inactive') {
+      baseQuery = baseQuery.where('lastSeenAt', '<', now - ACTIVITY_WINDOW_MS['30d']);
+    }
+
+    // Order using single-field index only; Firestore range queries require ordering on the same field
+    if (activity !== 'all') {
+      baseQuery = baseQuery.orderBy('lastSeenAt', sort === 'oldest_active' ? 'asc' : 'desc');
+    } else if (sort === 'oldest_active') {
+      baseQuery = baseQuery.orderBy('lastSeenAt', 'asc');
+    } else if (sort === 'recently_updated') {
+      baseQuery = baseQuery.orderBy('updatedTimestamp', 'desc');
+    } else if (sort === 'most_tasks') {
+      baseQuery = baseQuery.orderBy('taskCount', 'desc');
+    } else {
+      baseQuery = baseQuery.orderBy('lastSeenAt', 'desc');
+    }
+
+    const hasSecondaryFilter =
+      status !== 'all' ||
+      gender !== 'all' ||
+      version !== 'all' ||
+      search.length > 0;
+
+    let cursorDoc = null;
     if (startAfterId) {
       const startAfterDoc = await firestoreDb.collection('users').doc(startAfterId).get();
       if (startAfterDoc.exists) {
-        query = query.startAfter(startAfterDoc);
+        cursorDoc = startAfterDoc;
       }
     }
 
-    const usersSnap = await query.limit(limit).get();
+    const matchesSecondaryFilters = (doc) => {
+      const data = doc.data();
+      if (status === 'active' && data.blocked) return false;
+      if (status === 'blocked' && !data.blocked) return false;
 
-    const usersPromises = usersSnap.docs.map(async (doc) => {
+      if (gender !== 'all' && (data.gender || 'unknown').toLowerCase() !== gender) return false;
+
+      const appVersionCode = data.appVersionCode || 0;
+      if (version === 'legacy' && appVersionCode >= 8) return false;
+      if (version === 'modern' && appVersionCode < 8) return false;
+
+      if (search) {
+        const email = (data.email || '').toLowerCase();
+        const displayName = (data.displayName || data.name || '').toLowerCase();
+        const uid = doc.id.toLowerCase();
+        if (!email.includes(search) && !displayName.includes(search) && !uid.includes(search)) {
+          return false;
+        }
+      }
+
+      return true;
+    };
+
+    const matchedDocs = [];
+    let hasMore = false;
+    let lastScannedDocId = null;
+
+    if (!hasSecondaryFilter) {
+      let query = baseQuery;
+      if (cursorDoc) query = query.startAfter(cursorDoc);
+      const snap = await query.limit(limit + 1).get();
+      hasMore = snap.docs.length > limit;
+      const pageDocs = hasMore ? snap.docs.slice(0, limit) : snap.docs;
+      matchedDocs.push(...pageDocs);
+      lastScannedDocId = pageDocs.length > 0 ? pageDocs[pageDocs.length - 1].id : null;
+    } else {
+      // Batch-scan in-order so secondary filters work across the full dataset without composite indexes
+      const batchSize = 100;
+      const maxScannedDocs = 500;
+      let scannedCount = 0;
+
+      while (matchedDocs.length < limit && scannedCount < maxScannedDocs) {
+        let query = baseQuery;
+        if (cursorDoc) query = query.startAfter(cursorDoc);
+        const snap = await query.limit(batchSize).get();
+        if (snap.empty) {
+          hasMore = false;
+          break;
+        }
+
+        for (let i = 0; i < snap.docs.length; i++) {
+          const doc = snap.docs[i];
+          scannedCount++;
+          lastScannedDocId = doc.id;
+          cursorDoc = doc;
+
+          if (matchesSecondaryFilters(doc)) {
+            matchedDocs.push(doc);
+            if (matchedDocs.length === limit) {
+              hasMore = i < snap.docs.length - 1 || snap.docs.length === batchSize;
+              break;
+            }
+          }
+        }
+
+        if (matchedDocs.length >= limit) break;
+        if (snap.docs.length < batchSize) {
+          hasMore = false;
+          break;
+        }
+        if (scannedCount >= maxScannedDocs) {
+          hasMore = true;
+          break;
+        }
+      }
+    }
+
+    const usersPromises = matchedDocs.map(async (doc) => {
       const data = doc.data();
       let taskCount = data.taskCount;
 
@@ -166,9 +295,9 @@ app.get('/api/users', requireAuth, async (req, res) => {
       return {
         uid: doc.id,
         email: data.email || 'N/A',
-        displayName: data.displayName || 'N/A',
-        lastSeenAt: data.lastSeenAt || null,
-        updatedTimestamp: data.updatedTimestamp || null,
+        displayName: data.displayName || data.name || 'N/A',
+        lastSeenAt: toEpochMs(data.lastSeenAt),
+        updatedTimestamp: toEpochMs(data.updatedTimestamp),
         blocked: data.blocked || false,
         gender: data.gender || null,
         age: data.age || null,
@@ -180,9 +309,9 @@ app.get('/api/users', requireAuth, async (req, res) => {
 
     const users = await Promise.all(usersPromises);
 
-    res.json({ 
-      users, 
-      nextOffsetId: users.length === limit ? users[users.length - 1].uid : null
+    res.json({
+      users,
+      nextOffsetId: hasMore && lastScannedDocId ? lastScannedDocId : null
     });
   } catch (err) {
     console.error('Error fetching users:', err);
@@ -263,9 +392,17 @@ app.post('/api/users/:uid/entitlement', requireAuth, async (req, res) => {
     const userRef = firestoreDb.collection('users').doc(uid);
     const existing = await userRef.get();
 
+    const expiry = Number(expiresAtMs ?? 0);
+    if (!Number.isSafeInteger(expiry) || expiry < 0) {
+      return res.status(400).json({ error: 'Invalid entitlement expiry' });
+    }
+    const enabled = !['FREE_TIER', 'UNPREMIUM'].includes(tier) && (expiry === 0 || expiry > now);
     const payload = {
       entitlement_tier: tier,
-      entitlement_expires_at: Number.isFinite(+expiresAtMs) ? +expiresAtMs : 0,
+      entitlement_expires_at: expiry,
+      is_premium: enabled,
+      expires_at: expiry,
+      entitlement_state: enabled ? 'active' : (tier === 'FREE_TIER' ? 'none' : 'expired'),
       entitlement_student_expires_at: Number.isFinite(+studentValidityExpiresAtMs) ? +studentValidityExpiresAtMs : 0,
       entitlement_youngster_expires_at: Number.isFinite(+youngsterValidityExpiresAtMs) ? +youngsterValidityExpiresAtMs : 0,
       entitlement_updated_at: now,

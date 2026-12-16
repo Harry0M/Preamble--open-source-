@@ -36,7 +36,7 @@ class ChatRepository private constructor(
     private val prefs by lazy {
         appContext.getSharedPreferences("preamble_chat_sync", Context.MODE_PRIVATE)
     }
-    private fun chatSyncKey(cid: String) = "chat_last_sync_$cid"
+    private fun chatSyncKey(uid: String, cid: String) = "chat_last_sync_${uid}_$cid"
     private val CHAT_TTL_MS = 6 * 60 * 60 * 1000L  // 6 hours
 
     private fun uid(): String? = FirebaseAuth.getInstance().currentUser?.uid
@@ -195,18 +195,11 @@ class ChatRepository private constructor(
         dao.pruneOldest(cid, keep = SOFT_KEEP * 2)
     }
 
-    /**
-     * Pull remote conversation snapshot into local Room. Call on app start / sign-in.
-     */
-
-
-    /**
-     * Pull remote conversation snapshot into local Room. Call on app start / sign-in.
-     */
+    /** Refresh the active conversation on demand, scoped to the signed-in account. */
     suspend fun pullRemote(cid: String): Int = withContext(Dispatchers.IO) {
         val u = uid() ?: return@withContext 0
         val now = System.currentTimeMillis()
-        val lastSync = prefs.getLong(chatSyncKey(cid), 0L)
+        val lastSync = prefs.getLong(chatSyncKey(u, cid), 0L)
 
         // TTL guard
         if (lastSync > 0L && (now - lastSync) < CHAT_TTL_MS) {
@@ -249,7 +242,7 @@ class ChatRepository private constructor(
             Log.i("COST_OPT", "[DELTA_RESULT] ai_chat[$cid]: read ${docs.documents.size} docs, upserted ${rows.size} after dedup")
             if (rows.isNotEmpty()) dao.upsertAll(rows)
             pruneLocalLegacyCloudDuplicates(cid)
-            prefs.edit().putLong(chatSyncKey(cid), now).apply()
+            if (!docs.metadata.isFromCache) prefs.edit().putLong(chatSyncKey(u, cid), now).apply()
             rows.size
         }.onFailure { Log.w(TAG, "pullRemote failed", it) }.getOrDefault(0)
     }
@@ -269,6 +262,7 @@ class ChatRepository private constructor(
 
     private suspend fun syncOne(msg: ChatMessageEntity) {
         val u = uid() ?: return
+        if (msg.userId != u) return
         runCatching {
             val data = mutableMapOf<String, Any>(
                 "role" to msg.role,
@@ -343,7 +337,7 @@ class ChatRepository private constructor(
     }
 
     private fun isLegacyCloudDuplicate(a: ChatMessageEntity, b: ChatMessageEntity): Boolean {
-        if (a.id == b.id || a.role != b.role) return false
+        if (a.userId != b.userId || a.id == b.id || a.role != b.role) return false
         if (a.role != "user" && a.role != "assistant") return false
         if (isUuidLike(a.id) == isUuidLike(b.id)) return false
         if (abs(a.timestamp - b.timestamp) > LEGACY_DUPLICATE_WINDOW_MS) return false

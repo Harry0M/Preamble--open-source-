@@ -1,0 +1,19 @@
+<resources>
+  <!-- Traditional Chinese (zh-rTW). Product name is left untranslated by design. -->
+  <string name="widget_name">Preamble 任務</string>
+  <string name="widget_description">顯示今天未完成的任務，可直接標記完成</string>
+  <string name="shortcut_add_short">新增任務</string>
+  <string name="shortcut_add_long">快速新增任務</string>
+  <string name="shortcut_stats_short">專注記錄</string>
+  <string name="shortcut_stats_long">按任務查看專注時間</string>
+  <!-- AI chat quota and premium -->
+  <string name="ai_limit_title">今天的訊息次數已用完</string>
+  <string name="ai_limit_resets_at">將於 %1$s 重設。</string>
+  <string name="ai_limit_pro_resets">你的額度將於 %1$s 重設。</string>
+  <string name="ai_premium_bigger_limit">升級會員，獲得更高額度</string>
+  <string name="action_copy">複製</string>
+  <string name="action_copy_code">複製程式碼</string>
+  <string name="copied_toast">已複製</string>
+  <string name="task_state_completed">已完成</string>
+  <string name="task_state_not_completed">未完成</string>
+</resources>

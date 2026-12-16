@@ -12,29 +12,29 @@
  *   8. Deduct credits based on actual tokens consumed.
  *   9. Async memory extraction.
  */
+import { hasPremiumAccess } from "./entitlement";
 import { onRequest } from "firebase-functions/v2/https";
 import { GoogleGenAI } from "@google/genai";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { TASK_TOOLS, TASK_TOOLS_V2, toGeminiFunctionDeclarations, shouldUseTaskTools } from "./tools-schema";
 import {
-  CHAT_MODEL,
-  MEMORY_MODEL,
   DEFAULT_MODEL,
   DEFAULT_MODE,
   isMistralModel,
   isMistralPremium,
-  // Flash limits
   flashDailyMsgField,
-  getFlashMsgsRemaining,
-  // Mistral token budget
   mistralUsedField,
   mistralBonusField,
-  getMistralDailyBudget,
-  getMistralTokensRemaining,
   mistralWeightedTokens,
   isAdminUid,
 } from "./config";
+import {
+  getRuntimeConfig,
+  tokensRemaining as computeTokensRemaining,
+  flashMessagesRemaining,
+  tokensToMessages,
+} from "./runtime-config";
 import { extractMemoryFacts, hasExplicitMemoryIntent, shouldAttemptMemoryExtraction } from "./memory-extractor";
 import {
   buildChatSystemPrompt,
@@ -49,6 +49,15 @@ import { buildRenderBlocks } from "./render-blocks";
 const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
 const MISTRAL_KEY = process.env.MISTRAL_API_KEY || "";
 const HISTORY_WINDOW = 12;
+
+/**
+ * Provider keys, resolved from Secret Manager.
+ *
+ * Every function that talks to a model must list these, otherwise the env var
+ * is simply absent at runtime and the call fails with a 401 that looks like a
+ * bad key rather than a missing one.
+ */
+export const AI_SECRETS: string[] = ["GEMINI_API_KEY", "MISTRAL_API_KEY"];
 
 async function verifyAuth(authHeader: string | undefined): Promise<string | null> {
   if (!authHeader?.startsWith("Bearer ")) return null;
@@ -122,12 +131,36 @@ function parseStoredToolCalls(value: unknown): Array<{ name: string; args: Recor
   }
 }
 
+/**
+ * Body returned on 429 when a user is out of messages.
+ *
+ * With no ads there are exactly two ways forward, so the payload only has to
+ * say which one applies: upgrade, or wait for the reset.
+ */
+function exhaustedPayload(isPro: boolean) {
+  return {
+    error: "DAILY_LIMIT_REACHED",
+    messagesRemaining: 0,
+    tokensRemaining: 0,
+    resetAt: "midnight UTC",
+    isPro,
+    hint: isPro
+      ? "Your daily limit resets at midnight UTC."
+      : "Daily limit reached. It resets at midnight UTC, or go Premium for a much larger limit.",
+  };
+}
+
 export const aiChat = onRequest(
   {
     cors: true,
     timeoutSeconds: 120,
     memory: "512MiB",
     maxInstances: 50,
+    // Declaring secrets is what makes Firebase inject them as env vars at
+    // runtime. Without this list the provider keys were only present because
+    // they had been set directly on Cloud Run as plaintext env vars — which a
+    // normal `firebase deploy` would silently wipe, taking all AI with it.
+    secrets: AI_SECRETS,
   },
   async (req, res) => {
     if (req.method !== "POST") {
@@ -144,7 +177,21 @@ export const aiChat = onRequest(
     const startedAt = Date.now();
     const db = getFirestore("preamble");
 
-    const model: string = CHAT_MODEL;
+    // Models, quotas and ad rewards all come from Firestore (config/ai and
+    // config/limits) so they can be retuned from the console without a redeploy.
+    const runtime = await getRuntimeConfig(db);
+    const limits = runtime.limits;
+
+    if (runtime.models.killSwitch) {
+      res.status(503).json({
+        error: "AI is paused for maintenance. Please try again shortly.",
+        killSwitch: true,
+      });
+      return;
+    }
+
+    const model: string = runtime.models.chatModel;
+    const memoryModelId: string = runtime.models.memoryModel;
     const mode: string = req.body.mode || DEFAULT_MODE;
     const smartMode: boolean = req.body.smartMode !== false;
     const conversationId: string = req.body.conversationId || "default";
@@ -172,34 +219,26 @@ export const aiChat = onRequest(
     const userData = userDoc.data() || {};
 
     const isAdmin = isAdminUid(uid);
-    const isPro = isAdmin || userData.is_premium === true || (userData.entitlement_tier === "PRO" && Number(userData.expires_at || 0) > Date.now());
+    const isPro = isAdmin || hasPremiumAccess(userData);
 
     if (!isAdmin && isMistralPremium(model)) {
-      // --- Mistral: check daily token budget (Free = 10k tokens, Pro = 50k tokens) ---
+      // --- Mistral: daily weighted-token budget, topped up by rewarded ads ---
       const usedField  = mistralUsedField(model);
       const bonusField = mistralBonusField(model);
       const usedToday  = (userData[usedField]  ?? 0) as number;
       const bonusToday = (userData[bonusField] ?? 0) as number;
-      const tokensLeft = getMistralTokensRemaining(model, usedToday, bonusToday, isPro);
+      const tokensLeft = computeTokensRemaining(limits, model, usedToday, bonusToday, isPro);
       if (tokensLeft <= 0) {
-        res.status(429).json({
-          error: "Daily token budget exhausted for this model.",
-          tokensRemaining: 0,
-          resetAt: "midnight UTC",
-          hint: isPro ? "Limit resets at midnight UTC." : "Upgrade to Pro for 5x daily messages.",
-        });
+        res.status(429).json(exhaustedPayload(isPro));
         return;
       }
     } else if (!isAdmin) {
-      // --- Flash: check daily message limit (anti-abuse) ---
+      // --- Gemini: daily message cap, anti-abuse only (zero marginal cost) ---
       const fmField  = flashDailyMsgField(model);
       const fmUsed   = (userData[fmField] ?? 0) as number;
-      const fmLeft   = getFlashMsgsRemaining(model, fmUsed);
+      const fmLeft   = flashMessagesRemaining(limits, model, fmUsed);
       if (fmLeft === 0) {
-        res.status(429).json({
-          error: "Daily message limit reached. Resets at midnight.",
-          messagesRemaining: 0,
-        });
+        res.status(429).json(exhaustedPayload(isPro));
         return;
       }
     }
@@ -495,7 +534,8 @@ export const aiChat = onRequest(
       // --- Track usage ---
       const totalTokens = inputTokens + outputTokens;
       const usageUpdate: Record<string, any> = {};
-      let tokensRemaining = -1;
+      let tokensLeft = -1;
+      let messagesLeft = -1;
 
       if (isMistralPremium(model)) {
         const usedField  = mistralUsedField(model);
@@ -504,12 +544,14 @@ export const aiChat = onRequest(
         usageUpdate[usedField] = FieldValue.increment(weighted);
         const prevUsed  = (userData[usedField]  ?? 0) as number;
         const prevBonus = (userData[bonusField] ?? 0) as number;
-        tokensRemaining = getMistralTokensRemaining(model, prevUsed + weighted, prevBonus, isPro);
+        tokensLeft = computeTokensRemaining(limits, model, prevUsed + weighted, prevBonus, isPro);
+        messagesLeft = tokensToMessages(limits, tokensLeft);
       } else {
         const fmField = flashDailyMsgField(model);
         usageUpdate[fmField] = FieldValue.increment(1);
         const fmUsed = (userData[fmField] ?? 0) as number;
-        tokensRemaining = getFlashMsgsRemaining(model, fmUsed + 1);
+        messagesLeft = flashMessagesRemaining(limits, model, fmUsed + 1);
+        tokensLeft = messagesLeft < 0 ? -1 : messagesLeft * limits.avgTokensPerMessage;
       }
 
       if (Object.keys(usageUpdate).length > 0) {
@@ -519,9 +561,9 @@ export const aiChat = onRequest(
       // --- Async memory extraction ---
       if (smartMode && message && GEMINI_KEY && shouldAttemptMemoryExtraction(message)) {
         if (hasExplicitMemoryIntent(message)) {
-          await extractMemoryFacts(uid, message, GEMINI_KEY, db, MEMORY_MODEL, memoryFacts);
+          await extractMemoryFacts(uid, message, GEMINI_KEY, db, memoryModelId, memoryFacts);
         } else {
-          extractMemoryFacts(uid, message, GEMINI_KEY, db, MEMORY_MODEL, memoryFacts).catch(() => {});
+          extractMemoryFacts(uid, message, GEMINI_KEY, db, memoryModelId, memoryFacts).catch(() => {});
         }
       }
 
@@ -532,12 +574,16 @@ export const aiChat = onRequest(
         respLen: fullText.length,
         toolCalls: toolCalls.length,
         inputTokens, outputTokens,
-        tokensRemaining,
+        tokensRemaining: tokensLeft,
+        messagesRemaining: messagesLeft,
         durationMs: dt,
       });
 
       sseWrite(res, "done", {
-        tokensRemaining,
+        tokensRemaining: tokensLeft,
+        // The app renders quota in messages; tokens stay for diagnostics only.
+        messagesRemaining: messagesLeft,
+        isPro,
         model,
         inputTokens,
         outputTokens,
@@ -560,7 +606,7 @@ export const aiChat = onRequest(
  * Treats list_tasks specially — dumps full list rather than confirming.
  */
 export const aiChatContinue = onRequest(
-  { cors: true, timeoutSeconds: 60, memory: "512MiB" },
+  { cors: true, timeoutSeconds: 60, memory: "512MiB", secrets: AI_SECRETS },
   async (req, res) => {
     if (req.method !== "POST") {
       res.status(405).json({ error: "Method not allowed" });
@@ -575,7 +621,18 @@ export const aiChatContinue = onRequest(
     const startedAt = Date.now();
     const db = getFirestore("preamble");
 
-    const model: string = CHAT_MODEL;
+    const runtime = await getRuntimeConfig(db);
+    const limits = runtime.limits;
+
+    if (runtime.models.killSwitch) {
+      res.status(503).json({
+        error: "AI is paused for maintenance. Please try again shortly.",
+        killSwitch: true,
+      });
+      return;
+    }
+
+    const model: string = runtime.models.chatModel;
     const mode: string = req.body.mode || DEFAULT_MODE;
     const conversationId: string = req.body.conversationId || "default";
     const appVersionCode: number = req.body.appVersionCode || 0;

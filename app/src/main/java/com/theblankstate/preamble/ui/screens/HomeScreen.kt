@@ -75,11 +75,10 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewHeadline
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.foundation.border
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -137,7 +136,6 @@ import com.theblankstate.preamble.ui.components.SwipeableTaskItem
 import com.theblankstate.preamble.ui.components.TaskItem
 import com.theblankstate.preamble.ui.components.FocusTimerSheet
 import com.theblankstate.preamble.focus.FocusTimerService
-import com.theblankstate.preamble.focus.FocusTimerState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -175,12 +173,10 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun HomeScreen(
     onOpenFriends: () -> Unit = {},
-    onOpenSettings: () -> Unit = {},
     pendingRequestsCount: Int = 0,
     pendingAssignmentsCount: Int = 0,
     tasks: List<Task>,
     pastTasks: Map<String, List<Task>> = emptyMap(),
-    streak: Int,
     onAddTask: (title: String, date: String?, deadlineTime: String?, syncToGoogle: Boolean, syncToCalendar: Boolean, priority: Int, description: String?, tags: String?, subtasks: List<String>, isHabit: Boolean, isEvent: Boolean, eventIcon: String?, eventColor: String?, assignedToFriends: List<com.theblankstate.preamble.repository.Friend>) -> Unit,
     onToggleTask: (Task) -> Unit,
     onDeleteTask: (Task) -> Unit,
@@ -239,9 +235,10 @@ fun HomeScreen(
     var adminTaskToShow by remember { mutableStateOf<AdminTask?>(null) }
     var showAlarmSheet by remember { mutableStateOf(false) }
     var isSearchActive by remember { mutableStateOf(false) }
-    var showFocusSheet by remember { mutableStateOf(false) }
-    var focusTaskId by remember { mutableStateOf<String?>(null) }
-    var focusTaskTitle by remember { mutableStateOf<String?>(null) }
+    var showFocusSheet by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var openFocusHistory by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var focusTaskId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var focusTaskTitle by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     var isVoiceListening by remember { mutableStateOf(false) }
     var voiceText by remember { mutableStateOf("") }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -250,7 +247,7 @@ fun HomeScreen(
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     var isLateNightDismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
-    // ── Track A (AI Plan-My-Day) + Track B (premium gate) wiring ──
+    // Plan My Day shares the server-managed AI allowance with chat.
     // Reuse the existing app-scoped TaskRepository and the Activity-scoped TaskViewModel
     // (keyed by class within the store, so this is the same instance the rest of the app uses).
     val planApp = remember(context) { context.applicationContext as com.theblankstate.preamble.PreambleApplication }
@@ -266,23 +263,12 @@ fun HomeScreen(
     androidx.compose.runtime.LaunchedEffect(showPlanningScreen) {
         onAiChatVisibilityChanged(showPlanningScreen)
     }
-    // Non-null while a locked feature's upsell is being shown (Req 11.1, 11.3).
-    var upsellFeature by remember { mutableStateOf<com.theblankstate.preamble.data.PremiumFeature?>(null) }
+    // Paywall opened directly (header chip, AI limit card). Carries the reason so
+    // the sheet can lead with context instead of a generic pitch.
+    var showPaywall by remember { mutableStateOf(false) }
+    var paywallReason by remember { mutableStateOf<String?>(null) }
 
-    // Plan-My-Day entry point: run the Track B gate, then either upsell or request a plan.
-    val onPlanMyDay: () -> Unit = {
-        val feature = com.theblankstate.preamble.data.PremiumFeature.AI_AUTO_PLANNING
-        val unlocked = com.theblankstate.preamble.data.FeatureGate.isUnlocked(context, feature)
-        com.theblankstate.preamble.analytics.AnalyticsManager.trackGateEvaluated("AI_AUTO_PLANNING", unlocked) // Req 12.1
-        if (unlocked) {
-            // Req 20.3 / 18.1: open the Planning_Screen pre-planning setup surface.
-            showPlanningScreen = true
-        } else {
-            // Req 20.1, 20.2: locked ⇒ show the upsell and do NOT open planning or call planDay.
-            upsellFeature = feature
-            com.theblankstate.preamble.analytics.AnalyticsManager.trackUpsellShown("AI_AUTO_PLANNING") // Req 12.2
-        }
-    }
+    val onPlanMyDay: () -> Unit = { showPlanningScreen = true }
 
     val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
     val scaleFactor = (screenWidthDp / 360f).coerceIn(0.85f, 1.15f)
@@ -297,18 +283,20 @@ fun HomeScreen(
     val themeMode by ThemePreferences.themeMode.collectAsState()
     val colorfulCards by ThemePreferences.colorfulCards.collectAsState()
     val isTimelineEnabled by ThemePreferences.timelineUi.collectAsState()
-    val focusState by FocusTimerService.state.collectAsState()
 
     // Personal Mode prefs
     val personalMode    by ThemePreferences.personalMode.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(isSignedIn, personalMode) {
+        if (isSignedIn && personalMode &&
+            com.theblankstate.preamble.repository.PmMessageRepository.isStale(context)) {
+            com.theblankstate.preamble.repository.PmMessageRepository.fetchAndCache(context)
+        }
+    }
     val pmGreeting      by ThemePreferences.pmGreeting.collectAsState()
     val pmSmartProgress by ThemePreferences.pmSmartProgress.collectAsState()
     val pmLateNight     by ThemePreferences.pmLateNight.collectAsState()
     val pmSmartEmpty    by ThemePreferences.pmSmartEmpty.collectAsState()
     val pmLastTask      by ThemePreferences.pmLastTask.collectAsState()
-    val pmStreakWarn    by ThemePreferences.pmStreakWarn.collectAsState()
-    val pmBests         by ThemePreferences.pmBests.collectAsState()
-    val pmMilestones    by ThemePreferences.pmMilestones.collectAsState()
     val pmSparkle       by ThemePreferences.pmSparkle.collectAsState()
     val pmEasterEgg     by ThemePreferences.pmEasterEgg.collectAsState()
     val pmEndowedProgress by ThemePreferences.pmEndowedProgress.collectAsState()
@@ -358,10 +346,6 @@ fun HomeScreen(
         if (userName != null) "$timeGreeting, $userName" else timeGreeting
     }
 
-    // Today's aggregate stats (needed at top level for LaunchedEffects)
-    val todayCompleted = remember(tasks) { tasks.count { it.isCompleted } }
-    val todayTotal = tasks.size
-
     val handleToggleTask: (com.theblankstate.preamble.data.Task) -> Unit = remember(personalMode, pmVariableRewards, onToggleTask, context, haptics) {
         { task ->
             onToggleTask(task)
@@ -382,37 +366,6 @@ fun HomeScreen(
     var easterEggTaps by remember { mutableStateOf(0) }
     var showEasterEgg by remember { mutableStateOf(false) }
 
-    // Streak milestone detection
-    androidx.compose.runtime.LaunchedEffect(streak) {
-        if (personalMode && pmMilestones && streak in listOf(7, 14, 30, 50, 100)) {
-            val prefs = context.getSharedPreferences("preamble_prefs", android.content.Context.MODE_PRIVATE)
-            val key = "streak_milestone_shown_$streak"
-            if (!prefs.getBoolean(key, false)) {
-                prefs.edit().putBoolean(key, true).apply()
-                val msg = when (streak) {
-                    7   -> "$streak-day streak! You're building a habit."
-                    14  -> "2 weeks strong! Consistency is your superpower."
-                    30  -> "30 days! You're unstoppable."
-                    50  -> "50-day streak! Most people give up. You didn't."
-                    100 -> "100 days. Legendary."
-                    else -> "$streak-day streak!"
-                }
-                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-
-    // Personal best detection
-    androidx.compose.runtime.LaunchedEffect(todayCompleted) {
-        if (personalMode && pmBests && todayCompleted > 0 && todayCompleted == todayTotal) {
-            val prefs = context.getSharedPreferences("preamble_prefs", android.content.Context.MODE_PRIVATE)
-            val prevBest = prefs.getInt("personal_best_tasks_day", 0)
-            if (todayTotal > prevBest) {
-                prefs.edit().putInt("personal_best_tasks_day", todayTotal).apply()
-                Toast.makeText(context, "New record! $todayTotal tasks — your best ever!", Toast.LENGTH_LONG).show()
-            }
-        }
-    }
     val hasSyncedBefore = remember {
         context.getSharedPreferences("PreamblePrefs", android.content.Context.MODE_PRIVATE)
             .getLong("last_sync_time", 0L) > 0L
@@ -559,44 +512,28 @@ fun HomeScreen(
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                CenterAlignedTopAppBar(
+                TopAppBar(
                     windowInsets = WindowInsets(0, 0, 0, 0),
                     navigationIcon = {
                         Box {
-                            Row(
-                                modifier = Modifier
-                                    .padding(start = 16.dp)
-                                    .clickable(onClick = onOpenSettings),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                val displaySeeds = friends.map { it.preambleId } + listOf("dummy_a", "dummy_b")
-                                val displayAvatars = displaySeeds.take(2)
-                                val extraCount = if (friends.size > 2) friends.size - 2 else 1 // Always show a third circle
-                                
-                                Box(contentAlignment = Alignment.CenterStart) {
-                                    displayAvatars.forEachIndexed { index, seed ->
-                                        coil.compose.AsyncImage(
-                                            model = "https://api.dicebear.com/9.x/micah/png?seed=$seed",
-                                            contentDescription = "Friend Avatar",
-                                            modifier = Modifier
-                                                .padding(start = (index * 24).dp)
-                                                .size(36.dp)
-                                                .clip(androidx.compose.foundation.shape.CircleShape)
-                                                .background(Color.White)
-                                                .border(2.dp, MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.CircleShape)
+                            if (friends.isEmpty() || !isSignedIn) {
+                                IconButton(onClick = onOpenFriends) {
+                                    Icon(Icons.Default.Person, contentDescription = "Friends")
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier.padding(start = 8.dp)
+                                        .clickable(onClickLabel = "Friends", onClick = onOpenFriends)
+                                        .height(48.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    friends.take(if (screenWidthDp < 360) 1 else 2).forEachIndexed { index, friend ->
+                                        com.theblankstate.preamble.ui.components.MemberAvatar(
+                                            photoUrl = friend.photoUrl, name = friend.name,
+                                            style = com.theblankstate.preamble.ui.components.AvatarStatusStyle.FILLED,
+                                            shape = androidx.compose.foundation.shape.CircleShape,
+                                            modifier = Modifier.padding(start = (index * 20).dp).size(34.dp)
                                         )
-                                    }
-                                    Surface(
-                                        shape = androidx.compose.foundation.shape.CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        modifier = Modifier
-                                            .padding(start = (2 * 24).dp)
-                                            .size(36.dp)
-                                            .border(2.dp, MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.CircleShape)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Default.MoreHoriz, contentDescription = "More friends", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        }
                                     }
                                 }
                             }
@@ -689,7 +626,7 @@ fun HomeScreen(
                                 ) {
                                     Text(
                                         "Preamble",
-                                        style = MaterialTheme.typography.titleLarge,
+                                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp * scaleFactor),
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -699,36 +636,18 @@ fun HomeScreen(
                         }
                     },
                     actions = {
+                        // Premium entry point. Reads "PRO" for a subscriber and
+                        // "Try Pro" otherwise — the always-visible way to reach
+                        // the paywall, since the AI limit card used to be the
+                        // only one and required burning the daily allowance first.
+                        com.theblankstate.preamble.ui.components.ProChip(
+                            onClick = { showPaywall = true },
+                            modifier = Modifier.padding(end = 2.dp),
+                        )
+
                         // Alarm icon
                         IconButton(onClick = { showAlarmSheet = true }) {
                             Icon(Icons.Filled.Alarm, contentDescription = "Alarms")
-                        }
-
-                        // Streak badge — Material icon + count
-                        if (streak > 0) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.padding(end = 4.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.LocalFireDepartment,
-                                        contentDescription = "Streak",
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = "$streak",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                            }
                         }
 
                         // Filter/Views menu (Arrow down)
@@ -752,7 +671,6 @@ fun HomeScreen(
                 ) {
                     // Speed Dial FAB: Merges Focus Timer & Voice Input into one expanding tools FAB
                     ToolsSpeedDialFab(
-                        focusState = focusState,
                         isVoiceListening = isVoiceListening,
                         onOpenFocus = {
                             focusTaskId = null
@@ -843,7 +761,7 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                "Sign in to enable AI features and cloud sync",
+                                "Sign in for AI and task sharing",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.weight(1f)
@@ -1166,29 +1084,6 @@ fun HomeScreen(
                                     style = MaterialTheme.typography.titleSmall,
                                     color = primaryColor
                                 )
-                            }
-
-                            // Streak at-risk warning
-                            if (personalMode && pmStreakWarn && streak > 0 && completed == 0 && total > 0) {
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Filled.LocalFireDepartment,
-                                        contentDescription = null,
-                                        tint = Color(0xFFEF4444),
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = run {
-                                            val streakOverride = com.theblankstate.preamble.repository.PmMessageRepository.getMessage(context, "streak_warn", "default")
-                                            streakOverride?.headline?.replace("{streak}", streak.toString())
-                                                ?: "$streak-day streak at risk \u2014 complete a task to keep it"
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
                             }
 
                             Spacer(modifier = Modifier.height(8.dp))
@@ -1672,6 +1567,11 @@ fun HomeScreen(
             viewModel = aiChatScreenVm,
             showInternalHeader = true,
             onClose = closePlanning,
+            onOpenPremium = {
+                paywallReason = "You're out of AI messages for today."
+                showPaywall = true
+                com.theblankstate.preamble.analytics.AnalyticsManager.trackUpsellShown("AI_LIMIT_REACHED")
+            },
             modifier = Modifier.fillMaxSize(),
         )
     }
@@ -2069,6 +1969,13 @@ fun HomeScreen(
                 taskToDelete = task
                 taskToShowDetail = null
             },
+            onViewFocusHistory = {
+                focusTaskId = task.id
+                focusTaskTitle = task.title
+                taskToShowDetail = null
+                openFocusHistory = true
+                showFocusSheet = true
+            },
             onStartFocus = if (task.isInfoOnly) null else {{
                 focusTaskId = task.id
                 focusTaskTitle = task.title
@@ -2176,17 +2083,21 @@ fun HomeScreen(
 
     if (showFocusSheet) {
         FocusTimerSheet(
-            onDismiss = { showFocusSheet = false },
+            onDismiss = { showFocusSheet = false; openFocusHistory = false },
+            initialHistory = openFocusHistory,
             taskId = focusTaskId,
             taskTitle = focusTaskTitle
         )
     }
 
-    // ── Track B: premium upsell shown when the gate returns locked (Req 11.1, 11.3) ──
-    upsellFeature?.let { feature ->
-        com.theblankstate.preamble.ui.components.PremiumUpsellSheet(
-            feature = feature,
-            onDismissRequest = { upsellFeature = null },
+    // ── Paywall opened directly, with no feature gate behind it ──
+    if (showPaywall) {
+        com.theblankstate.preamble.ui.components.PremiumPaywallSheet(
+            onDismissRequest = {
+                showPaywall = false
+                paywallReason = null
+            },
+            triggeredBy = paywallReason,
         )
     }
 
@@ -2521,12 +2432,13 @@ private fun PlanMyDayFab(onClick: () -> Unit) {
  */
 @Composable
 private fun ToolsSpeedDialFab(
-    focusState: FocusTimerState,
     isVoiceListening: Boolean,
     onOpenFocus: () -> Unit,
     onToggleVoice: () -> Unit,
     scaleFactor: Float = 1f
 ) {
+    // Countdown ticks only invalidate the small timer control.
+    val focusState by FocusTimerService.state.collectAsState()
     var isExpanded by remember { mutableStateOf(false) }
 
     val animProgress by animateFloatAsState(

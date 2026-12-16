@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.collab
 
+import androidx.annotation.Keep
+
 /**
  * An Outgoing_Invite: a Friend_Request the signed-in user has sent to another
  * user, mirrored under the sender's account at
@@ -17,6 +19,8 @@ package com.theblankstate.preamble.collab
  *   Outgoing_Invite (Requirement 4.2).
  * @property timestamp creation time, used for ordering.
  */
+/** @Keep: deserialized by Firestore `toObject`. See WorkspaceRepository. */
+@Keep
 data class OutgoingInvite(
     val targetUid: String = "",
     val targetPreambleId: String = "",

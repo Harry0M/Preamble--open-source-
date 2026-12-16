@@ -62,6 +62,15 @@ class AiChatScreenViewModel(
     val conciseMode: StateFlow<Boolean> = _conciseMode.asStateFlow()
 
     init {
+        // This ViewModel is created on first chat use, never at app startup.
+        if (prefs.getBoolean("ai_smart_mode", true)) {
+            viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val memory = AiMemoryRepository.get(app)
+                runCatching { memory.pullRemote() }
+                runCatching { memory.flushPending() }
+                runCatching { MemoryMaintenance.run(app) }
+            }
+        }
         viewModelScope.launch {
             chatRepo.observeConversations().collect { rows ->
                 _conversations.value = rows
@@ -88,12 +97,9 @@ class AiChatScreenViewModel(
 
     private suspend fun bootstrapConversation(cid: String) {
         try {
-            // Only pull remote if Room is empty — prevents duplicate messages
-            // (cloud path writes both to Room and Firestore; re-pulling creates dupes)
-            val existing = runCatching { chatRepo.snapshot(cid).size }.getOrDefault(0)
-            if (existing == 0) {
-                runCatching { chatRepo.pullRemote(cid) }
-            }
+            // The repository throttles, fetches deltas and deduplicates. Existing
+            // conversations also need updates from other devices after startup sync moved here.
+            runCatching { chatRepo.pullRemote(cid) }
             runCatching { chatRepo.flushPending() }
         } finally {
             _isHistoryReady.value = true
@@ -159,6 +165,25 @@ class AiChatScreenViewModel(
     }
 
     fun clearError() { _error.value = null }
+
+    /**
+     * Re-reads today's allowance from the server.
+     *
+     * Called after a rewarded ad is credited so the composer comes back without
+     * waiting for the next send to discover the limit has moved. The local
+     * counter is reset optimistically only when the server actually reports
+     * headroom, so the UI never unlocks on a failed grant.
+     */
+    fun refreshQuota() {
+        viewModelScope.launch {
+            val quota = CloudAiService.getQuota() ?: return@launch
+            AiQuotaManager.applyQuota(quota)
+            if (quota.isUnlimited || quota.messagesRemaining > 0) {
+                _tokensRemaining.value = -1
+                _error.value = null
+            }
+        }
+    }
 
     fun selectConversation(cid: String) {
         if (cid.isBlank() || cid == _currentConversationId.value || _isSending.value) return

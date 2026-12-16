@@ -84,6 +84,8 @@ import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -105,6 +107,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.theblankstate.preamble.PreambleApplication
+import com.theblankstate.preamble.auth.AuthManager
+import com.theblankstate.preamble.focus.focusCounts
+import com.theblankstate.preamble.focus.focusDuration
 import com.theblankstate.preamble.data.PredefinedTags
 import com.theblankstate.preamble.data.Task
 import java.text.SimpleDateFormat
@@ -177,25 +183,11 @@ fun TaskDetailBottomSheet(
     onNudge: ((String) -> Unit)? = null,
     canNudge: ((String) -> Boolean)? = null,
     nudgeCooldownRemaining: ((String) -> Long)? = null,
-    onViewStats: (() -> Unit)? = null,
-    taskTimerStats: com.theblankstate.preamble.data.PerTaskTimerStats? = null
+    onViewFocusHistory: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showFullCollaboratorsScreen by remember { mutableStateOf(false) }
-
-    var liveTaskTimerStats by remember(task.id, task.title, taskTimerStats) { mutableStateOf(taskTimerStats) }
-    var dailyFocusHistory by remember(task.id, task.title) { mutableStateOf<List<com.theblankstate.preamble.data.DailyFocusStats>>(emptyList()) }
-
-    androidx.compose.runtime.LaunchedEffect(task.id, task.title) {
-        val repo = (context.applicationContext as? com.theblankstate.preamble.PreambleApplication)?.timerSessionRepository
-            ?: com.theblankstate.preamble.repository.TimerSessionRepository(context)
-        val stats = repo.getPerTaskStats(task.id, task.title)
-        if (stats != null) {
-            liveTaskTimerStats = stats
-        }
-        dailyFocusHistory = repo.getDailyFocusHistoryForTask(task.id, task.title)
-    }
 
     androidx.compose.runtime.DisposableEffect(Unit) {
         val start = System.currentTimeMillis()
@@ -407,60 +399,29 @@ fun TaskDetailBottomSheet(
             // ═══════════════════════════════════════════════════════════════
             if (!task.isInfoOnly) {
                 Spacer(modifier = Modifier.height(16.dp))
-                DetailSection(title = "Task Timer & Focus") {
-                    val totalSec = liveTaskTimerStats?.totalSeconds ?: 0
-                    val sessions = liveTaskTimerStats?.sessionCount ?: 0
-                    val hours = totalSec / 3600
-                    val mins = (totalSec % 3600) / 60
-                    val formattedTimeStr = if (hours > 0) "${hours}h ${mins}m" else "${mins}m"
-                    val lastDateStr = liveTaskTimerStats?.lastSessionDate ?: "None"
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
+                DetailSection(title = "Focus time") {
+                    val user by AuthManager.currentUser.collectAsState()
+                    val uid = user?.takeUnless { it.isAnonymous }?.uid
+                    key(task.id, uid) {
+                        val summary by remember {
+                            val app = context.applicationContext as PreambleApplication
+                            app.database.focusSessionDao().observeTaskFocus(uid, task.id)
+                        }.collectAsState(initial = null)
+                        summary?.let { tracked ->
                             Text(
-                                text = "Tracked Time",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = formattedTimeStr,
-                                style = MaterialTheme.typography.bodyLarge,
+                                text = focusDuration(tracked.totalSeconds),
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                        }
-                        Column {
                             Text(
-                                text = "Sessions",
-                                style = MaterialTheme.typography.labelSmall,
+                                text = focusCounts(tracked.completedCount, tracked.stoppedCount),
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text(
-                                text = "$sessions",
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "Last Session",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = lastDateStr,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -497,14 +458,14 @@ fun TaskDetailBottomSheet(
                             }
                         }
 
-                        if (onViewStats != null) {
+                        if (onViewFocusHistory != null) {
                             Surface(
                                 shape = RoundedCornerShape(50),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(50))
-                                    .clickable { onViewStats() }
+                                    .clickable { onViewFocusHistory() }
                             ) {
                                 Row(
                                     modifier = Modifier.padding(vertical = 10.dp),
@@ -512,7 +473,7 @@ fun TaskDetailBottomSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "View Statistics",
+                                        text = "Focus history",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -522,84 +483,6 @@ fun TaskDetailBottomSheet(
                         }
                     }
 
-                    // Daily Focus Breakdown Timeline (Time Spent by Day for Rollover Tasks/Habits)
-                    if (dailyFocusHistory.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Time Spent by Day (${dailyFocusHistory.size} active day${if (dailyFocusHistory.size > 1) "s" else ""})",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        val maxDaySec = dailyFocusHistory.maxOfOrNull { it.totalSeconds }?.coerceAtLeast(1) ?: 1
-
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            dailyFocusHistory.take(7).forEach { day ->
-                                val dayHours = day.totalSeconds / 3600
-                                val dayMins = (day.totalSeconds % 3600) / 60
-                                val dayTimeStr = if (dayHours > 0) "${dayHours}h ${dayMins}m" else "${dayMins}m"
-                                val fraction = (day.totalSeconds.toFloat() / maxDaySec.toFloat()).coerceIn(0.05f, 1f)
-
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = formatHistoryDate(day.date),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text(
-                                                    text = dayTimeStr,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
-                                                Spacer(modifier = Modifier.width(6.dp))
-                                                Text(
-                                                    text = "(${day.sessionCount} session${if (day.sessionCount > 1) "s" else ""})",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        // Visual progress bar for relative daily focus
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(4.dp)
-                                                .clip(RoundedCornerShape(2.dp))
-                                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth(fraction)
-                                                    .height(4.dp)
-                                                    .clip(RoundedCornerShape(2.dp))
-                                                    .background(MaterialTheme.colorScheme.primary)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
@@ -2648,22 +2531,5 @@ private fun formatRecurrencePattern(
         "yearly" -> if (n == 1) "Every year" else "Every $n years"
         "custom" -> if (n == 1) "Custom repeat" else "Every $n days (custom)"
         else -> "Repeating"
-    }
-}
-
-private fun formatHistoryDate(dateStr: String): String {
-    val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-    val todayStr = sdf.format(java.util.Date())
-    val cal = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, -1) }
-    val yesterdayStr = sdf.format(cal.time)
-
-    return when (dateStr) {
-        todayStr -> "Today"
-        yesterdayStr -> "Yesterday"
-        else -> try {
-            val parsed = sdf.parse(dateStr)
-            val outSdf = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.US)
-            outSdf.format(parsed ?: java.util.Date())
-        } catch (_: Exception) { dateStr }
     }
 }

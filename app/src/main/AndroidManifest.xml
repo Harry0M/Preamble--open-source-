@@ -14,7 +14,27 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <!--
+      Advertising ID is explicitly NOT collected.
+
+      Removing the AdMob SDK is not enough on its own: both firebase-analytics
+      and the RevenueCat SDK depend on play-services-ads-identifier, whose own
+      manifest declares this permission, so the manifest merger re-adds it
+      transitively. tools:node="remove" is Google's documented way to strip it
+      back out.
+
+      Keep this in sync with the Play Console advertising-ID declaration ("No").
+      A mismatch between the two is exactly what triggers the upload error
+      "your advertising ID declaration says your app uses advertising ID".
+
+      Consequence, accepted deliberately: Firebase Analytics still works (it
+      identifies installs by app-instance ID), but ad-ID-based audience export
+      and ad-network install attribution are unavailable. Neither is used —
+      Preamble serves no ads and runs no paid install campaigns.
+    -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
 
     <application
         android:name=".PreambleApplication"
@@ -25,6 +45,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:localeConfig="@xml/locale_config"
         android:theme="@style/Theme.Preamble">
 
         <activity
@@ -117,14 +138,6 @@
             </intent-filter>
         </receiver>
 
-        <receiver
-            android:name=".notification.WeeklyRecapReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.theblankstate.preamble.ACTION_WEEKLY_RECAP" />
-            </intent-filter>
-        </receiver>
-
         <service
             android:name=".notification.AlarmRingtoneService"
             android:exported="false"
@@ -182,15 +195,14 @@
                 android:resource="@xml/task_widget_info" />
         </receiver>
 
-        <!-- Google AdMob — required for rewarded ads (AI credits) -->
+        <!--
+          Belt and braces with the AD_ID removal above: tell Firebase Analytics
+          itself not to collect the advertising identifier, rather than relying
+          only on the permission being absent.
+        -->
         <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-1118281305976257~7602726915" />
-
-        <property
-            android:name="android.adservices.AD_SERVICES_CONFIG"
-            android:resource="@xml/gma_ad_services_config"
-            tools:replace="android:resource" />
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
 
         <!-- FileProvider for sharing generated shareable-moment images -->
         <provider

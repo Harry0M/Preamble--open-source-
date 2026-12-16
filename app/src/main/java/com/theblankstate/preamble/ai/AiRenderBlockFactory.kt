@@ -114,19 +114,44 @@ object AiRenderBlockFactory {
         return mapOf("type" to "answer", "markdown" to text)
     }
 
+    /**
+     * True only when the message is *essentially all* source code.
+     *
+     * A fenced block no longer qualifies on its own: the markdown renderer draws
+     * fences, tables and lists inside a normal "answer" block, so promoting the
+     * whole message to a code card is only correct when there is nothing else in
+     * it. The density test (rather than a flat count) keeps ordinary prose that
+     * happens to contain a couple of `key = value` or `// note` lines out of a
+     * monospace card. Mirrors functions/src/render-blocks.ts.
+     */
     private fun looksLikeCode(text: String): Boolean {
-        if (Regex("""(?s)```[A-Za-z0-9_+\-.#]*\s*\n.*?```""").containsMatchIn(text)) return true
-        val lines = text.lines().filter { it.isNotBlank() }
+        val trimmed = text.trim()
+
+        // A single fence spanning the entire message is unambiguous.
+        if (Regex("""(?s)^```[A-Za-z0-9_+\-.#]*\s*\n.*?```$""").matches(trimmed)) return true
+
+        // Any prose alongside a fence means this is a normal answer.
+        if (trimmed.contains("```")) return false
+
+        // Markdown structure means prose, never code.
+        if (Regex("""(?m)^\s*#{1,6}\s""").containsMatchIn(trimmed)) return false
+        if (Regex("""(?m)^\s*[-*+]\s""").containsMatchIn(trimmed)) return false
+        if (Regex("""\|.*\|""").containsMatchIn(trimmed)) return false
+
+        val lines = trimmed.lines().filter { it.isNotBlank() }
+        if (lines.size < 3) return false
+
         val codeLines = lines.count { raw ->
             val line = raw.trim()
             Regex("""^(def|class|import|from|print\(|if __name__|for\s+.+\s+in\s+.+:|while\s+.+:|try:|except\b|return\b|async\s+def|const|let|var|function|export|interface|typealias|fun|val|public|private)\b""")
                 .containsMatchIn(line) ||
-                Regex("""^[A-Za-z_][A-Za-z0-9_]*\s*=\s*.+""").containsMatchIn(line) ||
+                Regex("""^[A-Za-z_][A-Za-z0-9_.]*\s*=\s*.+;?$""").containsMatchIn(line) ||
                 Regex("""^["'][^"']+["']\s*:\s*.+""").containsMatchIn(line) ||
-                line in setOf("{", "}", "[", "]") ||
+                line in setOf("{", "}", "[", "]", "};", "],") ||
                 line.startsWith("//")
         }
-        return codeLines >= 2
+
+        return codeLines.toDouble() / lines.size >= 0.6
     }
 
     private fun codeTitle(text: String): String {

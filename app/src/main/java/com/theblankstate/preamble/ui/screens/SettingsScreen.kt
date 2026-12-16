@@ -108,7 +108,6 @@ private fun Modifier.expressivePressScale(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    yearlyHeatmap: Map<String, Float> = emptyMap(),
     onOpenUpgrade: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -120,6 +119,10 @@ fun SettingsScreen(
     // Dynamic scale factor based on screen width
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val scaleFactor = (screenWidthDp / 360f).coerceIn(0.85f, 1.15f)
+
+    // Hosted here rather than plumbed through MainActivity so the premium row
+    // works regardless of whether the caller supplied onOpenUpgrade.
+    var showSettingsPaywall by remember { mutableStateOf(false) }
 
     var hasSystemNotificationPermission by remember { mutableStateOf(areNotificationsEnabled(context)) }
     var isBatteryOptimized by remember { mutableStateOf(!isIgnoringBatteryOptimizations(context)) }
@@ -165,6 +168,7 @@ fun SettingsScreen(
     val tasksLinked by GoogleTasksManager.isLinked.collectAsState()
     val tasksSyncing by GoogleTasksManager.isSyncing.collectAsState()
     val lastTasksSyncTime by GoogleTasksManager.lastSyncTime.collectAsState()
+    val premium by com.theblankstate.preamble.billing.PremiumState.snapshot.collectAsState()
     val googleLinked = calendarLinked || tasksLinked
     val googleSyncing = calendarSyncing || tasksSyncing
     val lastSyncTime = maxOf(lastCalSyncTime, lastTasksSyncTime)
@@ -288,6 +292,8 @@ fun SettingsScreen(
                             signInLoading = signInLoading,
                             signOutLoading = signOutLoading,
                             googleLinked = googleLinked,
+                            canSync = premium.isPro,
+                            onUpgrade = { onOpenUpgrade?.invoke() ?: run { showSettingsPaywall = true } },
                             calendarEmail = calendarEmail,
                             lastSyncTime = lastSyncTime,
                             googleSyncing = googleSyncing,
@@ -303,8 +309,9 @@ fun SettingsScreen(
                                 signOutLoading = true
                                 scope.launch {
                                     try {
-                                        app.repository.flushAndClearLocalOnLogout()
-                                        AuthManager.signOut()
+                                        checkNotNull(app.syncManager).signOutKeepingLocalData()
+                                    } catch (e: android.database.SQLException) {
+                                        Toast.makeText(context, "Couldn't save tasks on this device. You're still signed in.", Toast.LENGTH_LONG).show()
                                     } finally {
                                         signOutLoading = false
                                     }
@@ -438,11 +445,27 @@ fun SettingsScreen(
                         OssLicensesSubscreen(scaleFactor = scaleFactor)
                     }
                     SettingsSubscreen.Main -> {
+                        // Premium sits above every settings group on purpose: it is
+                        // the primary, always-reachable way to both start a
+                        // subscription and manage an existing one. Play requires the
+                        // latter to be reachable in-app, and before this row the
+                        // paywall could only be reached by exhausting the daily AI
+                        // allowance.
+                        com.theblankstate.preamble.ui.components.PremiumSettingsRow(
+                            onClick = {
+                                onOpenUpgrade?.invoke() ?: run { showSettingsPaywall = true }
+                            },
+                            modifier = Modifier.padding(
+                                horizontal = 16.dp * scaleFactor,
+                                vertical = 8.dp * scaleFactor,
+                            ),
+                        )
+
                         // Simplified High-Level Settings Menu Categories
                         SettingsGroupSection(title = "General Settings", scaleFactor = scaleFactor) {
                             SettingsItemRow(
                                 title = "Account & Cloud Sync",
-                                subtitle = if (currentUser != null) currentUser?.email ?: "Signed in" else "Sign in with Google & sync data",
+                                subtitle = if (currentUser != null) currentUser?.email ?: "Signed in" else "Sign in and manage Premium sync",
                                 icon = Icons.Default.Person,
                                 iconTint = Color(0xFF1A73E8),
                                 iconBgColor = Color(0xFFE8F0FE),
@@ -639,7 +662,13 @@ fun SettingsScreen(
             }
         }
 
-        if (showReviewSheet) {
+        if (showSettingsPaywall) {
+        com.theblankstate.preamble.ui.components.PremiumPaywallSheet(
+            onDismissRequest = { showSettingsPaywall = false },
+        )
+    }
+
+    if (showReviewSheet) {
             ReimaginedRatePreambleSheet(
                 onDismiss = { showReviewSheet = false },
                 onRateNow = { rating ->
@@ -824,6 +853,8 @@ private fun AccountAndSyncSubscreen(
     signInLoading: Boolean,
     signOutLoading: Boolean,
     googleLinked: Boolean,
+    canSync: Boolean,
+    onUpgrade: () -> Unit,
     calendarEmail: String?,
     lastSyncTime: Long,
     googleSyncing: Boolean,
@@ -876,7 +907,7 @@ private fun AccountAndSyncSubscreen(
             } else {
                 SettingsItemRow(
                     title = "Sign in with Google",
-                    subtitle = "Sync habits, tasks and backups across devices",
+                    subtitle = "Share tasks for free. Premium adds cloud backup and Google sync.",
                     icon = Icons.Default.Person,
                     iconTint = Color(0xFF1A73E8),
                     iconBgColor = Color(0xFFE8F0FE),
@@ -898,6 +929,18 @@ private fun AccountAndSyncSubscreen(
         }
 
         SettingsGroupSection(title = "Google Sync", scaleFactor = scaleFactor) {
+            if (!canSync) {
+                SettingsItemRow(
+                    title = "Google Calendar & Tasks · Premium",
+                    subtitle = if (googleLinked) "Sync is paused. Your existing tasks stay on this device."
+                               else "Keep tasks and calendar events in sync with Google.",
+                    icon = Icons.Default.CalendarMonth,
+                    iconTint = Color(0xFF1E8E3E),
+                    iconBgColor = Color(0xFFE6F4EA),
+                    scaleFactor = scaleFactor,
+                    onClick = onUpgrade,
+                )
+            }
             if (googleLinked) {
                 val syncTimeString = if (lastSyncTime > 0) {
                     SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(lastSyncTime))
@@ -930,6 +973,8 @@ private fun AccountAndSyncSubscreen(
                     }
                 )
 
+            }
+            if (googleLinked && canSync) {
                 SettingsItemRow(
                     title = "Sync Now",
                     subtitle = "Fetch calendar events & Google Tasks",
@@ -970,7 +1015,7 @@ private fun AccountAndSyncSubscreen(
                     onToggle = { GoogleTasksManager.setAutoDeleteGoogleTasks(context, it) },
                     scaleFactor = scaleFactor
                 )
-            } else {
+            } else if (canSync) {
                 SettingsItemRow(
                     title = "Link Google Calendar & Tasks",
                     subtitle = "Sync events, holidays & tasks from Google",
@@ -2128,9 +2173,6 @@ private fun PersonalTouchSettingsSubscreen(
     val pmLateNight by ThemePreferences.pmLateNight.collectAsState()
     val pmSmartEmpty by ThemePreferences.pmSmartEmpty.collectAsState()
     val pmLastTask by ThemePreferences.pmLastTask.collectAsState()
-    val pmStreakWarn by ThemePreferences.pmStreakWarn.collectAsState()
-    val pmBests by ThemePreferences.pmBests.collectAsState()
-    val pmMilestones by ThemePreferences.pmMilestones.collectAsState()
     val pmSparkle by ThemePreferences.pmSparkle.collectAsState()
     val pmEasterEgg by ThemePreferences.pmEasterEgg.collectAsState()
     val pmVariableRewards by ThemePreferences.pmVariableRewards.collectAsState()
@@ -2202,39 +2244,6 @@ private fun PersonalTouchSettingsSubscreen(
                 iconBgColor = Color(0xFFFCE4EC),
                 checked = pmLastTask,
                 onToggle = { ThemePreferences.setPmLastTask(context, it) },
-                scaleFactor = scaleFactor
-            )
-
-            SettingsToggleItemRow(
-                title = "Streak at-risk warning",
-                subtitle = "Notifies you when your streak is about to break",
-                icon = Icons.Default.LocalFireDepartment,
-                iconTint = Color(0xFFD81B60),
-                iconBgColor = Color(0xFFFCE4EC),
-                checked = pmStreakWarn,
-                onToggle = { ThemePreferences.setPmStreakWarn(context, it) },
-                scaleFactor = scaleFactor
-            )
-
-            SettingsToggleItemRow(
-                title = "Personal bests",
-                subtitle = "Toast when you beat your all-time daily task count",
-                icon = Icons.Default.EmojiEvents,
-                iconTint = Color(0xFFD81B60),
-                iconBgColor = Color(0xFFFCE4EC),
-                checked = pmBests,
-                onToggle = { ThemePreferences.setPmBests(context, it) },
-                scaleFactor = scaleFactor
-            )
-
-            SettingsToggleItemRow(
-                title = "Streak milestone celebrations",
-                subtitle = "Special message at 7, 14, 30, 50, and 100-day streaks",
-                icon = Icons.Default.Star,
-                iconTint = Color(0xFFD81B60),
-                iconBgColor = Color(0xFFFCE4EC),
-                checked = pmMilestones,
-                onToggle = { ThemePreferences.setPmMilestones(context, it) },
                 scaleFactor = scaleFactor
             )
 

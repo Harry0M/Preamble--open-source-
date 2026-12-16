@@ -29,6 +29,7 @@ import {
   selectRecipients,
   TaskDoc,
 } from "./notifications/logic";
+import { auditTaskPush, revertTaskPush } from "./task-push-guard";
 
 /**
  * Defensive guard mirroring kudos.ts: coerce an unknown value to a plain string
@@ -287,6 +288,17 @@ export const onCollaborativeTaskCreated = onDocumentCreated(
       if (recipients.length === 0) return;
 
       const taskId = event.params.taskId;
+
+      // Abuse guard. Sharing is free for everyone, but a push that breaches the
+      // sender's daily/per-recipient limits is reverted here — before any
+      // notification is sent, so spam never reaches a single device.
+      if (doc.adminUid) {
+        const verdict = await auditTaskPush(db, doc.adminUid, recipients);
+        if (!verdict.allowed) {
+          await revertTaskPush(db, taskId, doc.adminUid, recipients, verdict);
+          return;
+        }
+      }
       const title =
         typeof doc.task?.title === "string" ? (doc.task.title as string) : undefined;
 

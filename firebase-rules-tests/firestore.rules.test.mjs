@@ -14,6 +14,7 @@ import {
   getDoc,
   getDocs,
   query,
+  serverTimestamp,
   setDoc,
   updateDoc,
   where,
@@ -110,6 +111,7 @@ try {
 
   await testEnv.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
+    await setDoc(doc(db, "users/alice"), {is_premium: true, expires_at: Date.now() + 86_400_000});
     await setDoc(doc(db, "tasks/alice-task"), legacyTask("alice", "Alice task"));
     await setDoc(doc(db, "tasks/bob-task"), legacyTask("bob", "Bob task"));
     await setDoc(doc(db, "tagOverrides/alice-tag"), { uid: "alice", tags: "work" });
@@ -133,6 +135,35 @@ try {
   await assertSucceeds(getDoc(doc(aliceDb, "tagOverrides/alice-tag")));
   await assertFails(getDoc(doc(aliceDb, "tagOverrides/bob-tag")));
   await assertFails(setDoc(doc(aliceDb, "tagOverrides/bad"), { uid: "bob", tags: "x" }));
+
+  // A subscription grants access only to the owner's private mirror.
+  await assertFails(setDoc(doc(aliceDb, "tasks/bob-task"), legacyTask("alice")));
+  await assertFails(setDoc(doc(aliceDb, "tagOverrides/bob-tag"), { uid: "alice", tags: "x" }));
+  await assertFails(getDoc(doc(bobDb, "tasks/bob-task")));
+  await assertFails(setDoc(doc(bobDb, "tasks/bob-new"), legacyTask("bob")));
+  await assertFails(setDoc(doc(bobDb, "tagOverrides/bob-new"), { uid: "bob", tags: "x" }));
+  await assertFails(setDoc(doc(bobDb, "users/bob"), { is_premium: true }));
+  await assertFails(setDoc(doc(bobDb, "users/bob"), { entitlement_tier: "PRO" }));
+  await assertSucceeds(setDoc(doc(bobDb, "users/bob"), { uid: "bob", appVersionCode: 1 }));
+  await assertFails(updateDoc(doc(bobDb, "users/bob"), { entitlement_tier: "PROMOTIONAL" }));
+  await assertFails(updateDoc(doc(bobDb, "users/bob"), { expires_at: Date.now() + 86_400_000 }));
+  await assertSucceeds(updateDoc(doc(bobDb, "users/bob"), { fcmToken: "example", updatedTimestamp: now }));
+  for (const [grant, allowed] of [
+    [{ is_premium: true, expires_at: 1 }, false],
+    [{ entitlement_tier: "PROMOTIONAL", entitlement_expires_at: 0 }, false],
+    [{ entitlement_tier: "PRO", expires_at: Date.now() + 86_400_000 }, true],
+    [{ is_premium: true, entitlement_tier: "PROMOTIONAL", expires_at: 0 }, true],
+    [{ is_premium: false, entitlement_tier: "PRO", expires_at: Date.now() + 86_400_000 }, false],
+  ]) {
+    await testEnv.withSecurityRulesDisabled(async ctx => {
+      await setDoc(doc(ctx.firestore(), "users/bob"), grant);
+    });
+    const check = allowed ? assertSucceeds : assertFails;
+    await check(getDoc(doc(bobDb, "tasks/bob-task")));
+    await check(setDoc(doc(bobDb, "tagOverrides/bob-tag"), { uid: "bob", tags: "work" }));
+  }
+  await assertSucceeds(deleteDoc(doc(bobDb, "tasks/bob-task")));
+  await assertSucceeds(deleteDoc(doc(bobDb, "tagOverrides/bob-tag")));
 
   await clear();
 
@@ -233,6 +264,47 @@ try {
 
   await assertFails(deleteDoc(doc(aliceDb, "collaborativeTasks/shared-1")));
   await assertSucceeds(deleteDoc(doc(bobDb, "collaborativeTasks/shared-1")));
+
+  // Focus backup is scoped to a verified account. A former subscriber may
+  // still erase their own archive without restoring it.
+  {
+    const owner = authed("timer-owner");
+    const stranger = authed("timer-stranger");
+    const guest = testEnv.unauthenticatedContext().firestore();
+    const timerPath = "users/timer-owner/timer_sessions/session-1";
+    const timer = doc(owner, timerPath);
+    const session = {
+      sessionId: "session-1", startedAt: now,
+      actualDurationCompleted: 180, updatedAt: serverTimestamp(),
+    };
+    const setAccess = (uid, granted, expiry) =>
+      testEnv.withSecurityRulesDisabled(async ctx => {
+        await setDoc(doc(ctx.firestore(), "users", uid), {
+          is_premium: granted, expires_at: expiry,
+        });
+      });
+    await setAccess("timer-owner", false, 0);
+    await assertFails(setDoc(timer, session));
+    await assertFails(getDoc(timer));
+    await setAccess("timer-owner", true, Date.now() + 86_400_000);
+    await setAccess("timer-stranger", true, Date.now() + 86_400_000);
+    await assertSucceeds(setDoc(timer, session));
+    await assertSucceeds(getDoc(timer));
+    await assertSucceeds(getDocs(collection(owner, "users/timer-owner/timer_sessions")));
+    await assertSucceeds(setDoc(timer, session));
+    await assertFails(setDoc(timer, { ...session, sessionId: "wrong" }));
+    await assertFails(setDoc(timer, { ...session, actualDurationCompleted: 0 }));
+    await assertFails(setDoc(timer, { ...session, updatedAt: now }));
+    await assertFails(getDoc(doc(guest, timerPath)));
+    await assertFails(getDoc(doc(stranger, timerPath)));
+    await assertFails(setDoc(doc(stranger, timerPath), session));
+    await assertFails(deleteDoc(doc(stranger, timerPath)));
+    await setAccess("timer-owner", true, 1);
+    // A fresh client forces server re-evaluation after the entitlement changes.
+    await assertFails(getDoc(doc(authed("timer-owner"), timerPath)));
+    await assertFails(setDoc(timer, session));
+    await assertSucceeds(deleteDoc(timer));
+  }
 
   console.log("Firestore rules tests passed");
 } finally {

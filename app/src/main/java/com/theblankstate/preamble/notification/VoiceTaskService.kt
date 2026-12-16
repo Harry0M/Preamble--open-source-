@@ -76,6 +76,7 @@ class VoiceTaskService : Service() {
     }
 
     private fun createVoiceChannel() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             VOICE_CHANNEL_ID,
             "Voice Input",
@@ -580,7 +581,8 @@ class VoiceTaskService : Service() {
         var createdTaskId: String? = null
         val validRecurrence = recurrence?.takeIf { it in listOf("daily", "weekly", "monthly", "yearly", "rollover") }
 
-        if (com.theblankstate.preamble.sync.GoogleTasksManager.syncVoiceTasks.value
+        if (com.theblankstate.preamble.billing.PremiumGate.googleSyncAllowed
+            && com.theblankstate.preamble.sync.GoogleTasksManager.syncVoiceTasks.value
             && com.theblankstate.preamble.sync.GoogleTasksManager.isLinked.value) {
             
             val googleTaskId = com.theblankstate.preamble.sync.GoogleTasksManager.createGoogleTask(
@@ -696,11 +698,13 @@ class VoiceTaskService : Service() {
     private fun showDuplicateNotification(existingTitle: String) {
         val nm = getSystemService(android.app.NotificationManager::class.java)
         val channelId = "preamble_ai_feedback"
-        val channel = android.app.NotificationChannel(
-            channelId, "Preamble AI Feedback",
-            android.app.NotificationManager.IMPORTANCE_DEFAULT
-        ).apply { description = "AI task parsing feedback" }
-        nm.createNotificationChannel(channel)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = android.app.NotificationChannel(
+                channelId, "Preamble AI Feedback",
+                android.app.NotificationManager.IMPORTANCE_DEFAULT
+            ).apply { description = "AI task parsing feedback" }
+            nm.createNotificationChannel(channel)
+        }
 
         val notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_notification)

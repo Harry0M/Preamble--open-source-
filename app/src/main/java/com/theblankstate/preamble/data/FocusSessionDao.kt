@@ -6,33 +6,26 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
-data class DailyFocusStats(
-    val date: String,
-    val sessionCount: Int,
-    val totalSeconds: Int
-)
-
-data class BestFocusDay(
-    val date: String,
-    val totalSeconds: Int
-)
-
-data class TaskFocusSummary(
+data class FocusHistoryItem(
     val taskId: String?,
     val taskTitle: String?,
-    val sessionCount: Int,
-    val totalSeconds: Int
+    val totalSeconds: Long,
+    val completedCount: Int,
+    val stoppedCount: Int,
+    val lastStartedAt: Long
 )
 
-data class PerTaskTimerStats(
-    val taskId: String?,
-    val taskTitle: String?,
-    val totalSeconds: Int,
-    val sessionCount: Int,
-    val avgDurationSeconds: Int,
-    val lastSessionDate: String?,
-    val longestSessionSeconds: Int
-)
+// The single MAX picks the latest stored title in SQLite when the task was deleted.
+private const val HISTORY_SELECT = """
+    SELECT s.taskId,
+           COALESCE((SELECT t.title FROM tasks t WHERE t.id = s.taskId), s.taskTitle) AS taskTitle,
+           SUM(s.actualDurationCompletedSeconds) AS totalSeconds,
+           SUM(CASE WHEN s.completionStatus = 'COMPLETED' THEN 1 ELSE 0 END) AS completedCount,
+           SUM(CASE WHEN s.completionStatus = 'STOPPED' THEN 1 ELSE 0 END) AS stoppedCount,
+           MAX(s.startTimestamp) AS lastStartedAt
+    FROM focus_sessions s
+    WHERE (s.ownerUid IS NULL OR s.ownerUid = :uid) AND s.actualDurationCompletedSeconds > 0
+"""
 
 @Dao
 interface FocusSessionDao {
@@ -40,108 +33,33 @@ interface FocusSessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: FocusSession)
 
-    // Today's stats
-    @Query("SELECT COUNT(*) FROM focus_sessions WHERE date = :date")
-    suspend fun getSessionCountForDate(date: String): Int
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun restoreSessions(sessions: List<FocusSession>)
 
-    @Query("SELECT COALESCE(SUM(actualDurationCompletedSeconds), SUM(durationSeconds)) FROM focus_sessions WHERE date = :date")
-    suspend fun getTotalFocusSecondsForDate(date: String): Int
+    @Query("SELECT * FROM focus_sessions WHERE ownerUid = :uid AND backupPending = 1 ORDER BY startTimestamp LIMIT :limit")
+    suspend fun pendingBackups(uid: String, limit: Int): List<FocusSession>
 
-    // Date range queries (for weekly/monthly charts)
-    @Query("SELECT date, COUNT(*) as sessionCount, COALESCE(SUM(actualDurationCompletedSeconds), SUM(durationSeconds)) as totalSeconds FROM focus_sessions WHERE date IN (:dates) GROUP BY date")
-    suspend fun getFocusStatsByDates(dates: List<String>): List<DailyFocusStats>
+    @Query("UPDATE focus_sessions SET backupPending = 0 WHERE ownerUid = :uid AND id IN (:ids)")
+    suspend fun markBackedUp(uid: String, ids: List<String>)
 
-    // All-time totals
-    @Query("SELECT COALESCE(SUM(actualDurationCompletedSeconds), SUM(durationSeconds)) FROM focus_sessions")
-    suspend fun getTotalFocusSecondsAllTime(): Int
-
-    @Query("SELECT COUNT(*) FROM focus_sessions")
-    suspend fun getTotalSessionCount(): Int
-
-    @Query("SELECT MIN(date) FROM focus_sessions")
-    suspend fun getFirstSessionDate(): String?
-
-    // Best focus day
-    @Query("SELECT date, COALESCE(SUM(actualDurationCompletedSeconds), SUM(durationSeconds)) as totalSeconds FROM focus_sessions GROUP BY date ORDER BY totalSeconds DESC LIMIT 1")
-    suspend fun getBestFocusDay(): BestFocusDay?
-
-    // Top focused tasks
-    @Query("SELECT taskId, taskTitle, COUNT(*) as sessionCount, COALESCE(SUM(actualDurationCompletedSeconds), SUM(durationSeconds)) as totalSeconds FROM focus_sessions WHERE taskId IS NOT NULL GROUP BY taskId ORDER BY totalSeconds DESC LIMIT :limit")
-    suspend fun getTopFocusedTasks(limit: Int = 5): List<TaskFocusSummary>
-
-    // Average daily focus (total seconds / distinct days with sessions)
-    @Query("SELECT COALESCE(CAST(SUM(COALESCE(actualDurationCompletedSeconds, durationSeconds)) AS REAL) / MAX(COUNT(DISTINCT date), 1), 0) FROM focus_sessions")
-    suspend fun getAverageDailyFocusSeconds(): Int
-
-    // Per Task Detailed Statistics
-    @Query("""
-        SELECT 
-            taskId,
-            taskTitle,
-            COALESCE(SUM(COALESCE(actualDurationCompletedSeconds, durationSeconds)), 0) AS totalSeconds,
-            COUNT(*) AS sessionCount,
-            COALESCE(CAST(AVG(COALESCE(actualDurationCompletedSeconds, durationSeconds)) AS INTEGER), 0) AS avgDurationSeconds,
-            MAX(date) AS lastSessionDate,
-            COALESCE(MAX(COALESCE(actualDurationCompletedSeconds, durationSeconds)), 0) AS longestSessionSeconds
-        FROM focus_sessions
-        WHERE taskId = :taskId
-        GROUP BY taskId
+    @Query(HISTORY_SELECT + """
+        AND s.date BETWEEN :fromDate AND :throughDate
+        GROUP BY s.taskId ORDER BY totalSeconds DESC, lastStartedAt DESC
     """)
-    suspend fun getPerTaskStats(taskId: String): PerTaskTimerStats?
+    fun observeFocusHistory(uid: String?, fromDate: String, throughDate: String): Flow<List<FocusHistoryItem>>
 
+    @Query(HISTORY_SELECT + " AND s.taskId = :taskId GROUP BY s.taskId")
+    fun observeTaskFocus(uid: String?, taskId: String): Flow<FocusHistoryItem?>
+
+    // IS matches the unassigned group when taskId is null, too.
     @Query("""
-        SELECT 
-            taskId,
-            taskTitle,
-            COALESCE(SUM(COALESCE(actualDurationCompletedSeconds, durationSeconds)), 0) AS totalSeconds,
-            COUNT(*) AS sessionCount,
-            COALESCE(CAST(AVG(COALESCE(actualDurationCompletedSeconds, durationSeconds)) AS INTEGER), 0) AS avgDurationSeconds,
-            MAX(date) AS lastSessionDate,
-            COALESCE(MAX(COALESCE(actualDurationCompletedSeconds, durationSeconds)), 0) AS longestSessionSeconds
-        FROM focus_sessions
-        WHERE taskId = :taskId OR (:taskTitle IS NOT NULL AND taskTitle IS NOT NULL AND LOWER(TRIM(taskTitle)) = LOWER(TRIM(:taskTitle)))
-        ORDER BY totalSeconds DESC LIMIT 1
+        SELECT * FROM focus_sessions
+        WHERE (ownerUid IS NULL OR ownerUid = :uid) AND actualDurationCompletedSeconds > 0
+          AND taskId IS :taskId AND date BETWEEN :fromDate AND :throughDate
+        ORDER BY startTimestamp DESC
     """)
-    suspend fun getPerTaskStatsByTitleOrId(taskId: String, taskTitle: String?): PerTaskTimerStats?
+    fun observeFocusSessions(
+        uid: String?, taskId: String?, fromDate: String, throughDate: String
+    ): Flow<List<FocusSession>>
 
-    @Query("""
-        SELECT 
-            date,
-            COUNT(*) AS sessionCount,
-            COALESCE(SUM(COALESCE(actualDurationCompletedSeconds, durationSeconds)), 0) AS totalSeconds
-        FROM focus_sessions
-        WHERE taskId = :taskId OR (:taskTitle IS NOT NULL AND taskTitle IS NOT NULL AND LOWER(TRIM(taskTitle)) = LOWER(TRIM(:taskTitle)))
-        GROUP BY date
-        ORDER BY date DESC
-    """)
-    suspend fun getDailyFocusHistoryForTask(taskId: String, taskTitle: String?): List<DailyFocusStats>
-
-    @Query("""
-        SELECT 
-            taskId,
-            taskTitle,
-            COALESCE(SUM(COALESCE(actualDurationCompletedSeconds, durationSeconds)), 0) AS totalSeconds,
-            COUNT(*) AS sessionCount,
-            COALESCE(CAST(AVG(COALESCE(actualDurationCompletedSeconds, durationSeconds)) AS INTEGER), 0) AS avgDurationSeconds,
-            MAX(date) AS lastSessionDate,
-            COALESCE(MAX(COALESCE(actualDurationCompletedSeconds, durationSeconds)), 0) AS longestSessionSeconds
-        FROM focus_sessions
-        WHERE taskId IS NOT NULL
-        GROUP BY taskId
-        ORDER BY totalSeconds DESC
-    """)
-    suspend fun getAllPerTaskStats(): List<PerTaskTimerStats>
-
-    // Recent Sessions
-    @Query("SELECT * FROM focus_sessions ORDER BY startTimestamp DESC LIMIT :limit")
-    suspend fun getRecentSessions(limit: Int = 20): List<FocusSession>
-
-    @Query("SELECT * FROM focus_sessions ORDER BY startTimestamp DESC LIMIT :limit")
-    fun getRecentSessionsFlow(limit: Int = 20): Flow<List<FocusSession>>
-
-    @Query("SELECT * FROM focus_sessions WHERE taskId = :taskId ORDER BY startTimestamp DESC")
-    suspend fun getSessionsForTask(taskId: String): List<FocusSession>
-
-    @Query("SELECT * FROM focus_sessions WHERE taskId = :taskId OR (:taskTitle IS NOT NULL AND taskTitle IS NOT NULL AND LOWER(TRIM(taskTitle)) = LOWER(TRIM(:taskTitle))) ORDER BY startTimestamp DESC")
-    suspend fun getSessionsForTaskByTitleOrId(taskId: String, taskTitle: String?): List<FocusSession>
 }

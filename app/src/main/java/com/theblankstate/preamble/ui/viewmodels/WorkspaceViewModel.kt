@@ -105,16 +105,6 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     private val _friends = MutableStateFlow<List<Friend>>(emptyList())
     val friends: StateFlow<List<Friend>> = _friends.asStateFlow()
 
-    /**
-     * The raw leaderboard score documents streamed from the repository. Held as a StateFlow
-     * (populated by [observeLeaderboardScores]) rather than collected inline by the
-     * [leaderboard] combine, so its first emission and listener failures can drive
-     * [socialHubLoadState] and so [retryLoad] can re-subscribe it after an Error_State
-     * (Req 1.6, 1.7).
-     */
-    private val _leaderboardScores =
-        MutableStateFlow<Map<String, Leaderboard.ScoreDoc>>(emptyMap())
-
     private val _invites = MutableStateFlow<List<WorkspaceInvite>>(emptyList())
     val invites: StateFlow<List<WorkspaceInvite>> = _invites.asStateFlow()
 
@@ -176,25 +166,12 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             .map { it.outgoing.size + it.incoming.size }
             .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
-    /**
-     * The Social_Hub load state driving the Loading_State (Req 1.6) and the retry-able
-     * Error_State (Req 1.7). It is `Loading` until both the friends and leaderboard listeners
-     * have produced their first emission, `Loaded` thereafter, and `Error(message)` when either
-     * list listener fails. The backing data StateFlows ([_friends], [_leaderboardScores]) retain
-     * their last loaded value across a transient failure, so an Error_State is shown over the
-     * previously loaded data rather than a blank surface.
-     */
+    // Friends can load and retry without any subscriber to the optional leaderboard.
     private val _socialHubLoadState =
         MutableStateFlow<SocialHubLoadState>(SocialHubLoadState.Loading)
     val socialHubLoadState: StateFlow<SocialHubLoadState> = _socialHubLoadState.asStateFlow()
 
-    /** Which list listeners have produced a first emission / are currently failed (Req 1.6, 1.7). */
-    private val emittedSources = mutableSetOf<LoadSource>()
-    private val failedSources = mutableSetOf<LoadSource>()
-
-    /** The list listener jobs, retained so [retryLoad] can cancel and re-subscribe them. */
     private var friendsJob: Job? = null
-    private var leaderboardScoresJob: Job? = null
 
     /**
      * One-shot event emitted when a Friend_Request is sent successfully, instructing the UI
@@ -262,7 +239,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
      * A failure retains the last computed value (`catch` without re-emit).
      */
     val leaderboard: StateFlow<List<Leaderboard.Entry>> =
-        combine(_leaderboardScores, _friends, _myPreambleIdState, _myNameState) { scores, friends, currentPId, currentName ->
+        combine(repo.getLeaderboardScoresFlow(_friends), _friends, _myPreambleIdState, _myNameState) { scores, friends, currentPId, currentName ->
             val selfUid = currentUid ?: return@combine emptyList()
             val friendUids = friends
                 .map(Friend::uid)
@@ -289,12 +266,11 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             )
         }
             .catch { error -> Log.e(TAG, "Leaderboard computation failed", error) }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
     init {
         sharedPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
         observeFriends()
-        observeLeaderboardScores()
         observeInvites()
         observeCollaborativeTasks()
     }
@@ -310,79 +286,18 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             repo.getFriendsFlow()
                 .catch {
                     reportListenerFailure("friends", it)
-                    markLoadError(LoadSource.Friends)
+                    _socialHubLoadState.value = SocialHubLoadState.Error("Could not load friends. Tap retry to try again.")
                 }
                 .collect {
                     _friends.value = it
-                    markLoaded(LoadSource.Friends)
+                    _socialHubLoadState.value = SocialHubLoadState.Loaded
                 }
         }
     }
 
-    /**
-     * Subscribes the leaderboard score documents into [_leaderboardScores], tracking the first
-     * emission and any listener failure so [socialHubLoadState] reflects the Social_Hub's load
-     * progress (Req 1.6, 1.7). A failure retains the last loaded scores (no clear) and surfaces
-     * an Error_State; [retryLoad] re-subscribes this flow.
-     */
-    private fun observeLeaderboardScores() {
-        leaderboardScoresJob?.cancel()
-        leaderboardScoresJob = viewModelScope.launch {
-            repo.getLeaderboardScoresFlow()
-                .catch {
-                    Log.e(TAG, "leaderboard listener stopped", it)
-                    markLoadError(LoadSource.Leaderboard)
-                }
-                .collect {
-                    _leaderboardScores.value = it
-                    markLoaded(LoadSource.Leaderboard)
-                }
-        }
-    }
-
-    /**
-     * Records a successful first/subsequent emission for [source], clears any prior failure for
-     * it, and recomputes [socialHubLoadState] (Req 1.6).
-     */
-    private fun markLoaded(source: LoadSource) {
-        emittedSources.add(source)
-        failedSources.remove(source)
-        recomputeLoadState()
-    }
-
-    /** Records a list-listener failure for [source] so the Social_Hub shows the Error_State (Req 1.7). */
-    private fun markLoadError(source: LoadSource) {
-        failedSources.add(source)
-        recomputeLoadState()
-    }
-
-    private fun recomputeLoadState() {
-        _socialHubLoadState.value = when {
-            failedSources.isNotEmpty() -> SocialHubLoadState.Error(
-                "Could not load ${failedSources.joinToString(" and ") { it.label }}. Tap retry to try again."
-            )
-            emittedSources.containsAll(listOf(LoadSource.Friends, LoadSource.Leaderboard)) ->
-                SocialHubLoadState.Loaded
-            else -> SocialHubLoadState.Loading
-        }
-    }
-
-    /**
-     * Re-subscribes the friends/leaderboard list listeners after an Error_State so the user can
-     * recover from a transient load failure (Req 1.7). Only the failed flows are re-subscribed;
-     * their emitted flags are reset so the Social_Hub returns to the Loading_State until the fresh
-     * emission arrives, at which point it returns to Loaded. Prior loaded data remains displayed
-     * meanwhile because the backing StateFlows are never cleared.
-     */
     fun retryLoad() {
-        val sourcesToRetry = failedSources.toSet().ifEmpty {
-            setOf(LoadSource.Friends, LoadSource.Leaderboard)
-        }
-        failedSources.clear()
-        sourcesToRetry.forEach { emittedSources.remove(it) }
-        recomputeLoadState()
-        if (LoadSource.Friends in sourcesToRetry) observeFriends()
-        if (LoadSource.Leaderboard in sourcesToRetry) observeLeaderboardScores()
+        _socialHubLoadState.value = SocialHubLoadState.Loading
+        observeFriends()
     }
 
     private fun observeInvites() {
@@ -1269,19 +1184,6 @@ sealed class WorkspaceUiState {
     data class Error(val message: String) : WorkspaceUiState()
 }
 
-/**
- * Which Social_Hub list listener an emission/failure relates to, used to derive
- * [WorkspaceViewModel.socialHubLoadState] (Req 1.6, 1.7).
- */
-private enum class LoadSource(val label: String) {
-    Friends("friends"),
-    Leaderboard("leaderboard")
-}
-
-/**
- * The Social_Hub load state (Req 1.6, 1.7): `Loading` until the first friends/leaderboard
- * emission, `Loaded` once both have emitted, or `Error(message)` when a list listener fails.
- */
 sealed class SocialHubLoadState {
     data object Loading : SocialHubLoadState()
     data object Loaded : SocialHubLoadState()

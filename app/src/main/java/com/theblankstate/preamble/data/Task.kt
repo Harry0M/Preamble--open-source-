@@ -199,6 +199,7 @@ data class Task(
     val collabAdminUid: String? = null,
     val collabAdminName: String? = null,
     val reactionsJson: String? = null,
+    val deferredFromDate: String? = null,  // first due date missed before rescheduling, yyyy-MM-dd
     val collabSendStatus: String? = null  // null for non-collaborative; else "parsing"/"queued"/"sending"/"sent"/"send_failed"
 ) {
     val isCalendarEvent: Boolean get() = source == "google_calendar"

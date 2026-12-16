@@ -53,8 +53,6 @@ import com.theblankstate.preamble.data.TasksPerDay
 import com.theblankstate.preamble.data.UserProfile
 import com.theblankstate.preamble.data.UserProfileStore
 import com.theblankstate.preamble.data.UserRole
-import com.theblankstate.preamble.data.computeBaselineScore
-import com.theblankstate.preamble.data.computePercentile
 import com.theblankstate.preamble.referral.AttributionDecision
 import com.theblankstate.preamble.referral.PendingReferrerStore
 import com.theblankstate.preamble.referral.ReferralAttribution
@@ -69,7 +67,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 
-private const val ONBOARDING_PAGES = 11
+private const val ONBOARDING_PAGES = 12
 private const val PAGE_WELCOME = 0
 private const val PAGE_LOGIN = 1
 private const val PAGE_WELCOME_BACK = 2
@@ -81,6 +79,15 @@ private const val PAGE_TASKS_GOAL = 7
 private const val PAGE_NOTATIONS = 8
 private const val PAGE_PERMISSIONS = 9
 private const val PAGE_REVEAL = 10
+
+/**
+ * Final onboarding step: the Premium offer.
+ *
+ * Placed last, after the reveal, so the user has already seen what the app does
+ * before being shown a price — an offer up front converts worse and reads as a
+ * paywall. Skipping is a first-class choice here, not a buried link.
+ */
+private const val PAGE_PREMIUM = 11
 
 /**
  * Records a referral attribution for a brand-new account (Growth-loops
@@ -127,6 +134,10 @@ fun OnboardingScreen(onComplete: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { ONBOARDING_PAGES })
+
+    // Premium offer state for the final onboarding page.
+    val premiumSnapshot by com.theblankstate.preamble.billing.PremiumState.snapshot.collectAsState()
+    var showOnboardingPaywall by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         AnalyticsManager.trackOnboardingStarted()
@@ -256,7 +267,6 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                                     onboardingCompletedAt = System.currentTimeMillis()
                                 )
                                 UserProfileStore.save(context, p)
-                                UserProfileStore.syncToFirestore(p)
                                 onComplete()
                             }
                         )
@@ -299,16 +309,34 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                         )
                         PAGE_REVEAL -> RevealPage(
                             profile = UserProfileStore.load(context),
-                            onFinish = onComplete
+                            // Advance to the Premium offer instead of finishing.
+                            // A subscriber (restored purchase, or an existing Pro
+                            // user reinstalling) skips it — showing them an offer
+                            // they already bought is the fastest way to look broken.
+                            onFinish = {
+                                if (premiumSnapshot.isPro) {
+                                    onComplete()
+                                } else {
+                                    scope.launch { pagerState.animateScrollToPage(PAGE_PREMIUM) }
+                                }
+                            }
+                        )
+                        PAGE_PREMIUM -> PremiumOnboardingPage(
+                            onSeePlans = { showOnboardingPaywall = true },
+                            onSkip = onComplete,
                         )
                     }
                 }
             }
 
             // Bottom Navigation — hidden on Login, WelcomeBack, and Reveal (they have own CTAs)
+            // Premium is excluded alongside Reveal: both carry their own CTAs, and
+            // a Next button next to a price would imply the purchase is required
+            // to continue.
             val showBottomNav = pagerState.currentPage != PAGE_LOGIN &&
                     pagerState.currentPage != PAGE_WELCOME_BACK &&
-                    pagerState.currentPage != PAGE_REVEAL
+                    pagerState.currentPage != PAGE_REVEAL &&
+                    pagerState.currentPage != PAGE_PREMIUM
             if (showBottomNav) {
                 Column(
                     modifier = Modifier
@@ -380,15 +408,9 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                                     }
                                     if (isLastBeforeReveal) {
                                         // Save profile before reveal
-                                        val p = buildProfile()
-                                        val score = computeBaselineScore(p)
-                                        val enriched = p.copy(
-                                            baselineScore = score,
-                                            percentile = computePercentile(score),
-                                            onboardingCompletedAt = System.currentTimeMillis()
-                                        )
-                                        UserProfileStore.save(context, enriched)
-                                        UserProfileStore.syncToFirestore(enriched)
+                                        val profile = buildProfile().copy(onboardingCompletedAt = System.currentTimeMillis())
+                                        UserProfileStore.save(context, profile)
+                                        UserProfileStore.syncToFirestore(UserProfileStore.load(context))
                                     }
                                     val next = (pagerState.currentPage + 1).coerceAtMost(ONBOARDING_PAGES - 1)
                                     pagerState.animateScrollToPage(next)
@@ -410,6 +432,21 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 }
             }
         }
+    }
+
+    // Paywall for the onboarding offer. Dismissing it leaves the user on the
+    // Premium page with "Continue with the free plan" still available, so a
+    // closed sheet never strands them mid-onboarding.
+    if (showOnboardingPaywall) {
+        com.theblankstate.preamble.ui.components.PremiumPaywallSheet(
+            onDismissRequest = {
+                showOnboardingPaywall = false
+                // A purchase during onboarding should finish it immediately
+                // rather than leaving the offer on screen.
+                if (premiumSnapshot.isPro) onComplete()
+            },
+            triggeredBy = "Start with everything unlocked.",
+        )
     }
 }
 
@@ -506,7 +543,7 @@ fun LoginPage(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
             Text(
-                "Sign in with Google to enable automatic cloud sync for Tasks & Calendar, all strictly offline-first.",
+                "Sign in to share tasks and use AI. Premium adds cloud backup and Google Calendar and Tasks sync.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.Gray,
                 lineHeight = 24.sp,
@@ -1497,30 +1534,7 @@ fun TasksGoalQuestionPage(
 
 @Composable
 fun RevealPage(profile: UserProfile, onFinish: () -> Unit) {
-    val target = profile.baselineScore.coerceAtLeast(1)
-    val animated by animateFloatAsState(
-        targetValue = target.toFloat(),
-        animationSpec = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
-        label = "score"
-    )
-    val displayedScore = animated.toInt().coerceAtLeast(0)
-    val percentile = profile.percentile.coerceAtLeast(3)
     val greet = profile.name?.takeIf { it.isNotBlank() }?.let { "Nice to meet you, $it." } ?: "You're all set."
-    val goalText = profile.effectiveGoals.firstOrNull()?.label ?: profile.goal?.label ?: "your goal"
-
-    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    var lastTickedScore by remember { mutableStateOf(-1) }
-    LaunchedEffect(displayedScore) {
-        if (displayedScore != lastTickedScore && displayedScore % 10 == 0 && displayedScore > 0) {
-            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-            lastTickedScore = displayedScore
-        }
-    }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(1450)
-        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1548,39 +1562,14 @@ fun RevealPage(profile: UserProfile, onFinish: () -> Unit) {
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "$displayedScore",
-                fontSize = 112.sp,
-                fontWeight = FontWeight.Black,
-                color = Color.Black,
-                letterSpacing = (-4).sp,
-            )
-            Text(
-                "baseline productivity score",
-                fontSize = 13.sp,
-                color = Color.Gray,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(modifier = Modifier.height(18.dp))
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color.Black)
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
-            ) {
-                Text(
-                    "Top $percentile% of planners",
-                    color = Color.White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                "Finish 3 tasks today to push this past 80.\nYour ${goalText.lowercase()} starts now.",
-                fontSize = 14.sp,
-                color = Color.DarkGray,
+                "Start with one task",
+                fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.Black,
                 textAlign = TextAlign.Center,
-                lineHeight = 20.sp,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                "Add a task and tap Start Timer. Open Focus history to see how much time you spent on it.",
+                fontSize = 16.sp, color = Color.DarkGray, textAlign = TextAlign.Center, lineHeight = 23.sp,
             )
         }
 
@@ -1752,5 +1741,31 @@ fun LanguageSelectionPage(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
         }
+    }
+}
+
+/**
+ * Final onboarding page: the Premium offer.
+ *
+ * Thin wrapper around the shared [com.theblankstate.preamble.ui.components.PremiumOnboardingCard]
+ * so the onboarding pitch and the paywall can never drift apart on price,
+ * trial length or benefits — all three come from PremiumCatalog.
+ */
+@Composable
+private fun PremiumOnboardingPage(
+    onSeePlans: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        com.theblankstate.preamble.ui.components.PremiumOnboardingCard(
+            onStartTrial = onSeePlans,
+            onSkip = onSkip,
+        )
     }
 }

@@ -2,19 +2,17 @@ package com.theblankstate.preamble.repository
 
 import android.util.Log
 import com.google.gson.Gson
-import com.theblankstate.preamble.data.BestFocusDay
-import com.theblankstate.preamble.data.RolloverHealthData
-import com.theblankstate.preamble.data.TagStats
 import com.theblankstate.preamble.data.Task
 import com.theblankstate.preamble.data.TaskDao
-import com.theblankstate.preamble.data.TaskFocusSummary
 import com.theblankstate.preamble.data.TaskInputValidator
 import com.theblankstate.preamble.data.TaskTagOverride
-import com.theblankstate.preamble.data.TaskTypeBreakdown
 import com.theblankstate.preamble.recurrence.RecurrenceGenerator
 import com.theblankstate.preamble.sync.FirebaseTaskSyncManager
 import com.theblankstate.preamble.sync.MirrorParitySummary
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
 import java.text.SimpleDateFormat
@@ -25,7 +23,6 @@ import java.util.Locale
 class TaskRepository(
     private val dao: TaskDao,
     private val syncManager: FirebaseTaskSyncManager? = null,
-    private val focusDao: com.theblankstate.preamble.data.FocusSessionDao? = null
 ) {
     // Track recently deleted IDs to prevent sync from re-inserting them
     private val recentlyDeletedIds = mutableSetOf<String>()
@@ -179,10 +176,6 @@ class TaskRepository(
 
         return heatMap to tasksByDay
     }
-
-    fun getCompletedCount(): Flow<Int> = dao.getCompletedTasksCount()
-
-    fun getTotalCount(): Flow<Int> = dao.getTotalTasksCount()
 
     suspend fun addTask(
         title: String,
@@ -549,151 +542,6 @@ class TaskRepository(
         return syncManager?.runParityCheckNow()
     }
 
-    suspend fun flushAndClearLocalOnLogout() {
-        syncManager?.flushPendingWrites()
-        dao.clearAllTasks()
-    }
-
-    private suspend fun getDailyCompletionStates(dates: List<String>): Map<String, Boolean?> {
-        val allTasks = dao.getAllTasksForStreak().filter {
-            !it.isInfoOnly && it.source != "google_calendar"
-        }
-
-        // Group physical tasks by createdDate
-        val physicalTasksByDate = allTasks.groupBy { it.createdDate }
-
-        // Group physical recurring instances by parent ID and date
-        val physicalInstancesByParentAndDate = allTasks
-            .filter { it.recurrenceParentId != null }
-            .associateBy { it.recurrenceParentId!! to it.createdDate }
-
-        // Find all local recurrence templates
-        val templates = allTasks.filter { it.recurrenceType != null && it.recurrenceParentId == null }
-
-        // We want to return a map of date -> isPerfect (true: perfect, false: imperfect, null: empty)
-        val result = mutableMapOf<String, Boolean?>()
-
-        for (dateStr in dates) {
-            var totalCount = 0
-            var completedCount = 0
-
-            // 1. Physical non-rollover tasks for this date
-            val physicalTasks = physicalTasksByDate[dateStr] ?: emptyList()
-            for (task in physicalTasks) {
-                if (task.recurrenceType != "rollover") {
-                    totalCount++
-                    if (task.isCompleted) {
-                        completedCount++
-                    }
-                }
-            }
-
-            // 2. Rollover tasks active on this date
-            val rolloverTasks = allTasks.filter { it.recurrenceType == "rollover" }
-            for (task in rolloverTasks) {
-                if (task.createdDate <= dateStr && (task.completedDate == null || task.completedDate!! >= dateStr)) {
-                    totalCount++
-                    if (task.isCompleted && task.completedDate == dateStr) {
-                        completedCount++
-                    }
-                }
-            }
-
-            // 3. Virtual recurring tasks due on this date
-            for (template in templates) {
-                if (dateStr > template.createdDate && RecurrenceGenerator.isDueOnDate(template, dateStr)) {
-                    val hasPhysical = physicalInstancesByParentAndDate.containsKey(template.id to dateStr)
-                    if (!hasPhysical) {
-                        totalCount++
-                    }
-                }
-            }
-
-            if (totalCount > 0) {
-                result[dateStr] = (completedCount == totalCount)
-            } else {
-                result[dateStr] = null
-            }
-        }
-
-        return result
-    }
-
-    /**
-     * Optimized streak calculation using in-memory state evaluation.
-     */
-    suspend fun calculateStreak(): Int {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-
-        // Generate all dates we might need (up to 365 days back)
-        val dates = mutableListOf<String>()
-        val tempCal = Calendar.getInstance()
-        for (i in 0..365) {
-            dates.add(sdf.format(tempCal.time))
-            tempCal.add(Calendar.DAY_OF_YEAR, -1)
-        }
-
-        // Get daily states
-        val dailyStates = getDailyCompletionStates(dates)
-
-        var streak = 0
-        val today = todayString()
-
-        // Today is at dates[0]. Let's check today first
-        val todayState = dailyStates[today]
-        val calendar = Calendar.getInstance()
-
-        if (todayState == true) {
-            streak = 1
-            calendar.add(Calendar.DAY_OF_YEAR, -1)
-        } else {
-            calendar.add(Calendar.DAY_OF_YEAR, -1)
-        }
-
-        for (i in 0 until 365) {
-            val dateStr = sdf.format(calendar.time)
-            val state = dailyStates[dateStr]
-
-            if (state == true) {
-                streak++
-                calendar.add(Calendar.DAY_OF_YEAR, -1)
-            } else if (state == null) {
-                // Empty day — skip
-                calendar.add(Calendar.DAY_OF_YEAR, -1)
-            } else {
-                // Incomplete day — break (streak is broken)
-                break
-            }
-        }
-
-        return streak
-    }
-
-    /**
-     * Optimized weekly stats using batch query.
-     */
-    suspend fun getWeeklyStats(): List<Pair<String, Float>> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val daySdf = SimpleDateFormat("EEE", Locale.getDefault())
-        val calendar = Calendar.getInstance()
-        calendar.add(Calendar.DAY_OF_YEAR, -6)
-
-        val dates = (0 until 7).map { i ->
-            val tempCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -6 + i) }
-            sdf.format(tempCal.time)
-        }
-
-        val statsMap = dao.getStatsForDates(dates).associate { it.createdDate to it }
-
-        return dates.map { dateStr ->
-            val tempCal = Calendar.getInstance().apply { time = sdf.parse(dateStr)!! }
-            val dayLabel = daySdf.format(tempCal.time)
-            val stats = statsMap[dateStr]
-            val rate = if (stats != null && stats.total > 0) stats.completed.toFloat() / stats.total else 0f
-            dayLabel to rate
-        }
-    }
-
     /**
      * Optimized monthly heat map using batch query.
      * Now includes virtual recurring task instances for accurate calendar display.
@@ -892,30 +740,6 @@ class TaskRepository(
         return materializedTask
     }
 
-    /**
-     * Optimized daily stats using batch query.
-     */
-    suspend fun getDailyStatsForRange(days: Int): List<Pair<String, Int>> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val daySdf = SimpleDateFormat("dd", Locale.getDefault())
-        val calendar = Calendar.getInstance()
-        calendar.add(Calendar.DAY_OF_YEAR, -(days - 1))
-
-        val dates = (0 until days).map { i ->
-            val tempCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -(days - 1) + i) }
-            sdf.format(tempCal.time)
-        }
-
-        val statsMap = dao.getStatsForDates(dates).associate { it.createdDate to it }
-
-        return dates.map { dateStr ->
-            val tempCal = Calendar.getInstance().apply { time = sdf.parse(dateStr)!! }
-            val dayLabel = daySdf.format(tempCal.time)
-            val completed = statsMap[dateStr]?.completed ?: 0
-            dayLabel to completed
-        }
-    }
-
     suspend fun getPendingCountToday(): Int {
         return dao.getPendingCountForDate(todayString())
     }
@@ -982,234 +806,6 @@ class TaskRepository(
                 dao.updateTask(updated)
                 syncManager?.pushTask(updated)
             }
-        }
-    }
-
-    // ── Advanced Stats Methods ──
-
-    suspend fun calculateLongestStreak(): Int {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-
-        // Generate all dates in chronological order (oldest to newest)
-        val dates = mutableListOf<String>()
-        val tempCal = Calendar.getInstance()
-        tempCal.add(Calendar.DAY_OF_YEAR, -365)
-        for (i in 0..365) {
-            dates.add(sdf.format(tempCal.time))
-            tempCal.add(Calendar.DAY_OF_YEAR, 1)
-        }
-
-        // Get daily states
-        val dailyStates = getDailyCompletionStates(dates)
-
-        var longest = 0
-        var current = 0
-
-        for (dateStr in dates) {
-            val state = dailyStates[dateStr]
-            if (state == true) {
-                current++
-                if (current > longest) {
-                    longest = current
-                }
-            } else if (state == null) {
-                // Empty day — skip, do not break or reset
-            } else {
-                // Incomplete day — reset current streak
-                current = 0
-            }
-        }
-
-        return longest
-    }
-
-    suspend fun getWeeklyConsistency(): Int {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val dates = (0 until 7).map { i ->
-            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -6 + i) }
-            sdf.format(cal.time)
-        }
-        val statsMap = dao.getStatsForDates(dates).associate { it.createdDate to it }
-        return dates.count { dateStr ->
-            val stats = statsMap[dateStr]
-            stats != null && stats.total > 0 && stats.total == stats.completed
-        }
-    }
-
-    suspend fun getTaskBreakdownByType(): List<TaskTypeBreakdown> {
-        val breakdown = dao.getTaskCountBySource()
-        val total = breakdown.sumOf { it.count }.coerceAtLeast(1)
-        val labelMap = mapOf(
-            "local" to "Local",
-            "recurring" to "Recurring",
-            "rollover" to "Keep Active",
-            "google_calendar" to "Google Calendar",
-            "google_tasks" to "Google Tasks"
-        )
-        return breakdown.map { row ->
-            TaskTypeBreakdown(
-                label = labelMap[row.source] ?: row.source,
-                count = row.count,
-                percentage = row.count.toFloat() / total
-            )
-        }.sortedByDescending { it.count }
-    }
-
-    suspend fun getRolloverHealth(): RolloverHealthData {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val today = sdf.parse(todayString()) ?: return RolloverHealthData(0, 0f, null, 0, 0f)
-        val activeTasks = dao.getPendingRolloverTasks()
-        val totalCount = dao.getTotalRolloverCount()
-        val completedCount = dao.getCompletedRolloverCount()
-
-        if (activeTasks.isEmpty()) {
-            val rate = if (totalCount > 0) completedCount.toFloat() / totalCount else 0f
-            return RolloverHealthData(0, 0f, null, 0, rate)
-        }
-
-        val ages = activeTasks.mapNotNull { task ->
-            val created = sdf.parse(task.createdDate) ?: return@mapNotNull null
-            ((today.time - created.time) / (1000 * 60 * 60 * 24)).toInt()
-        }
-        val avgDays = if (ages.isNotEmpty()) ages.average().toFloat() else 0f
-        val oldestIdx = ages.indices.maxByOrNull { ages[it] } ?: 0
-        val rate = if (totalCount > 0) completedCount.toFloat() / totalCount else 0f
-
-        return RolloverHealthData(
-            activeCount = activeTasks.size,
-            averageDaysPending = avgDays,
-            oldestTaskTitle = activeTasks.getOrNull(oldestIdx)?.title,
-            oldestDaysPending = ages.maxOrNull() ?: 0,
-            completionRate = rate
-        )
-    }
-
-    suspend fun getTagAnalytics(): List<TagStats> {
-        val rows = dao.getTagCompletionData()
-        val tagMap = mutableMapOf<String, Pair<Int, Int>>() // tag -> (total, completed)
-        for (row in rows) {
-            val tags = row.tags?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: continue
-            for (tag in tags) {
-                val (total, completed) = tagMap.getOrDefault(tag, 0 to 0)
-                tagMap[tag] = (total + 1) to (completed + if (row.isCompleted) 1 else 0)
-            }
-        }
-        return tagMap.map { (tag, pair) ->
-            TagStats(
-                tag = tag,
-                totalCount = pair.first,
-                completedCount = pair.second,
-                completionRate = if (pair.first > 0) pair.second.toFloat() / pair.first else 0f
-            )
-        }.sortedByDescending { it.totalCount }
-    }
-
-    suspend fun getWeeklyComparison(): Pair<Int, Int> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val thisWeekDates = (0 until 7).map { i ->
-            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -6 + i) }
-            sdf.format(cal.time)
-        }
-        val lastWeekDates = (0 until 7).map { i ->
-            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -13 + i) }
-            sdf.format(cal.time)
-        }
-        val thisWeekStats = dao.getStatsForDates(thisWeekDates)
-        val lastWeekStats = dao.getStatsForDates(lastWeekDates)
-        return thisWeekStats.sumOf { it.completed } to lastWeekStats.sumOf { it.completed }
-    }
-
-    suspend fun getMonthlyHeatmap(): Map<Int, Float> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val cal = Calendar.getInstance()
-        val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        val dates = (0 until daysInMonth).map { i ->
-            val tempCal = Calendar.getInstance().apply {
-                set(Calendar.DAY_OF_MONTH, 1)
-                add(Calendar.DAY_OF_MONTH, i)
-            }
-            sdf.format(tempCal.time)
-        }
-        val statsMap = dao.getStatsForDates(dates).associate { it.createdDate to it }
-        val heatmap = mutableMapOf<Int, Float>()
-        for ((i, dateStr) in dates.withIndex()) {
-            val stats = statsMap[dateStr]
-            val density = if (stats != null && stats.total > 0) stats.completed.toFloat() / stats.total else 0f
-            heatmap[i + 1] = density
-        }
-        return heatmap
-    }
-
-    suspend fun getYearlyHeatmap(): Map<String, Float> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        // Ensure we load the last 365 days
-        val dates = (0 until 365).map { i ->
-            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -364 + i) }
-            sdf.format(cal.time)
-        }
-        val statsMap = dao.getStatsForDates(dates).associate { it.createdDate to it }
-        val heatmap = mutableMapOf<String, Float>()
-        for (dateStr in dates) {
-            val stats = statsMap[dateStr]
-            val density = if (stats != null && stats.total > 0) stats.completed.toFloat() / stats.total else 0f
-            heatmap[dateStr] = density
-        }
-        return heatmap
-    }
-
-    // ── Focus Stats Methods ──
-
-    suspend fun getTodayFocusMinutes(): Int {
-        val seconds = focusDao?.getTotalFocusSecondsForDate(todayString()) ?: 0
-        return seconds / 60
-    }
-
-    suspend fun getTodayFocusCount(): Int {
-        return focusDao?.getSessionCountForDate(todayString()) ?: 0
-    }
-
-    suspend fun getTotalFocusHours(): Float {
-        val seconds = focusDao?.getTotalFocusSecondsAllTime() ?: 0
-        return seconds / 3600f
-    }
-
-    suspend fun getAverageDailyFocusMinutes(): Int {
-        val totalSeconds = focusDao?.getTotalFocusSecondsAllTime() ?: 0
-        val firstDateStr = focusDao?.getFirstSessionDate()
-        if (firstDateStr == null || totalSeconds == 0) return 0
-        
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val firstDateMs = try {
-            sdf.parse(firstDateStr)?.time ?: System.currentTimeMillis()
-        } catch (e: Exception) {
-            System.currentTimeMillis()
-        }
-        val days = ((System.currentTimeMillis() - firstDateMs) / (1000 * 60 * 60 * 24)).toInt() + 1
-        return (totalSeconds / 60) / days.coerceAtLeast(1)
-    }
-
-    suspend fun getBestFocusDayData(): BestFocusDay? {
-        return focusDao?.getBestFocusDay()
-    }
-
-    suspend fun getTopFocusedTasks(limit: Int = 5): List<TaskFocusSummary> {
-        return focusDao?.getTopFocusedTasks(limit) ?: emptyList()
-    }
-
-    suspend fun getWeeklyFocusData(): List<Pair<String, Int>> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val daySdf = SimpleDateFormat("EEE", Locale.getDefault())
-        val dates = (0 until 7).map { i ->
-            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -6 + i) }
-            sdf.format(cal.time)
-        }
-        val focusMap = focusDao?.getFocusStatsByDates(dates)?.associate { it.date to it } ?: emptyMap()
-        return dates.map { dateStr ->
-            val cal = Calendar.getInstance().apply { time = sdf.parse(dateStr)!! }
-            val dayLabel = daySdf.format(cal.time)
-            val minutes = (focusMap[dateStr]?.totalSeconds ?: 0) / 60
-            dayLabel to minutes
         }
     }
 
@@ -1624,124 +1220,6 @@ class TaskRepository(
         dao.deleteAllGoogleTasks()
     }
 
-    // ── Historical Comparison & Trend Intelligence ──
-
-    /** Returns (completed, total) for yesterday. */
-    suspend fun getYesterdayStats(): Pair<Int, Int> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val dateStr = sdf.format(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }.time)
-        val s = dao.getStatsForDates(listOf(dateStr)).firstOrNull()
-        return (s?.completed ?: 0) to (s?.total ?: 0)
-    }
-
-    /** Returns (thisMonthCompleted, lastMonthCompleted). */
-    suspend fun getMonthlyComparison(): Pair<Int, Int> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        fun monthDates(offset: Int): List<String> {
-            val base = Calendar.getInstance().apply { add(Calendar.MONTH, offset) }
-            val days = base.getActualMaximum(Calendar.DAY_OF_MONTH)
-            return (0 until days).map { i ->
-                Calendar.getInstance().apply {
-                    add(Calendar.MONTH, offset)
-                    set(Calendar.DAY_OF_MONTH, 1 + i)
-                }.let { sdf.format(it.time) }
-            }
-        }
-        val thisMonth = dao.getStatsForDates(monthDates(0)).sumOf { it.completed }
-        val lastMonth = dao.getStatsForDates(monthDates(-1)).sumOf { it.completed }
-        return thisMonth to lastMonth
-    }
-
-    /**
-     * Returns last [days] days as Triple(yyyy-MM-dd, completed, total).
-     * Used for client-side trend analysis (regression, EMA, burnout, etc.).
-     */
-    suspend fun getDailyStatsWithFullDates(days: Int): List<Triple<String, Int, Int>> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val dates = (0 until days).map { i ->
-            sdf.format(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -(days - 1) + i) }.time)
-        }
-        val statsMap = dao.getStatsForDates(dates).associate { it.createdDate to it }
-        return dates.map { d -> Triple(d, statsMap[d]?.completed ?: 0, statsMap[d]?.total ?: 0) }
-    }
-
-    // ── Deep Analytics Methods ──
-
-    /** Returns hourly completion distribution bucketed into 6 four-hour windows. */
-    suspend fun getHourlyCompletionDistribution(): List<Pair<String, Int>> {
-        val timestamps = dao.getAllCompletionTimestamps()
-        val buckets = IntArray(6) // 0-3, 4-7, 8-11, 12-15, 16-19, 20-23
-        val labels = listOf("12-4 AM", "4-8 AM", "8 AM-12", "12-4 PM", "4-8 PM", "8 PM-12")
-        val cal = Calendar.getInstance()
-        for (ts in timestamps) {
-            cal.timeInMillis = ts
-            val hour = cal.get(Calendar.HOUR_OF_DAY)
-            buckets[hour / 4]++
-        }
-        return labels.zip(buckets.toList())
-    }
-
-    /** Returns priority label to percentage pairs. */
-    suspend fun getPriorityDistribution(): List<Pair<String, Float>> {
-        val rows = dao.getPriorityDistribution()
-        val total = rows.sumOf { it.cnt }.coerceAtLeast(1)
-        val labelMap = mapOf(0 to "None", 1 to "Low", 2 to "Medium", 3 to "High")
-        return rows.map { (labelMap[it.priority] ?: "P${it.priority}") to (it.cnt.toFloat() / total) }
-    }
-
-    /** Returns average pending task age in days. */
-    suspend fun getAvgTaskAgeDays(): Float {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val today = sdf.parse(todayString()) ?: return 0f
-        val dates = dao.getPendingTaskDates()
-        if (dates.isEmpty()) return 0f
-        val ages = dates.mapNotNull { dateStr ->
-            try {
-                val d = sdf.parse(dateStr) ?: return@mapNotNull null
-                ((today.time - d.time) / (1000 * 60 * 60 * 24)).toFloat()
-            } catch (_: Exception) { null }
-        }
-        return if (ages.isNotEmpty()) ages.average().toFloat() else 0f
-    }
-
-    /** Returns procrastination index (0-1): ratio of tasks completed after their creation day. */
-    suspend fun getProcrastinationIndex(): Float {
-        val deltas = dao.getCompletionTimeDeltas()
-        if (deltas.isEmpty()) return 0f
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        var late = 0
-        for (delta in deltas) {
-            val createdDay = sdf.format(Date(delta.createdTimestamp))
-            val completedDay = sdf.format(Date(delta.completedTimestamp))
-            if (completedDay > createdDay) late++
-        }
-        return late.toFloat() / deltas.size
-    }
-
-    /** Returns weekday vs weekend average completions. */
-    suspend fun getWeekdayWeekendComparison(): Pair<Float, Float> {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val dates = (0 until 30).map { i ->
-            sdf.format(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -29 + i) }.time)
-        }
-        val statsMap = dao.getStatsForDates(dates).associate { it.createdDate to it }
-        var weekdayTotal = 0; var weekdayDays = 0
-        var weekendTotal = 0; var weekendDays = 0
-        for (dateStr in dates) {
-            val cal = Calendar.getInstance().apply { time = sdf.parse(dateStr)!! }
-            val dow = cal.get(Calendar.DAY_OF_WEEK)
-            val comp = statsMap[dateStr]?.completed ?: 0
-            if (dow == Calendar.SATURDAY || dow == Calendar.SUNDAY) {
-                weekendTotal += comp; weekendDays++
-            } else {
-                weekdayTotal += comp; weekdayDays++
-            }
-        }
-        val wdAvg = if (weekdayDays > 0) weekdayTotal.toFloat() / weekdayDays else 0f
-        val weAvg = if (weekendDays > 0) weekendTotal.toFloat() / weekendDays else 0f
-        return wdAvg to weAvg
-    }
-
     // ── Habit tracking ──
 
     data class HabitStreakData(
@@ -1772,48 +1250,28 @@ class TaskRepository(
         syncManager?.pushTask(updated)
     }
 
-    suspend fun getHabitStreakData(task: Task): HabitStreakData {
-        val history = dao.getHabitCompletionHistory(task.id)
-        val historyMap = history.associate { it.createdDate to it.isCompleted }
-
-        // Walk backwards from today counting consecutive completed days
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val calendar = Calendar.getInstance()
-        var streak = 0
-
-        // For rollover tasks, check completedDate instead
-        if (task.recurrenceType == "rollover") {
-            // Rollover: a single task, streak = consecutive days it was completed
-            // We need to check completedDate history differently
-            val today = todayString()
-            if (task.isCompleted && task.completedDate == today) {
-                streak = 1
+    // Fetch only habit fields in one query and share the same date window across habits.
+    fun observeHabitStreaks(): Flow<Map<String, HabitStreakData>> =
+        dao.observeHabitDays().distinctUntilChanged().map { days ->
+            if (days.isEmpty()) return@map emptyMap()
+            val calendar = Calendar.getInstance()
+            val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            val recentDates = List(21) {
+                format.format(calendar.time).also { calendar.add(Calendar.DAY_OF_YEAR, -1) }
             }
-            // Rollover tasks don't have multi-day completion history in the same way
-            // For rollover habits, streak tracks days the task existed and was managed
-        } else {
-            // Recurring: check each day backwards
-            for (i in 0 until 21) {
-                val dateStr = sdf.format(calendar.time)
-                val completed = historyMap[dateStr]
-                if (completed == true) {
-                    streak++
-                    calendar.add(Calendar.DAY_OF_YEAR, -1)
-                } else if (completed == null && dateStr > (history.firstOrNull()?.createdDate ?: dateStr)) {
-                    // Day with no instance and before template creation — skip
-                    calendar.add(Calendar.DAY_OF_YEAR, -1)
+            days.groupBy { it.habitId }.mapValues { (_, history) ->
+                val first = history.first()
+                val byDate = history.associate { it.createdDate to it.isCompleted }
+                val streak = if (first.rollover) {
+                    if (first.isCompleted && first.completedDate == recentDates.first()) 1 else 0
                 } else {
-                    break
+                    recentDates.asSequence()
+                        .takeWhile { it >= first.createdDate && byDate[it] != false }
+                        .count { byDate[it] == true }
                 }
+                HabitStreakData(streak, first.superStreakCount, byDate)
             }
-        }
-
-        return HabitStreakData(
-            currentStreak = streak.coerceAtMost(21),
-            superStreakCount = task.habitSuperStreakCount,
-            completionHistory = historyMap
-        )
-    }
+        }.flowOn(Dispatchers.Default)
 
     suspend fun incrementSuperStreak(taskId: String) {
         val task = dao.getTaskById(taskId) ?: return
@@ -1825,22 +1283,5 @@ class TaskRepository(
         syncManager?.pushTask(updated)
     }
 
-    suspend fun getAllHabitTasks(): List<Task> {
-        return dao.getAllHabitTasks()
-    }
-
-    fun getAllHabitTasksFlow(): Flow<List<Task>> {
-        return dao.getAllHabitTasksFlow()
-    }
-
-    // ── Task Timer & Focus Session delegates ──
-
-    suspend fun getPerTaskTimerStats(taskId: String): com.theblankstate.preamble.data.PerTaskTimerStats? {
-        return focusDao?.getPerTaskStats(taskId)
-    }
-
-    suspend fun getAllPerTaskTimerStats(): List<com.theblankstate.preamble.data.PerTaskTimerStats> {
-        return focusDao?.getAllPerTaskStats() ?: emptyList()
-    }
 }
 

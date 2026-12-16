@@ -1,5 +1,6 @@
 package com.theblankstate.preamble.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -10,7 +11,8 @@ import java.util.UUID
     indices = [
         Index(value = ["taskId"]),
         Index(value = ["date"]),
-        Index(value = ["startTimestamp"])
+        Index(value = ["startTimestamp"]),
+        Index(value = ["ownerUid", "backupPending", "startTimestamp"])
     ]
 )
 data class FocusSession(
@@ -25,5 +27,8 @@ data class FocusSession(
     val actualDurationCompletedSeconds: Int = durationSeconds,
     val completionStatus: String = "COMPLETED", // "COMPLETED" or "STOPPED"
     val createdTimestamp: Long = startTimestamp,
-    val date: String // yyyy-MM-dd
+    val date: String, // yyyy-MM-dd
+    // Legacy and guest sessions remain on the device. Never infer an owner at login.
+    val ownerUid: String? = null,
+    @ColumnInfo(defaultValue = "0") val backupPending: Boolean = false
 )

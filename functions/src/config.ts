@@ -1,40 +1,28 @@
 /**
- * Preamble AI — Pricing & Limits
+ * Static helpers that are *not* runtime-tunable.
  *
- * ARCHITECTURE: No per-response output cap (responses never get cut off).
- *               Flash models = free. Mistral = daily token budget, refillable by ads.
+ * Everything an operator might want to change at runtime — which model answers,
+ * the daily free limit, the ad reward, the abuse caps — now lives in Firestore
+ * and is loaded by runtime-config.ts. See that file for how to change the model
+ * from the Firebase Console without a redeploy.
  *
- * ECONOMICS (blended global eCPM ~$10/1K views = $0.01/view):
- *   Model costs (60% input / 40% output split):
- *     gemini-2.5-flash-lite : $0          → FREE (Google free tier ≤ 1500 req/day)
- *     gemini-2.5-flash      : $0.000165/1K → negligible; absorbed as free
- *     mistral-small-latest  : $0.000180/1K → $0.0014 per 8K token ad grant  → 86% margin
- *     mistral-medium-latest : $0.001040/1K → $0.00104 per 1K token ad grant → 90% margin
- *
- *   Per-ad token grant (sized so AI cost ≤ 14% of ad revenue at $0.01/view):
- *     mistral-small  : 8 000 tokens (~6–7 messages)
- *     mistral-medium : 1 000 tokens (~1 message)
- *
- *   Free daily baseline (new-user experience, resets midnight UTC):
- *     mistral-small  : 3 000 tokens  (~2–3 messages/day)
- *     mistral-medium :   500 tokens  (~1 message/day — teaser only)
- *
- * NOTE: Flash daily message limit is purely anti-abuse, not monetization.
+ * What stays here is the stuff that is structural rather than editorial:
+ * provider detection, the shape of the per-day Firestore counter fields, and the
+ * relative cost weighting between models.
  */
 
 // ---------------------------------------------------------------------------
-// Central AI Model Configuration (Hardcoded for 0 Firestore reads)
+// Fallbacks (used only if Firestore config is unreachable on a cold start)
 // ---------------------------------------------------------------------------
 
-export const PARSE_MODEL  = "mistral-small-latest";   // High accuracy task parser & function calling
-export const CHAT_MODEL   = "ministral-8b-latest";    // Fast, lightweight conversational model for AI chat
-export const MEMORY_MODEL = "gemini-2.5-flash-lite";  // Background memory extractor
-export const DEFAULT_MODEL = CHAT_MODEL;
-export const DEFAULT_MODE  = "concise";
+/** Last-resort model if both Firestore config and its defaults are unavailable. */
+export const DEFAULT_MODEL = "ministral-8b-latest";
+export const DEFAULT_MODE = "concise";
 
 // ---------------------------------------------------------------------------
-// Admin UIDs (Optional developer overrides)
+// Admin UIDs (developer overrides — bypass all quotas)
 // ---------------------------------------------------------------------------
+
 export const ADMIN_UIDS: string[] = [];
 
 export function isAdminUid(uid?: string): boolean {
@@ -42,29 +30,11 @@ export function isAdminUid(uid?: string): boolean {
   return ADMIN_UIDS.includes(uid);
 }
 
-/** Daily message caps for free (Gemini) models — anti-abuse only. -1 = unlimited. */
-export const FLASH_DAILY_MSG_LIMITS: Record<string, number> = {
-  "gemini-2.5-flash-lite": -1,   // unlimited
-  "gemini-2.5-flash":      100,  // generous; costs us ~$0.02/user/day at cap
-};
-
-export function flashDailyMsgField(model: string): string {
-  const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const tier  = model.includes("lite") ? "fll" : "fl";
-  return `ai_fm_${tier}_${date}`;
-}
-
-export function getFlashMsgsRemaining(model: string, usedToday: number): number {
-  const limit = FLASH_DAILY_MSG_LIMITS[model] ?? 50;
-  if (limit === -1) return -1;
-  return Math.max(0, limit - usedToday);
-}
-
 // ---------------------------------------------------------------------------
-// Mistral models (premium — daily token budget, refillable with ads)
+// Provider detection
 // ---------------------------------------------------------------------------
 
-/** Whether a model is from Mistral AI provider. */
+/** Whether a model id belongs to Mistral AI. */
 export function isMistralModel(model: string): boolean {
   return (
     model.includes("mistral") ||
@@ -74,80 +44,79 @@ export function isMistralModel(model: string): boolean {
     model.includes("pixtral")
   );
 }
+
+/**
+ * Metered models consume a daily token budget; the rest are capped by a plain
+ * message count because their marginal cost to us is effectively zero.
+ */
 export const isMistralPremium = isMistralModel;
 
-/** Daily FREE token baseline per Mistral model (resets midnight UTC). */
-export const MISTRAL_DAILY_FREE_TOKENS: Record<string, number> = {
-  "ministral-8b-latest": 10_000,
-  "mistral-small-latest":  6_000,
-  "mistral-medium-latest":   500,
-};
+export function isFreeModel(model: string): boolean {
+  return !isMistralPremium(model);
+}
 
-/** Tokens added to the daily budget per ad watch. */
-export const MISTRAL_TOKENS_PER_AD: Record<string, number> = {
-  "ministral-8b-latest": 10_000,
-  "mistral-small-latest":  8_000,
-  "mistral-medium-latest": 1_000,
-};
+// ---------------------------------------------------------------------------
+// Per-day Firestore counter fields
+// ---------------------------------------------------------------------------
+//
+// Usage is stored as date-stamped fields on the user document rather than in a
+// subcollection, which keeps the quota pre-check to the single user read the
+// request already performs. Yesterday's fields simply stop being read, so the
+// reset at midnight UTC needs no scheduled job.
 
-/** Weighted cost multiplier vs mistral-small baseline. Used so medium calls cost more budget. */
+function todayStamp(): string {
+  return new Date().toISOString().slice(0, 10).replace(/-/g, "");
+}
+
+/** Short per-model tag so counter field names stay compact. */
+function modelTag(model: string): string {
+  if (model.includes("mini")) return "mn";
+  if (model.includes("medium")) return "mm";
+  if (model.includes("large")) return "ml";
+  return "ms";
+}
+
+/** Field holding messages used today for a non-metered (Gemini) model. */
+export function flashDailyMsgField(model: string): string {
+  const tier = model.includes("lite") ? "fll" : model.includes("pro") ? "flp" : "fl";
+  return `ai_fm_${tier}_${todayStamp()}`;
+}
+
+/** Field holding weighted tokens used today for a metered model. */
+export function mistralUsedField(model: string): string {
+  return `ai_mt_used_${modelTag(model)}_${todayStamp()}`;
+}
+
+/** Field holding bonus tokens granted by rewarded ads today. */
+export function mistralBonusField(model: string): string {
+  return `ai_mt_bonus_${modelTag(model)}_${todayStamp()}`;
+}
+
+// ---------------------------------------------------------------------------
+// Relative model cost
+// ---------------------------------------------------------------------------
+
+/**
+ * Cost multiplier against the ministral-8b baseline, so a budget expressed in
+ * "tokens" debits proportionally more for an expensive model. This is a property
+ * of provider pricing rather than an operator preference, which is why it is not
+ * in the Firestore config.
+ */
 export const MISTRAL_COST_WEIGHT: Record<string, number> = {
+  "ministral-3b-latest": 1,
   "ministral-8b-latest": 1,
-  "mistral-small-latest":  1,
-  "mistral-medium-latest": 6, // ~6× more expensive per token
+  "mistral-small-latest": 2,
+  "mistral-medium-latest": 10,
+  "mistral-large-latest": 20,
 };
 
-/** How many weighted tokens a real call consumes from the daily budget. */
+/** Weighted tokens a real call debits from the daily budget. */
 export function mistralWeightedTokens(model: string, totalTokens: number): number {
   return Math.round(totalTokens * (MISTRAL_COST_WEIGHT[model] ?? 1));
 }
 
-/** Firestore field: tokens used today (weighted). */
-export function mistralUsedField(model: string): string {
-  const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const tier  = model.includes("mini") ? "mn" : model.includes("medium") ? "mm" : "ms";
-  return `ai_mt_used_${tier}_${date}`;
-}
-
-/** Firestore field: bonus tokens granted by ads today. */
-export function mistralBonusField(model: string): string {
-  const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const tier  = model.includes("mini") ? "mn" : model.includes("medium") ? "mm" : "ms";
-  return `ai_mt_bonus_${tier}_${date}`;
-}
-
-/** Pro subscriber daily token baseline (5x limit). */
-export const MISTRAL_DAILY_PRO_TOKENS: Record<string, number> = {
-  "ministral-8b-latest": 50_000,
-  "mistral-small-latest":  30_000,
-  "mistral-medium-latest":  2_500,
-};
-
-/** Total daily budget = baseline (Free or Pro) + ad bonuses. */
-export function getMistralDailyBudget(model: string, bonusToday: number, isPro = false): number {
-  const base = isPro
-    ? (MISTRAL_DAILY_PRO_TOKENS[model] ?? 50_000)
-    : (MISTRAL_DAILY_FREE_TOKENS[model] ?? 10_000);
-  return base + bonusToday;
-}
-
-/** Remaining weighted tokens in today's budget. */
-export function getMistralTokensRemaining(
-  model: string, usedToday: number, bonusToday: number, isPro = false,
-): number {
-  return Math.max(0, getMistralDailyBudget(model, bonusToday, isPro) - usedToday);
-}
-
 // ---------------------------------------------------------------------------
-// Ad system
-// ---------------------------------------------------------------------------
-
-export const CREDITS_PER_AD      = 10;
-export const FIRST_TIME_BONUS    = 20;
-export const AD_COOLDOWN_SECONDS = 300; // 5 minutes between ads
-
-// ---------------------------------------------------------------------------
-// Referral rewards (growth-loops — two-sided referral invites)
+// Referral rewards (growth loops — two-sided referral invites)
 // ---------------------------------------------------------------------------
 
 /** AI credits granted to EACH side of an eligible referred signup. */
@@ -173,27 +142,6 @@ export const REFERRAL_REWARDS_ENABLED: boolean =
  * referral to be eligible (guards against rewarding pre-existing accounts).
  */
 export const REFERRAL_NEW_ACCOUNT_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
-
-// ---------------------------------------------------------------------------
-// Legacy credit system (Flash only — Mistral now uses token budgets)
-// ---------------------------------------------------------------------------
-
-export const CREDIT_PER_1K_TOKENS: Record<string, number> = {
-  "gemini-2.5-flash-lite": 0,
-  "gemini-2.5-flash":      0, // free — absorbed as cost of service
-};
-
-export function isFreeModel(model: string): boolean {
-  return !isMistralPremium(model);
-}
-
-export function computeTokenCredits(): number {
-  return 0; // Mistral charges via token budget, not credits
-}
-
-export function preflightCreditCheck(): { ok: boolean; needed: number } {
-  return { ok: true, needed: 0 }; // credit gate removed; Mistral uses token budget
-}
 
 // ---------------------------------------------------------------------------
 // Shared

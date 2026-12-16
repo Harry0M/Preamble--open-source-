@@ -90,7 +90,8 @@ class AdminTaskRepository(private val appContext: Context) {
         // TTL guard: skip Firestore fetch if broadcasts were refreshed recently
         val lastSync = prefs.getLong(KEY_LAST_BROADCAST_SYNC, 0L)
         val now = System.currentTimeMillis()
-        val skipRemoteFetch = lastSync > 0L && (now - lastSync) < BROADCAST_TTL_MS
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        val skipRemoteFetch = uid == null || (lastSync > 0L && (now - lastSync) < BROADCAST_TTL_MS)
         if (skipRemoteFetch) {
             Log.i("COST_OPT", "[CACHE_HIT] admin_broadcasts TTL: skipping Firestore read (${(now - lastSync) / 60_000}min old, TTL=${BROADCAST_TTL_MS / 60_000}min) — 0 docs read")
         } else if (lastSync == 0L) {
@@ -103,7 +104,6 @@ class AdminTaskRepository(private val appContext: Context) {
             val remoteTasks = if (skipRemoteFetch) emptyList() else fetchRemoteBroadcasts()
             val featureTasks = generateFeatureDiscoveryTasks()
             val dismissed = getDismissedIds()
-            val uid = FirebaseAuth.getInstance().currentUser?.uid
 
             val combined = (remoteTasks + featureTasks)
                 .filter { it.active }
@@ -179,7 +179,7 @@ class AdminTaskRepository(private val appContext: Context) {
         }
 
         // 2. Google Calendar link
-        if (!isCalendarLinked()) {
+        if (com.theblankstate.preamble.billing.PremiumGate.googleSyncAllowed && !isCalendarLinked()) {
             tasks.add(
                 AdminTask(
                     id = "feature_${AdminTask.FEATURE_CALENDAR_LINK}",
@@ -199,7 +199,7 @@ class AdminTaskRepository(private val appContext: Context) {
         }
 
         // 3. Voice task sync to Google Tasks
-        if (isCalendarLinked() && !isVoiceSyncEnabled()) {
+        if (com.theblankstate.preamble.billing.PremiumGate.googleSyncAllowed && isCalendarLinked() && !isVoiceSyncEnabled()) {
             tasks.add(
                 AdminTask(
                     id = "feature_${AdminTask.FEATURE_VOICE_SYNC}",

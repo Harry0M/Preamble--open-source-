@@ -240,11 +240,13 @@ class AiParsingWorker(
     private fun showDuplicateNotification(context: android.content.Context, existingTitle: String) {
         val nm = context.getSystemService(android.app.NotificationManager::class.java)
         val channelId = "preamble_ai_feedback"
-        val channel = android.app.NotificationChannel(
-            channelId, "Preamble AI Feedback",
-            android.app.NotificationManager.IMPORTANCE_DEFAULT
-        ).apply { description = "AI task parsing feedback" }
-        nm.createNotificationChannel(channel)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = android.app.NotificationChannel(
+                channelId, "Preamble AI Feedback",
+                android.app.NotificationManager.IMPORTANCE_DEFAULT
+            ).apply { description = "AI task parsing feedback" }
+            nm.createNotificationChannel(channel)
+        }
         val notification = androidx.core.app.NotificationCompat.Builder(context, channelId)
             .setSmallIcon(com.theblankstate.preamble.R.drawable.ic_notification)
             .setContentTitle("Task already exists")

@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.repository
 
+import androidx.annotation.Keep
+
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -33,6 +35,23 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
+/**
+ * NOTE ON @Keep — required for every class passed to `toObject(...)`.
+ *
+ * Firestore instantiates these reflectively: it calls the no-argument
+ * constructor and then matches document field names to properties. A Kotlin
+ * data class whose parameters all have defaults does get a synthetic no-arg
+ * constructor, but nothing in our code ever calls it, so R8 removes it in
+ * release builds and Firestore fails at runtime with
+ *
+ *   Could not deserialize object. Class X does not define a no-argument
+ *   constructor.
+ *
+ * It only reproduces in a minified build, never in debug. @Keep preserves the
+ * constructor and the property names together, and travels with the class, so a
+ * new model cannot silently miss a ProGuard rule the way this one did.
+ */
+@Keep
 data class WorkspaceInvite(
     val id: String = "",
     val senderUid: String = "",
@@ -42,6 +61,7 @@ data class WorkspaceInvite(
     val timestamp: Long = System.currentTimeMillis()
 )
 
+@Keep
 data class Friend(
     val uid: String = "",
     val name: String = "",
@@ -881,11 +901,11 @@ class WorkspaceRepository(
      * per-friend snapshot listener is attached for each friend uid (each `get`/listen is evaluated
      * against the `/leaderboard` read rule, which permits a friend read only when the reciprocal
      * friendship exists — so the bounded per-doc reads avoid the query-time rule rejection a
-     * `whereIn` collection query would hit). The friend set is sourced from [getFriendsFlow], and
+     * `whereIn` collection query would hit). The calling screen shares its existing friend list. Score
      * listeners are added/removed as friends change. A per-listener error is logged and the last
-     * loaded scores are retained (no re-emit), so the collecting ViewModel keeps its prior ranking.
+     * loaded scores are retained, so one failed friend lookup cannot discard the rest.
      */
-    fun getLeaderboardScoresFlow(): Flow<Map<String, Leaderboard.ScoreDoc>> = callbackFlow {
+    fun getLeaderboardScoresFlow(friendList: Flow<List<Friend>>): Flow<Map<String, Leaderboard.ScoreDoc>> = callbackFlow {
         val uid = currentUid
         if (uid == null) {
             trySend(emptyMap())
@@ -907,8 +927,9 @@ class WorkspaceRepository(
                 val registration = db.collection(LEADERBOARD).document(targetUid)
                     .addSnapshotListener { snapshot, error ->
                         if (error != null) {
-                            // Retain last-loaded scores; do not close or re-emit (Req 9.1, 9.4).
+                            // End initial loading even if a score is unavailable.
                             Log.e(TAG, "Leaderboard listener failed for $targetUid", error)
+                            publish()
                             return@addSnapshotListener
                         }
                         synchronized(lock) {
@@ -936,7 +957,7 @@ class WorkspaceRepository(
 
         // Track the friend set and reconcile listeners as it changes.
         val friendCollector = launch {
-            getFriendsFlow().collect { friends ->
+            friendList.collect { friends ->
                 val friendUids = friends.map(Friend::uid).filter { it.isNotBlank() }.toSet()
                 val keep = friendUids + uid
                 val stale = synchronized(lock) { registrations.keys.filter { it !in keep } }

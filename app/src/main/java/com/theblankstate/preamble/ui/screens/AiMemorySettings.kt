@@ -75,7 +75,7 @@ fun AiMemoryBottomSheet(onDismiss: () -> Unit) {
     LaunchedEffect(Unit) {
         runCatching {
             repo.pullRemote()
-            repo.cleanupDuplicateKeys()
+            repo.flushPending()
         }
     }
 

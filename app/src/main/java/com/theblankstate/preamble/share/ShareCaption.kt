@@ -18,8 +18,6 @@ import com.theblankstate.preamble.collab.InviteLink
 object ShareCaption {
 
     private fun body(kind: ShareKind): String = when (kind) {
-        ShareKind.WEEKLY_RECAP -> "Here's my week on Preamble \uD83D\uDCC5"
-        ShareKind.STREAK_MILESTONE -> "I'm on a streak with Preamble \uD83D\uDD25"
         ShareKind.PERFECT_DAY -> "I had a perfect day on Preamble \u2705"
     }
 

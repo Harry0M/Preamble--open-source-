@@ -160,13 +160,10 @@ private fun Modifier.expressivePressScale(
 @Composable
 fun CalendarScreen(
     selectedDateTasks: List<Task>,
-    heatMap: Map<Int, Pair<Int, Int>>,
-    monthTasksByDay: Map<Int, List<Task>>,
     getCachedMonthData: (String) -> com.theblankstate.preamble.viewmodel.TaskViewModel.MonthData?,
     loadMonthData: suspend (Int, Int) -> com.theblankstate.preamble.viewmodel.TaskViewModel.MonthData,
     refreshTick: Int,
     onDateSelected: (String?) -> Unit,
-    onMonthChanged: (Int, Int) -> Unit,
     onToggleTask: (Task) -> Unit,
     onDeleteTask: (Task) -> Unit,
     onTaskDetail: (Task) -> Unit,
@@ -210,21 +207,18 @@ fun CalendarScreen(
         snapshotFlow { monthPager.settledPage }.collect { page ->
             val m = monthFromPage(page)
             currentMonth = m; selectedDay = -1; onDateSelected(null)
-            onMonthChanged(m.get(Calendar.YEAR), m.get(Calendar.MONTH))
         }
     }
     LaunchedEffect(Unit) {
         snapshotFlow { simplePager.settledPage }.collect { page ->
             val m = monthFromPage(page)
             currentMonth = m; selectedDay = -1; onDateSelected(null)
-            onMonthChanged(m.get(Calendar.YEAR), m.get(Calendar.MONTH))
         }
     }
     LaunchedEffect(Unit) {
         snapshotFlow { weekPager.settledPage }.collect { page ->
             val w = weekFromPage(page)
             weekStart = w; currentMonth = w.clone() as Calendar; selectedDay = -1; onDateSelected(null)
-            onMonthChanged(w.get(Calendar.YEAR), w.get(Calendar.MONTH))
         }
     }
     LaunchedEffect(Unit) {
@@ -233,7 +227,6 @@ fun CalendarScreen(
             currentMonth = d.clone() as Calendar
             selectedDay = d.get(Calendar.DAY_OF_MONTH)
             onDateSelected(sdfDate.format(d.time))
-            onMonthChanged(d.get(Calendar.YEAR), d.get(Calendar.MONTH))
         }
     }
 

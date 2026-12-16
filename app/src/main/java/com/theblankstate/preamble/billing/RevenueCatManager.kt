@@ -35,12 +35,32 @@ object RevenueCatManager {
     // Default Entitlement identifier configured in RevenueCat dashboard
     const val PRO_ENTITLEMENT_ID = "pro"
 
-    // RevenueCat Google API Key (Replace with your live key from RevenueCat dashboard)
-    // Keys start with "goog_"
-    const val REVENUECAT_API_KEY = "goog_placeholder_key"
+    /**
+     * RevenueCat public SDK key, supplied via local.properties → BuildConfig.
+     *
+     * Add to local.properties (gitignored):
+     *   REVENUECAT_API_KEY=goog_xxxxxxxxxxxxxxxx
+     *
+     * Use the Google key from RevenueCat → Project Settings → API Keys. Sandbox
+     * and production share it; whether a transaction is a sandbox one is decided
+     * by the purchasing account being a Play license tester, not by the key.
+     */
+    private val apiKey: String get() = BuildConfig.REVENUECAT_API_KEY.trim()
 
-    private val _isProFlow = MutableStateFlow(false)
-    val isProFlow: StateFlow<Boolean> = _isProFlow.asStateFlow()
+    /**
+     * True when a usable Google key is present.
+     *
+     * Guards against the two ways this silently breaks: a missing key (billing
+     * never initialises and every paywall shows nothing), and a *secret* key
+     * pasted in by mistake, which would both fail and leak a server credential
+     * into the APK.
+     */
+    private val hasValidKey: Boolean
+        get() = apiKey.startsWith("goog_") && apiKey.length > 10
+
+    data class Access(val userId: String? = null, val isPro: Boolean = false, val expiresAtMs: Long = 0)
+    private val _access = MutableStateFlow(Access())
+    val access: StateFlow<Access> = _access.asStateFlow()
 
     private val _currentOfferings = MutableStateFlow<Offerings?>(null)
     val currentOfferings: StateFlow<Offerings?> = _currentOfferings.asStateFlow()
@@ -49,12 +69,29 @@ object RevenueCatManager {
      * Initializes RevenueCat in Application.onCreate()
      */
     fun initialize(context: Context) {
+        if (!hasValidKey) {
+            // Loud, specific, and non-fatal: subscriptions are unavailable but
+            // the rest of the app must still run.
+            Log.e(
+                TAG,
+                when {
+                    apiKey.isEmpty() ->
+                        "REVENUECAT_API_KEY missing. Add it to local.properties — subscriptions are DISABLED."
+                    apiKey.startsWith("sk_") ->
+                        "REVENUECAT_API_KEY is a SECRET key. Use the public goog_ key — subscriptions are DISABLED."
+                    else ->
+                        "REVENUECAT_API_KEY is not a Google key (expected goog_ prefix) — subscriptions are DISABLED."
+                }
+            )
+            return
+        }
+
         try {
             Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.INFO
 
             val currentUid = FirebaseAuth.getInstance().currentUser?.uid
 
-            val builder = PurchasesConfiguration.Builder(context, REVENUECAT_API_KEY)
+            val builder = PurchasesConfiguration.Builder(context, apiKey)
             if (!currentUid.isNullOrBlank()) {
                 builder.appUserID(currentUid)
             }
@@ -69,7 +106,7 @@ object RevenueCatManager {
             // Initial fetch
             Purchases.sharedInstance.getCustomerInfo(object : ReceiveCustomerInfoCallback {
                 override fun onReceived(customerInfo: CustomerInfo) {
-                    handleCustomerInfo(context, customerInfo)
+                    handleCustomerInfo(context, customerInfo, currentUid)
                 }
 
                 override fun onError(error: PurchasesError) {
@@ -79,8 +116,11 @@ object RevenueCatManager {
 
             FirebaseAuth.getInstance().addAuthStateListener { auth ->
                 val user = auth.currentUser
+                if (user?.uid != _access.value.userId) _access.value = Access()
                 if (user != null) {
-                    logIn(context, user.uid)
+                    if (Purchases.sharedInstance.appUserID != user.uid) logIn(context, user.uid)
+                } else if (!Purchases.sharedInstance.isAnonymous) {
+                    logOut(context)
                 }
             }
 
@@ -98,7 +138,7 @@ object RevenueCatManager {
         Purchases.sharedInstance.logIn(uid, object : LogInCallback {
             override fun onReceived(customerInfo: CustomerInfo, created: Boolean) {
                 Log.i(TAG, "RevenueCat logIn success for $uid, isNewUser=$created")
-                handleCustomerInfo(context, customerInfo)
+                handleCustomerInfo(context, customerInfo, uid)
             }
 
             override fun onError(error: PurchasesError) {
@@ -159,10 +199,11 @@ object RevenueCatManager {
             return
         }
 
+        val purchaseUid = FirebaseAuth.getInstance().currentUser?.uid
         val params = PurchaseParams.Builder(activity, packageToPurchase).build()
         Purchases.sharedInstance.purchase(params, object : PurchaseCallback {
             override fun onCompleted(storeTransaction: StoreTransaction, customerInfo: CustomerInfo) {
-                handleCustomerInfo(activity, customerInfo)
+                handleCustomerInfo(activity, customerInfo, purchaseUid)
                 onSuccess(customerInfo)
             }
 
@@ -185,9 +226,10 @@ object RevenueCatManager {
             return
         }
 
+        val restoreUid = FirebaseAuth.getInstance().currentUser?.uid
         Purchases.sharedInstance.restorePurchases(object : ReceiveCustomerInfoCallback {
             override fun onReceived(customerInfo: CustomerInfo) {
-                handleCustomerInfo(context, customerInfo)
+                handleCustomerInfo(context, customerInfo, restoreUid)
                 onSuccess(customerInfo)
             }
 
@@ -200,10 +242,17 @@ object RevenueCatManager {
     /**
      * Processes CustomerInfo and synchronizes with local EntitlementStore
      */
-    private fun handleCustomerInfo(context: Context, customerInfo: CustomerInfo) {
+    private fun handleCustomerInfo(
+        context: Context,
+        customerInfo: CustomerInfo,
+        expectedUid: String? = FirebaseAuth.getInstance().currentUser?.uid,
+    ) {
+        if (expectedUid != FirebaseAuth.getInstance().currentUser?.uid) return
+        if (expectedUid != null && Purchases.sharedInstance.appUserID != expectedUid) return
+        if (expectedUid == null && !Purchases.sharedInstance.isAnonymous) return
         val proEntitlement = customerInfo.entitlements[PRO_ENTITLEMENT_ID]
         val isPro = proEntitlement?.isActive == true
-        _isProFlow.value = isPro
+        _access.value = Access(expectedUid, isPro, proEntitlement?.expirationDate?.time ?: 0L)
 
         if (isPro) {
             val expDate = proEntitlement?.expirationDate?.time ?: 0L

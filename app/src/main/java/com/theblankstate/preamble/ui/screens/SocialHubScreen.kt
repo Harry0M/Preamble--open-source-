@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.theblankstate.preamble.ui.viewmodels.CircleViewModel
 import com.theblankstate.preamble.ui.viewmodels.WorkspaceViewModel
-import com.theblankstate.preamble.viewmodel.TaskViewModel
 
 /**
  * The organized, top-level destinations reachable from the single "Circles" bottom-nav tab.
@@ -102,7 +101,6 @@ enum class SocialHubRoute(val label: String, val icon: ImageVector) {
 fun SocialHubScreen(
     workspaceViewModel: WorkspaceViewModel,
     circleViewModel: CircleViewModel = viewModel(),
-    taskViewModel: TaskViewModel? = null,
     initialInviteId: String? = null,
     onInviteConsumed: () -> Unit = {},
     initialRoute: SocialHubRoute? = null,
@@ -220,7 +218,6 @@ fun SocialHubScreen(
                     when (targetRoute) {
                         SocialHubRoute.Friends -> FriendsScreen(
                             viewModel = workspaceViewModel,
-                            taskViewModel = taskViewModel,
                             initialInviteId = initialInviteId,
                             onInviteConsumed = onInviteConsumed,
                             onAddFriendClick = { showAddFriendDialog = true },

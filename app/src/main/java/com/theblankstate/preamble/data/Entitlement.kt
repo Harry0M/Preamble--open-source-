@@ -4,9 +4,6 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
-import com.theblankstate.preamble.ai.AiConfigService
-import com.theblankstate.preamble.gating.GatingDecision
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -96,6 +93,25 @@ object EntitlementStore {
 
     fun effectiveTier(ctx: Context): EntitlementTier = effectiveTier(load(ctx))
 
+    /**
+     * Maps the server's `entitlement_tier` string onto the local enum.
+     *
+     * The server has historically written "PRO" and "FREE", which are not enum
+     * members. A bare `valueOf` threw and fell back to FREE_TIER, so a paying
+     * user lost Premium on the next entitlement sync. Unknown values still fall
+     * back to FREE_TIER, but the known server aliases are translated first.
+     */
+    internal fun parseServerTier(raw: String?): EntitlementTier {
+        val value = raw?.trim()?.uppercase().orEmpty()
+        if (value.isEmpty()) return EntitlementTier.FREE_TIER
+        return when (value) {
+            "PRO", "PREMIUM" -> EntitlementTier.PREMIUM
+            "FREE", "FREE_TIER" -> EntitlementTier.FREE_TIER
+            else -> runCatching { EntitlementTier.valueOf(value) }
+                .getOrElse { EntitlementTier.FREE_TIER }
+        }
+    }
+
     fun unlocks(tier: EntitlementTier): Boolean = when (tier) {
         EntitlementTier.FREE_TIER,
         EntitlementTier.UNPREMIUM -> false
@@ -116,14 +132,18 @@ object EntitlementStore {
         }
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return null
         return try {
-            val snap = FirebaseFirestore.getInstance()
+            // Must be the named "preamble" database — the webhook and every
+            // Cloud Function write there. Reading the unnamed default instance
+            // finds no document at all, which silently reported paying users
+            // as FREE_TIER.
+            val snap = FirebaseFirestore.getInstance("preamble")
                 .collection("users").document(uid).get().await()
-            val tierStr = snap.getString("entitlement_tier") ?: EntitlementTier.FREE_TIER.name
-            val tier = runCatching { EntitlementTier.valueOf(tierStr) }
-                .getOrElse { EntitlementTier.FREE_TIER }
+            val tier = parseServerTier(snap.getString("entitlement_tier"))
             val fetched = Entitlement(
                 tier = tier,
-                expiresAtMs = snap.getLong("entitlement_expires_at") ?: 0L,
+                expiresAtMs = snap.getLong("entitlement_expires_at")
+                    ?: snap.getLong("expires_at")
+                    ?: 0L,
                 studentValidityExpiresAtMs = snap.getLong("entitlement_student_expires_at") ?: 0L,
                 youngsterValidityExpiresAtMs = snap.getLong("entitlement_youngster_expires_at") ?: 0L,
                 activatedAtMs = snap.getLong("entitlement_activated_at") ?: 0L,
@@ -135,65 +155,5 @@ object EntitlementStore {
             Log.w(TAG, "syncFromFirestore failed", e)
             null
         }
-    }
-
-    /**
-     * Stamp new user as PROMOTIONAL on first sign-in. Idempotent: only writes
-     * if user doc has no entitlement_tier yet.
-     */
-    suspend fun seedPromotionalIfFirstTime(ctx: Context) {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        try {
-            val ref = FirebaseFirestore.getInstance().collection("users").document(uid)
-            val snap = ref.get().await()
-            if (snap.getString("entitlement_tier") == null) {
-                val now = System.currentTimeMillis()
-                ref.set(
-                    mapOf(
-                        "entitlement_tier" to EntitlementTier.PROMOTIONAL.name,
-                        "entitlement_activated_at" to now,
-                        "entitlement_expires_at" to 0L,
-                    ),
-                    SetOptions.merge()
-                ).await()
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "seedPromotionalIfFirstTime failed", e)
-        }
-    }
-}
-
-/** Features that premium gates. Free/Unpremium tier sees lock + upsell. */
-enum class PremiumFeature {
-    WRAPPED,
-    AI_AUTO_SUBTASKS,
-    AI_EDIT_FROM_NOTIFICATION,
-    EXPRESSIVE_APPEARANCE,
-    STATS_EXTENDED_RANGE,
-    STATS_DEDICATED_SCREEN,
-    AI_AUTO_PLANNING,
-    UNLIMITED_AI_CREDITS,
-    CIRCLES_COLLABORATION,
-    TASK_SHARING,
-}
-
-/**
- * Android edge for the premium-gating decision.
- *
- * Resolves the two real-world inputs at the edge — the effective [EntitlementTier] (with
- * expiry resolution, Req 9.3) and the remotely fetched master switch
- * ([AiConfigService.premiumGatingEnabled], OFF on unfetched/absent/read failure, Req 7.1/7.2) —
- * then delegates the actual policy to the pure [GatingDecision].
- *
- * SAFETY (Req 8.3): while the master switch is OFF, [GatingDecision] ignores the tier and
- * returns unlocked for every feature, so this collapses to the previous always-`true`
- * behavior — no live paywall and no observable change for existing users. Gating only takes
- * effect when an owner deliberately turns `premium_gating_enabled` ON.
- */
-object FeatureGate {
-    fun isUnlocked(ctx: Context, feature: PremiumFeature): Boolean {
-        val tier = EntitlementStore.effectiveTier(ctx)          // Req 9.3 expiry resolution
-        val switch = AiConfigService.premiumGatingEnabled()     // Req 7.1/7.2 remote read, OFF default
-        return GatingDecision.isFeatureUnlocked(feature, tier, switch)
     }
 }
