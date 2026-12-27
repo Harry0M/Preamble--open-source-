@@ -18,7 +18,8 @@ export type Tier =
   | "FREE_TIER"
   | "UNPREMIUM"
   | "PROMOTIONAL"
-  | "PREMIUM";
+  | "PREMIUM"
+  | "PREMIUM_STUDENT";
 
 /** Why the user currently holds (or lost) access. Drives in-app messaging. */
 export type AccessState =
@@ -54,7 +55,7 @@ export function hasPremiumAccess(data: Record<string, unknown>, now = Date.now()
 
 /** True when a tier grants premium features. */
 export function tierUnlocks(tier: Tier): boolean {
-  return tier === "PROMOTIONAL" || tier === "PREMIUM";
+  return tier === "PROMOTIONAL" || tier === "PREMIUM" || tier === "PREMIUM_STUDENT";
 }
 
 /**

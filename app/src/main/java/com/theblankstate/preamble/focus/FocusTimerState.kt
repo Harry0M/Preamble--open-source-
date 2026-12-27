@@ -22,6 +22,4 @@ object FocusTimerDefaults {
     const val SHORT_BREAK_MINUTES = 5
     const val LONG_BREAK_MINUTES = 15
     const val SESSIONS_BEFORE_LONG_BREAK = 4
-    /** Minimum elapsed work minutes for a session to count in stats */
-    const val MIN_TRACKABLE_MINUTES = 20
 }

@@ -21,6 +21,18 @@ data class SubtaskStats(
     val completed: Int
 )
 
+private const val ACTIONABLE_TASK_WHERE = """
+    isCompleted = 0 AND createdDate <= :today
+      AND parentTaskId IS NULL AND recurrenceParentId IS NULL
+      AND (recurrenceType IS NULL OR recurrenceType = 'rollover')
+      AND isHabit = 0 AND isEvent = 0 AND deletedFromGoogle = 0
+      AND source != 'google_calendar'
+      AND (eventType IS NULL OR eventType NOT IN ('holiday', 'birthday', 'focusTime', 'outOfOffice'))
+      AND (assignmentStatus IS NULL OR assignmentStatus = 'accepted')
+      AND (snoozedUntil IS NULL OR snoozedUntil <= :now)
+      AND julianday(COALESCE(deferredFromDate, createdDate)) IS NOT NULL
+"""
+
 @Dao
 interface TaskDao {
 
@@ -29,20 +41,32 @@ interface TaskDao {
         SELECT id, title, CAST(julianday(:today) -
             julianday(COALESCE(deferredFromDate, createdDate)) AS INTEGER) AS pendingDays
         FROM tasks
-        WHERE isCompleted = 0 AND createdDate <= :today
-          AND parentTaskId IS NULL AND recurrenceParentId IS NULL
-          AND (recurrenceType IS NULL OR recurrenceType = 'rollover')
-          AND isHabit = 0 AND isEvent = 0 AND deletedFromGoogle = 0
-          AND source != 'google_calendar'
-          AND (eventType IS NULL OR eventType NOT IN ('holiday', 'birthday', 'focusTime', 'outOfOffice'))
-          AND (assignmentStatus IS NULL OR assignmentStatus = 'accepted')
-          AND (snoozedUntil IS NULL OR snoozedUntil <= :now)
+        WHERE $ACTIONABLE_TASK_WHERE
           AND COALESCE(deferredFromDate, createdDate) <= :cutoff
-          AND julianday(COALESCE(deferredFromDate, createdDate)) IS NOT NULL
         ORDER BY pendingDays DESC, priority DESC, id
         LIMIT :limit
     """)
     fun observeDelayedTasks(today: String, cutoff: String, now: Long, limit: Int): Flow<List<DelayedTask>>
+
+    @Query("""
+        SELECT
+            COUNT(*) AS activeCount,
+            COALESCE(SUM(CASE WHEN COALESCE(deferredFromDate, createdDate) < :today THEN 1 ELSE 0 END), 0) AS delayedCount,
+            COALESCE(SUM(CASE WHEN COALESCE(deferredFromDate, createdDate) <= :chronicCutoff THEN 1 ELSE 0 END), 0) AS chronicCount,
+            COALESCE(SUM(CASE WHEN COALESCE(deferredFromDate, createdDate) < :today
+                THEN MAX(0, CAST(julianday(:today) - julianday(COALESCE(deferredFromDate, createdDate)) AS INTEGER))
+                ELSE 0 END), 0) AS totalDelayDays,
+            COALESCE(MAX(CASE WHEN COALESCE(deferredFromDate, createdDate) < :today
+                THEN MAX(0, CAST(julianday(:today) - julianday(COALESCE(deferredFromDate, createdDate)) AS INTEGER))
+                ELSE 0 END), 0) AS maxDelayDays
+        FROM tasks
+        WHERE $ACTIONABLE_TASK_WHERE
+    """)
+    fun observeProcrastinationSnapshot(
+        today: String,
+        chronicCutoff: String,
+        now: Long,
+    ): Flow<ProcrastinationSnapshot>
 
     @Query("SELECT * FROM tasks WHERE ( (IFNULL(recurrenceType, '') != 'rollover' AND createdDate = :date) OR (recurrenceType = 'rollover' AND isCompleted = 0 AND createdDate <= :date) OR (recurrenceType = 'rollover' AND isCompleted = 1 AND completedDate = :date) ) AND parentTaskId IS NULL ORDER BY isCompleted ASC, CASE WHEN recurrenceType = 'rollover' AND isCompleted = 0 THEN 0 ELSE 1 END ASC, priority DESC, createdTimestamp DESC")
     fun getTasksByDate(date: String): Flow<List<Task>>

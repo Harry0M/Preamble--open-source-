@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -211,7 +212,15 @@ fun PremiumOnboardingCard(
     onStartTrial: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
+    userAge: Int? = null,
+    countryCode: String = "US",
+    onExploreStudentPlan: (() -> Unit)? = null,
 ) {
+    val under25 = userAge != null && userAge < 25 && onExploreStudentPlan != null
+    val studentDisplay = remember(countryCode) {
+        com.theblankstate.preamble.billing.PremiumCatalog.studentPlanDisplayFor(countryCode)
+    }
+
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -249,29 +258,90 @@ fun PremiumOnboardingCard(
         Spacer(Modifier.height(6.dp))
 
         Text(
-            text = "Back up tasks, sync with Google Calendar and Google Tasks, and get higher daily AI limits.",
+            text = "Back up tasks, sync Calendar & Tasks, and unlock higher daily AI limits.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
 
         Spacer(Modifier.height(22.dp))
 
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .clip(RoundedCornerShape(26.dp))
-                .clickable(onClick = onStartTrial),
-            shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.primary,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = "See plans",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
+        if (under25) {
+            // Primary Student Plan card / button for under-25 users
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .clickable(onClick = onExploreStudentPlan),
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.primary,
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = "UNDER 25 · ${studentDisplay.countryLabel.uppercase()}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Explore Student Plan",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "Get Preamble Pro for ${studentDisplay.monthlyPriceLabel}/month or ${studentDisplay.yearlyPriceLabel}/year",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .clip(RoundedCornerShape(25.dp))
+                    .clickable(onClick = onStartTrial),
+                shape = RoundedCornerShape(25.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "Explore Other Plans",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        } else {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .clickable(onClick = onStartTrial),
+                shape = RoundedCornerShape(26.dp),
+                color = MaterialTheme.colorScheme.primary,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "See plans",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
             }
         }
 

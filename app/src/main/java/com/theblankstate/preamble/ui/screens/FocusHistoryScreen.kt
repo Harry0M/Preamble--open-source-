@@ -59,12 +59,15 @@ import java.util.Date
 
 @Composable
 fun FocusHistoryScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    pendingTasks: @Composable () -> Unit = {}
+    timerBusy: Boolean = false,
+    onStartFocusTask: ((taskId: String, taskTitle: String) -> Unit)? = null,
+    pendingTasks: (@Composable () -> Unit)? = null,
 ) {
     val app = LocalContext.current.applicationContext as PreambleApplication
     val dao = remember(app) { app.database.focusSessionDao() }
+    val taskDao = remember(app) { app.database.taskDao() }
     val user by AuthManager.currentUser.collectAsState()
     val uid = user?.takeUnless { it.isAnonymous }?.uid
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -86,8 +89,8 @@ fun FocusHistoryScreen(
         var showingSessions by rememberSaveable { mutableStateOf(false) }
         var taskId by rememberSaveable { mutableStateOf<String?>(null) }
         val selected = if (showingSessions) rows?.find { it.taskId == taskId } else null
-        val goBack: () -> Unit = { if (showingSessions) showingSessions = false else onBack() }
-        BackHandler { goBack() }
+        val goBack: () -> Unit = { if (showingSessions) showingSessions = false else onBack?.invoke() }
+        BackHandler(enabled = showingSessions || onBack != null) { goBack() }
 
         // Only observe individual sessions while the selected task is open.
         val sessions = if (selected != null) {
@@ -98,12 +101,18 @@ fun FocusHistoryScreen(
         } else null
         val historyState = rememberLazyListState()
         val listState = if (selected != null) rememberLazyListState() else historyState
-        val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val embeddedInTab = onBack == null
+        val topInset = if (embeddedInTab) 0.dp else WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val rootModifier = if (embeddedInTab) {
+            modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+        } else {
+            modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding()
+        }
         val showHeader by remember(listState) {
             derivedStateOf { !listState.canScrollBackward || !listState.lastScrolledForward }
         }
 
-        Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding()) {
+        Box(rootModifier) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = listState,
@@ -127,7 +136,19 @@ fun FocusHistoryScreen(
                             }
                         }
                     }
-                    item { pendingTasks() }
+                    item {
+                        if (pendingTasks != null) {
+                            pendingTasks()
+                        } else {
+                            com.theblankstate.preamble.ui.components.DelayedTasks(
+                                dao = taskDao,
+                                timerBusy = timerBusy,
+                                onSelect = { delayed ->
+                                    onStartFocusTask?.invoke(delayed.id, delayed.title)
+                                }
+                            )
+                        }
+                    }
                     if (!rows.isNullOrEmpty()) {
                         item { SectionTitle("Time by task") }
                         items(rows.orEmpty(), key = { it.taskId?.let { id -> "task:$id" } ?: "standalone" }) { row ->
@@ -154,19 +175,27 @@ fun FocusHistoryScreen(
                 enter = slideInVertically { -it },
                 exit = slideOutVertically { -it }
             ) {
-                Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp * scale, vertical = 6.dp * scale)) {
-                    Box(
-                        Modifier.size(48.dp * scale).clip(CircleShape).background(Color(0xFFA1C6FF)).historyTap(goBack),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF18263B))
+                val headerPadding = if (embeddedInTab) {
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp * scale, vertical = 6.dp * scale)
+                } else {
+                    Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp * scale, vertical = 6.dp * scale)
+                }
+                Box(headerPadding) {
+                    if (onBack != null || showingSessions) {
+                        Box(
+                            Modifier.size(48.dp * scale).clip(CircleShape).background(Color(0xFFA1C6FF)).historyTap(goBack),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF18263B))
+                        }
                     }
                     Surface(
                         modifier = Modifier.align(Alignment.Center).padding(horizontal = 52.dp * scale),
                         shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Text(
-                            "Focus history", Modifier.padding(horizontal = 16.dp * scale, vertical = 9.dp * scale),
+                            if (showingSessions) "Sessions" else if (embeddedInTab) "Focus stats" else "Focus history",
+                            Modifier.padding(horizontal = 16.dp * scale, vertical = 9.dp * scale),
                             fontSize = 16.sp * scale, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -266,7 +295,7 @@ private fun SessionRow(session: FocusSession) {
 }
 
 @Composable
-private fun EmptyHistory(scale: Float, onBack: () -> Unit) {
+private fun EmptyHistory(scale: Float, onBack: (() -> Unit)?) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 20.dp).background(
             MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(24.dp * scale)
@@ -278,7 +307,9 @@ private fun EmptyHistory(scale: Float, onBack: () -> Unit) {
         }
         Text("No focus time yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text("Finished and stopped sessions appear here.", style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = onBack) { Text("Back") }
+        if (onBack != null) {
+            TextButton(onClick = onBack) { Text("Back") }
+        }
     }
 }
 

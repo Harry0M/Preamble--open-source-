@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -30,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.theblankstate.preamble.ai.AiChatViewModel
 import com.theblankstate.preamble.notification.TaskNotificationService
 import com.theblankstate.preamble.ui.screens.CalendarScreen
+import com.theblankstate.preamble.ui.screens.FocusHistoryScreen
 import com.theblankstate.preamble.ui.screens.HomeScreen
 import com.theblankstate.preamble.ui.screens.OnboardingScreen
 import com.theblankstate.preamble.ui.screens.SettingsScreen
@@ -342,7 +344,11 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class MainTab(val screen: String) {
-    TASKS("HomeScreen"), CALENDAR("CalendarScreen"), CIRCLES("WorkspaceScreen"), SETTINGS("SettingsScreen")
+    TASKS("HomeScreen"),
+    STATS("StatsScreen"),
+    CALENDAR("CalendarScreen"),
+    CIRCLES("WorkspaceScreen"),
+    SETTINGS("SettingsScreen")
 }
 
 @Composable
@@ -407,6 +413,7 @@ fun PreambleApp(
     val expressiveNavItems = remember(socialHubBadgeCount) {
         listOf(
             ExpressiveNavItem("Tasks", Icons.Default.Home),
+            ExpressiveNavItem("Stats", Icons.Filled.Analytics),
             ExpressiveNavItem("Calendar", Icons.Default.DateRange),
             // "Circles" (formerly "Workspace"): the single merged entry point for Friends,
             // Leaderboard, Circles, and shared/assigned Tasks (SocialHubScreen).
@@ -418,7 +425,8 @@ fun PreambleApp(
     var initialInviteId by remember { mutableStateOf<String?>(null) }
     var timerOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var openHistory by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    var timerTask by remember { mutableStateOf<com.theblankstate.preamble.data.Task?>(null) }
+    var timerTaskId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var timerTaskTitle by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
 
     // Handle deep link navigation
     androidx.compose.runtime.LaunchedEffect(deepLinkTarget) {
@@ -433,9 +441,8 @@ fun PreambleApp(
                 deepLinkTarget.startsWith("home") -> selectedTab = MainTab.TASKS
                 deepLinkTarget == "recap" || deepLinkTarget.startsWith("stats") ||
                     deepLinkTarget == "timer/history" -> {
-                    timerTask = null
-                    openHistory = true
-                    timerOpen = true
+                    timerOpen = false
+                    selectedTab = MainTab.STATS
                 }
                 deepLinkTarget.startsWith("calendar") -> selectedTab = MainTab.CALENDAR
                 deepLinkTarget.startsWith("invite/") -> {
@@ -452,7 +459,8 @@ fun PreambleApp(
                     selectedTab = MainTab.CIRCLES
                 }
                 deepLinkTarget.startsWith("timer") -> {
-                    timerTask = null
+                    timerTaskId = null
+                    timerTaskTitle = null
                     openHistory = false
                     timerOpen = true
                 }
@@ -556,6 +564,15 @@ fun PreambleApp(
                 onAiChatVisibilityChanged = { isAiChatVisible = it },
                 modifier = Modifier.padding(innerPadding)
             )
+            MainTab.STATS -> FocusHistoryScreen(
+                modifier = Modifier.padding(innerPadding),
+                onStartFocusTask = { id, title ->
+                    timerTaskId = id
+                    timerTaskTitle = title
+                    openHistory = false
+                    timerOpen = true
+                },
+            )
             MainTab.CALENDAR -> {
                 var calendarDetailTask by remember { mutableStateOf<com.theblankstate.preamble.data.Task?>(null) }
                 var showCalendarAddSheet by remember { mutableStateOf(false) }
@@ -585,13 +602,15 @@ fun PreambleApp(
                         onDismiss = { calendarDetailTask = null },
                         onStartFocus = if (task.isInfoOnly) null else {{
                             calendarDetailTask = null
-                            timerTask = task
+                            timerTaskId = task.id
+                            timerTaskTitle = task.title
                             openHistory = false
                             timerOpen = true
                         }},
                         onViewFocusHistory = {
                             calendarDetailTask = null
-                            timerTask = task
+                            timerTaskId = task.id
+                            timerTaskTitle = task.title
                             openHistory = true
                             timerOpen = true
                         },
@@ -667,8 +686,8 @@ fun PreambleApp(
     if (timerOpen) {
         FocusTimerSheet(
             onDismiss = { timerOpen = false },
-            taskId = timerTask?.id,
-            taskTitle = timerTask?.title,
+            taskId = timerTaskId,
+            taskTitle = timerTaskTitle,
             initialHistory = openHistory,
         )
     }

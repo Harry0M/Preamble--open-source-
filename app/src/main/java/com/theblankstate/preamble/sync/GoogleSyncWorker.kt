@@ -4,12 +4,15 @@ import android.content.Context
 import android.util.Log
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import java.util.concurrent.TimeUnit
 
 class GoogleSyncWorker(
     appContext: Context,
@@ -17,6 +20,11 @@ class GoogleSyncWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        if (!GoogleCalendarManager.isLinked.value && !GoogleTasksManager.isLinked.value) {
+            cancelPeriodic(applicationContext)
+            return Result.success()
+        }
+
         val forceFull = inputData.getBoolean(KEY_FORCE_FULL, false)
         val isBackground = inputData.getBoolean(KEY_IS_BACKGROUND, true)
         val reason = inputData.getString(KEY_REASON) ?: "periodic"
@@ -112,6 +120,29 @@ class GoogleSyncWorker(
                 ExistingWorkPolicy.KEEP, // Don't re-queue if one is already pending
                 request
             )
+        }
+
+        fun schedulePeriodic(context: Context) {
+            val request = PeriodicWorkRequestBuilder<GoogleSyncWorker>(
+                15, TimeUnit.MINUTES
+            ).setConstraints(networkConstraints)
+                .setInputData(
+                    workDataOf(
+                        KEY_IS_BACKGROUND to true,
+                        KEY_REASON to "periodic"
+                    )
+                )
+                .build()
+
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
+
+        fun cancelPeriodic(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
         }
     }
 }

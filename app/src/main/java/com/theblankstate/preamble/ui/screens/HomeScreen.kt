@@ -69,6 +69,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Stop
@@ -78,7 +79,7 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.foundation.border
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -512,27 +513,50 @@ fun HomeScreen(
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                TopAppBar(
+                CenterAlignedTopAppBar(
                     windowInsets = WindowInsets(0, 0, 0, 0),
                     navigationIcon = {
-                        Box {
-                            if (friends.isEmpty() || !isSignedIn) {
-                                IconButton(onClick = onOpenFriends) {
-                                    Icon(Icons.Default.Person, contentDescription = "Friends")
+                        Box(
+                            modifier = Modifier
+                                .padding(start = 12.dp * scaleFactor)
+                                .clickable(onClickLabel = "Friends", onClick = onOpenFriends)
+                        ) {
+                            val circleSize = 32.dp * scaleFactor
+                            val overlapStep = 18.dp * scaleFactor
+                            val displaySlots = List(2) { idx ->
+                                val friend = friends.getOrNull(idx)
+                                val fallbackSeed = if (idx == 0) "dummy_a" else "dummy_b"
+                                friend?.photoUrl?.takeIf { it.isNotBlank() }
+                                    ?: "https://api.dicebear.com/9.x/micah/png?seed=${friend?.preambleId ?: fallbackSeed}"
+                            }
+
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                displaySlots.forEachIndexed { index, avatarModel ->
+                                    coil.compose.AsyncImage(
+                                        model = avatarModel,
+                                        contentDescription = "Friend Avatar",
+                                        modifier = Modifier
+                                            .padding(start = overlapStep * index)
+                                            .size(circleSize)
+                                            .clip(CircleShape)
+                                            .background(Color.White)
+                                            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                                    )
                                 }
-                            } else {
-                                Box(
-                                    modifier = Modifier.padding(start = 8.dp)
-                                        .clickable(onClickLabel = "Friends", onClick = onOpenFriends)
-                                        .height(48.dp),
-                                    contentAlignment = Alignment.CenterStart
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier
+                                        .padding(start = overlapStep * 2)
+                                        .size(circleSize)
+                                        .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
                                 ) {
-                                    friends.take(if (screenWidthDp < 360) 1 else 2).forEachIndexed { index, friend ->
-                                        com.theblankstate.preamble.ui.components.MemberAvatar(
-                                            photoUrl = friend.photoUrl, name = friend.name,
-                                            style = com.theblankstate.preamble.ui.components.AvatarStatusStyle.FILLED,
-                                            shape = androidx.compose.foundation.shape.CircleShape,
-                                            modifier = Modifier.padding(start = (index * 20).dp).size(34.dp)
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            Icons.Default.MoreHoriz,
+                                            contentDescription = "More friends",
+                                            modifier = Modifier.size(16.dp * scaleFactor),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -546,7 +570,7 @@ fun HomeScreen(
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
-                                        .offset(x = 4.dp, y = (-4).dp)
+                                        .offset(x = 4.dp, y = (-3).dp)
                                         .size(18.dp)
                                         .clip(CircleShape)
                                         .background(Color.Red),
@@ -582,7 +606,7 @@ fun HomeScreen(
                                     modifier = titleClickMod,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         val titleLargeFontSize = MaterialTheme.typography.titleLarge.fontSize
                                         var greetingFontSize by remember(greetingText) {
                                             mutableStateOf(titleLargeFontSize)
@@ -619,14 +643,14 @@ fun HomeScreen(
                                     }
                                 } // closes personal mode Row
                             } else {
-                                // Classic mode — original layout preserved
+                                // Classic mode — original centered title preserved
                                 Row(
                                     modifier = titleClickMod,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         "Preamble",
-                                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp * scaleFactor),
+                                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp * scaleFactor),
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -637,27 +661,31 @@ fun HomeScreen(
                     },
                     actions = {
                         // Premium entry point. Reads "PRO" for a subscriber and
-                        // "Try Pro" otherwise — the always-visible way to reach
-                        // the paywall, since the AI limit card used to be the
-                        // only one and required burning the daily allowance first.
+                        // "Try Pro" otherwise — kept compact so centered title stays balanced.
                         com.theblankstate.preamble.ui.components.ProChip(
                             onClick = { showPaywall = true },
                             modifier = Modifier.padding(end = 2.dp),
                         )
 
                         // Alarm icon
-                        IconButton(onClick = { showAlarmSheet = true }) {
+                        IconButton(
+                            onClick = { showAlarmSheet = true },
+                            modifier = Modifier.size(36.dp),
+                        ) {
                             Icon(Icons.Filled.Alarm, contentDescription = "Alarms")
                         }
 
                         // Filter/Views menu (Arrow down)
-                        IconButton(onClick = { 
-                            showFilterBar = !showFilterBar 
-                            if (!showFilterBar) {
-                                isSearchActive = false
-                                onSearchQueryChanged("")
-                            }
-                        }) {
+                        IconButton(
+                            onClick = {
+                                showFilterBar = !showFilterBar
+                                if (!showFilterBar) {
+                                    isSearchActive = false
+                                    onSearchQueryChanged("")
+                                }
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
                             Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Toggle views and filters")
                         }
                     },
@@ -1102,17 +1130,6 @@ fun HomeScreen(
                                     haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                 }
                             }
-                            // Pulse the sheen when visible
-                            val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shine")
-                            val shinePulse by infiniteTransition.animateFloat(
-                                initialValue = 0.18f,
-                                targetValue = 0.42f,
-                                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                                    animation = androidx.compose.animation.core.tween(900),
-                                    repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-                                ),
-                                label = "shinePulse"
-                            )
                             Box {
                                 WaveProgressBar(
                                     progress = progress,
@@ -1121,6 +1138,17 @@ fun HomeScreen(
                                     inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
                                 )
                                 if (sparkleAlpha > 0f) {
+                                    // Animate the sheen only while all tasks are completed
+                                    val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shine")
+                                    val shinePulse by infiniteTransition.animateFloat(
+                                        initialValue = 0.18f,
+                                        targetValue = 0.42f,
+                                        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                                            animation = androidx.compose.animation.core.tween(900),
+                                            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+                                        ),
+                                        label = "shinePulse"
+                                    )
                                     // Full-width vertical sheen (top-bright → bottom-transparent)
                                     // covers every segment, no border artifact
                                     Box(
@@ -2364,9 +2392,17 @@ private fun IncomingTaskCard(
 @Composable
 private fun PlanMyDayFab(onClick: () -> Unit) {
     val lime = Color(0xFFD4FF70) // Vibrant Lime Green hero accent, consistent with PlanningScreen
+    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.92f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "planFabPress",
+    )
 
-    val morph = remember {
-        Morph(
+    // Precompute once instead of re-clipping a morphing path every frame on the home screen.
+    val badgeShape = remember {
+        val morph = Morph(
             start = RoundedPolygon.star(
                 numVerticesPerRadius = 8,
                 innerRadius = 0.72f,
@@ -2377,44 +2413,16 @@ private fun PlanMyDayFab(onClick: () -> Unit) {
                 rounding = CornerRounding(0.32f),
             ),
         )
+        MorphPolygonShape(morph, percentage = 0.15f)
     }
-
-    val transition = rememberInfiniteTransition(label = "planFab")
-    val morphProgress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2200),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "planFabMorph",
-    )
-    val rotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(9000),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "planFabRotation",
-    )
-    val pulse by transition.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1600),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "planFabPulse",
-    )
 
     Box(
         modifier = Modifier
             .size(56.dp)
-            .scale(pulse)
-            .clip(MorphPolygonShape(morph, morphProgress, rotation))
+            .scale(pressScale)
+            .clip(badgeShape)
             .background(lime)
-            .clickable(onClick = onClick),
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

@@ -23,14 +23,10 @@ object ThemePreferences {
     private const val KEY_PM_LATE_NIGHT       = "pm_late_night"
     private const val KEY_PM_SMART_EMPTY      = "pm_smart_empty"
     private const val KEY_PM_LAST_TASK        = "pm_last_task"
-    private const val KEY_PM_STREAK_WARN      = "pm_streak_warn"
-    private const val KEY_PM_BESTS            = "pm_bests"
-    private const val KEY_PM_MILESTONES       = "pm_milestones"
     private const val KEY_PM_SPARKLE          = "pm_sparkle"
     private const val KEY_PM_EASTER_EGG       = "pm_easter_egg"
     private const val KEY_PM_ENDOWED          = "pm_endowed"
     private const val KEY_PM_VARIABLE         = "pm_variable"
-    private const val KEY_PM_HEATMAP          = "pm_heatmap"
 
     // Material You (dynamic color)
     private const val KEY_MATERIAL_YOU        = "material_you"
@@ -74,15 +70,6 @@ object ThemePreferences {
     private val _pmLastTask       = MutableStateFlow(true)
     val pmLastTask: StateFlow<Boolean> = _pmLastTask.asStateFlow()
 
-    private val _pmStreakWarn     = MutableStateFlow(true)
-    val pmStreakWarn: StateFlow<Boolean> = _pmStreakWarn.asStateFlow()
-
-    private val _pmBests          = MutableStateFlow(true)
-    val pmBests: StateFlow<Boolean> = _pmBests.asStateFlow()
-
-    private val _pmMilestones     = MutableStateFlow(true)
-    val pmMilestones: StateFlow<Boolean> = _pmMilestones.asStateFlow()
-
     private val _pmSparkle        = MutableStateFlow(true)
     val pmSparkle: StateFlow<Boolean> = _pmSparkle.asStateFlow()
 
@@ -94,9 +81,6 @@ object ThemePreferences {
 
     private val _pmVariableRewards = MutableStateFlow(true)
     val pmVariableRewards: StateFlow<Boolean> = _pmVariableRewards.asStateFlow()
-
-    private val _pmYearHeatmap    = MutableStateFlow(true)
-    val pmYearHeatmap: StateFlow<Boolean> = _pmYearHeatmap.asStateFlow()
 
     // Material You
     private val _materialYou      = MutableStateFlow(true)
@@ -134,14 +118,10 @@ object ThemePreferences {
             _pmLateNight.value       = true
             _pmSmartEmpty.value      = true
             _pmLastTask.value        = true
-            _pmStreakWarn.value       = true
-            _pmBests.value           = true
-            _pmMilestones.value      = true
             _pmSparkle.value         = true
             _pmEasterEgg.value       = true
             _pmEndowedProgress.value = true
             _pmVariableRewards.value = true
-            _pmYearHeatmap.value     = true
 
             // UI features — normal defaults
             _materialYou.value         = true
@@ -157,14 +137,10 @@ object ThemePreferences {
                 .putBoolean(KEY_PM_LATE_NIGHT, true)
                 .putBoolean(KEY_PM_SMART_EMPTY, true)
                 .putBoolean(KEY_PM_LAST_TASK, true)
-                .putBoolean(KEY_PM_STREAK_WARN, true)
-                .putBoolean(KEY_PM_BESTS, true)
-                .putBoolean(KEY_PM_MILESTONES, true)
                 .putBoolean(KEY_PM_SPARKLE, true)
                 .putBoolean(KEY_PM_EASTER_EGG, true)
                 .putBoolean(KEY_PM_ENDOWED, true)
                 .putBoolean(KEY_PM_VARIABLE, true)
-                .putBoolean(KEY_PM_HEATMAP, true)
                 .putBoolean(KEY_MATERIAL_YOU, true)
                 .putBoolean(KEY_COLORFUL_CARDS, false)
                 .putBoolean(KEY_TIMELINE_UI, false)
@@ -185,14 +161,10 @@ object ThemePreferences {
             _pmLateNight.value     = prefs.getBoolean(KEY_PM_LATE_NIGHT, true)
             _pmSmartEmpty.value    = prefs.getBoolean(KEY_PM_SMART_EMPTY, true)
             _pmLastTask.value      = prefs.getBoolean(KEY_PM_LAST_TASK, true)
-            _pmStreakWarn.value    = prefs.getBoolean(KEY_PM_STREAK_WARN, true)
-            _pmBests.value         = prefs.getBoolean(KEY_PM_BESTS, true)
-            _pmMilestones.value    = prefs.getBoolean(KEY_PM_MILESTONES, true)
             _pmSparkle.value       = prefs.getBoolean(KEY_PM_SPARKLE, true)
             _pmEasterEgg.value     = prefs.getBoolean(KEY_PM_EASTER_EGG, true)
             _pmEndowedProgress.value= prefs.getBoolean(KEY_PM_ENDOWED, true)
             _pmVariableRewards.value= prefs.getBoolean(KEY_PM_VARIABLE, true)
-            _pmYearHeatmap.value   = prefs.getBoolean(KEY_PM_HEATMAP, true)
             _materialYou.value     = prefs.getBoolean(KEY_MATERIAL_YOU, false)
         }
     }
@@ -283,14 +255,10 @@ object ThemePreferences {
     fun setPmLateNight(context: Context, v: Boolean)     = setBool(context, KEY_PM_LATE_NIGHT, _pmLateNight, v)
     fun setPmSmartEmpty(context: Context, v: Boolean)    = setBool(context, KEY_PM_SMART_EMPTY, _pmSmartEmpty, v)
     fun setPmLastTask(context: Context, v: Boolean)      = setBool(context, KEY_PM_LAST_TASK, _pmLastTask, v)
-    fun setPmStreakWarn(context: Context, v: Boolean)    = setBool(context, KEY_PM_STREAK_WARN, _pmStreakWarn, v)
-    fun setPmBests(context: Context, v: Boolean)         = setBool(context, KEY_PM_BESTS, _pmBests, v)
-    fun setPmMilestones(context: Context, v: Boolean)    = setBool(context, KEY_PM_MILESTONES, _pmMilestones, v)
     fun setPmSparkle(context: Context, v: Boolean)       = setBool(context, KEY_PM_SPARKLE, _pmSparkle, v)
     fun setPmEasterEgg(context: Context, v: Boolean)     = setBool(context, KEY_PM_EASTER_EGG, _pmEasterEgg, v)
     fun setPmEndowedProgress(context: Context, v: Boolean) = setBool(context, KEY_PM_ENDOWED, _pmEndowedProgress, v)
     fun setPmVariableRewards(context: Context, v: Boolean) = setBool(context, KEY_PM_VARIABLE, _pmVariableRewards, v)
-    fun setPmYearHeatmap(context: Context, v: Boolean)   = setBool(context, KEY_PM_HEATMAP, _pmYearHeatmap, v)
     fun setMaterialYou(context: Context, v: Boolean) {
         setBool(context, KEY_MATERIAL_YOU, _materialYou, v)
     }

@@ -171,7 +171,7 @@ class PreambleApplication : Application() {
                 android.util.Log.w("PreambleApp", "AiConfigService init failed", e)
             }
         }
-        // Schedule periodic Google sync (every 15 min)
+        // Keep periodic Google sync dormant unless an account is linked and signed in
         scheduleGoogleSyncWorker()
         // Observe task changes to refresh home screen widget
         observeTaskChangesForWidget()
@@ -221,26 +221,13 @@ class PreambleApplication : Application() {
     }
 
     private fun scheduleGoogleSyncWorker() {
-        val constraints = androidx.work.Constraints.Builder()
-            .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
-            .build()
-
-        // WorkManager's shortest supported periodic interval.
-        val request = androidx.work.PeriodicWorkRequestBuilder<GoogleSyncWorker>(
-            15, TimeUnit.MINUTES
-        ).setConstraints(constraints)
-            .setInputData(
-                androidx.work.workDataOf(
-                    "is_background" to true,
-                    "reason" to "periodic"
-                )
-            ).build()
-
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            GoogleSyncWorker.WORK_NAME,
-            androidx.work.ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+        val isSignedIn = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null
+        val hasGoogleLink = GoogleCalendarManager.isLinked.value || GoogleTasksManager.isLinked.value
+        if (!isSignedIn || !hasGoogleLink) {
+            GoogleSyncWorker.cancelPeriodic(this)
+        }
+        // Pro entitlement is confirmed asynchronously by PremiumState; FirebaseTaskSyncManager
+        // schedules or cancels the periodic worker once PremiumState settles.
     }
 
     private fun generateRecurrenceInstancesNow() {

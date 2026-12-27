@@ -1,6 +1,6 @@
 ---
 name: custom-ui-design-guidelines
-description: Apply the Preamble project's premium minimalist UI design guidelines, including borderless list items, responsive scale factor adjustments, tactile press animations, avatar stacks, FAB-style floating headers, scroll-to-hide bars, floating bottom navbars, and immersive edge-to-edge status bar scroll.
+description: Apply the Preamble project's minimalist UI design guidelines, including a bare centered Home top bar without circular icon backgrounds, 60-30-10 color intelligence with user-customizable and auto Material dynamic colors, normal Material semantic indicators (profit green, loss red, warning red), borderless list items, responsive scale factor adjustments, tactile press animations, avatar stacks, floating subscreen headers, scroll-to-hide bars, floating bottom navbars, and immersive edge-to-edge status bar scroll.
 ---
 
 # Preamble UI Design Guidelines
@@ -12,7 +12,7 @@ This skill defines the visual identity, interaction design, and responsive layou
 ## 1. Clean, Minimalist List Layouts
 Instead of using heavy, solid card containers that clutter the screen, default to a borderless list layout that sits directly on the screen's background (similar to the Activity Notification Center).
 
-* **Visual Anchor on Left**: Use a circular background of size `44.dp` filled with a soft accent color from the project's `CardColors` array, hosting a clean dark icon.
+* **Visual Anchor on Left**: Use a circular background of size `44.dp` filled with a subtle 30% tonal color (`surfaceVariant`) or 10% accent tint (`primaryContainer`), hosting a clean `onSurfaceVariant`/`primary` icon. Reserve green/red strictly for semantic status indicators.
 * **Metadata in Middle**: Use bold typography for the title (around `16.sp`) and a secondary label below for subtitle/details with slightly reduced opacity.
 * **Actions/Metadata on Right**: Align secondary badges, timestamps, or horizontal avatar stacks on the right side of the row.
 
@@ -67,12 +67,12 @@ When representing members or collaborators, use a horizontal stack of overlappin
 
 ---
 
-## 5. Floating Action Bar Headers (FAB-Style Top Bar)
-Replace standard heavy top app bars with a floating row of rounded FAB components:
+## 5. Home Top Bar vs Floating Subscreen Headers
+Use the right header style for the right screen:
 
-* **Floating Action Row**: Arrange Back FAB (e.g. `Color(0xFFA1C6FF)` soft blue), Center Title/Capsule FAB (e.g. `Color(0xFFFFD166)` soft amber), and Close/Action FAB (e.g. `Color(0xFFFF9E9E)` soft coral) floating over content.
-* **Friends Palette Accents**: Use soft vibrant colors from `PreambleCardColors` for FAB backgrounds and icons.
-* **Top Clearance Spacer**: Provide explicit top clearance (`Spacer(modifier = Modifier.height(80.dp * scaleFactor))`) in scrollable views so content starts cleanly below the floating header FABs without being hidden behind them.
+* **Home Screen Top Bar (`CenterAlignedTopAppBar`)**: Center the app name (`titleLarge`, bold, single line; or optional time-aware greeting above a subtle app-name subtitle) and place left/right options (e.g., navigation/profile shortcut, alarms, filter toggle) as **bare icons/controls without any circular background** (`IconButton` at `36.dp` sitting directly on the 60% dominant `background`). Do **not** wrap Home top-bar actions in colored circles or pill FABs.
+* **Secondary Subscreens & Dialog Overlays (FAB-Style Floating Row)**: On overlays/subscreens floating over scrolled content, use compact rounded Back/Title/Close controls styled from the **60-30-10** palette (`surfaceVariant` for neutral controls, `primaryContainer`/`primary` for focal capsule/action) — avoid multi-color pastel FAB rows.
+* **Top Clearance Spacer**: Provide explicit top clearance (`Spacer(modifier = Modifier.height(80.dp * scaleFactor))`) in scrollable views with floating headers so content starts cleanly below them.
 
 ---
 
@@ -161,17 +161,17 @@ Scrollable screen surfaces should extend edge-to-edge behind the Android status 
    }
    ```
 
-3. **Unified Top Floating FAB Header Level Standard**:
-   - ALL top navigation headers across the app (in `FriendsScreen`, `CalendarScreen`, `HomeScreen`, `TaskCollaboratorsScreen`, `SettingsScreen`) MUST align at the exact same vertical height (`status_bar_height + 6.dp * scaleFactor`).
-   - **Tab Screens (`HomeScreen`, `CalendarScreen`, `FriendsScreen`)**: Hosted inside `MainActivity`'s main Scaffold (which already clears status bar insets). The top row uses `Modifier.fillMaxWidth().padding(horizontal = 14.dp * scaleFactor, vertical = 6.dp * scaleFactor)` without `statusBarsPadding()`.
-   - **Dialog & Subscreens (`TaskCollaboratorsScreen`, `SettingsSubscreen`)**: Hosted inside full-screen Dialogs (`decorFitsSystemWindows = false`). The top container MUST include `.statusBarsPadding()` before the `padding(horizontal = 14.dp * scaleFactor, vertical = 6.dp * scaleFactor)` top header row so its FAB buttons sit at the EXACT same vertical level as `FriendsScreen` and `CalendarScreen`.
+3. **Unified Top Header Level Standard**:
+   - **Home screen (`HomeScreen`)**: Uses a flush `CenterAlignedTopAppBar` with the app name centered and bare left/right options (no circular backgrounds).
+   - **Secondary Tab Screens (`FriendsScreen`, `CalendarScreen`)**: Hosted inside `MainActivity`'s main Scaffold (which already clears status bar insets). Their floating top row uses `Modifier.fillMaxWidth().padding(horizontal = 14.dp * scaleFactor, vertical = 6.dp * scaleFactor)` without `statusBarsPadding()`, aligned at `status_bar_height + 6.dp * scaleFactor`.
+   - **Dialog & Subscreens (`TaskCollaboratorsScreen`, `SettingsSubscreen`)**: Hosted inside full-screen Dialogs (`decorFitsSystemWindows = false`). The top container MUST include `.statusBarsPadding()` before the `padding(horizontal = 14.dp * scaleFactor, vertical = 6.dp * scaleFactor)` top header row so its controls sit at the exact same vertical level.
 
 ---
 
 ## 10. Categorized Subscreen Architecture
 For complex settings or feature hubs with numerous options, avoid crowding everything on a single screen:
 
-* **High-Level Category Cards**: Simplify the primary screen into 6–8 curated entry rows using circular `42.dp * scaleFactor` visual anchor icons filled with distinct soft pastel tint backgrounds.
+* **High-Level Category Cards**: Simplify the primary screen into 6–8 curated entry rows using circular `42.dp * scaleFactor` visual anchor icons using cohesive 60-30-10 tonal fills (`surfaceVariant` / `primaryContainer`) rather than a rainbow of unrelated hues.
 * **Centered Title Pill & Back FAB**: Navigating into a category opens a dedicated subscreen. The floating top header shows a compact wrap-content title capsule pill in the horizontal center and a soft 44dp circle Back FAB on the far left.
 * **Embedded List & Detail Flow**: Subscreens contain both creation/input forms and embedded paged history lists with clean status chips (`Open`, `In review`, `Resolved`). Clicking an item opens a dedicated detail view.
 
@@ -185,10 +185,24 @@ For complex settings or feature hubs with numerous options, avoid crowding every
 ---
 
 ## 12. Tactile Hero Empty States & Calendar Micro-Badges
-* **Tactile Hero Empty State Cards**: When a screen, date, or list is empty, avoid plain text. Present a rounded hero container (`24.dp * scaleFactor`) with a `54.dp` soft pastel circular visual anchor icon (`Color(0xFFA1C6FF)`), title, subtle hint, and an expressively scaled primary action pill button (e.g. `+ Add Task`).
-* **Calendar Cell Task Pills**: Month grid cells display soft rounded capsule task pills with mini type icons (`Schedule` for timed tasks, `Event` for calendar events) and priority color dots.
+* **Tactile Hero Empty State Cards**: When a screen, date, or list is empty, avoid plain text. Present a rounded hero container (`24.dp * scaleFactor`, `surfaceVariant @ 0.45`) with a `54.dp` `primaryContainer` circular visual anchor icon, title, subtle hint, and an expressively scaled `primary` action pill button (e.g. `+ Add Task`).
+* **Calendar Cell Task Pills**: Month grid cells display soft rounded capsule task pills with mini type icons (`Schedule` for timed tasks, `Event` for calendar events) using 60-30-10 tonal colors (and Material red `error` only for urgent/overdue items).
 * **7-Day Workload Badges**: Week strip cards include mini task count capsule badges (e.g. `3 tasks`) for an instant snapshot of busy days.
-* **Live Timeline Current Time Line**: 24-hour day views display a pulsing accent dot and horizontal line at the exact live current time (`HH:mm`).
+* **Live Timeline Current Time Line**: 24-hour day views display a pulsing `primary` accent dot and horizontal line at the exact live current time (`HH:mm`).
+
+---
+
+## 13. Color Intelligence (60-30-10 Ratio), Semantic Indicators & Theme Control
+Avoid scattering too many competing colors across screens. Follow a disciplined **60-30-10** palette:
+
+* **60% Dominant**: Neutral base canvas (`background` / `surface` — Light `#FFFFFF`, Dark `#121212`, AMOLED `#000000`).
+* **30% Less Dominant**: Tonal structure (`surfaceVariant`, `surfaceContainerHigh`, `secondaryContainer`, `onSurfaceVariant`, `outline`) for capsules, dividers, neutral icon wells, and secondary text.
+* **10% Least Dominant**: Single accent (`primary`, `onPrimary`, `primaryContainer`, `LocalAccentColor`) for primary CTAs, active navigation selection, progress strokes, and focus highlights.
+* **Normal Material Semantic Indicators (outside decorative 60-30-10 budget)**:
+  * **Profit / Gain / Positive / Success**: Standard Material green (`#2E7D32` Light / `#81C784` Dark).
+  * **Loss / Error / Negative / Destructive**: Standard Material red (`MaterialTheme.colorScheme.error`, `#D32F2F` Light / `#EF5350` Dark).
+  * **Warning / Alert / Overdue**: Standard Material red (`error` / `errorContainer`; use softer container alpha for low-severity warnings rather than inventing extra hues).
+* **User Color Control & Auto Material Mode**: Let users either **customize the 60-30-10 colors themselves** (base `SYSTEM`/`LIGHT`/`DARK`/`AMOLED` mode + custom color picker/presets) **or switch to complete auto Material dynamic color** (`materialYou` using `dynamicLightColorScheme`/`dynamicDarkColorScheme` on Android 12+, with graceful fallback). Always keep luminance contrast guards (`primary` darkened when Light-mode accent `luminance > 0.70`; translucent foreground/background pairs `|Δlum| >= 0.32`).
 
 ---
 

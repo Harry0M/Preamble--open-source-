@@ -187,6 +187,9 @@ fun SettingsScreen(
                 GoogleTasksManager.onSignInSuccess(context)
                 GoogleCalendarManager.resetSyncState(context)
                 GoogleTasksManager.resetSyncState(context)
+                if (com.theblankstate.preamble.billing.PremiumGate.googleSyncAllowed) {
+                    com.theblankstate.preamble.sync.GoogleSyncWorker.schedulePeriodic(context)
+                }
                 com.theblankstate.preamble.sync.GoogleSyncWorker.enqueueFullSync(
                     context = context,
                     reason = "link_bootstrap"
@@ -328,6 +331,7 @@ fun SettingsScreen(
                                     app.repository.clearGoogleTasks()
                                     GoogleCalendarManager.unlink(context)
                                     GoogleTasksManager.unlink(context)
+                                    com.theblankstate.preamble.sync.GoogleSyncWorker.cancelPeriodic(context)
                                     Toast.makeText(context, "Google Calendar & Tasks unlinked", Toast.LENGTH_SHORT).show()
                                 }
                             },
@@ -535,7 +539,7 @@ fun SettingsScreen(
                         SettingsGroupSection(title = "Help & Information", scaleFactor = scaleFactor) {
                             SettingsItemRow(
                                 title = "Support & Legal",
-                                subtitle = "Report a problem, What's New v1.6 & licenses",
+                                subtitle = "Report a problem, What's New v1.7 & licenses",
                                 icon = Icons.Default.HelpOutline,
                                 iconTint = Color(0xFF00ACC1),
                                 iconBgColor = Color(0xFFE0F7FA),

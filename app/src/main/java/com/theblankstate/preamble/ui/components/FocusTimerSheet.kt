@@ -62,18 +62,20 @@ fun FocusTimerSheet(
         } else Modifier
         Box(Modifier.fillMaxSize().then(navigationInset)) {
             if (history) {
-                FocusHistoryScreen(onBack = back, pendingTasks = {
-                    val running by remember(timer) {
-                        timer.timerState.map { it.isRunning }.distinctUntilChanged()
-                    }.collectAsState(timer.timerState.value.isRunning)
-                    DelayedTasks(app.database.taskDao(), running) { task ->
+                val running by remember(timer) {
+                    timer.timerState.map { it.isRunning }.distinctUntilChanged()
+                }.collectAsState(timer.timerState.value.isRunning)
+                FocusHistoryScreen(
+                    onBack = back,
+                    timerBusy = running,
+                    onStartFocusTask = { id, title ->
                         if (!timer.timerState.value.isRunning) {
-                            targetId = task.id
-                            targetTitle = task.title
+                            targetId = id
+                            targetTitle = title
                             history = false
                         }
-                    }
-                })
+                    },
+                )
             } else {
                 TaskTimerScreen(
                     timerViewModel = timer,

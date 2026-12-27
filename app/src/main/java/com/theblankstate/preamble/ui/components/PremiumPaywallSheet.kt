@@ -88,6 +88,11 @@ fun PremiumPaywallSheet(
 
     val premium by PremiumState.snapshot.collectAsState()
     val offerings by RevenueCatManager.currentOfferings.collectAsState()
+    val userProfile = remember(context) { com.theblankstate.preamble.data.UserProfileStore.load(context) }
+    val countryCode = remember(context) {
+        com.theblankstate.preamble.locale.LanguageCatalog.detectSuggestion(context).countryCode
+    }
+    var showStudentSheet by remember { mutableStateOf(false) }
 
     var isPurchasing by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
@@ -134,6 +139,48 @@ fun PremiumPaywallSheet(
                 )
             } else {
                 BenefitList()
+
+                val under25 = userProfile.age != null && userProfile.age < 25
+                if (under25) {
+                    val studentDisplay = remember(countryCode) {
+                        PremiumCatalog.studentPlanDisplayFor(countryCode)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { showStudentSheet = true },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "${studentDisplay.countryLabel} · Under 25",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    "Get Preamble Pro from ${studentDisplay.monthlyPriceLabel}/month",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                "Verify",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
 
                 Spacer(Modifier.height(18.dp))
 
@@ -217,6 +264,18 @@ fun PremiumPaywallSheet(
                 )
             }
         }
+    }
+
+    if (showStudentSheet) {
+        StudentVerificationSheet(
+            studentAge = userProfile.age,
+            countryCode = countryCode,
+            onDismiss = { showStudentSheet = false },
+            onSubscribed = {
+                showStudentSheet = false
+                onDismissRequest()
+            },
+        )
     }
 }
 

@@ -104,7 +104,7 @@ fun ChangelogSheet(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            "Version 1.6 • June 2026",
+                            "Version 1.7",
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )

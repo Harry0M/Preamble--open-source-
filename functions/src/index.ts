@@ -46,3 +46,7 @@ export { revenueCatWebhook } from "./revenuecat-webhook";
 // Launch gift: one free month for the pre-paid-plans cohort
 export { grantLaunchGift, claimLaunchGift } from "./launch-gift";
 
+// Student verification & discount status
+export { studentVerificationStart, studentVerificationConfirm } from "./student-verification";
+export { studentStatus } from "./student-purchase";
+

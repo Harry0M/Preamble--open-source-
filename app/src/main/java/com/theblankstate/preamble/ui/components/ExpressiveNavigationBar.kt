@@ -66,7 +66,7 @@ fun ExpressiveNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Main Floating Capsule for Tasks, Calendar and Circles
+        // Main Floating Capsule for Tasks, Stats, Calendar and Circles
         Surface(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(50),

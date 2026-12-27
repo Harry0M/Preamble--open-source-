@@ -69,13 +69,19 @@ class FirebaseTaskSyncManager(
         appScope.launch {
             PremiumState.snapshot.map { Triple(it.userId, it.isPro, it.cloudBackupAllowed) }
                 .distinctUntilChanged().collect { (uid, pro, backup) ->
-                    if (uid == null) return@collect
+                    if (uid == null) {
+                        GoogleSyncWorker.cancelPeriodic(applicationContext)
+                        return@collect
+                    }
                     // Restore offline data on Free too, before starting either sync.
                     if (!restoreAccount(uid)) return@collect
                     if (pro && PremiumGate.googleSyncAllowed &&
                         (GoogleCalendarManager.isLinked.value || GoogleTasksManager.isLinked.value)) {
+                        GoogleSyncWorker.schedulePeriodic(applicationContext)
                         GoogleSyncQueueWorker.enqueue(applicationContext)
                         GoogleSyncWorker.enqueueImmediate(applicationContext, reason = "premium_active")
+                    } else {
+                        GoogleSyncWorker.cancelPeriodic(applicationContext)
                     }
                     if (backup) appScope.launch { reconcile(uid) }
                 }

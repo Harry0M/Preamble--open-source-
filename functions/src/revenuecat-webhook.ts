@@ -115,7 +115,12 @@ export const revenueCatWebhook = onRequest(
       let state: AccessState;
 
       if (GRANTING_EVENTS.has(type)) {
-        tier = "PREMIUM";
+        const isStudentProduct = productId.toLowerCase().includes("student");
+        const hasVerifiedStudent =
+          existing.student_verified === true &&
+          (Number(existing.entitlement_student_expires_at || 0) === 0 ||
+            Number(existing.entitlement_student_expires_at || 0) > now);
+        tier = isStudentProduct && hasVerifiedStudent ? "PREMIUM_STUDENT" : "PREMIUM";
         state = periodType === "TRIAL" ? "trialing" : "active";
         expiresAtMs =
           expirationMs > 0

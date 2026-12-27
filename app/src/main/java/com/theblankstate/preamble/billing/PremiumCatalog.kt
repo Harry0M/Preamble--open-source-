@@ -180,4 +180,66 @@ object PremiumCatalog {
         }
         return if (symbol.isEmpty()) rendered else "$symbol$rendered"
     }
+
+    // -----------------------------------------------------------------------
+    // Country-aware Student Plan presentation (for eligible under-25 students)
+    // -----------------------------------------------------------------------
+
+    data class StudentPlanDisplay(
+        val countryCode: String,
+        val countryLabel: String,
+        val monthlyPriceLabel: String,
+        val yearlyPriceLabel: String,
+        val yearlyPerMonthLabel: String,
+        val yearlySavingsPercent: Int,
+    )
+
+    /**
+     * Provides country-localized student pricing labels (used until live Google Play student
+     * offering packages are returned by RevenueCat).
+     */
+    fun studentPlanDisplayFor(countryCode: String): StudentPlanDisplay {
+        return when (countryCode.trim().uppercase()) {
+            "IN" -> StudentPlanDisplay(
+                countryCode = "IN",
+                countryLabel = "India Student Plan",
+                monthlyPriceLabel = "₹25",
+                yearlyPriceLabel = "₹249",
+                yearlyPerMonthLabel = "₹21",
+                yearlySavingsPercent = 17,
+            )
+            "GB" -> StudentPlanDisplay(
+                countryCode = "GB",
+                countryLabel = "UK Student Plan",
+                monthlyPriceLabel = "£0.99",
+                yearlyPriceLabel = "£9.99",
+                yearlyPerMonthLabel = "£0.83",
+                yearlySavingsPercent = 16,
+            )
+            "DE", "FR", "ES", "IT", "NL", "BE", "AT", "FI", "PT", "IE" -> StudentPlanDisplay(
+                countryCode = countryCode.uppercase(),
+                countryLabel = "Europe Student Plan",
+                monthlyPriceLabel = "€1.29",
+                yearlyPriceLabel = "€12.99",
+                yearlyPerMonthLabel = "€1.08",
+                yearlySavingsPercent = 16,
+            )
+            "JP" -> StudentPlanDisplay(
+                countryCode = "JP",
+                countryLabel = "Japan Student Plan",
+                monthlyPriceLabel = "¥180",
+                yearlyPriceLabel = "¥1,800",
+                yearlyPerMonthLabel = "¥150",
+                yearlySavingsPercent = 17,
+            )
+            else -> StudentPlanDisplay(
+                countryCode = countryCode.uppercase().ifBlank { "US" },
+                countryLabel = "Student Plan",
+                monthlyPriceLabel = "$1.49",
+                yearlyPriceLabel = "$14.99",
+                yearlyPerMonthLabel = "$1.25",
+                yearlySavingsPercent = 16,
+            )
+        }
+    }
 }

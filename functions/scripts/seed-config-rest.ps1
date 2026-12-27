@@ -1,4 +1,4 @@
-# Seeds config/ai, config/limits and config/launch via the Firestore REST API.
+﻿# Seeds config/ai, config/limits and config/launch via the Firestore REST API.
 #
 # Uses the gcloud user credential (gcloud auth print-access-token) rather than
 # Application Default Credentials, so it works without running
@@ -7,7 +7,7 @@
 # PATCH with an updateMask writes only the listed fields, which is the REST
 # equivalent of set(..., {merge:true}) — an operator's later console edits to
 # other fields survive a re-run.
-param([switch]$Apply)
+param([switch]$Apply, [switch]$OnlyStudent)
 
 $project  = "preambl-fbea6"
 $database = "preamble"
@@ -39,6 +39,7 @@ function Set-Doc {
     }
 }
 
+function Seed-CoreDocs {
 # --- config/ai : which model answers, plus the global kill switch -----------
 Set-Doc -Path "config/ai" -Fields @{
     chatModel        = @{ stringValue  = "ministral-8b-latest" }
@@ -77,6 +78,17 @@ Set-Doc -Path "config/launch" -Fields @{
         @{ stringValue = "outofthoughts01@gmail.com" }
     ) } }
     note = @{ stringValue = "Accounts created before giftCutoffMs are grandfathered to Premium permanently, except excludedEmails (test accounts)." }
+}
+}
+
+if (-not $OnlyStudent) { Seed-CoreDocs }
+
+# --- config/student : student OTP sender & SWOT domain overrides -----------
+Set-Doc -Path "config/student" -Fields @{
+    fromEmail      = @{ stringValue = "Preamble <onboarding@resend.dev>" }
+    allowedDomains = @{ arrayValue  = @{ values = @() } }
+    blockedDomains = @{ arrayValue  = @{ values = @() } }
+    note           = @{ stringValue = "Update fromEmail to your verified Resend domain sender (e.g. Preamble <no-reply@yourdomain.com>). Add unindexed college domains to allowedDomains." }
 }
 
 if (-not $Apply) { Write-Output "`nDRY RUN - re-run with -Apply to commit." }

@@ -15,10 +15,15 @@ function Show-Value($v) {
             ForEach-Object { "$($_.Name)=$(Show-Value $_.Value)" }
         return "{ " + ($inner -join ", ") + " }"
     }
+    if ($null -ne $v.arrayValue) {
+        if (-not $v.arrayValue.values) { return "[]" }
+        $items = @($v.arrayValue.values | ForEach-Object { Show-Value $_ })
+        return "[ " + ($items -join ", ") + " ]"
+    }
     return "(other)"
 }
 
-foreach ($doc in @("ai", "limits", "launch")) {
+foreach ($doc in @("ai", "limits", "launch", "student")) {
     Write-Output ""
     Write-Output "--- config/$doc ---"
     $uri = "https://firestore.googleapis.com/v1/projects/$project/databases/$database/documents/config/$doc"

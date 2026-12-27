@@ -34,6 +34,7 @@ object RevenueCatManager {
 
     // Default Entitlement identifier configured in RevenueCat dashboard
     const val PRO_ENTITLEMENT_ID = "pro"
+    const val STUDENT_OFFERING_ID = "student"
 
     /**
      * RevenueCat public SDK key, supplied via local.properties → BuildConfig.
@@ -64,6 +65,15 @@ object RevenueCatManager {
 
     private val _currentOfferings = MutableStateFlow<Offerings?>(null)
     val currentOfferings: StateFlow<Offerings?> = _currentOfferings.asStateFlow()
+
+    fun studentOfferingPackages(offerings: Offerings? = _currentOfferings.value): List<Package> {
+        val explicit = offerings?.getOffering(STUDENT_OFFERING_ID)?.availablePackages.orEmpty()
+        if (explicit.isNotEmpty()) return explicit
+        return offerings?.all?.values
+            ?.firstOrNull { it.identifier.contains("student", ignoreCase = true) }
+            ?.availablePackages
+            .orEmpty()
+    }
 
     /**
      * Initializes RevenueCat in Application.onCreate()
