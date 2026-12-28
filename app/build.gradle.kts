@@ -252,6 +252,11 @@ dependencies {
     implementation(libs.play.review)
     implementation(libs.play.review.ktx)
 
+    // Play Install Referrer — carries invite={CODE} from the browser invite page
+    // through a Play install, which is the only way that code survives when the
+    // app was not installed when the link was opened.
+    implementation("com.android.installreferrer:installreferrer:2.2")
+
     constraints {
         implementation("io.grpc:grpc-api:1.62.2") {
             version { strictly("1.62.2") }

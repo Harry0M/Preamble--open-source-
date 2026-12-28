@@ -91,7 +91,17 @@ class PreambleApplication : Application() {
         // before any Dispatchers.IO coroutines can attempt to initialize Firestore concurrently.
         FirebaseTaskSyncManager.enableOfflinePersistence()
 
-        // 3. Consent before collection. The manifest defaults Firebase Analytics
+        // 3. Read the Play install referrer once per install, so an invite that
+        // arrived through the browser landing page (referrer=invite%3D{ID})
+        // still reaches Friends. The referrer client is absent on non-Play
+        // installs, hence runCatching.
+        runCatching {
+            com.theblankstate.preamble.collab.InstallReferrerInvite.captureOnce(this)
+        }.onFailure {
+            android.util.Log.w("PreambleApp", "Install referrer read failed", it)
+        }
+
+        // 4. Consent before collection. The manifest defaults Firebase Analytics
         // and Crashlytics collection to false, so nothing is collected before this
         // point; here the stored choice (or, with no choice yet, the user's
         // country) decides. Outside the opt-in countries this switches collection

@@ -71,8 +71,9 @@ class MainActivity : ComponentActivity() {
         inAppUpdateManager = com.theblankstate.preamble.util.InAppUpdateManager(this)
         inAppUpdateManager.checkForUpdate()
 
-        // Parse deep link from launch intent
-        _deepLinkTarget.value = parseDeepLink(intent)
+        // Parse deep link from launch intent, falling back to an invite captured
+        // from the Play install referrer (the browser landing page's hand-off).
+        _deepLinkTarget.value = parseDeepLink(intent) ?: pendingInstallReferrerTarget()
         captureReferrerIfPresent(_deepLinkTarget.value)
 
         if (intent.action == "REQUEST_MIC_PERMISSION") {
@@ -290,10 +291,28 @@ class MainActivity : ComponentActivity() {
         AnalyticsManager.trackReferralInviteOpened()
     }
 
+    /**
+     * Turns an invite captured from the Play install referrer into the same
+     * `invite/{id}` target a deep link produces, so [PreambleApp] prefills it as
+     * `initialInviteId`. Single-use: the stored value is cleared on read.
+     */
+    private fun pendingInstallReferrerTarget(): String? =
+        com.theblankstate.preamble.collab.InstallReferrerInvite
+            .consumePendingInvite(this)
+            ?.let { "invite/$it" }
+
     override fun onResume() {
         super.onResume()
         if (::inAppUpdateManager.isInitialized) {
             inAppUpdateManager.onResume()
+        }
+        // The referrer is read asynchronously in PreambleApplication, so on a
+        // fresh install it can land after onCreate has already looked.
+        if (_deepLinkTarget.value == null) {
+            pendingInstallReferrerTarget()?.let { target ->
+                _deepLinkTarget.value = target
+                captureReferrerIfPresent(target)
+            }
         }
         val prefs = getSharedPreferences("preamble_prefs", MODE_PRIVATE)
         if (prefs.getBoolean("onboarding_done", false)) {
