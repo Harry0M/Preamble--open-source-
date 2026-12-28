@@ -34,6 +34,38 @@ Track here every third-party visual asset shipped in the APK. Required before Pl
 | `doodle_what_should_we_call_you.png` | Streamline HQ (rasterized from SVG) | CC BY 4.0 / Streamline Free | YES |
 | `doodle_wildlife.png` | Streamline HQ (rasterized from SVG) | CC BY 4.0 / Streamline Free | YES |
 
+## Third-Party Data (not shipped in the APK)
+
+| Source | Used by | License | Attribution required? |
+|------|--------|---------|-----------------------|
+| [JetBrains/swot](https://github.com/JetBrains/swot) | `functions/src/student-verification.ts` — academic domain lookup for student verification | MIT | YES — MIT notice below |
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2013 Lee Reilly
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The domain list is fetched at request time from `raw.githubusercontent.com`; no SWOT file is bundled in the APK.
+
 ## Attribution Required in App
 
 Streamline free assets require visible attribution with a link to https://streamlinehq.com in the app.

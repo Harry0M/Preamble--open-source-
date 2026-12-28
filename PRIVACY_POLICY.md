@@ -35,12 +35,28 @@ We also do **not** save your AI chat history as a permanent company record. AI c
 We save information necessary to provide app features you explicitly use:
 
 - **Account Information:** Name, email address, Firebase user ID, and sign-in details
+- **Profile Information:** Age, gender (optional), occupation or role, and preferred languages, collected during onboarding
 - **AI Memory:** Preferences and facts you choose to save for more personalized AI responses
 - **App Settings & Preferences:** Your configuration and feature selections
 - **Problem Reports:** Text, images, and videos you attach when reporting issues
 - **Diagnostic Data:** Device information, app version, diagnostic details, and failure information to fix bugs and improve reliability
 
-**Purpose:** Keep Preamble working reliably, enable support, and improve the product without selling your data.
+**Purpose:** Keep Preamble working reliably, enable support, personalize AI replies, and improve the product without selling your data.
+
+### 3.1 Student Verification
+
+If you ask for the student price, we also save:
+
+- **Student email address:** The college or university address you enter
+- **Institution domain and name:** Derived from that address
+- **Verification record:** The date you verified, and a validity window of **365 days**
+
+How it works:
+
+- We check the domain of your address against the public **JetBrains SWOT** registry, a third-party list of academic domains hosted on GitHub. Only the domain is sent there, never your address.
+- We send a 6-digit code to your student address through **Resend**, our email sub-processor. The code is stored only as a salted hash, expires in 10 minutes, and is single-use.
+- We keep a record that an address has been used, so one student email address claims one Preamble account.
+- Student verification is available from age **16** and up.
 
 ## 4. Google and Firebase Services
 
@@ -74,13 +90,20 @@ Preamble uses third-party AI services to provide the following features you requ
 
 ## 6. Analytics and Reliability
 
-We use PostHog analytics and Firebase/Firestore operational data to:
+We use PostHog analytics, Firebase Analytics, Firebase Crashlytics, and Firebase/Firestore operational data to:
 
 - Understand what features are working well
 - Identify confusing or problematic areas
 - Detect where failures occur
 - Manage crashes and failures
 - Improve reliability and user experience
+
+**Your choice:**
+
+- In the **EEA, Norway, and Switzerland**, usage analytics and crash reporting stay **off until you opt in**. The choice is a separate, unticked switch on the sign-in step of onboarding — it is not bundled with accepting the Terms, and declining it changes nothing else.
+- Everywhere else, analytics and crash reporting are on by default.
+- Any user, in any country, can switch them off under **Settings → About & Legal**.
+- Analytics events are linked to your Firebase user ID when you are signed in, so this data is not anonymous.
 
 **Use:** Analytics are used exclusively for product improvement and crash/failure management. They are **not** used to sell your personal data.
 
@@ -113,12 +136,16 @@ When you report a problem, we may collect the following to investigate and resol
 **General Policy:** We do not share your personal data with anyone except service providers necessary to operate selected app features.
 
 **Permitted Service Providers:**
-- Google/Firebase (authentication, storage, messaging)
+- Google/Firebase (authentication, storage, messaging, analytics, crash reporting)
 - PostHog (analytics)
 - Third-party AI providers (AI features)
+- RevenueCat and Google Play Billing (subscriptions)
+- Resend (sending the student verification code to your student email address)
 - Ad services (optional advertising)
 
-**Purpose:** These providers enable Preamble to function, sync data, analyze reliability, provide AI features, or support optional ads. They are **not** used to sell your personal data.
+**Third-party data source:** The JetBrains SWOT registry on GitHub, used to check whether a student email domain belongs to a recognized institution. Only the domain is sent.
+
+**Purpose:** These providers enable Preamble to function, sync data, analyze reliability, provide AI features, verify student eligibility, or support optional ads. They are **not** used to sell your personal data.
 
 **Legal Requirements:** We may disclose information if required by law, to protect users, or to protect the security and integrity of Preamble.
 
