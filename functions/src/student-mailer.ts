@@ -55,6 +55,23 @@ export function isMailerConfigured(fromEmail: string | null | undefined): fromEm
   return typeof fromEmail === "string" && fromEmail.trim().length > 0;
 }
 
+/**
+ * Escapes text that came from somewhere else before it crosses into markup.
+ *
+ * `institutionName` is the first line of a file fetched from the JetBrains SWOT
+ * repository, so it is third-party content; delivery only ever goes to the
+ * student's own mailbox, which bounds the blast radius, but interpolating it
+ * raw is how that bound becomes the only thing standing in the way.
+ */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /** Classifies a Resend HTTP response. */
 function classify(status: number, body: string): MailerFailure {
   if (status === 429) return "quota";
@@ -92,7 +109,10 @@ export async function sendStudentOtpEmail(params: StudentOtpEmail): Promise<Mail
       body: JSON.stringify({
         from: params.fromEmail.trim(),
         to: [params.toEmail],
-        subject: `Preamble student verification code: ${params.otp}`,
+        // The code stays out of the subject: a subject line is readable from a
+        // lock-screen notification preview, which defeats the point of sending
+        // it to a mailbox only the student can open.
+        subject: "Your Preamble student verification code",
         text: [
           `Your Preamble student verification code is: ${params.otp}`,
           ``,
@@ -103,7 +123,7 @@ export async function sendStudentOtpEmail(params: StudentOtpEmail): Promise<Mail
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #111;">
             <h2 style="margin: 0 0 8px;">Verify your student status</h2>
             <p style="margin: 0 0 18px; color: #555; font-size: 14px;">
-              Enter this 6-digit code in Preamble to unlock the student plan for <strong>${params.institutionName}</strong>.
+              Enter this 6-digit code in Preamble to unlock the student plan for <strong>${escapeHtml(params.institutionName)}</strong>.
             </p>
             <div style="background: #f4f4f6; border-radius: 12px; padding: 18px; text-align: center; font-size: 32px; font-weight: 800; letter-spacing: 6px; margin-bottom: 18px;">
               ${params.otp}

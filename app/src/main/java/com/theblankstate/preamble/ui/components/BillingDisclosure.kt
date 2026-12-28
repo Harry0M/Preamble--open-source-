@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.revenuecat.purchases.Package
+import com.revenuecat.purchases.PackageType
 import com.revenuecat.purchases.models.Period
 import com.theblankstate.preamble.R
 import com.theblankstate.preamble.billing.PremiumCatalog
@@ -27,6 +28,22 @@ import com.theblankstate.preamble.billing.PremiumCatalog
 data class TrialOffer(val count: Int, val period: TrialPeriod)
 
 enum class TrialPeriod { DAYS, MONTHS }
+
+/**
+ * The term this package actually bills on, or null when [PremiumCatalog.Term]
+ * cannot name it.
+ *
+ * A selected tile is a request, not a fact: where a surface falls back to
+ * another package because the store cannot sell the selected term, the period
+ * in the disclosure has to come from the package being charged, or the
+ * sentence states one plan's period against another plan's price.
+ */
+fun Package.billingTerm(): PremiumCatalog.Term? = when (packageType) {
+    PackageType.MONTHLY -> PremiumCatalog.Term.MONTHLY
+    PackageType.THREE_MONTH -> PremiumCatalog.Term.QUARTERLY
+    PackageType.ANNUAL -> PremiumCatalog.Term.YEARLY
+    else -> null
+}
 
 /**
  * Reads the free-trial phase off a live RevenueCat package, or null when the

@@ -110,8 +110,15 @@ elseif ($consentLine.LineNumber -lt $setupLine.LineNumber) {
 $manifest = Get-Content "app\src\main\AndroidManifest.xml" -Raw
 if ($manifest -match 'permission\.AD_ID"\s*\r?\n\s*tools:node="remove"') { Pass "AD_ID permission removed" "AndroidManifest.xml" }
 else { Fail "AD_ID permission removed" "tools:node=`"remove`" is no longer on AD_ID" }
-if ($manifest -match "google_analytics_adid_collection_enabled") { Pass "adid collection disabled" "AndroidManifest.xml" }
-else { Fail "adid collection disabled" "google_analytics_adid_collection_enabled is gone" }
+# The value, not just the key: a meta-data entry flipped to "true" would pass a
+# check that only looks for the name.
+if ($manifest -match 'google_analytics_adid_collection_enabled"\s*\r?\n\s*android:value="false"') {
+    Pass "adid collection disabled" "AndroidManifest.xml"
+} elseif ($manifest -match "google_analytics_adid_collection_enabled") {
+    Fail "adid collection disabled" "google_analytics_adid_collection_enabled is not set to false"
+} else {
+    Fail "adid collection disabled" "google_analytics_adid_collection_enabled is gone"
+}
 
 Write-Output ""
 if ($fail -eq 0) { Write-Output "VERDICT: student flow wired" } else { Write-Output "VERDICT: $fail problem(s)" }

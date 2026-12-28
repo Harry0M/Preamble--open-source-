@@ -225,9 +225,11 @@ object PremiumCatalog {
      * What a student price surface shows, after live store prices have been
      * preferred over the hardcoded fallback.
      *
-     * @param isLiveStorePrice true when the figures came from the store, so the
-     *   copy may state them as the charge; false when they came from
-     *   [studentPlanDisplayFor] and must read as indicative.
+     * @param isLiveStorePrice true only when *every* figure here came from the
+     *   store, so the copy may state them as the charge; false as soon as one
+     *   of them fell back to [studentPlanDisplayFor], because a store price
+     *   shown beside a hardcoded one must not be presented as the charge
+     *   either.
      * @param yearlySavingsPercent null when there is nothing honest to compare
      *   against — never a guess.
      */
@@ -377,9 +379,10 @@ object PremiumCatalog {
      *
      * One source for every student price surface, so the paywall row, the
      * onboarding card and the verification sheet cannot disagree about what the
-     * plan costs. When [isLiveStorePrice] is false every figure came from
-     * [studentPlanDisplayFor] and the copy must present it as an indicative
-     * "from" price.
+     * plan costs. [isLiveStorePrice] is true only when every figure loaded from
+     * the store; a partial offering — one base plan live while the other is
+     * still in review or mis-mapped — leaves it false and the copy must then
+     * present the whole view as an indicative "from" price.
      *
      * Savings are derived from the real store prices whenever they are
      * available, through the same arithmetic as [buildOptions], and come back
@@ -406,7 +409,10 @@ object PremiumCatalog {
             } else {
                 yearly?.savingsPercent
             },
-            isLiveStorePrice = live.isNotEmpty(),
+            // All of them live, or none of them. An offering carrying only one
+            // of the two packages would otherwise hand a caller one store price
+            // beside one hardcoded price and let it state both as the charge.
+            isLiveStorePrice = monthly != null && yearly != null,
         )
     }
 }

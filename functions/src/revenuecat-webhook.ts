@@ -117,7 +117,11 @@ export const revenueCatWebhook = onRequest(
       // purchase without server-side verification is possible. It is granted
       // plain PREMIUM (never the student tier) and recorded, so the residual
       // risk stays findable rather than invisible.
-      let studentProductUnverified = false;
+      //
+      // Left undefined outside a granting event: an expiry or cancellation
+      // knows nothing about verification, and writing a default there erased
+      // the flag from the subscription it was recorded against.
+      let studentProductUnverified: boolean | undefined;
 
       if (GRANTING_EVENTS.has(type)) {
         const isStudentProduct = productId.toLowerCase().includes("student");

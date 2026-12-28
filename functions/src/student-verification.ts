@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { onRequest } from "firebase-functions/v2/https";
 import { getAuth } from "firebase-admin/auth";
 import {
+  FieldValue,
   getFirestore,
   type DocumentData,
   type DocumentReference,
@@ -205,6 +206,19 @@ interface SendBudgetSnapshot {
 }
 
 /**
+ * What the reservation transaction decided.
+ *
+ * A refusal that has to COST something cannot be a thrown error: the throw
+ * rolls the transaction back and the charge with it. Those answers come back as
+ * a value and are turned into a response by the caller instead.
+ */
+type Reservation =
+  /** A code may be sent; [previous] is what to hand back if the send fails. */
+  | { kind: "reserved"; previous: SendBudgetSnapshot }
+  /** The mailbox is verified on another account, and the asker was charged. */
+  | { kind: "claimed" };
+
+/**
  * Puts the send budget back exactly as it was.
  *
  * The send is reserved inside the transaction — that is what makes the cooldown
@@ -233,6 +247,26 @@ async function restoreSendBudget(
 /** Transient failures cost the user nothing; a rejected address stays spent. */
 function refundsSend(failure: MailerFailure): boolean {
   return failure === "quota" || failure === "unavailable";
+}
+
+/**
+ * Counts a wrong code against the OTP_MAX_VERIFY_ATTEMPTS ceiling.
+ *
+ * Deliberately outside the transaction that found the code wrong: that
+ * transaction ends in a throw, which rolls back every write made inside it. The
+ * increment used to live there, so `attempts` never left zero and the ceiling
+ * never fired — the only thing bounding a brute force was the 10-minute TTL.
+ *
+ * Best effort by design: if the challenge has since expired or been consumed
+ * there is nothing left to count against, and the user's answer must not depend
+ * on this write succeeding.
+ */
+async function recordFailedAttempt(otpDocRef: DocumentReference): Promise<void> {
+  try {
+    await otpDocRef.update({ attempts: FieldValue.increment(1) });
+  } catch (err: any) {
+    console.error("Could not record a failed student OTP attempt", { error: err?.message });
+  }
 }
 
 export const studentVerificationStart = onRequest(
@@ -328,14 +362,8 @@ export const studentVerificationStart = onRequest(
       const sendsRef = db.doc(`student_email_sends/${emailHash}`);
 
       const dayKey = new Date(now).toISOString().slice(0, 10);
-      const previous = await db.runTransaction<SendBudgetSnapshot>(async (tx) => {
+      const reservation = await db.runTransaction<Reservation>(async (tx) => {
         const [otpSnap, claimSnap, sendsSnap] = await tx.getAll(otpDocRef, claimRef, sendsRef);
-
-        // One mailbox, one account. The claim is written by …Confirm; a second
-        // account cannot even request a code for an already-verified mailbox.
-        if (claimSnap.exists && String(claimSnap.data()?.uid || "") !== uid) {
-          throw new Error("EMAIL_CLAIMED");
-        }
 
         const prev = otpSnap.data() || {};
         const sends = sendsSnap.data() || {};
@@ -351,6 +379,23 @@ export const studentVerificationStart = onRequest(
         const mailboxDailyCount = sends.dayKey === dayKey ? Number(sends.dailyCount || 0) : 0;
         if (dailyCount >= OTP_MAX_DAILY_SENDS || mailboxDailyCount >= OTP_MAX_DAILY_SENDS) {
           throw new Error("DAILY_LIMIT");
+        }
+
+        // One mailbox, one account. The claim is written by …Confirm; a second
+        // account cannot even request a code for an already-verified mailbox.
+        //
+        // Checked AFTER the cooldown and the caps, and charged against the
+        // mailbox's daily budget rather than thrown: an answer that cost
+        // nothing let any signed-in account read the claim state of any college
+        // address off a 409, as often as it liked. Now it costs one of the five
+        // daily sends for that address and is rate-limited like one.
+        if (claimSnap.exists && String(claimSnap.data()?.uid || "") !== uid) {
+          tx.set(sendsRef, {
+            dayKey,
+            dailyCount: mailboxDailyCount + 1,
+            lastSentAtMs: now,
+          });
+          return { kind: "claimed" };
         }
 
         tx.set(otpDocRef, {
@@ -373,10 +418,22 @@ export const studentVerificationStart = onRequest(
         });
 
         return {
-          otp: otpSnap.exists ? otpSnap.data() ?? null : null,
-          sends: sendsSnap.exists ? sendsSnap.data() ?? null : null,
+          kind: "reserved",
+          previous: {
+            otp: otpSnap.exists ? otpSnap.data() ?? null : null,
+            sends: sendsSnap.exists ? sendsSnap.data() ?? null : null,
+          },
         };
       });
+
+      if (reservation.kind === "claimed") {
+        res.status(409).json({
+          reason: "email_claimed",
+          error:
+            "This college email is already verified on another Preamble account. Sign in to that account, or use a different college email.",
+        });
+        return;
+      }
 
       const delivery = await sendStudentOtpEmail({
         fromEmail,
@@ -388,7 +445,7 @@ export const studentVerificationStart = onRequest(
       if (!delivery.ok) {
         const failure = delivery.failure ?? "unavailable";
         if (refundsSend(failure)) {
-          await restoreSendBudget(db, otpDocRef, sendsRef, previous);
+          await restoreSendBudget(db, otpDocRef, sendsRef, reservation.previous);
         }
         // Distinct from a wrong code and from "not a student": nothing the user
         // typed is at fault, and there is nothing for them to correct.
@@ -420,14 +477,6 @@ export const studentVerificationStart = onRequest(
         res.status(429).json({
           reason: "daily_limit",
           error: "Daily verification limit reached. Try again tomorrow.",
-        });
-        return;
-      }
-      if (msg === "EMAIL_CLAIMED") {
-        res.status(409).json({
-          reason: "email_claimed",
-          error:
-            "This college email is already verified on another Preamble account. Sign in to that account, or use a different college email.",
         });
         return;
       }
@@ -500,7 +549,7 @@ export const studentVerificationConfirm = onRequest(
 
         const valid = verifyOtpHash(uid, String(data.salt || ""), otp, String(data.otpHash || ""));
         if (!valid) {
-          tx.update(otpDocRef, { attempts: attempts + 1 });
+          // Counted outside this transaction — see recordFailedAttempt.
           throw new Error("INVALID_CODE");
         }
 
@@ -551,6 +600,7 @@ export const studentVerificationConfirm = onRequest(
           });
           return;
         case "INVALID_CODE":
+          await recordFailedAttempt(otpDocRef);
           res.status(400).json({
             reason: "invalid_code",
             error: "Incorrect code. Check your email and try again.",

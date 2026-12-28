@@ -46,6 +46,10 @@ export interface EntitlementWrite {
    * verification. Play Billing cannot restrict who buys a product, so such a
    * purchase is granted plain PREMIUM (never PREMIUM_STUDENT) — this flag only
    * makes the mismatch findable instead of invisible.
+   *
+   * Leave it undefined on any event that does not grant: only a grant knows
+   * whether the purchase was verified, and writing the default would erase what
+   * the grant recorded on the first expiry or cancellation afterwards.
    */
   studentProductUnverified?: boolean;
 }
@@ -177,7 +181,14 @@ export async function writeEntitlement(
       revenuecat_last_event: w.lastEvent ?? null,
       revenuecat_event_at: w.eventAtMs ?? Date.now(),
       revenuecat_updated_at: FieldValue.serverTimestamp(),
-      student_product_unverified: w.studentProductUnverified === true,
+
+      // Written only by the events that state it — a grant. An expiry,
+      // cancellation or billing issue says nothing about verification, and
+      // writing the default there wiped the flag off the very subscription it
+      // exists to make findable.
+      ...(w.studentProductUnverified === undefined
+        ? {}
+        : { student_product_unverified: w.studentProductUnverified === true }),
     },
     { merge: true },
   );

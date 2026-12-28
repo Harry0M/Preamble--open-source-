@@ -152,10 +152,18 @@ fun StudentVerificationSheet(
 
     val liveMonthlyPkg = studentPackages.firstOrNull { it.packageType == PackageType.MONTHLY }
     val liveYearlyPkg = studentPackages.firstOrNull { it.packageType == PackageType.ANNUAL }
+    // The store decides what can actually be bought, so the selected tile is a
+    // request: with no annual package configured, picking Yearly buys the
+    // monthly one. The disclosure therefore reads its period off the package
+    // being charged ([chosenTerm]), never off [selectedTerm] — otherwise the
+    // final confirmation states one plan's period against another's price. A
+    // package whose term cannot be named is not offered at all; there is no
+    // honest disclosure to put above that button.
     val chosenPackage: Package? = when (selectedTerm) {
-        PremiumCatalog.Term.YEARLY -> liveYearlyPkg ?: liveMonthlyPkg ?: studentPackages.firstOrNull()
-        else -> liveMonthlyPkg ?: liveYearlyPkg ?: studentPackages.firstOrNull()
-    }
+        PremiumCatalog.Term.YEARLY -> liveYearlyPkg ?: liveMonthlyPkg
+        else -> liveMonthlyPkg ?: liveYearlyPkg
+    } ?: studentPackages.firstOrNull { it.billingTerm() != null }
+    val chosenTerm = chosenPackage?.billingTerm()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -289,10 +297,10 @@ fun StudentVerificationSheet(
                         institution = studentStatus.institutionName.ifBlank { studentStatus.studentEmail },
                     )
 
-                    if (chosenPackage != null) {
+                    if (chosenPackage != null && chosenTerm != null) {
                         BillingDisclosure(
                             priceLabel = chosenPackage.product.price.formatted,
-                            term = selectedTerm,
+                            term = chosenTerm,
                             trial = chosenPackage.freeTrialOffer(),
                             studentOffer = true,
                         )

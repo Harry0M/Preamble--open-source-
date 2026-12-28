@@ -2,6 +2,7 @@ package com.theblankstate.preamble.billing
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 class StudentCatalogTest {
     @Test
@@ -117,8 +118,14 @@ class StudentCatalogTest {
         assertEquals("€1.00", view.yearlyPerMonthLabel)
         // 12 × €1.19 = €14.28 against €11.99 — derived, never the hardcoded 16.
         assertEquals(16, view.yearlySavingsPercent)
+        // Both packages loaded, so the copy may state these as the charge.
+        assertTrue(view.isLiveStorePrice)
     }
 
+    // A partial offering — one base plan live, the other still in review or
+    // mis-mapped — is the state in which a store price and a hardcoded price
+    // appear side by side. The whole view has to read as indicative then, or
+    // the "from" wording drops off a figure Play will not charge.
     @Test
     fun savingsAreNullWhenThereIsNoLiveMonthlyPriceToCompareAgainst() {
         val yearlyOnly = listOf(
@@ -133,5 +140,24 @@ class StudentCatalogTest {
         val view = PremiumCatalog.studentPriceView("ES", yearlyOnly)
         assertEquals("€11.99", view.yearlyPriceLabel)
         assertNull(view.yearlySavingsPercent)
+        assertEquals("€0.89", view.monthlyPriceLabel)
+        assertFalse(view.isLiveStorePrice)
+    }
+
+    @Test
+    fun aLiveMonthlyPriceAloneIsStillIndicative() {
+        val monthlyOnly = listOf(
+            PremiumCatalog.PlanInput(
+                term = PremiumCatalog.Term.MONTHLY,
+                productId = "\$rc_monthly",
+                priceMicros = 1_190_000,
+                priceLabel = "€1.19",
+                currencyCode = "EUR",
+            ),
+        )
+        val view = PremiumCatalog.studentPriceView("ES", monthlyOnly)
+        assertEquals("€1.19", view.monthlyPriceLabel)
+        assertEquals("€8.99", view.yearlyPriceLabel)
+        assertFalse(view.isLiveStorePrice)
     }
 }
