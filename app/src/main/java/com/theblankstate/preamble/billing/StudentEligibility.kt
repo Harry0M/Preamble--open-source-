@@ -15,6 +15,16 @@ import com.theblankstate.preamble.data.UserRole
  */
 object StudentEligibility {
 
+    /**
+     * Youngest age the student offer is available to.
+     *
+     * Mirrors STUDENT_MIN_AGE in functions/src/student-policy.ts so the app
+     * never offers what the server will refuse. 16 is the highest
+     * digital-consent age among the fifteen selling markets (Ireland and
+     * Germany); the app itself stays usable from 13.
+     */
+    const val MIN_AGE = 16
+
     /** First age that is too old for the student offer. */
     const val MAX_AGE_EXCLUSIVE = 25
 
@@ -30,6 +40,9 @@ object StudentEligibility {
     }
 
     fun decide(role: UserRole?, age: Int?): Eligibility = when {
+        // The floor outranks a self-declared role: the server refuses an
+        // under-16 either way, so offering it would only dead-end.
+        age != null && age < MIN_AGE -> Eligibility.NotEligible
         role == UserRole.STUDENT -> Eligibility.Eligible
         age == null -> Eligibility.Unknown
         age < MAX_AGE_EXCLUSIVE -> Eligibility.Eligible

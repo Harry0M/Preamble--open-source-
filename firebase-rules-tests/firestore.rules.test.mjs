@@ -306,6 +306,44 @@ try {
     await assertSucceeds(deleteDoc(timer));
   }
 
+  // Student verification is server-only. The OTP challenge, the
+  // one-mailbox-one-account claim and the per-mailbox send budget are written
+  // by the Admin SDK; a client may not even read its own challenge.
+  {
+    const student = authed("student");
+    const emailHash = "a".repeat(64);
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "student_otp/student"), {
+        uid: "student", email: "someone@iitb.ac.in", domain: "iitb.ac.in",
+        otpHash: "deadbeef", salt: "cafe", attempts: 0, sentAtMs: now,
+        expiresAtMs: now + 600_000, dayKey: "2026-06-22", dailyCount: 1,
+      });
+      await setDoc(doc(db, `student_emails/${emailHash}`), {
+        uid: "someone-else", email: "someone@iitb.ac.in",
+        domain: "iitb.ac.in", claimedAtMs: now,
+      });
+      await setDoc(doc(db, `student_email_sends/${emailHash}`), {
+        dayKey: "2026-06-22", dailyCount: 1, lastSentAtMs: now,
+      });
+    });
+
+    await assertFails(getDoc(doc(student, "student_otp/student")));
+    await assertFails(setDoc(doc(student, "student_otp/student"), { attempts: 0 }));
+    await assertFails(getDoc(doc(student, `student_emails/${emailHash}`)));
+    await assertFails(setDoc(doc(student, `student_emails/${emailHash}`), { uid: "student" }));
+    await assertFails(getDoc(doc(student, `student_email_sends/${emailHash}`)));
+    await assertFails(setDoc(doc(student, `student_email_sends/${emailHash}`), { dailyCount: 0 }));
+
+    // The student_* stamp on the profile is server-owned too: it decides a
+    // price, so a client that could write it could mint its own discount.
+    await assertFails(setDoc(doc(student, "users/student"), { student_verified: true }));
+    await assertFails(setDoc(doc(student, "users/student"), {
+      entitlement_student_expires_at: Date.now() + 86_400_000,
+    }));
+    await assertSucceeds(setDoc(doc(student, "users/student"), { uid: "student", appVersionCode: 1 }));
+  }
+
   console.log("Firestore rules tests passed");
 } finally {
   await testEnv.cleanup();

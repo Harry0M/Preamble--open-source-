@@ -1,6 +1,7 @@
 import { onRequest } from "firebase-functions/v2/https";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { STUDENT_FIELDS, hasVerifiedStudent } from "./entitlement";
 
 async function verifyAuth(authHeader: string | undefined) {
   if (!authHeader?.startsWith("Bearer ")) return null;
@@ -34,14 +35,13 @@ export const studentStatus = onRequest(
       const db = getFirestore("preamble");
       const snap = await db.doc(`users/${decoded.uid}`).get();
       const data = snap.data() || {};
-      const now = Date.now();
-      const expiresAtMs = Number(data.entitlement_student_expires_at || 0);
-      const verified = data.student_verified === true && (expiresAtMs === 0 || expiresAtMs > now);
+      const verified = hasVerifiedStudent(data);
+      const expiresAtMs = Number(data[STUDENT_FIELDS.expiresAt] || 0);
 
       res.status(200).json({
         verified,
-        institutionName: verified ? String(data.student_institution || "") : "",
-        studentEmail: verified ? String(data.student_email || "") : "",
+        institutionName: verified ? String(data[STUDENT_FIELDS.institution] || "") : "",
+        studentEmail: verified ? String(data[STUDENT_FIELDS.email] || "") : "",
         studentValidityExpiresAtMs: verified ? expiresAtMs : 0,
       });
     } catch (err: any) {

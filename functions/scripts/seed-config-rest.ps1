@@ -7,7 +7,31 @@
 # PATCH with an updateMask writes only the listed fields, which is the REST
 # equivalent of set(..., {merge:true}) — an operator's later console edits to
 # other fields survive a re-run.
-param([switch]$Apply, [switch]$OnlyStudent)
+#
+# The OTP sender address is NEVER seeded by default. Pass it explicitly once
+# mail.theblankstate.com is verified in Resend:
+#   seed-config-rest.ps1 -OnlyStudent -FromEmail "Preamble <no-reply@mail.theblankstate.com>" -Apply
+param([switch]$Apply, [switch]$OnlyStudent, [string]$FromEmail)
+
+# Validated before anything else, including the gcloud token below, so a bad
+# address is refused on a dry run and on a machine without gcloud.
+$seedFromEmail = $false
+if ($PSBoundParameters.ContainsKey('FromEmail')) {
+    $FromEmail = $FromEmail.Trim()
+    if (-not $FromEmail) {
+        Write-Error "-FromEmail is empty. Omit it to leave config/student.fromEmail untouched."
+        exit 1
+    }
+    if ($FromEmail -match 'resend\.dev') {
+        Write-Error "-FromEmail '$FromEmail' uses Resend's shared test domain, which only delivers to the Resend account owner — every real student's code would silently fail. Verify your own sending domain and pass an address on it, e.g. 'Preamble <no-reply@mail.theblankstate.com>'."
+        exit 1
+    }
+    if ($FromEmail -notmatch '@') {
+        Write-Error "-FromEmail '$FromEmail' is not an email address. Use 'Name <user@domain>' or 'user@domain'."
+        exit 1
+    }
+    $seedFromEmail = $true
+}
 
 $project  = "preambl-fbea6"
 $database = "preamble"
@@ -84,11 +108,18 @@ Set-Doc -Path "config/launch" -Fields @{
 if (-not $OnlyStudent) { Seed-CoreDocs }
 
 # --- config/student : student OTP sender & SWOT domain overrides -----------
-Set-Doc -Path "config/student" -Fields @{
-    fromEmail      = @{ stringValue = "Preamble <onboarding@resend.dev>" }
+# fromEmail is written ONLY when -FromEmail is supplied. With no address
+# configured, studentVerificationStart refuses before issuing a challenge
+# (isMailerConfigured() is false), which is the honest state — a seeded address
+# that cannot deliver would look configured while every send failed.
+$studentFields = @{
     allowedDomains = @{ arrayValue  = @{ values = @() } }
     blockedDomains = @{ arrayValue  = @{ values = @() } }
-    note           = @{ stringValue = "Update fromEmail to your verified Resend domain sender (e.g. Preamble <no-reply@yourdomain.com>). Add unindexed college domains to allowedDomains." }
+    note           = @{ stringValue = "Set fromEmail with: seed-config-rest.ps1 -OnlyStudent -FromEmail `"Preamble <no-reply@mail.theblankstate.com>`" -Apply, after verifying the sending domain in Resend. Add unindexed college domains to allowedDomains." }
 }
+if ($seedFromEmail) {
+    $studentFields.fromEmail = @{ stringValue = $FromEmail }
+}
+Set-Doc -Path "config/student" -Fields $studentFields
 
 if (-not $Apply) { Write-Output "`nDRY RUN - re-run with -Apply to commit." }

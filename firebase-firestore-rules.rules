@@ -580,6 +580,27 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Student verification is server-only, end to end. The OTP challenge
+    // (hash, salt, attempt count), the one-mailbox-one-account claim and the
+    // per-mailbox send budget are written by the Admin SDK, which bypasses
+    // rules; no client ever reads or writes them. Letting a client read
+    // student_otp would hand it the challenge it is meant to prove by email,
+    // and letting it write student_emails would let it squat another student's
+    // mailbox or clear its own send budget.
+    //
+    // These three blocks are redundant against the catch-all below on purpose:
+    // they are the documented intent and what firestore.rules.test.mjs
+    // asserts, so a later refactor cannot silently open them.
+    match /student_otp/{uid} {
+      allow read, write: if false;
+    }
+    match /student_emails/{emailHash} {
+      allow read, write: if false;
+    }
+    match /student_email_sends/{emailHash} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

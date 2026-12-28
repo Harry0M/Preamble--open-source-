@@ -23,7 +23,7 @@
  */
 import { onRequest } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
-import { writeEntitlement, type AccessState, type Tier } from "./entitlement";
+import { hasVerifiedStudent, writeEntitlement, type AccessState, type Tier } from "./entitlement";
 
 const WEBHOOK_SECRET = process.env.REVENUECAT_WEBHOOK_SECRET || "";
 
@@ -113,14 +113,24 @@ export const revenueCatWebhook = onRequest(
       let tier: Tier;
       let expiresAtMs: number;
       let state: AccessState;
+      // Play Billing cannot restrict who buys a product, so a student-priced
+      // purchase without server-side verification is possible. It is granted
+      // plain PREMIUM (never the student tier) and recorded, so the residual
+      // risk stays findable rather than invisible.
+      let studentProductUnverified = false;
 
       if (GRANTING_EVENTS.has(type)) {
         const isStudentProduct = productId.toLowerCase().includes("student");
-        const hasVerifiedStudent =
-          existing.student_verified === true &&
-          (Number(existing.entitlement_student_expires_at || 0) === 0 ||
-            Number(existing.entitlement_student_expires_at || 0) > now);
-        tier = isStudentProduct && hasVerifiedStudent ? "PREMIUM_STUDENT" : "PREMIUM";
+        const verifiedStudent = hasVerifiedStudent(existing, now);
+        studentProductUnverified = isStudentProduct && !verifiedStudent;
+        if (studentProductUnverified) {
+          console.warn("revenueCatWebhook: student product purchased without verification", {
+            uid,
+            type,
+            productId,
+          });
+        }
+        tier = isStudentProduct && verifiedStudent ? "PREMIUM_STUDENT" : "PREMIUM";
         state = periodType === "TRIAL" ? "trialing" : "active";
         expiresAtMs =
           expirationMs > 0
@@ -184,6 +194,7 @@ export const revenueCatWebhook = onRequest(
         productId,
         lastEvent: type,
         eventAtMs,
+        studentProductUnverified,
       });
 
       console.log("revenueCatWebhook applied", { uid, type, periodType, tier, state, expiresAtMs });

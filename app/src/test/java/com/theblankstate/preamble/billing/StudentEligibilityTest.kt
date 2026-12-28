@@ -39,12 +39,29 @@ class StudentEligibilityTest {
     }
 
     @Test
-    fun thirteenQualifiesUntilTheSixteenPlusFloorLands() {
-        // The app's age slider floors at 13. The 16+ student-verification floor
-        // is added to this object later, which flips this case to NotEligible.
+    fun thirteenIsBelowTheStudentFloor() {
+        // The app's age slider floors at 13, but student verification is 16+
+        // (the highest digital-consent age among the selling markets), so a
+        // 13-year-old is a usable account that is not offered the student plan.
+        assertEquals(
+            StudentEligibility.Eligibility.NotEligible,
+            StudentEligibility.decide(null, 13),
+        )
+    }
+
+    @Test
+    fun fifteenIsBelowTheStudentFloor() {
+        assertEquals(
+            StudentEligibility.Eligibility.NotEligible,
+            StudentEligibility.decide(UserRole.STUDENT, 15),
+        )
+    }
+
+    @Test
+    fun sixteenQualifies() {
         assertEquals(
             StudentEligibility.Eligibility.Eligible,
-            StudentEligibility.decide(null, 13),
+            StudentEligibility.decide(null, 16),
         )
     }
 }

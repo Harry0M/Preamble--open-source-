@@ -1,14 +1,29 @@
 import crypto from "crypto";
 import { onRequest } from "firebase-functions/v2/https";
 import { getAuth } from "firebase-admin/auth";
-import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
+import {
+  getFirestore,
+  type DocumentData,
+  type DocumentReference,
+  type Firestore,
+} from "firebase-admin/firestore";
+import { writeStudentVerification } from "./entitlement";
+import {
+  isMailerConfigured,
+  messageFor,
+  sendStudentOtpEmail,
+  type MailerFailure,
+} from "./student-mailer";
 import {
   OTP_MAX_DAILY_SENDS,
   OTP_MAX_VERIFY_ATTEMPTS,
   OTP_RESEND_COOLDOWN_MS,
   OTP_TTL_MS,
+  STUDENT_MAX_AGE_EXCLUSIVE,
+  STUDENT_MIN_AGE,
   STUDENT_VALIDITY_DAYS,
   domainSuffixes,
+  hashEmail,
   hashOtp,
   isEligibleStudentAge,
   maskEmail,
@@ -71,11 +86,20 @@ async function loadSwotStoplist(): Promise<Set<string>> {
 interface StudentRuntimeConfig {
   allowedDomains: Set<string>;
   blockedDomains: Set<string>;
-  fromEmail: string;
+  /**
+   * The configured Resend sender, or null when none is set.
+   *
+   * There is deliberately no default: the old fallback was Resend's shared
+   * test domain, which only delivers to the Resend account owner, so it made
+   * every real student's code silently undeliverable. Precedence is
+   * `config/student.fromEmail`, then the optional `RESEND_FROM_EMAIL` env var,
+   * then unconfigured — and unconfigured refuses before a challenge is issued.
+   */
+  fromEmail: string | null;
 }
 
 async function loadStudentConfig(db: Firestore): Promise<StudentRuntimeConfig> {
-  const defaultFrom = process.env.RESEND_FROM_EMAIL || "Preamble <onboarding@resend.dev>";
+  const envFrom = process.env.RESEND_FROM_EMAIL?.trim() || null;
   try {
     const snap = await db.doc("config/student").get();
     const data = snap.data() || {};
@@ -85,130 +109,130 @@ async function loadStudentConfig(db: Firestore): Promise<StudentRuntimeConfig> {
           ? arr.map((x) => String(x || "").trim().toLowerCase()).filter(Boolean)
           : [],
       );
+    const configuredFrom =
+      typeof data.fromEmail === "string" && data.fromEmail.trim() ? data.fromEmail.trim() : null;
     return {
       allowedDomains: toSet(data.allowedDomains),
       blockedDomains: toSet(data.blockedDomains),
-      fromEmail: typeof data.fromEmail === "string" && data.fromEmail.trim()
-        ? data.fromEmail.trim()
-        : defaultFrom,
+      fromEmail: configuredFrom ?? envFrom,
     };
   } catch {
-    return { allowedDomains: new Set(), blockedDomains: new Set(), fromEmail: defaultFrom };
+    return { allowedDomains: new Set(), blockedDomains: new Set(), fromEmail: envFrom };
   }
 }
 
 /**
+ * The answer to "is this an academic domain", with "we could not find out" kept
+ * separate from "no".
+ *
+ * Collapsing the two is how a GitHub outage tells a real student they are not a
+ * student, which is both wrong and unactionable.
+ */
+type SwotLookup =
+  | { status: "match"; institutionName: string }
+  | { status: "no-match" }
+  | { status: "unavailable" };
+
+/**
  * Checks JetBrains/swot on GitHub plus Firestore allow/block overrides for academic affiliation.
- * Returns the recognized institution name or null when not registered.
+ * Only a definitive answer is cached — an outage must not be remembered as "not a student".
  */
 async function lookupCollegeInSwot(
   domain: string,
   config: StudentRuntimeConfig,
-): Promise<string | null> {
+): Promise<SwotLookup> {
   const suffixes = domainSuffixes(domain);
-  if (suffixes.some((s) => config.blockedDomains.has(s))) return null;
+  if (suffixes.some((s) => config.blockedDomains.has(s))) return { status: "no-match" };
   if (suffixes.some((s) => config.allowedDomains.has(s))) {
-    return domain;
+    return { status: "match", institutionName: domain };
   }
 
   const now = Date.now();
   const cached = swotLookupCache.get(domain);
   if (cached && cached.expiresAtMs > now) {
-    return cached.value;
+    return cached.value === null
+      ? { status: "no-match" }
+      : { status: "match", institutionName: cached.value };
   }
 
   const stoplist = await loadSwotStoplist();
   if (suffixes.some((s) => stoplist.has(s))) {
     swotLookupCache.set(domain, { value: null, expiresAtMs: now + SWOT_CACHE_TTL_MS });
-    return null;
+    return { status: "no-match" };
   }
 
   const paths = swotCandidatePaths(domain);
-  let resolvedName: string | null = null;
 
-  // Query candidates concurrently from most specific to broader.
+  // Query candidates concurrently from most specific to broader. A 404 is a
+  // real answer ("this path is not in the registry"); anything else — a network
+  // error, a timeout, a 5xx — means we never got one.
   const results = await Promise.all(
     paths.map(async (relPath) => {
       try {
         const res = await fetchWithTimeout(`${SWOT_BASE_URL}/${relPath}`);
-        if (!res.ok) return null;
+        if (res.status === 404) return { relPath, kind: "miss" as const };
+        if (!res.ok) return { relPath, kind: "error" as const };
         const body = (await res.text()).trim();
         const firstLine = body.split(/\r?\n/)[0]?.trim() || domain;
-        return { relPath, firstLine };
+        return { relPath, kind: "hit" as const, firstLine };
       } catch {
-        return null;
+        return { relPath, kind: "error" as const };
       }
     }),
   );
 
   for (const relPath of paths) {
-    const hit = results.find((r) => r && r.relPath === relPath);
-    if (hit) {
-      resolvedName = hit.firstLine;
-      break;
+    const hit = results.find((r) => r.relPath === relPath && r.kind === "hit");
+    if (hit && hit.kind === "hit") {
+      swotLookupCache.set(domain, { value: hit.firstLine, expiresAtMs: now + SWOT_CACHE_TTL_MS });
+      return { status: "match", institutionName: hit.firstLine };
     }
   }
 
-  swotLookupCache.set(domain, { value: resolvedName, expiresAtMs: now + SWOT_CACHE_TTL_MS });
-  return resolvedName;
+  if (results.some((r) => r.kind === "error")) {
+    console.error("SWOT registry unreachable", { domain, paths: paths.length });
+    return { status: "unavailable" };
+  }
+
+  swotLookupCache.set(domain, { value: null, expiresAtMs: now + SWOT_CACHE_TTL_MS });
+  return { status: "no-match" };
 }
 
-async function postResendEmail(params: {
-  apiKey: string;
-  fromEmail: string;
-  toEmail: string;
-  otp: string;
-  institutionName: string;
-}): Promise<{ ok: boolean; error?: string }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${params.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: params.fromEmail,
-        to: [params.toEmail],
-        subject: `Preamble student verification code: ${params.otp}`,
-        text: [
-          `Your Preamble student verification code is: ${params.otp}`,
-          ``,
-          `Institution: ${params.institutionName}`,
-          `This code expires in 10 minutes. If you didn't request this, you can safely ignore this email.`,
-        ].join("\n"),
-        html: `
-          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #111;">
-            <h2 style="margin: 0 0 8px;">Verify your student status</h2>
-            <p style="margin: 0 0 18px; color: #555; font-size: 14px;">
-              Enter this 6-digit code in Preamble to unlock the student plan for <strong>${params.institutionName}</strong>.
-            </p>
-            <div style="background: #f4f4f6; border-radius: 12px; padding: 18px; text-align: center; font-size: 32px; font-weight: 800; letter-spacing: 6px; margin-bottom: 18px;">
-              ${params.otp}
-            </div>
-            <p style="margin: 0; color: #777; font-size: 12px;">
-              Expires in 10 minutes. Never share this code with anyone.
-            </p>
-          </div>
-        `.trim(),
-      }),
-      signal: controller.signal,
-    });
+/** The two send-budget documents as they stood before a send was reserved. */
+interface SendBudgetSnapshot {
+  otp: DocumentData | null;
+  sends: DocumentData | null;
+}
 
-    if (!response.ok) {
-      const text = await response.text().catch(() => "");
-      console.error("Resend email delivery failed", { status: response.status, text });
-      return { ok: false, error: `Email delivery failed (${response.status}).` };
-    }
-    return { ok: true };
+/**
+ * Puts the send budget back exactly as it was.
+ *
+ * The send is reserved inside the transaction — that is what makes the cooldown
+ * and the daily caps race-free — so a send that then fails for a reason the
+ * student can do nothing about (Resend's 100/day cap, or an unreachable email
+ * service) has to be handed back rather than silently spent.
+ */
+async function restoreSendBudget(
+  db: Firestore,
+  otpDocRef: DocumentReference,
+  sendsRef: DocumentReference,
+  previous: SendBudgetSnapshot,
+): Promise<void> {
+  try {
+    await db.runTransaction(async (tx) => {
+      if (previous.otp) tx.set(otpDocRef, previous.otp);
+      else tx.delete(otpDocRef);
+      if (previous.sends) tx.set(sendsRef, previous.sends);
+      else tx.delete(sendsRef);
+    });
   } catch (err: any) {
-    console.error("Resend request error", { error: err?.message });
-    return { ok: false, error: "Could not reach email service." };
-  } finally {
-    clearTimeout(timer);
+    console.error("Could not restore student send budget", { error: err?.message });
   }
+}
+
+/** Transient failures cost the user nothing; a rejected address stays spent. */
+function refundsSend(failure: MailerFailure): boolean {
+  return failure === "quota" || failure === "unavailable";
 }
 
 export const studentVerificationStart = onRequest(
@@ -226,65 +250,106 @@ export const studentVerificationStart = onRequest(
 
     const decoded = await verifyAuth(req.headers.authorization);
     if (!decoded?.uid) {
-      res.status(401).json({ error: "Please sign in first to verify your student email." });
+      res.status(401).json({
+        reason: "auth_required",
+        error: "Please sign in first to verify your student email.",
+      });
       return;
     }
 
     const parsed = parseStudentEmail(req.body?.collegeEmail);
     if (!parsed) {
-      res.status(400).json({ error: "Enter a valid college email address." });
-      return;
-    }
-
-    const resendKey = process.env.RESEND_API_KEY || "";
-    if (!resendKey) {
-      res.status(503).json({
-        error: "Student email service is not configured yet (RESEND_API_KEY missing).",
+      res.status(400).json({
+        reason: "invalid_email",
+        error: "Enter a valid college email address.",
       });
       return;
     }
 
     const uid = decoded.uid;
     const db = getFirestore("preamble");
+    const emailHash = hashEmail(parsed.normalizedEmail);
 
     try {
+      const config = await loadStudentConfig(db);
+      const fromEmail = config.fromEmail;
+      // Refuse BEFORE issuing a challenge: a misconfigured sender must never
+      // burn one of the five daily sends.
+      if (!isMailerConfigured(fromEmail)) {
+        console.error("studentVerificationStart: mailer not configured", {
+          hasApiKey: Boolean(process.env.RESEND_API_KEY),
+          hasFromEmail: Boolean(fromEmail),
+        });
+        res.status(503).json({
+          reason: "not_configured",
+          error: "Student verification is not available yet. Please try again later.",
+        });
+        return;
+      }
+
       const userSnap = await db.doc(`users/${uid}`).get();
       const userData = userSnap.data() || {};
       // Stored profile age takes precedence over request payload to prevent bypasses.
       const age = userData.age ?? req.body?.age;
       if (!isEligibleStudentAge(age, true)) {
         res.status(403).json({
-          error: "Student discount is only available for students under 25.",
+          reason: "age_ineligible",
+          error: `The student plan is for students aged ${STUDENT_MIN_AGE} to ${
+            STUDENT_MAX_AGE_EXCLUSIVE - 1
+          }. Add your age in your profile if it is missing.`,
         });
         return;
       }
 
-      const config = await loadStudentConfig(db);
-      const institutionName = await lookupCollegeInSwot(parsed.domain, config);
-      if (!institutionName) {
+      const lookup = await lookupCollegeInSwot(parsed.domain, config);
+      if (lookup.status === "unavailable") {
+        res.status(503).json({
+          reason: "registry_unavailable",
+          error:
+            "We couldn't check your college right now. The academic registry is unreachable, so please try again in a few minutes.",
+        });
+        return;
+      }
+      if (lookup.status === "no-match") {
         res.status(400).json({
+          reason: "domain_not_recognized",
           error: `Domain "${parsed.domain}" was not found in the JetBrains academic registry. Use an official college email.`,
         });
         return;
       }
+      const institutionName = lookup.institutionName;
 
       const now = Date.now();
       const otp = String(crypto.randomInt(100000, 1000000));
       const salt = crypto.randomBytes(16).toString("hex");
       const otpHash = hashOtp(uid, salt, otp);
       const otpDocRef = db.doc(`student_otp/${uid}`);
+      const claimRef = db.doc(`student_emails/${emailHash}`);
+      const sendsRef = db.doc(`student_email_sends/${emailHash}`);
 
       const dayKey = new Date(now).toISOString().slice(0, 10);
-      await db.runTransaction(async (tx) => {
-        const existingSnap = await tx.get(otpDocRef);
-        const prev = existingSnap.data() || {};
-        const lastSentAt = Number(prev.sentAtMs || 0);
+      const previous = await db.runTransaction<SendBudgetSnapshot>(async (tx) => {
+        const [otpSnap, claimSnap, sendsSnap] = await tx.getAll(otpDocRef, claimRef, sendsRef);
+
+        // One mailbox, one account. The claim is written by …Confirm; a second
+        // account cannot even request a code for an already-verified mailbox.
+        if (claimSnap.exists && String(claimSnap.data()?.uid || "") !== uid) {
+          throw new Error("EMAIL_CLAIMED");
+        }
+
+        const prev = otpSnap.data() || {};
+        const sends = sendsSnap.data() || {};
+
+        // Both limits apply per account AND per mailbox — otherwise N accounts
+        // can hammer one student's inbox N x OTP_MAX_DAILY_SENDS times a day.
+        const lastSentAt = Math.max(Number(prev.sentAtMs || 0), Number(sends.lastSentAtMs || 0));
         if (now - lastSentAt < OTP_RESEND_COOLDOWN_MS) {
           const waitSec = Math.ceil((OTP_RESEND_COOLDOWN_MS - (now - lastSentAt)) / 1000);
           throw new Error(`COOLDOWN:${waitSec}`);
         }
         const dailyCount = prev.dayKey === dayKey ? Number(prev.dailyCount || 0) : 0;
-        if (dailyCount >= OTP_MAX_DAILY_SENDS) {
+        const mailboxDailyCount = sends.dayKey === dayKey ? Number(sends.dailyCount || 0) : 0;
+        if (dailyCount >= OTP_MAX_DAILY_SENDS || mailboxDailyCount >= OTP_MAX_DAILY_SENDS) {
           throw new Error("DAILY_LIMIT");
         }
 
@@ -301,18 +366,36 @@ export const studentVerificationStart = onRequest(
           dayKey,
           dailyCount: dailyCount + 1,
         });
+        tx.set(sendsRef, {
+          dayKey,
+          dailyCount: mailboxDailyCount + 1,
+          lastSentAtMs: now,
+        });
+
+        return {
+          otp: otpSnap.exists ? otpSnap.data() ?? null : null,
+          sends: sendsSnap.exists ? sendsSnap.data() ?? null : null,
+        };
       });
 
-      const delivery = await postResendEmail({
-        apiKey: resendKey,
-        fromEmail: config.fromEmail,
+      const delivery = await sendStudentOtpEmail({
+        fromEmail,
         toEmail: parsed.normalizedEmail,
         otp,
         institutionName,
       });
 
       if (!delivery.ok) {
-        res.status(502).json({ error: delivery.error || "Failed to send verification email." });
+        const failure = delivery.failure ?? "unavailable";
+        if (refundsSend(failure)) {
+          await restoreSendBudget(db, otpDocRef, sendsRef, previous);
+        }
+        // Distinct from a wrong code and from "not a student": nothing the user
+        // typed is at fault, and there is nothing for them to correct.
+        res.status(failure === "quota" ? 503 : 502).json({
+          reason: `email_${failure}`,
+          error: delivery.error || messageFor(failure),
+        });
         return;
       }
 
@@ -326,15 +409,30 @@ export const studentVerificationStart = onRequest(
       const msg = String(err?.message || "");
       if (msg.startsWith("COOLDOWN:")) {
         const sec = msg.split(":")[1] || "60";
-        res.status(429).json({ error: `Please wait ${sec}s before requesting a new code.` });
+        res.status(429).json({
+          reason: "cooldown",
+          retryAfterSeconds: Number(sec),
+          error: `Please wait ${sec}s before requesting a new code.`,
+        });
         return;
       }
       if (msg === "DAILY_LIMIT") {
-        res.status(429).json({ error: "Daily verification limit reached. Try again tomorrow." });
+        res.status(429).json({
+          reason: "daily_limit",
+          error: "Daily verification limit reached. Try again tomorrow.",
+        });
+        return;
+      }
+      if (msg === "EMAIL_CLAIMED") {
+        res.status(409).json({
+          reason: "email_claimed",
+          error:
+            "This college email is already verified on another Preamble account. Sign in to that account, or use a different college email.",
+        });
         return;
       }
       console.error("studentVerificationStart failed", { uid, error: msg });
-      res.status(500).json({ error: "Could not start student verification." });
+      res.status(500).json({ reason: "internal", error: "Could not start student verification." });
     }
   },
 );
@@ -353,20 +451,22 @@ export const studentVerificationConfirm = onRequest(
 
     const decoded = await verifyAuth(req.headers.authorization);
     if (!decoded?.uid) {
-      res.status(401).json({ error: "Unauthorized" });
+      res.status(401).json({ reason: "auth_required", error: "Unauthorized" });
       return;
     }
 
     const otp = typeof req.body?.otp === "string" ? req.body.otp.trim() : "";
     if (!/^\d{6}$/.test(otp)) {
-      res.status(400).json({ error: "Enter the 6-digit verification code." });
+      res.status(400).json({
+        reason: "invalid_code_format",
+        error: "Enter the 6-digit verification code.",
+      });
       return;
     }
 
     const uid = decoded.uid;
     const db = getFirestore("preamble");
     const otpDocRef = db.doc(`student_otp/${uid}`);
-    const userDocRef = db.doc(`users/${uid}`);
     const now = Date.now();
     const validityExpiresAtMs = now + STUDENT_VALIDITY_DAYS * DAY_MS;
 
@@ -379,6 +479,16 @@ export const studentVerificationConfirm = onRequest(
         const data = snap.data() || {};
         const expiresAtMs = Number(data.expiresAtMs || 0);
         const attempts = Number(data.attempts || 0);
+
+        const institutionName = String(data.institutionName || data.domain || "Verified College");
+        const studentEmail = String(data.email || "");
+        const studentDomain = String(data.domain || "");
+
+        // Read the claim before any write: Firestore requires every read in a
+        // transaction to precede every write, and re-reading it here is what
+        // stops two concurrent confirms both winning the same mailbox.
+        const claimRef = db.doc(`student_emails/${hashEmail(studentEmail)}`);
+        const claimSnap = await tx.get(claimRef);
 
         if (now > expiresAtMs) {
           tx.delete(otpDocRef);
@@ -394,24 +504,24 @@ export const studentVerificationConfirm = onRequest(
           throw new Error("INVALID_CODE");
         }
 
-        const institutionName = String(data.institutionName || data.domain || "Verified College");
-        const studentEmail = String(data.email || "");
-        const studentDomain = String(data.domain || "");
+        if (claimSnap.exists && String(claimSnap.data()?.uid || "") !== uid) {
+          throw new Error("EMAIL_CLAIMED");
+        }
 
         tx.delete(otpDocRef);
-        tx.set(
-          userDocRef,
-          {
-            student_verified: true,
-            student_email: studentEmail,
-            student_domain: studentDomain,
-            student_institution: institutionName,
-            student_verified_at: now,
-            entitlement_student_expires_at: validityExpiresAtMs,
-            student_updated_at: FieldValue.serverTimestamp(),
-          },
-          { merge: true },
-        );
+        tx.set(claimRef, {
+          uid,
+          email: studentEmail,
+          domain: studentDomain,
+          claimedAtMs: now,
+        });
+        writeStudentVerification(tx, db, uid, {
+          email: studentEmail,
+          domain: studentDomain,
+          institutionName,
+          verifiedAtMs: now,
+          expiresAtMs: validityExpiresAtMs,
+        });
 
         return { institutionName, studentEmail, validityExpiresAtMs };
       });
@@ -426,20 +536,36 @@ export const studentVerificationConfirm = onRequest(
       const msg = String(err?.message || "");
       switch (msg) {
         case "NO_CHALLENGE":
-          res.status(400).json({ error: "Request a verification code first." });
+          res.status(400).json({
+            reason: "no_challenge",
+            error: "Request a verification code first.",
+          });
           return;
         case "EXPIRED":
-          res.status(400).json({ error: "Code expired. Request a new one." });
+          res.status(400).json({ reason: "expired", error: "Code expired. Request a new one." });
           return;
         case "TOO_MANY_ATTEMPTS":
-          res.status(429).json({ error: "Too many wrong attempts. Request a new code." });
+          res.status(429).json({
+            reason: "too_many_attempts",
+            error: "Too many wrong attempts. Request a new code.",
+          });
           return;
         case "INVALID_CODE":
-          res.status(400).json({ error: "Incorrect code. Check your email and try again." });
+          res.status(400).json({
+            reason: "invalid_code",
+            error: "Incorrect code. Check your email and try again.",
+          });
+          return;
+        case "EMAIL_CLAIMED":
+          res.status(409).json({
+            reason: "email_claimed",
+            error:
+              "This college email is already verified on another Preamble account. Sign in to that account, or use a different college email.",
+          });
           return;
         default:
           console.error("studentVerificationConfirm failed", { uid, error: msg });
-          res.status(500).json({ error: "Verification failed. Please try again." });
+          res.status(500).json({ reason: "internal", error: "Verification failed. Please try again." });
       }
     }
   },

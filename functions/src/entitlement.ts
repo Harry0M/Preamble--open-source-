@@ -11,7 +11,7 @@
  * Tier values are the Kotlin `EntitlementTier` names so the app can parse them
  * directly. We also read the legacy PRO alias when it has a valid expiry.
  */
-import { FieldValue, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, type Firestore, type Transaction } from "firebase-admin/firestore";
 
 /** Mirrors app-side EntitlementTier. */
 export type Tier =
@@ -41,6 +41,89 @@ export interface EntitlementWrite {
   lastEvent?: string;
   /** Monotonic guard: events older than the stored value are ignored. */
   eventAtMs?: number;
+  /**
+   * True when a student-priced product was granted without server-side student
+   * verification. Play Billing cannot restrict who buys a product, so such a
+   * purchase is granted plain PREMIUM (never PREMIUM_STUDENT) — this flag only
+   * makes the mismatch findable instead of invisible.
+   */
+  studentProductUnverified?: boolean;
+}
+
+/**
+ * The student-verification vocabulary, spelled once.
+ *
+ * Four modules used to spell these keys independently, which is how the
+ * entitlement mismatch this file exists to prevent happened in the first place.
+ * `studentVerificationConfirm` writes them, `studentStatus` and the RevenueCat
+ * webhook read them, and the Firestore rules keep clients out of all of them
+ * (none appear in `writesOnlyOwnProfileFields`).
+ */
+export const STUDENT_FIELDS = {
+  verified: "student_verified",
+  email: "student_email",
+  domain: "student_domain",
+  institution: "student_institution",
+  verifiedAt: "student_verified_at",
+  updatedAt: "student_updated_at",
+  expiresAt: "entitlement_student_expires_at",
+} as const;
+
+/** What `studentVerificationConfirm` proved about a mailbox. */
+export interface StudentVerificationStamp {
+  /** Normalized (lowercase, trimmed) academic email address. */
+  email: string;
+  /** Domain of that address, as matched against the SWOT registry. */
+  domain: string;
+  /** Institution name resolved from SWOT, or the domain as a fallback. */
+  institutionName: string;
+  /** When the OTP was confirmed, in ms. */
+  verifiedAtMs: number;
+  /** When the verification lapses, in ms (STUDENT_VALIDITY_DAYS later). */
+  expiresAtMs: number;
+}
+
+/**
+ * Stamps a confirmed student verification onto `users/{uid}`.
+ *
+ * Transactional because the confirm path claims the mailbox in the same
+ * transaction: both must land together or neither does. The Firestore
+ * `Transaction` gives no access to its own `Firestore` instance, so the
+ * database handle is passed in rather than the caller passing a reference —
+ * the `users/{uid}` path stays spelled in exactly one place.
+ */
+export function writeStudentVerification(
+  tx: Transaction,
+  db: Firestore,
+  uid: string,
+  stamp: StudentVerificationStamp,
+): void {
+  tx.set(
+    db.doc(`users/${uid}`),
+    {
+      [STUDENT_FIELDS.verified]: true,
+      [STUDENT_FIELDS.email]: stamp.email,
+      [STUDENT_FIELDS.domain]: stamp.domain,
+      [STUDENT_FIELDS.institution]: stamp.institutionName,
+      [STUDENT_FIELDS.verifiedAt]: stamp.verifiedAtMs,
+      [STUDENT_FIELDS.expiresAt]: stamp.expiresAtMs,
+      [STUDENT_FIELDS.updatedAt]: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+}
+
+/**
+ * True when the profile holds a student verification that has not lapsed.
+ *
+ * An expiry of zero means unbounded, matching `hasPremiumAccess`. Only the
+ * server-written flag is trusted; `discountEligible` is client-writable and is
+ * informational only.
+ */
+export function hasVerifiedStudent(data: Record<string, unknown>, now = Date.now()): boolean {
+  if (data[STUDENT_FIELDS.verified] !== true) return false;
+  const expiresAtMs = Number(data[STUDENT_FIELDS.expiresAt] || 0);
+  return expiresAtMs === 0 || expiresAtMs > now;
 }
 
 /** Mirrors isCallerPremium in Firestore rules. Old clients could seed a
@@ -94,6 +177,7 @@ export async function writeEntitlement(
       revenuecat_last_event: w.lastEvent ?? null,
       revenuecat_event_at: w.eventAtMs ?? Date.now(),
       revenuecat_updated_at: FieldValue.serverTimestamp(),
+      student_product_unverified: w.studentProductUnverified === true,
     },
     { merge: true },
   );
