@@ -107,17 +107,7 @@ We use PostHog analytics, Firebase Analytics, Firebase Crashlytics, and Firebase
 
 **Use:** Analytics are used exclusively for product improvement and crash/failure management. They are **not** used to sell your personal data.
 
-## 7. Advertising
-
-Preamble may display minimal ads to help support AI feature costs.
-
-**Ad Placement:**
-- Ads are shown **only** in the AI chat screen
-- Ads are **optional and user-initiated** (e.g., rewarded ads for AI credits)
-- Ads are **not** displayed elsewhere in the app
-- Users can decline ads without losing core functionality
-
-## 8. Problem Reports
+## 7. Problem Reports
 
 When you report a problem, we may collect the following to investigate and resolve issues:
 
@@ -131,7 +121,7 @@ When you report a problem, we may collect the following to investigate and resol
 - Resolved reports and attachments may be deleted by admins
 - Reports are used only for app improvement and support
 
-## 9. Data Sharing
+## 8. Data Sharing
 
 **General Policy:** We do not share your personal data with anyone except service providers necessary to operate selected app features.
 
@@ -141,15 +131,16 @@ When you report a problem, we may collect the following to investigate and resol
 - Third-party AI providers (AI features)
 - RevenueCat and Google Play Billing (subscriptions)
 - Resend (sending the student verification code to your student email address)
-- Ad services (optional advertising)
+
+Preamble contains **no advertising SDK**: it serves no ads, shows no rewarded ads, and does not collect or share an advertising ID.
 
 **Third-party data source:** The JetBrains SWOT registry on GitHub, used to check whether a student email domain belongs to a recognized institution. Only the domain is sent.
 
-**Purpose:** These providers enable Preamble to function, sync data, analyze reliability, provide AI features, verify student eligibility, or support optional ads. They are **not** used to sell your personal data.
+**Purpose:** These providers enable Preamble to function, sync data, analyze reliability, provide AI features, and verify student eligibility. They are **not** used to sell your personal data.
 
 **Legal Requirements:** We may disclose information if required by law, to protect users, or to protect the security and integrity of Preamble.
 
-## 10. Data Retention
+## 9. Data Retention
 
 We retain only the data necessary for features you actively use:
 
@@ -164,7 +155,7 @@ We retain only the data necessary for features you actively use:
 - Operational records may remain in backups or logs for a limited time
 - Unused data is not retained indefinitely
 
-## 11. Security
+## 10. Security
 
 We implement multiple security measures to protect your data:
 
@@ -176,7 +167,7 @@ We implement multiple security measures to protect your data:
 
 **Commitment:** While no system is perfect, our goal is to ensure you feel safe using Preamble and to protect your information from unauthorized access.
 
-## 12. Contact & Questions
+## 11. Contact & Questions
 
 For privacy questions, data requests, or concerns, contact us:
 

@@ -106,6 +106,7 @@ fun privacyPolicySections(): List<LegalSection> = listOf(
             "App settings and preferences",
             "Problem reports with attachments you choose to add",
             "Device information, app version, and diagnostic data",
+            "Your student email address and institution name — only if you verify as a student",
         ),
     ),
     LegalSection(
@@ -135,15 +136,7 @@ fun privacyPolicySections(): List<LegalSection> = listOf(
             "Detect and fix crashes and failures",
             "Improve reliability and performance",
             "NOT to sell your personal data",
-        ),
-    ),
-    LegalSection(
-        heading = "Advertising",
-        body = "Preamble may show minimal ads to support AI feature costs.",
-        bullets = listOf(
-            "Ads appear only in the AI chat screen",
-            "Ads are optional and user-initiated (rewarded ads for AI credits)",
-            "Ads are not shown anywhere else in the app",
+            "You can switch analytics and crash reporting off at any time under Settings → About & Legal",
         ),
     ),
     LegalSection(
@@ -153,7 +146,8 @@ fun privacyPolicySections(): List<LegalSection> = listOf(
             "Google/Firebase — authentication, storage, sync",
             "PostHog — analytics",
             "Third-party AI providers — AI features",
-            "Ad services — optional advertising only",
+            "RevenueCat and Google Play Billing — subscriptions",
+            "Resend — sending the verification code to your student email address",
             "Legal authorities — only when required by law",
         ),
     ),
@@ -220,15 +214,6 @@ fun termsAndConditionsSections(): List<LegalSection> = listOf(
             "Detect and resolve crashes and failures",
             "Monitor reliability and performance",
             "Analytics data is never sold",
-        ),
-    ),
-    LegalSection(
-        heading = "Advertising",
-        body = "Preamble may display minimal ads to support AI feature costs.",
-        bullets = listOf(
-            "Ads appear only in the AI chat screen",
-            "Ads are optional and user-initiated (rewarded ads for AI credits)",
-            "Core features work without viewing any ads",
         ),
     ),
     LegalSection(
