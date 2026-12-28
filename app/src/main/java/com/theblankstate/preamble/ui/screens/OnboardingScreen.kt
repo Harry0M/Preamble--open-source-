@@ -534,6 +534,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                     )
                     PAGE_PREMIUM -> PremiumOnboardingPage(
                         userAge = profileAge,
+                        userRole = profileRole,
                         countryCode = localeSuggestion.countryCode,
                         onExploreStudentPlan = { showStudentVerificationSheet = true },
                         onSeePlans = { showOnboardingPaywall = true },
@@ -634,6 +635,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
     if (showStudentVerificationSheet) {
         com.theblankstate.preamble.ui.components.StudentVerificationSheet(
             studentAge = profileAge,
+            studentRole = profileRole,
             countryCode = localeSuggestion.countryCode,
             onDismiss = { showStudentVerificationSheet = false },
             onSubscribed = {
@@ -2619,6 +2621,7 @@ private fun AllLanguagesSheet(
 @Composable
 private fun PremiumOnboardingPage(
     userAge: Int?,
+    userRole: UserRole?,
     countryCode: String,
     onExploreStudentPlan: () -> Unit,
     onSeePlans: () -> Unit,
@@ -2637,6 +2640,7 @@ private fun PremiumOnboardingPage(
         StatusBarClearance(scaleFactor)
         com.theblankstate.preamble.ui.components.PremiumOnboardingCard(
             userAge = userAge,
+            userRole = userRole,
             countryCode = countryCode,
             onExploreStudentPlan = onExploreStudentPlan,
             onStartTrial = onSeePlans,

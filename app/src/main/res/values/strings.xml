@@ -18,6 +18,59 @@
   <string name="analytics_consent_setting_subtitle">Share app usage and crash reports to help improve Preamble</string>
   <!-- Onboarding -->
   <string name="onboarding_age_prompt">Drag to set your age</string>
+  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet.
+       English only on purpose: a later localization workflow adds values-xx. -->
+  <string name="billing_period_month">month</string>
+  <string name="billing_period_quarter">3 months</string>
+  <string name="billing_period_year">year</string>
+  <string name="billing_disclosure_price">%1$s every %2$s, charged by Google Play in your local currency including tax.</string>
+  <string name="billing_disclosure_trial">Free for the first %1$s, then %2$s unless you cancel before the trial ends.</string>
+  <string name="billing_disclosure_renewal">The plan renews automatically at that price until you cancel it in Google Play, under Subscriptions.</string>
+  <string name="billing_disclosure_student_eligibility">Student price: you qualify if you are aged 16 to 24 and have a college or university email address that the JetBrains SWOT registry recognises.</string>
+  <string name="billing_disclosure_student_verification">We verify it by emailing a 6-digit code to that address.</string>
+  <string name="billing_disclosure_student_after_eligibility">When your student verification lapses, nothing changes: the price and the benefits stay the same for as long as the subscription continues.</string>
+  <string name="billing_terms_link">Subscription terms</string>
+  <plurals name="billing_trial_days">
+    <item quantity="one">day</item>
+    <item quantity="other">%1$d days</item>
+  </plurals>
+  <plurals name="billing_trial_months">
+    <item quantity="one">month</item>
+    <item quantity="other">%1$d months</item>
+  </plurals>
+  <!-- Verify as student, shown under the purchase option at every touchpoint -->
+  <string name="paywall_student_row_title">Verify as student</string>
+  <string name="paywall_student_row_price">%1$s · student price %2$s/month</string>
+  <string name="paywall_student_row_price_from">%1$s · student price from %2$s/month</string>
+  <string name="paywall_student_row_action">Verify</string>
+  <!-- Student offer screen, shown once after onboarding to an eligible profile -->
+  <string name="student_offer_title">Student offer</string>
+  <string name="student_offer_eyebrow">YOU QUALIFY</string>
+  <string name="student_offer_headline">Congratulations, the student price is yours</string>
+  <string name="student_offer_body">Preamble Pro — cloud backup, Google Calendar and Tasks sync, and higher daily AI limits — at the student price.</string>
+  <string name="student_offer_ticket_caption">Aged 16 to 24, with a college or university email address</string>
+  <string name="student_offer_banner">You qualify for the student plan.</string>
+  <string name="student_offer_cta">Verify my college email</string>
+  <string name="student_offer_not_now">Not now</string>
+  <!-- Student plan pricing. "from" variants are indicative: no live store price
+       has loaded, so the figure must not be stated as the exact charge. -->
+  <string name="student_price_pair">%1$s/month or %2$s/year</string>
+  <string name="student_price_pair_from">From %1$s/month or %2$s/year</string>
+  <string name="student_price_indicative_note">Indicative prices. Google Play shows the exact amount before you confirm.</string>
+  <string name="student_sheet_subtitle">Get Preamble Pro for %1$s/month</string>
+  <string name="student_sheet_subtitle_from">Get Preamble Pro from %1$s/month</string>
+  <string name="student_tile_yearly_caption">%1$s/mo equivalent</string>
+  <string name="student_tile_save_badge">SAVE %1$d%%</string>
+  <string name="student_purchase_cta">Continue to Google Play</string>
+  <string name="student_age_prompt_title">How old are you?</string>
+  <string name="student_age_prompt_body">The student plan is for 16 to 24-year-olds, so we need your age before the email step. We save it to your profile.</string>
+  <string name="student_age_prompt_continue">Continue</string>
+  <string name="student_not_eligible_title">The student plan is for 16 to 24-year-olds</string>
+  <string name="student_not_eligible_body">Your profile puts you outside that range, so this offer is not available to you. Every other plan still is.</string>
+  <!-- Premium touchpoints for the capabilities that used to fail silently -->
+  <string name="premium_locked_badge">Premium</string>
+  <string name="premium_backup_row_title">Cloud backup · Premium</string>
+  <string name="premium_backup_row_subtitle">On the free plan your tasks and focus history stay on this device.</string>
   <!-- Markdown / chat rendering -->
   <string name="action_copy">Copy</string>
   <string name="action_copy_code">Copy code</string>

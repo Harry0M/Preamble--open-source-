@@ -31,10 +31,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.billing.PremiumCatalog
 import com.theblankstate.preamble.billing.PremiumState
+import com.theblankstate.preamble.billing.RevenueCatManager
+import com.theblankstate.preamble.billing.StudentEligibility
+import com.theblankstate.preamble.data.UserRole
 
 /**
  * The discoverable ways into the paywall.
@@ -213,12 +219,19 @@ fun PremiumOnboardingCard(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
     userAge: Int? = null,
+    userRole: UserRole? = null,
     countryCode: String = "US",
     onExploreStudentPlan: (() -> Unit)? = null,
 ) {
-    val under25 = userAge != null && userAge < 25 && onExploreStudentPlan != null
-    val studentDisplay = remember(countryCode) {
-        com.theblankstate.preamble.billing.PremiumCatalog.studentPlanDisplayFor(countryCode)
+    // One rule for who qualifies, shared with the post-onboarding student
+    // screen and the server, so the two can never disagree.
+    val qualifies = StudentEligibility.decide(userRole, userAge) ==
+        StudentEligibility.Eligibility.Eligible && onExploreStudentPlan != null
+    val offerings by RevenueCatManager.currentOfferings.collectAsState()
+    // The live store price wins; the catalogue figure is only indicative, and
+    // the copy below says so rather than asserting a charge.
+    val studentPrice = remember(offerings, countryCode) {
+        PremiumCatalog.studentPriceView(countryCode, RevenueCatManager.studentPlanInputs(offerings))
     }
 
     Column(
@@ -266,8 +279,8 @@ fun PremiumOnboardingCard(
 
         Spacer(Modifier.height(22.dp))
 
-        if (under25) {
-            // Primary Student Plan card / button for under-25 users
+        if (qualifies) {
+            // Primary Student Plan card / button for an eligible student
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -281,7 +294,7 @@ fun PremiumOnboardingCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = "UNDER 25 · ${studentDisplay.countryLabel.uppercase()}",
+                        text = studentPrice.countryLabel.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -297,7 +310,15 @@ fun PremiumOnboardingCard(
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "Get Preamble Pro for ${studentDisplay.monthlyPriceLabel}/month or ${studentDisplay.yearlyPriceLabel}/year",
+                        text = stringResource(
+                            if (studentPrice.isLiveStorePrice) {
+                                R.string.student_price_pair
+                            } else {
+                                R.string.student_price_pair_from
+                            },
+                            studentPrice.monthlyPriceLabel,
+                            studentPrice.yearlyPriceLabel,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
                     )

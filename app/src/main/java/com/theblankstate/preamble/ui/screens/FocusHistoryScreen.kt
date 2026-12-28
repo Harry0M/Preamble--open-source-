@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.*
@@ -34,6 +35,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -46,7 +48,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.theblankstate.preamble.PreambleApplication
+import com.theblankstate.preamble.R
 import com.theblankstate.preamble.auth.AuthManager
+import com.theblankstate.preamble.billing.PremiumGate
+import com.theblankstate.preamble.billing.PremiumState
 import com.theblankstate.preamble.data.FocusHistoryItem
 import com.theblankstate.preamble.data.FocusSession
 import com.theblankstate.preamble.focus.focusCounts
@@ -70,6 +75,8 @@ fun FocusHistoryScreen(
     val taskDao = remember(app) { app.database.taskDao() }
     val user by AuthManager.currentUser.collectAsState()
     val uid = user?.takeUnless { it.isAnonymous }?.uid
+    val premium by PremiumState.snapshot.collectAsState()
+    var showPaywall by remember { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scale = (LocalConfiguration.current.screenWidthDp / 360f).coerceIn(0.85f, 1.15f)
     var days by rememberSaveable { mutableIntStateOf(1) }
@@ -123,6 +130,12 @@ fun FocusHistoryScreen(
             ) {
                 if (selected == null) {
                     item { HistoryRanges(days, onSelect = { days = it }) }
+                    // The focus-history backup gate fires in TimerSessionRepository
+                    // with nothing on screen to explain it. This is the only place
+                    // the user can learn that their sessions stay on this device.
+                    if (uid != null && !premium.cloudBackupAllowed) {
+                        item { FocusBackupUpsell(scale) { showPaywall = true } }
+                    }
                     item {
                         when (val groups = rows) {
                             null -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 24.dp))
@@ -201,6 +214,66 @@ fun FocusHistoryScreen(
                     }
                 }
             }
+
+            if (showPaywall) {
+                com.theblankstate.preamble.ui.components.PremiumPaywallSheet(
+                    onDismissRequest = { showPaywall = false },
+                    triggeredBy = PremiumGate.explain(PremiumGate.Capability.CLOUD_BACKUP),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The only place the free plan's local-only focus history is stated.
+ *
+ * Borderless and quiet: it sits in a history list, so it must not read as an
+ * interstitial. Tapping it is the user's own move into the paywall.
+ */
+@Composable
+private fun FocusBackupUpsell(scale: Float, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .clip(RoundedCornerShape(18.dp * scale))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp * scale),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp * scale, vertical = 13.dp * scale),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(38.dp * scale).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.CloudOff, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp * scale)
+                )
+            }
+            Spacer(Modifier.width(12.dp * scale))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.premium_backup_row_title),
+                    style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold
+                )
+                Text(
+                    stringResource(R.string.premium_backup_row_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

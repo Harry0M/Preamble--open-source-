@@ -1,10 +1,9 @@
 package com.theblankstate.preamble.billing
-
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
-
 class StudentCatalogTest {
-
     @Test
     fun indiaStudentPlanShowsTwentyFiveRupeesMonthlyAndYearlyOption() {
         val plan = PremiumCatalog.studentPlanDisplayFor("IN")
@@ -14,11 +13,125 @@ class StudentCatalogTest {
         assertEquals("₹249", plan.yearlyPriceLabel)
         assertEquals(17, plan.yearlySavingsPercent)
     }
-
     @Test
     fun fallsBackCleanlyForInternationalCountries() {
         val plan = PremiumCatalog.studentPlanDisplayFor("US")
         assertEquals("$1.49", plan.monthlyPriceLabel)
         assertEquals("$14.99", plan.yearlyPriceLabel)
+    }
+
+    // The three euro tiers are the split most likely to be got wrong, so each is
+    // asserted on its own: Ireland is dearest on purpose.
+    @Test
+    fun irelandKeepsTheDearestEuroTier() {
+        val plan = PremiumCatalog.studentPlanDisplayFor("IE")
+        assertEquals("Europe Student Plan", plan.countryLabel)
+        assertEquals("€1.29", plan.monthlyPriceLabel)
+        assertEquals("€12.99", plan.yearlyPriceLabel)
+    }
+    @Test
+    fun germanyAustriaAndFranceShareTheMiddleEuroTier() {
+        listOf("DE", "AT", "FR").forEach { country ->
+            val plan = PremiumCatalog.studentPlanDisplayFor(country)
+            assertEquals("Europe Student Plan", plan.countryLabel)
+            assertEquals("€0.99", plan.monthlyPriceLabel)
+            assertEquals("€9.99", plan.yearlyPriceLabel)
+        }
+    }
+    @Test
+    fun spainAndItalyShareTheCheapestEuroTier() {
+        listOf("ES", "IT").forEach { country ->
+            val plan = PremiumCatalog.studentPlanDisplayFor(country)
+            assertEquals("Europe Student Plan", plan.countryLabel)
+            assertEquals("€0.89", plan.monthlyPriceLabel)
+            assertEquals("€8.99", plan.yearlyPriceLabel)
+        }
+    }
+    @Test
+    fun nonSellingEuroCountriesStayOnTodaysFigure() {
+        listOf("NL", "BE", "FI", "PT").forEach { country ->
+            val plan = PremiumCatalog.studentPlanDisplayFor(country)
+            assertEquals("€1.29", plan.monthlyPriceLabel)
+            assertEquals("€12.99", plan.yearlyPriceLabel)
+        }
+    }
+    @Test
+    fun australiaHasItsOwnBranch() {
+        val plan = PremiumCatalog.studentPlanDisplayFor("AU")
+        assertEquals("Australia Student Plan", plan.countryLabel)
+        assertEquals("A$1.99", plan.monthlyPriceLabel)
+        assertEquals("A$19.99", plan.yearlyPriceLabel)
+    }
+    @Test
+    fun denmarkHasItsOwnBranch() {
+        val plan = PremiumCatalog.studentPlanDisplayFor("DK")
+        assertEquals("Denmark Student Plan", plan.countryLabel)
+        assertEquals("kr 9", plan.monthlyPriceLabel)
+        assertEquals("kr 89", plan.yearlyPriceLabel)
+    }
+    @Test
+    fun southKoreaHasItsOwnBranch() {
+        val plan = PremiumCatalog.studentPlanDisplayFor("KR")
+        assertEquals("South Korea Student Plan", plan.countryLabel)
+        assertEquals("₩1,200", plan.monthlyPriceLabel)
+        assertEquals("₩11,900", plan.yearlyPriceLabel)
+    }
+
+    @Test
+    fun aQuarterlyPackageNeverReachesAStudentDisplay() {
+        val quarterly = PremiumCatalog.PlanInput(
+            term = PremiumCatalog.Term.QUARTERLY,
+            productId = "\$rc_three_month",
+            priceMicros = 5_990_000,
+            priceLabel = "€5.99",
+            currencyCode = "EUR",
+        )
+        val view = PremiumCatalog.studentPriceView("DE", listOf(quarterly))
+        assertFalse(view.isLiveStorePrice)
+        assertEquals("€0.99", view.monthlyPriceLabel)
+        assertEquals("€9.99", view.yearlyPriceLabel)
+        assertEquals("€0.83", view.yearlyPerMonthLabel)
+    }
+
+    @Test
+    fun liveStorePricesWinOverTheIndicativeFallback() {
+        val live = listOf(
+            PremiumCatalog.PlanInput(
+                term = PremiumCatalog.Term.MONTHLY,
+                productId = "\$rc_monthly",
+                priceMicros = 1_190_000,
+                priceLabel = "€1.19",
+                currencyCode = "EUR",
+            ),
+            PremiumCatalog.PlanInput(
+                term = PremiumCatalog.Term.YEARLY,
+                productId = "\$rc_annual",
+                priceMicros = 11_990_000,
+                priceLabel = "€11.99",
+                currencyCode = "EUR",
+            ),
+        )
+        val view = PremiumCatalog.studentPriceView("DE", live)
+        assertEquals("€1.19", view.monthlyPriceLabel)
+        assertEquals("€11.99", view.yearlyPriceLabel)
+        assertEquals("€1.00", view.yearlyPerMonthLabel)
+        // 12 × €1.19 = €14.28 against €11.99 — derived, never the hardcoded 16.
+        assertEquals(16, view.yearlySavingsPercent)
+    }
+
+    @Test
+    fun savingsAreNullWhenThereIsNoLiveMonthlyPriceToCompareAgainst() {
+        val yearlyOnly = listOf(
+            PremiumCatalog.PlanInput(
+                term = PremiumCatalog.Term.YEARLY,
+                productId = "\$rc_annual",
+                priceMicros = 11_990_000,
+                priceLabel = "€11.99",
+                currencyCode = "EUR",
+            ),
+        )
+        val view = PremiumCatalog.studentPriceView("ES", yearlyOnly)
+        assertEquals("€11.99", view.yearlyPriceLabel)
+        assertNull(view.yearlySavingsPercent)
     }
 }

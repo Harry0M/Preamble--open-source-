@@ -126,6 +126,10 @@ fun SettingsScreen(
     // works regardless of whether the caller supplied onOpenUpgrade.
     var showSettingsPaywall by remember { mutableStateOf(false) }
 
+    // What the tapped row would unlock, shown as the paywall's opening line.
+    // Null for the general premium row, which is not about one capability.
+    var paywallReason by remember { mutableStateOf<String?>(null) }
+
     var hasSystemNotificationPermission by remember { mutableStateOf(areNotificationsEnabled(context)) }
     var isBatteryOptimized by remember { mutableStateOf(!isIgnoringBatteryOptimizations(context)) }
     var notificationPrefEnabled by remember {
@@ -298,7 +302,11 @@ fun SettingsScreen(
                             signOutLoading = signOutLoading,
                             googleLinked = googleLinked,
                             canSync = premium.isPro,
-                            onUpgrade = { onOpenUpgrade?.invoke() ?: run { showSettingsPaywall = true } },
+                            canBackup = premium.cloudBackupAllowed,
+                            onUpgrade = { reason ->
+                                paywallReason = reason
+                                onOpenUpgrade?.invoke() ?: run { showSettingsPaywall = true }
+                            },
                             calendarEmail = calendarEmail,
                             lastSyncTime = lastSyncTime,
                             googleSyncing = googleSyncing,
@@ -459,6 +467,7 @@ fun SettingsScreen(
                         // allowance.
                         com.theblankstate.preamble.ui.components.PremiumSettingsRow(
                             onClick = {
+                                paywallReason = null
                                 onOpenUpgrade?.invoke() ?: run { showSettingsPaywall = true }
                             },
                             modifier = Modifier.padding(
@@ -670,7 +679,11 @@ fun SettingsScreen(
 
         if (showSettingsPaywall) {
         com.theblankstate.preamble.ui.components.PremiumPaywallSheet(
-            onDismissRequest = { showSettingsPaywall = false },
+            onDismissRequest = {
+                showSettingsPaywall = false
+                paywallReason = null
+            },
+            triggeredBy = paywallReason,
         )
     }
 
@@ -860,7 +873,9 @@ private fun AccountAndSyncSubscreen(
     signOutLoading: Boolean,
     googleLinked: Boolean,
     canSync: Boolean,
-    onUpgrade: () -> Unit,
+    canBackup: Boolean,
+    /** Opens the paywall, carrying what the tapped row would unlock. */
+    onUpgrade: (String?) -> Unit,
     calendarEmail: String?,
     lastSyncTime: Long,
     googleSyncing: Boolean,
@@ -932,6 +947,27 @@ private fun AccountAndSyncSubscreen(
                     }
                 )
             }
+
+            // Cloud backup had no entry point at all: the gate fired inside the
+            // sync manager and the user was never told their tasks and focus
+            // history were staying on this device.
+            if (currentUser != null && !canBackup) {
+                SettingsItemRow(
+                    title = stringResource(R.string.premium_backup_row_title),
+                    subtitle = stringResource(R.string.premium_backup_row_subtitle),
+                    icon = Icons.Default.CloudOff,
+                    iconTint = Color(0xFF1A73E8),
+                    iconBgColor = Color(0xFFE8F0FE),
+                    scaleFactor = scaleFactor,
+                    onClick = {
+                        onUpgrade(
+                            com.theblankstate.preamble.billing.PremiumGate.explain(
+                                com.theblankstate.preamble.billing.PremiumGate.Capability.CLOUD_BACKUP
+                            )
+                        )
+                    },
+                )
+            }
         }
 
         SettingsGroupSection(title = "Google Sync", scaleFactor = scaleFactor) {
@@ -944,7 +980,13 @@ private fun AccountAndSyncSubscreen(
                     iconTint = Color(0xFF1E8E3E),
                     iconBgColor = Color(0xFFE6F4EA),
                     scaleFactor = scaleFactor,
-                    onClick = onUpgrade,
+                    onClick = {
+                        onUpgrade(
+                            com.theblankstate.preamble.billing.PremiumGate.explain(
+                                com.theblankstate.preamble.billing.PremiumGate.Capability.CALENDAR_SYNC
+                            )
+                        )
+                    },
                 )
             }
             if (googleLinked) {

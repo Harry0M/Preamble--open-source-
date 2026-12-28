@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -50,16 +51,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.revenuecat.purchases.Package
 import com.revenuecat.purchases.PackageType
+import com.theblankstate.preamble.R
 import com.theblankstate.preamble.billing.PremiumCatalog
 import com.theblankstate.preamble.billing.PremiumState
 import com.theblankstate.preamble.billing.RevenueCatManager
+import com.theblankstate.preamble.ui.screens.LegalDocumentSheet
+import com.theblankstate.preamble.ui.screens.termsAndConditionsSections
 
 /**
  * The paywall.
@@ -93,12 +97,20 @@ fun PremiumPaywallSheet(
         com.theblankstate.preamble.locale.LanguageCatalog.detectSuggestion(context).countryCode
     }
     var showStudentSheet by remember { mutableStateOf(false) }
+    var showTerms by remember { mutableStateOf(false) }
 
     var isPurchasing by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
     val packages = offerings?.current?.availablePackages.orEmpty()
     val options = remember(packages) { PremiumCatalog.buildOptions(packages.toPlanInputs()) }
+
+    // The live student offering wins over the hardcoded fallback here too; the
+    // row below the purchase button used to print the hardcoded figure
+    // unconditionally, which is the price-accuracy exposure.
+    val studentPrice = remember(offerings, countryCode) {
+        PremiumCatalog.studentPriceView(countryCode, RevenueCatManager.studentPlanInputs(offerings))
+    }
 
     // Default to the best-value plan rather than the cheapest: the longer term is
     // the one worth defaulting to, and it is also the honest "best deal" here.
@@ -140,48 +152,6 @@ fun PremiumPaywallSheet(
             } else {
                 BenefitList()
 
-                val under25 = userProfile.age != null && userProfile.age < 25
-                if (under25) {
-                    val studentDisplay = remember(countryCode) {
-                        PremiumCatalog.studentPlanDisplayFor(countryCode)
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { showStudentSheet = true },
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "${studentDisplay.countryLabel} · Under 25",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                Text(
-                                    "Get Preamble Pro from ${studentDisplay.monthlyPriceLabel}/month",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                "Verify",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-
                 Spacer(Modifier.height(18.dp))
 
                 FreePlanNote()
@@ -208,6 +178,18 @@ fun PremiumPaywallSheet(
                 Spacer(Modifier.height(16.dp))
 
                 val chosen = options.firstOrNull { it.term == selectedTerm }
+                val chosenPackage = packages.firstOrNull { it.identifierMatches(chosen?.productId) }
+
+                // Above the button, not below it: the disclosure is what the
+                // user is agreeing to, so it has to be read before the tap.
+                chosen?.let {
+                    BillingDisclosure(
+                        priceLabel = it.priceLabel,
+                        term = it.term,
+                        trial = chosenPackage?.freeTrialOffer(),
+                    )
+                }
+
                 SubscribeButton(
                     enabled = chosen != null && !isPurchasing,
                     isPurchasing = isPurchasing,
@@ -215,8 +197,7 @@ fun PremiumPaywallSheet(
                         ?: "Plans unavailable",
                     onClick = {
                         val host = activity ?: return@SubscribeButton
-                        val pkg = packages.firstOrNull { it.identifierMatches(chosen?.productId) }
-                            ?: return@SubscribeButton
+                        val pkg = chosenPackage ?: return@SubscribeButton
                         isPurchasing = true
                         statusMessage = null
                         RevenueCatManager.purchase(
@@ -235,22 +216,39 @@ fun PremiumPaywallSheet(
                     },
                 )
 
-                chosen?.let { BillingDisclosure(it) }
+                Spacer(Modifier.height(10.dp))
+
+                // Directly beneath the purchase option, for everyone. The age
+                // heuristic used to hide it, which meant a student whose age was
+                // unanswered could never find the discount; the sheet it opens
+                // now handles an unknown or ineligible age itself.
+                StudentVerifyRow(
+                    view = studentPrice,
+                    onClick = { showStudentSheet = true },
+                )
 
                 Spacer(Modifier.height(4.dp))
 
-                TextButton(onClick = {
-                    statusMessage = null
-                    RevenueCatManager.restorePurchases(
-                        context = context,
-                        onSuccess = {
-                            PremiumState.invalidate()
-                            statusMessage = "Purchases restored."
-                        },
-                        onError = { statusMessage = "Nothing to restore on this account." },
-                    )
-                }) {
-                    Text("Restore purchases", style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = {
+                        statusMessage = null
+                        RevenueCatManager.restorePurchases(
+                            context = context,
+                            onSuccess = {
+                                PremiumState.invalidate()
+                                statusMessage = "Purchases restored."
+                            },
+                            onError = { statusMessage = "Nothing to restore on this account." },
+                        )
+                    }) {
+                        Text("Restore purchases", style = MaterialTheme.typography.labelLarge)
+                    }
+                    TextButton(onClick = { showTerms = true }) {
+                        Text(
+                            stringResource(R.string.billing_terms_link),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
                 }
             }
 
@@ -269,6 +267,7 @@ fun PremiumPaywallSheet(
     if (showStudentSheet) {
         StudentVerificationSheet(
             studentAge = userProfile.age,
+            studentRole = userProfile.role,
             countryCode = countryCode,
             onDismiss = { showStudentSheet = false },
             onSubscribed = {
@@ -276,6 +275,78 @@ fun PremiumPaywallSheet(
                 onDismissRequest()
             },
         )
+    }
+
+    if (showTerms) {
+        LegalDocumentSheet(
+            title = "Terms & Conditions",
+            sections = termsAndConditionsSections(),
+            onDismiss = { showTerms = false },
+        )
+    }
+}
+
+/**
+ * "Verify as student", directly beneath the purchase option.
+ *
+ * Rendered for every user at every entry point: the discount is worth nothing
+ * if only a profile that already answered the age question can see it. It is a
+ * flat tinted row rather than a bordered one, and it never pre-empts the
+ * purchase button above it.
+ */
+@Composable
+private fun StudentVerifyRow(
+    view: PremiumCatalog.StudentPriceView,
+    onClick: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Filled.School,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.paywall_student_row_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(
+                        if (view.isLiveStorePrice) {
+                            R.string.paywall_student_row_price
+                        } else {
+                            R.string.paywall_student_row_price_from
+                        },
+                        view.countryLabel,
+                        view.monthlyPriceLabel,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = stringResource(R.string.paywall_student_row_action),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 
@@ -522,24 +593,6 @@ private fun SubscribeButton(
             Text(label, fontWeight = FontWeight.Bold)
         }
     }
-}
-
-/**
- * Required pre-purchase disclosure: what renews, when, at what price, and how to
- * stop it. EU consumer law and Play policy both require this to be visible
- * *before* the user commits, not buried in terms.
- */
-@Composable
-private fun BillingDisclosure(option: PremiumCatalog.PlanOption) {
-    Text(
-        text = "${option.priceLabel} every ${option.term.interval}. " +
-            "Google Play will show any eligible introductory offer before you confirm. " +
-            "Renews automatically until cancelled in Google Play.",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(top = 10.dp),
-    )
 }
 
 @Composable

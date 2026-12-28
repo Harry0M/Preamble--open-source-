@@ -121,6 +121,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.theblankstate.preamble.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -239,6 +242,13 @@ fun AddTaskSheet(
     val premium by com.theblankstate.preamble.billing.PremiumState.snapshot.collectAsState()
     val googleLinked = GoogleTasksManager.isLinked.collectAsState().value && premium.isPro
     val calendarLinked = GoogleCalendarManager.isLinked.collectAsState().value && premium.isPro
+    // A free user can never link Google, so these two toggles never appeared at
+    // all and the gate was invisible. Show them locked instead. When the user is
+    // Premium and simply has not linked, they stay hidden: that is a linking
+    // problem, not a paywall.
+    val syncLockedByPlan = !premium.isPro
+    var showSyncPaywall by remember { mutableStateOf(false) }
+    var syncPaywallReason by remember { mutableStateOf<String?>(null) }
     androidx.compose.runtime.LaunchedEffect(googleLinked, calendarLinked) {
         if (!googleLinked) syncToGoogle = false
         if (!calendarLinked) syncToCalendar = false
@@ -1630,6 +1640,16 @@ fun AddTaskSheet(
                         }
                     )
                 }
+            } else if (syncLockedByPlan) {
+                PremiumSyncLockedRow(
+                    title = "Sync to Google Calendar",
+                    onClick = {
+                        syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(
+                            com.theblankstate.preamble.billing.PremiumGate.Capability.CALENDAR_SYNC
+                        )
+                        showSyncPaywall = true
+                    }
+                )
             }
 
             // Sync to Google Tasks toggle (only visible when linked and not recurring)
@@ -1674,6 +1694,16 @@ fun AddTaskSheet(
                         )
                     }
                 }
+            } else if (syncLockedByPlan && recurrenceType == null) {
+                PremiumSyncLockedRow(
+                    title = "Sync to Google Tasks",
+                    onClick = {
+                        syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(
+                            com.theblankstate.preamble.billing.PremiumGate.Capability.GOOGLE_TASKS_SYNC
+                        )
+                        showSyncPaywall = true
+                    }
+                )
             }
 
             Button(
@@ -1688,6 +1718,16 @@ fun AddTaskSheet(
                 Text("Add")
             }
         }
+    }
+
+    if (showSyncPaywall) {
+        PremiumPaywallSheet(
+            onDismissRequest = {
+                showSyncPaywall = false
+                syncPaywallReason = null
+            },
+            triggeredBy = syncPaywallReason,
+        )
     }
 
     // Recipient_Picker — the sole recipient-selection control (Friends + Circles), opened from
@@ -2088,6 +2128,49 @@ fun TaskOptionsInfoDialog(onDismiss: () -> Unit) {
             }
         }
     )
+}
+
+/**
+ * A per-task sync toggle a free user cannot use, shown rather than hidden.
+ *
+ * The switch is inert and the row itself opens the paywall, so the user learns
+ * what the control is for instead of never seeing it.
+ */
+@Composable
+private fun PremiumSyncLockedRow(title: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(
+                    stringResource(R.string.premium_locked_badge),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        androidx.compose.material3.Switch(
+            checked = false,
+            onCheckedChange = null,
+            enabled = false
+        )
+    }
 }
 
 @Composable

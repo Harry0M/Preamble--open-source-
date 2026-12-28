@@ -232,6 +232,30 @@ fun termsAndConditionsSections(): List<LegalSection> = listOf(
         ),
     ),
     LegalSection(
+        heading = "Subscriptions, Renewal and Cancellation",
+        body = "Preamble Premium is sold as an auto-renewing subscription through Google Play. The price, the billing period and any free-trial phase are shown on the purchase screen before you confirm, in your local currency and including tax.",
+        bullets = listOf(
+            "Payment is taken by Google Play when you confirm, and on each renewal",
+            "The plan renews automatically at the same price until you cancel it",
+            "Cancel any time in Google Play, under Subscriptions — cancelling stops the next renewal and you keep Premium until the end of the period you have paid for",
+            "Where a free trial applies, you are charged the plan price when it ends unless you cancel before then",
+            "Refunds follow Google Play's refund policy, in addition to any statutory rights you have",
+            "Your local tasks stay on your device if your plan ends",
+        ),
+    ),
+    LegalSection(
+        heading = "Student Offer Terms",
+        body = "The student price is a permanent base plan of the same Premium subscription, not a temporary discount.",
+        bullets = listOf(
+            "Eligibility: aged 16 to 24, with a college or university email address that the JetBrains SWOT registry recognises",
+            "Verification: we email a 6-digit code to that address, and you enter it in the app",
+            "One student email address can be used for one Preamble account",
+            "A verification is valid for 365 days and is checked when you start a student subscription",
+            "After eligibility ends, nothing changes: the price and the benefits stay the same for as long as the subscription continues",
+            "Cancellation, renewal and refunds work exactly as they do on any other plan",
+        ),
+    ),
+    LegalSection(
         heading = "Service Availability and Liability",
         body = "Preamble may change, pause, or limit features at any time. The Blank State is not liable for:",
         bullets = listOf(

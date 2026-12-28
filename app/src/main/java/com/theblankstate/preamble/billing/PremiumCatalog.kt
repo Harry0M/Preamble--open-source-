@@ -1,5 +1,9 @@
 package com.theblankstate.preamble.billing
 
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.util.Currency
+
 /**
  * What Premium is, and how its plans are presented.
  *
@@ -147,7 +151,7 @@ object PremiumCatalog {
                     term = input.term,
                     productId = input.productId,
                     priceLabel = input.priceLabel,
-                    perMonthLabel = formatMoney(perMonthMicros, input.priceLabel),
+                    perMonthLabel = formatMoney(perMonthMicros, input.priceLabel, input.currencyCode),
                     savingsPercent = savings,
                     badge = when {
                         input.term == cheapestPerMonth -> Badge.BEST_VALUE
@@ -159,27 +163,50 @@ object PremiumCatalog {
     }
 
     /**
-     * Renders a micro-price using the symbol from a store-formatted price.
+     * Renders a micro-price in the store's own formatting.
      *
      * The store gives a formatted total but not a formatted per-month figure, and
-     * the per-month number is the one users actually compare. Reusing the symbol
-     * and separator style from the store string keeps the derived figure looking
-     * native without hardcoding currency rules.
+     * the per-month number is the one users actually compare. Copying the
+     * affixes and separator style from the store string keeps the derived figure
+     * looking native without hardcoding currency rules — so the affix is copied
+     * from whichever side it sits on ("€1.42" and "1,42 €" are both correct, in
+     * different markets), and a figure with no currency at all is never shown.
+     *
+     * Decimals appear only when the currency has a minor unit *and* the store
+     * template itself shows one, so a thousands separator ("₩11,900") can never
+     * be mistaken for a decimal point. Rounding is half-up, because truncating
+     * understates what the user will actually pay.
      */
-    internal fun formatMoney(micros: Long, templateLabel: String): String {
-        val symbol = templateLabel.takeWhile { !it.isDigit() && it != ' ' }.trim()
-        val units = micros / 1_000_000.0
+    internal fun formatMoney(micros: Long, templateLabel: String, currencyCode: String): String {
+        val firstDigit = templateLabel.indexOfFirst { it.isDigit() }
+        val lastDigit = templateLabel.indexOfLast { it.isDigit() }
+        val prefix = if (firstDigit > 0) templateLabel.substring(0, firstDigit) else ""
+        val suffix = if (lastDigit >= 0) templateLabel.substring(lastDigit + 1) else ""
+        val numericCore = if (firstDigit >= 0) templateLabel.substring(firstDigit, lastDigit + 1) else ""
 
-        // Currencies the store formats without decimals (¥480, ₩5900) look wrong
-        // with them, so follow the template's lead.
-        val templateHasDecimals = templateLabel.contains('.') || templateLabel.contains(',')
-        val rendered = if (templateHasDecimals && units < 1000) {
-            String.format("%.2f", units)
+        val minorUnits = runCatching {
+            Currency.getInstance(currencyCode.trim().uppercase()).defaultFractionDigits
+        }.getOrDefault(0).coerceAtLeast(0)
+
+        // Only a separator followed by exactly as many digits as the currency has
+        // minor units is a decimal point. "11,900" in a zero-decimal currency, or
+        // "1.234" where two decimals are expected, is grouping.
+        val decimalSeparator = if (minorUnits > 0) {
+            Regex("([.,])\\d{$minorUnits}$").find(numericCore)?.groupValues?.get(1)
         } else {
-            units.toLong().toString()
+            null
         }
-        return if (symbol.isEmpty()) rendered else "$symbol$rendered"
+
+        val rendered = BigDecimal(micros)
+            .divide(MICROS_PER_UNIT)
+            .setScale(if (decimalSeparator == null) 0 else minorUnits, RoundingMode.HALF_UP)
+            .toPlainString()
+            .let { plain -> decimalSeparator?.let { plain.replace(".", it) } ?: plain }
+
+        return prefix + rendered + suffix
     }
+
+    private val MICROS_PER_UNIT = BigDecimal(1_000_000)
 
     // -----------------------------------------------------------------------
     // Country-aware Student Plan presentation (for eligible under-25 students)
@@ -195,11 +222,45 @@ object PremiumCatalog {
     )
 
     /**
-     * Provides country-localized student pricing labels (used until live Google Play student
-     * offering packages are returned by RevenueCat).
+     * What a student price surface shows, after live store prices have been
+     * preferred over the hardcoded fallback.
+     *
+     * @param isLiveStorePrice true when the figures came from the store, so the
+     *   copy may state them as the charge; false when they came from
+     *   [studentPlanDisplayFor] and must read as indicative.
+     * @param yearlySavingsPercent null when there is nothing honest to compare
+     *   against — never a guess.
+     */
+    data class StudentPriceView(
+        val countryLabel: String,
+        val monthlyPriceLabel: String,
+        val yearlyPriceLabel: String,
+        val yearlyPerMonthLabel: String,
+        val yearlySavingsPercent: Int?,
+        val isLiveStorePrice: Boolean,
+    )
+
+    /**
+     * Country-localized student pricing labels, for the fifteen selling markets.
+     *
+     * These are an indicative fallback, used only until RevenueCat returns live
+     * Google Play student packages — [studentPriceView] prefers those, and a
+     * screen showing these figures must say they are indicative rather than
+     * asserting what Play will charge.
+     *
+     * Monthly and yearly only: there is no quarterly student plan, so
+     * [Term.QUARTERLY] never appears here. Regular-plan prices, quarterly tiers
+     * included, come from the store at runtime and are never hardcoded.
+     *
+     * The euro is three prices, not one. Ireland is the dearest deliberately —
+     * it has the highest consumer price level in the eurozone. The euro
+     * countries Preamble does not sell in (NL, BE, FI, PT) stay on the Irish
+     * figure, which is what they already displayed; inventing a price for a
+     * market with no products in it would be worse.
      */
     fun studentPlanDisplayFor(countryCode: String): StudentPlanDisplay {
-        return when (countryCode.trim().uppercase()) {
+        val code = countryCode.trim().uppercase()
+        return when (code) {
             "IN" -> StudentPlanDisplay(
                 countryCode = "IN",
                 countryLabel = "India Student Plan",
@@ -216,12 +277,31 @@ object PremiumCatalog {
                 yearlyPerMonthLabel = "£0.83",
                 yearlySavingsPercent = 16,
             )
-            "DE", "FR", "ES", "IT", "NL", "BE", "AT", "FI", "PT", "IE" -> StudentPlanDisplay(
-                countryCode = countryCode.uppercase(),
+            // Euro, tier 1: Ireland, plus the euro countries with no products.
+            "IE", "NL", "BE", "FI", "PT" -> StudentPlanDisplay(
+                countryCode = code,
                 countryLabel = "Europe Student Plan",
                 monthlyPriceLabel = "€1.29",
                 yearlyPriceLabel = "€12.99",
                 yearlyPerMonthLabel = "€1.08",
+                yearlySavingsPercent = 16,
+            )
+            // Euro, tier 2.
+            "DE", "AT", "FR" -> StudentPlanDisplay(
+                countryCode = code,
+                countryLabel = "Europe Student Plan",
+                monthlyPriceLabel = "€0.99",
+                yearlyPriceLabel = "€9.99",
+                yearlyPerMonthLabel = "€0.83",
+                yearlySavingsPercent = 16,
+            )
+            // Euro, tier 3.
+            "ES", "IT" -> StudentPlanDisplay(
+                countryCode = code,
+                countryLabel = "Europe Student Plan",
+                monthlyPriceLabel = "€0.89",
+                yearlyPriceLabel = "€8.99",
+                yearlyPerMonthLabel = "€0.75",
                 yearlySavingsPercent = 16,
             )
             "JP" -> StudentPlanDisplay(
@@ -232,8 +312,56 @@ object PremiumCatalog {
                 yearlyPerMonthLabel = "¥150",
                 yearlySavingsPercent = 17,
             )
+            "KR" -> StudentPlanDisplay(
+                countryCode = "KR",
+                countryLabel = "South Korea Student Plan",
+                monthlyPriceLabel = "₩1,200",
+                yearlyPriceLabel = "₩11,900",
+                yearlyPerMonthLabel = "₩992",
+                yearlySavingsPercent = 17,
+            )
+            "AU" -> StudentPlanDisplay(
+                countryCode = "AU",
+                countryLabel = "Australia Student Plan",
+                monthlyPriceLabel = "A$1.99",
+                yearlyPriceLabel = "A$19.99",
+                yearlyPerMonthLabel = "A$1.67",
+                yearlySavingsPercent = 16,
+            )
+            "CH" -> StudentPlanDisplay(
+                countryCode = "CH",
+                countryLabel = "Switzerland Student Plan",
+                monthlyPriceLabel = "CHF 1.40",
+                yearlyPriceLabel = "CHF 13.90",
+                yearlyPerMonthLabel = "CHF 1.16",
+                yearlySavingsPercent = 17,
+            )
+            "DK" -> StudentPlanDisplay(
+                countryCode = "DK",
+                countryLabel = "Denmark Student Plan",
+                monthlyPriceLabel = "kr 9",
+                yearlyPriceLabel = "kr 89",
+                yearlyPerMonthLabel = "kr 7.42",
+                yearlySavingsPercent = 18,
+            )
+            "NO" -> StudentPlanDisplay(
+                countryCode = "NO",
+                countryLabel = "Norway Student Plan",
+                monthlyPriceLabel = "kr 15",
+                yearlyPriceLabel = "kr 149",
+                yearlyPerMonthLabel = "kr 12.42",
+                yearlySavingsPercent = 17,
+            )
+            "SE" -> StudentPlanDisplay(
+                countryCode = "SE",
+                countryLabel = "Sweden Student Plan",
+                monthlyPriceLabel = "kr 13",
+                yearlyPriceLabel = "kr 129",
+                yearlyPerMonthLabel = "kr 10.75",
+                yearlySavingsPercent = 17,
+            )
             else -> StudentPlanDisplay(
-                countryCode = countryCode.uppercase().ifBlank { "US" },
+                countryCode = code.ifBlank { "US" },
                 countryLabel = "Student Plan",
                 monthlyPriceLabel = "$1.49",
                 yearlyPriceLabel = "$14.99",
@@ -241,5 +369,44 @@ object PremiumCatalog {
                 yearlySavingsPercent = 16,
             )
         }
+    }
+
+    /**
+     * Student pricing as a screen should show it: the live store price when one
+     * has loaded, the indicative fallback otherwise.
+     *
+     * One source for every student price surface, so the paywall row, the
+     * onboarding card and the verification sheet cannot disagree about what the
+     * plan costs. When [isLiveStorePrice] is false every figure came from
+     * [studentPlanDisplayFor] and the copy must present it as an indicative
+     * "from" price.
+     *
+     * Savings are derived from the real store prices whenever they are
+     * available, through the same arithmetic as [buildOptions], and come back
+     * null when there is no live monthly price to compare against.
+     */
+    fun studentPriceView(
+        countryCode: String,
+        livePlans: List<PlanInput> = emptyList(),
+    ): StudentPriceView {
+        val display = studentPlanDisplayFor(countryCode)
+        // No quarterly student plan exists, so a quarterly package configured by
+        // mistake must never reach a student display.
+        val live = buildOptions(livePlans.filter { it.term != Term.QUARTERLY })
+        val monthly = live.firstOrNull { it.term == Term.MONTHLY }
+        val yearly = live.firstOrNull { it.term == Term.YEARLY }
+
+        return StudentPriceView(
+            countryLabel = display.countryLabel,
+            monthlyPriceLabel = monthly?.priceLabel ?: display.monthlyPriceLabel,
+            yearlyPriceLabel = yearly?.priceLabel ?: display.yearlyPriceLabel,
+            yearlyPerMonthLabel = yearly?.perMonthLabel ?: display.yearlyPerMonthLabel,
+            yearlySavingsPercent = if (live.isEmpty()) {
+                display.yearlySavingsPercent
+            } else {
+                yearly?.savingsPercent
+            },
+            isLiveStorePrice = live.isNotEmpty(),
+        )
     }
 }

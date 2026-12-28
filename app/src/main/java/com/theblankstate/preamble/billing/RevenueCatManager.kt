@@ -76,6 +76,31 @@ object RevenueCatManager {
     }
 
     /**
+     * Live student packages as pure plan inputs, for
+     * [PremiumCatalog.studentPriceView].
+     *
+     * One adapter for every student price surface, so no screen has to decide
+     * for itself how a RevenueCat package becomes a price. Only the two terms
+     * the student plan sells are mapped: there is no quarterly student plan.
+     */
+    fun studentPlanInputs(offerings: Offerings? = _currentOfferings.value): List<PremiumCatalog.PlanInput> =
+        studentOfferingPackages(offerings).mapNotNull { pkg ->
+            val term = when (pkg.packageType) {
+                com.revenuecat.purchases.PackageType.MONTHLY -> PremiumCatalog.Term.MONTHLY
+                com.revenuecat.purchases.PackageType.ANNUAL -> PremiumCatalog.Term.YEARLY
+                else -> return@mapNotNull null
+            }
+            val price = pkg.product.price
+            PremiumCatalog.PlanInput(
+                term = term,
+                productId = pkg.identifier,
+                priceMicros = price.amountMicros,
+                priceLabel = price.formatted,
+                currencyCode = price.currencyCode,
+            )
+        }
+
+    /**
      * Initializes RevenueCat in Application.onCreate()
      */
     fun initialize(context: Context) {

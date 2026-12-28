@@ -4,7 +4,6 @@ import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,20 +15,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -55,32 +52,48 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.revenuecat.purchases.Package
 import com.revenuecat.purchases.PackageType
+import com.theblankstate.preamble.R
 import com.theblankstate.preamble.auth.AuthManager
 import com.theblankstate.preamble.billing.PremiumCatalog
 import com.theblankstate.preamble.billing.PremiumState
 import com.theblankstate.preamble.billing.RevenueCatManager
+import com.theblankstate.preamble.billing.StudentEligibility
 import com.theblankstate.preamble.billing.StudentOtpChallenge
 import com.theblankstate.preamble.billing.StudentVerificationRepository
+import com.theblankstate.preamble.data.UserProfileStore
+import com.theblankstate.preamble.data.UserRole
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * Country-aware student discount plan cards + JetBrains SWOT domain & Resend OTP verification,
  * unlocking Google Play Student subscription checkout once verified.
+ *
+ * Reachable from every paywall, for every user, so it has to cope with someone
+ * who is not a student: an unanswered age is asked for here rather than
+ * dead-ending on the server's refusal, and a profile that plainly does not
+ * qualify is told so before any code is emailed.
+ *
+ * What the user will be charged, and the terms around it, are stated once by
+ * [BillingDisclosure] and sourced from [PremiumCatalog.studentPriceView]. This
+ * file holds no such copy of its own, so the student sheet and the paywall
+ * cannot drift apart.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentVerificationSheet(
     studentAge: Int?,
     countryCode: String,
+    studentRole: UserRole? = null,
     initialTerm: PremiumCatalog.Term = PremiumCatalog.Term.MONTHLY,
     onDismiss: () -> Unit,
     onSubscribed: () -> Unit,
@@ -96,16 +109,28 @@ fun StudentVerificationSheet(
     val studentStatus by StudentVerificationRepository.status.collectAsState()
     val offerings by RevenueCatManager.currentOfferings.collectAsState()
     val studentPackages = remember(offerings) { RevenueCatManager.studentOfferingPackages(offerings) }
-    val display = remember(countryCode) { PremiumCatalog.studentPlanDisplayFor(countryCode) }
+    val price = remember(offerings, countryCode) {
+        PremiumCatalog.studentPriceView(countryCode, RevenueCatManager.studentPlanInputs(offerings))
+    }
 
     var selectedTerm by rememberSaveable { mutableStateOf(initialTerm) }
     var collegeEmail by rememberSaveable { mutableStateOf("") }
     var otpCode by rememberSaveable { mutableStateOf("") }
+    var ageAnswer by rememberSaveable { mutableStateOf("") }
+    var savedAge by rememberSaveable { mutableStateOf<Int?>(null) }
     var challenge by remember { mutableStateOf<StudentOtpChallenge?>(null) }
     var resendCooldownSec by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var infoMsg by remember { mutableStateOf<String?>(null) }
+
+    val effectiveAge = savedAge ?: studentAge
+    val eligibility = StudentEligibility.decide(studentRole, effectiveAge)
+    // A verification that is still valid outranks the age heuristic: possession
+    // of an academic mailbox is the real proof, and the server already accepted
+    // it. Someone who turned 25 mid-subscription must not be blocked by it.
+    val offerAvailable = studentStatus.isCurrentlyValid() ||
+        eligibility != StudentEligibility.Eligibility.NotEligible
 
     LaunchedEffect(user?.uid) {
         StudentVerificationRepository.loadCached(context)
@@ -127,8 +152,6 @@ fun StudentVerificationSheet(
 
     val liveMonthlyPkg = studentPackages.firstOrNull { it.packageType == PackageType.MONTHLY }
     val liveYearlyPkg = studentPackages.firstOrNull { it.packageType == PackageType.ANNUAL }
-    val monthlyLabel = liveMonthlyPkg?.product?.price?.formatted ?: display.monthlyPriceLabel
-    val yearlyLabel = liveYearlyPkg?.product?.price?.formatted ?: display.yearlyPriceLabel
     val chosenPackage: Package? = when (selectedTerm) {
         PremiumCatalog.Term.YEARLY -> liveYearlyPkg ?: liveMonthlyPkg ?: studentPackages.firstOrNull()
         else -> liveMonthlyPkg ?: liveYearlyPkg ?: studentPackages.firstOrNull()
@@ -168,41 +191,63 @@ fun StudentVerificationSheet(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        display.countryLabel,
+                        price.countryLabel,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                     )
                     Text(
-                        "Get Preamble Pro from $monthlyLabel / month",
+                        stringResource(
+                            if (price.isLiveStorePrice) {
+                                R.string.student_sheet_subtitle
+                            } else {
+                                R.string.student_sheet_subtitle_from
+                            },
+                            price.monthlyPriceLabel,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            // Monthly & Yearly side-by-side plan selector
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                StudentBillingTile(
-                    title = "Monthly",
-                    price = monthlyLabel,
-                    caption = "Billed monthly",
-                    badge = null,
-                    selected = selectedTerm != PremiumCatalog.Term.YEARLY,
-                    onClick = { selectedTerm = PremiumCatalog.Term.MONTHLY },
-                    modifier = Modifier.weight(1f),
-                )
-                StudentBillingTile(
-                    title = "Yearly",
-                    price = yearlyLabel,
-                    caption = "${display.yearlyPerMonthLabel}/mo equiv.",
-                    badge = "SAVE ${display.yearlySavingsPercent}%",
-                    selected = selectedTerm == PremiumCatalog.Term.YEARLY,
-                    onClick = { selectedTerm = PremiumCatalog.Term.YEARLY },
-                    modifier = Modifier.weight(1f),
-                )
+            if (offerAvailable) {
+                // Monthly & Yearly side-by-side plan selector
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    StudentBillingTile(
+                        title = "Monthly",
+                        price = price.monthlyPriceLabel,
+                        caption = "Billed monthly",
+                        badge = null,
+                        selected = selectedTerm != PremiumCatalog.Term.YEARLY,
+                        onClick = { selectedTerm = PremiumCatalog.Term.MONTHLY },
+                        modifier = Modifier.weight(1f),
+                    )
+                    StudentBillingTile(
+                        title = "Yearly",
+                        price = price.yearlyPriceLabel,
+                        caption = stringResource(
+                            R.string.student_tile_yearly_caption,
+                            price.yearlyPerMonthLabel,
+                        ),
+                        badge = price.yearlySavingsPercent?.let {
+                            stringResource(R.string.student_tile_save_badge, it)
+                        },
+                        selected = selectedTerm == PremiumCatalog.Term.YEARLY,
+                        onClick = { selectedTerm = PremiumCatalog.Term.YEARLY },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                if (!price.isLiveStorePrice) {
+                    Text(
+                        stringResource(R.string.student_price_indicative_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             when {
@@ -210,6 +255,8 @@ fun StudentVerificationSheet(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
@@ -219,7 +266,10 @@ fun StudentVerificationSheet(
                             modifier = Modifier.padding(14.dp),
                         )
                     }
-                    Button(
+                    StudentPrimaryButton(
+                        label = "Sign in with Google",
+                        busy = busy,
+                        enabled = !busy,
                         onClick = {
                             busy = true
                             errorMsg = null
@@ -231,50 +281,27 @@ fun StudentVerificationSheet(
                                 }
                             }
                         },
-                        enabled = !busy,
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = CircleShape,
-                    ) {
-                        if (busy) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                        } else {
-                            Text("Sign in with Google", fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    )
                 }
 
                 studentStatus.isCurrentlyValid() -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFE7F7EF))
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(Icons.Filled.Verified, contentDescription = null, tint = Color(0xFF137333), modifier = Modifier.size(20.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                "Verified student",
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0D5626),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            Text(
-                                studentStatus.institutionName.ifBlank { studentStatus.studentEmail },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF137333),
-                            )
-                        }
-                    }
+                    VerifiedStudentRow(
+                        institution = studentStatus.institutionName.ifBlank { studentStatus.studentEmail },
+                    )
 
                     if (chosenPackage != null) {
-                        val activePrice = chosenPackage.product.price.formatted
-                        val interval = if (selectedTerm == PremiumCatalog.Term.YEARLY) "year" else "month"
-                        Button(
+                        BillingDisclosure(
+                            priceLabel = chosenPackage.product.price.formatted,
+                            term = selectedTerm,
+                            trial = chosenPackage.freeTrialOffer(),
+                            studentOffer = true,
+                        )
+                        StudentPrimaryButton(
+                            label = stringResource(R.string.student_purchase_cta),
+                            busy = busy,
+                            enabled = !busy,
                             onClick = {
-                                val host = activity ?: return@Button
+                                val host = activity ?: return@StudentPrimaryButton
                                 busy = true
                                 errorMsg = null
                                 RevenueCatManager.purchase(
@@ -291,27 +318,13 @@ fun StudentVerificationSheet(
                                     },
                                 )
                             },
-                            enabled = !busy,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = CircleShape,
-                        ) {
-                            if (busy) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                            } else {
-                                Text("Continue to Google Play · $activePrice/$interval", fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        Text(
-                            "$activePrice every $interval via Google Play. Cancel anytime in Play subscriptions.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
@@ -329,6 +342,71 @@ fun StudentVerificationSheet(
                             Text("Refresh Google Play pricing", fontWeight = FontWeight.SemiBold)
                         }
                     }
+                }
+
+                // Said up front, not after a code has been emailed and refused.
+                eligibility == StudentEligibility.Eligibility.NotEligible -> {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                stringResource(R.string.student_not_eligible_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                stringResource(R.string.student_not_eligible_body),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+
+                // Age unanswered and the role is not STUDENT: ask here rather
+                // than sending a code the server will refuse.
+                eligibility == StudentEligibility.Eligibility.Unknown -> {
+                    Text(
+                        stringResource(R.string.student_age_prompt_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        stringResource(R.string.student_age_prompt_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = ageAnswer,
+                        onValueChange = { raw ->
+                            ageAnswer = raw.filter { it.isDigit() }.take(2)
+                            errorMsg = null
+                        },
+                        placeholder = { Text("Age") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    StudentPrimaryButton(
+                        label = stringResource(R.string.student_age_prompt_continue),
+                        busy = busy,
+                        enabled = (ageAnswer.toIntOrNull() ?: 0) >= PROFILE_AGE_MIN && !busy,
+                        onClick = {
+                            val value = ageAnswer.toIntOrNull() ?: return@StudentPrimaryButton
+                            errorMsg = null
+                            val profile = UserProfileStore.load(context).copy(age = value)
+                            UserProfileStore.save(context, profile)
+                            UserProfileStore.syncToFirestore(profile)
+                            savedAge = value
+                        },
+                    )
                 }
 
                 challenge == null -> {
@@ -351,7 +429,10 @@ fun StudentVerificationSheet(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Button(
+                    StudentPrimaryButton(
+                        label = "Send verification code",
+                        busy = busy,
+                        enabled = collegeEmail.contains("@") && !busy,
                         onClick = {
                             busy = true
                             errorMsg = null
@@ -359,7 +440,7 @@ fun StudentVerificationSheet(
                             scope.launch {
                                 val res = StudentVerificationRepository.startVerification(
                                     collegeEmail = collegeEmail,
-                                    age = studentAge,
+                                    age = effectiveAge,
                                     countryCode = countryCode,
                                 )
                                 busy = false
@@ -372,16 +453,7 @@ fun StudentVerificationSheet(
                                 }
                             }
                         },
-                        enabled = collegeEmail.contains("@") && !busy,
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = CircleShape,
-                    ) {
-                        if (busy) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                        } else {
-                            Text("Send verification code", fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    )
                 }
 
                 else -> {
@@ -416,7 +488,10 @@ fun StudentVerificationSheet(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    Button(
+                    StudentPrimaryButton(
+                        label = "Verify code",
+                        busy = busy,
+                        enabled = otpCode.length == 6 && !busy,
                         onClick = {
                             busy = true
                             errorMsg = null
@@ -431,16 +506,7 @@ fun StudentVerificationSheet(
                                 }
                             }
                         },
-                        enabled = otpCode.length == 6 && !busy,
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = CircleShape,
-                    ) {
-                        if (busy) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                        } else {
-                            Text("Verify code", fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -455,7 +521,7 @@ fun StudentVerificationSheet(
                                 busy = true
                                 errorMsg = null
                                 scope.launch {
-                                    val res = StudentVerificationRepository.startVerification(collegeEmail, studentAge, countryCode)
+                                    val res = StudentVerificationRepository.startVerification(collegeEmail, effectiveAge, countryCode)
                                     busy = false
                                     res.onSuccess {
                                         challenge = it
@@ -499,6 +565,81 @@ fun StudentVerificationSheet(
     }
 }
 
+/** Youngest age the profile accepts, matching the onboarding slider floor. */
+private const val PROFILE_AGE_MIN = 13
+
+/**
+ * The sheet's single primary action: one 64dp pill, nothing competing with it.
+ */
+@Composable
+private fun StudentPrimaryButton(
+    label: String,
+    busy: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp),
+        shape = CircleShape,
+    ) {
+        if (busy) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        } else {
+            Text(label, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/**
+ * Verified status, in the standard Material positive green.
+ *
+ * Derived from the theme's own surface rather than fixed hex pairs, which
+ * disappeared against Dark and AMOLED.
+ */
+@Composable
+private fun VerifiedStudentRow(institution: String) {
+    val onDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val positive = if (onDarkSurface) Color(0xFF81C784) else Color(0xFF2E7D32)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(positive.copy(alpha = if (onDarkSurface) 0.18f else 0.12f))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            Icons.Filled.Verified,
+            contentDescription = null,
+            tint = positive,
+            modifier = Modifier.size(20.dp),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "Verified student",
+                fontWeight = FontWeight.Bold,
+                color = positive,
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                institution,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @Composable
 private fun StudentBillingTile(
     title: String,
@@ -511,7 +652,7 @@ private fun StudentBillingTile(
 ) {
     val bg by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        else MaterialTheme.colorScheme.surfaceContainerLow,
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
         animationSpec = tween(180),
         label = "studentTileBg",
     )
@@ -521,10 +662,8 @@ private fun StudentBillingTile(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = bg,
-        border = BorderStroke(
-            width = if (selected) 2.dp else 1.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -537,7 +676,12 @@ private fun StudentBillingTile(
             ) {
                 Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 if (selected) {
-                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    Icon(
+                        Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
                 }
             }
             Text(
@@ -555,6 +699,8 @@ private fun StudentBillingTile(
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                     modifier = Modifier.padding(top = 2.dp),
                 ) {
                     Text(

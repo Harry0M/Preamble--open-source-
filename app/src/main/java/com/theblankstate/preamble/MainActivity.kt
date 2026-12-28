@@ -35,6 +35,8 @@ import com.theblankstate.preamble.ui.screens.FocusHistoryScreen
 import com.theblankstate.preamble.ui.screens.HomeScreen
 import com.theblankstate.preamble.ui.screens.OnboardingScreen
 import com.theblankstate.preamble.ui.screens.SettingsScreen
+import com.theblankstate.preamble.ui.screens.StudentOfferScreen
+import com.theblankstate.preamble.billing.PremiumState
 import com.theblankstate.preamble.ui.components.FocusTimerSheet
 import com.theblankstate.preamble.sync.GoogleSyncCoordinator
 import com.theblankstate.preamble.ui.theme.PreambleTheme
@@ -111,6 +113,10 @@ class MainActivity : ComponentActivity() {
                 var showOnboarding by remember { mutableStateOf(!onboardingDone) }
                 val deepLinkTarget by _deepLinkTarget
 
+                var studentOfferProfile by remember {
+                    mutableStateOf<com.theblankstate.preamble.data.UserProfile?>(null)
+                }
+
                 if (showOnboarding) {
                     OnboardingScreen(
                         onComplete = {
@@ -121,7 +127,31 @@ class MainActivity : ComponentActivity() {
 
                             // PostHog: Onboarding complete event track karo
                             AnalyticsManager.trackOnboardingComplete(AuthManager.isSignedIn())
+
+                            // The student offer, once, for a profile that
+                            // qualifies and is not already paying. Shown here
+                            // rather than inside onboarding so the user has
+                            // finished setting up before being offered anything.
+                            val profile = com.theblankstate.preamble.data.UserProfileStore.load(this@MainActivity)
+                            val qualifies = com.theblankstate.preamble.billing.StudentEligibility.decide(
+                                profile.role,
+                                profile.age,
+                            ) == com.theblankstate.preamble.billing.StudentEligibility.Eligibility.Eligible
+                            if (qualifies &&
+                                !PremiumState.snapshot.value.isPro &&
+                                !prefs.getBoolean("student_offer_shown", false)
+                            ) {
+                                studentOfferProfile = profile
+                            }
                         }
+                    )
+                } else if (studentOfferProfile != null) {
+                    StudentOfferScreen(
+                        profile = checkNotNull(studentOfferProfile),
+                        onComplete = {
+                            prefs.edit().putBoolean("student_offer_shown", true).apply()
+                            studentOfferProfile = null
+                        },
                     )
                 } else {
                     val app = application as PreambleApplication
