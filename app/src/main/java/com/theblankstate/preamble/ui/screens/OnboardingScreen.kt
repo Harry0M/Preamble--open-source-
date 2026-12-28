@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -18,6 +19,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +34,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,11 +52,13 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,6 +71,7 @@ import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import com.theblankstate.preamble.R
+import com.theblankstate.preamble.analytics.AnalyticsConsent
 import com.theblankstate.preamble.analytics.AnalyticsManager
 import com.theblankstate.preamble.auth.AuthManager
 import com.theblankstate.preamble.data.PrimaryGoal
@@ -105,6 +113,120 @@ private const val PAGE_PERMISSIONS = 7
  * paywall. Skipping is a first-class choice here, not a buried link.
  */
 private const val PAGE_PREMIUM = 8
+
+/**
+ * Age slider bounds. 13 is the floor, so the app can never record an age it has
+ * no lawful way to handle (COPPA and the Play Families policy both start there).
+ */
+private const val ONBOARDING_AGE_MIN = 13
+private const val ONBOARDING_AGE_MAX = 99
+
+/** Where an unanswered slider rests. Never stored until the user moves it. */
+private const val ONBOARDING_AGE_DEFAULT = 18
+
+/**
+ * Steps the progress bar counts: the four pages it is drawn on (Language,
+ * Welcome, About You, How tasks work) plus the Reveal they lead to. Sign-in,
+ * Welcome back, Permissions and Premium never render it.
+ */
+private const val ONBOARDING_PROGRESS_STEPS = 5
+
+/** Keeps the chosen AI languages across rotation and process death. */
+private val LanguageListSaver: Saver<List<String>, Any> = listSaver(
+    save = { it.toList() },
+    restore = { it.toList() },
+)
+
+/**
+ * Where Back goes from [current], or [current] itself when Back must do nothing.
+ *
+ * One rule shared by the in-page Back button and the system Back handler, so the
+ * two can never disagree. Welcome back is inert because Back must not undo a
+ * completed sign-in, and the two pages after the Reveal return to it rather than
+ * to the permission page, whose auto-advance would bounce straight forward again.
+ */
+private fun previousOnboardingPage(current: Int): Int = when (current) {
+    PAGE_WELCOME -> PAGE_LANGUAGE
+    PAGE_LOGIN -> PAGE_WELCOME
+    PAGE_ABOUT_YOU -> PAGE_LOGIN
+    PAGE_PERMISSIONS, PAGE_PREMIUM -> PAGE_REVEAL
+    PAGE_LANGUAGE, PAGE_WELCOME_BACK -> current
+    else -> (current - 1).coerceAtLeast(PAGE_ABOUT_YOU)
+}
+
+/**
+ * Clamped width scale from a 360dp baseline, applied to page padding and hero
+ * heights so nothing clips on a small screen.
+ */
+@Composable
+private fun rememberScaleFactor(): Float {
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    return remember(screenWidthDp) { (screenWidthDp / 360f).coerceIn(0.85f, 1.15f) }
+}
+
+/**
+ * Top clearance for a page whose content scrolls behind the status bar.
+ *
+ * Onboarding is edge-to-edge, so the root column takes no top inset and each
+ * page opens with this spacer instead.
+ */
+@Composable
+private fun StatusBarClearance(scaleFactor: Float = 1f) {
+    Spacer(
+        modifier = Modifier.height(
+            WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp * scaleFactor
+        )
+    )
+}
+
+/** Physics-based bouncy press feedback, matching the rest of the app. */
+@Composable
+private fun Modifier.expressivePressScale(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float = 0.94f,
+): Modifier {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow,
+        ),
+        label = "expressivePressScale",
+    )
+    return this.scale(pressScale)
+}
+
+/**
+ * The single primary action a page is allowed: a ~64dp full-width pill filled
+ * with `primary`, with press feedback and nothing competing beside it.
+ */
+@Composable
+private fun OnboardingPrimaryButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    scaleFactor: Float = 1f,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        interactionSource = interactionSource,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+            disabledContentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        modifier = modifier
+            .height(64.dp * scaleFactor)
+            .expressivePressScale(interactionSource),
+        content = content,
+    )
+}
 
 /**
  * Records a referral attribution for a brand-new account (Growth-loops
@@ -150,6 +272,7 @@ private suspend fun recordReferralAttribution(
 fun OnboardingScreen(onComplete: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val scaleFactor = rememberScaleFactor()
     val pagerState = rememberPagerState(pageCount = { ONBOARDING_PAGES })
 
     // Premium offer state for the final onboarding page.
@@ -195,11 +318,26 @@ fun OnboardingScreen(onComplete: () -> Unit) {
 
     // Profile state threaded across pages
     var profileName by rememberSaveable { mutableStateOf("") }
-    var profileAge by rememberSaveable { mutableStateOf<Int?>(22) }
+    // Unanswered until the user moves the slider. An untouched control must not
+    // record an age, because that age is what decides the student offer.
+    var profileAge by rememberSaveable { mutableStateOf<Int?>(null) }
     var profileGender by rememberSaveable { mutableStateOf<String?>(null) }
     var profileRole by rememberSaveable { mutableStateOf<UserRole?>(null) }
-    val profileLanguages = remember { mutableStateListOf<String>() }
+    // Saveable like every other field on this screen: a rotation used to leave the
+    // language chip reading "selected" while the list underneath had gone empty.
+    var profileLanguages by rememberSaveable(stateSaver = LanguageListSaver) {
+        mutableStateOf(emptyList<String>())
+    }
     val localeSuggestion = remember(context) { LanguageCatalog.detectSuggestion(context) }
+
+    // Analytics consent is asked for only where opting in is required; everywhere
+    // else nothing changes and the same toggle sits in Settings.
+    val analyticsOptInRequired = remember(localeSuggestion) {
+        AnalyticsConsent.requiresOptIn(localeSuggestion.countryCode)
+    }
+    var analyticsConsentGranted by rememberSaveable {
+        mutableStateOf(AnalyticsConsent.storedChoice(context) == AnalyticsConsent.Choice.Granted)
+    }
 
     // Single shared Coil SVG loader + preload crisp vector doodles so Welcome & AboutYou never pop/blur.
     val svgImageLoader = remember(context) {
@@ -232,12 +370,13 @@ fun OnboardingScreen(onComplete: () -> Unit) {
         age = profileAge,
         gender = profileGender,
         role = profileRole,
-        preferredLanguages = profileLanguages.toList(),
+        preferredLanguages = profileLanguages,
     )
 
-    // Gate advancement per-page based on required answers
+    // Gate advancement per-page based on required answers. Gender is optional —
+    // the user should not have to answer it to get past this page.
     fun canAdvance(currentPage: Int): Boolean = when (currentPage) {
-        PAGE_ABOUT_YOU -> profileName.trim().length >= 2 && profileAge != null && profileGender != null && profileRole != null
+        PAGE_ABOUT_YOU -> profileName.trim().length >= 2 && profileAge != null && profileRole != null
         else -> true
     }
 
@@ -247,240 +386,245 @@ fun OnboardingScreen(onComplete: () -> Unit) {
         pagerState.currentPage != PAGE_PERMISSIONS &&
         pagerState.currentPage != PAGE_PREMIUM
 
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            background = Color.White,
-            surface = Color.White,
-            onBackground = Color.Black,
-            onSurface = Color.Black,
-            primary = Color.Black,
-            onPrimary = Color.White
-        )
+    // System Back follows exactly the same rule as the in-page Back button. It is
+    // disabled on the first page so Android's default (leave the app) takes over,
+    // and it is inert wherever stepping back would undo a completed sign-in.
+    BackHandler(enabled = pagerState.currentPage != PAGE_LANGUAGE) {
+        val target = previousOnboardingPage(pagerState.currentPage)
+        if (target != pagerState.currentPage) {
+            scope.launch { smoothGoTo(target) }
+        }
+    }
+
+    // Edge-to-edge: no root inset, so pages scroll behind the status bar and each
+    // one opens with its own clearance spacer instead.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        Column(
+        HorizontalPager(
+            state = pagerState,
+            userScrollEnabled = false,
+            beyondViewportPageCount = 1,
             modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .windowInsetsPadding(WindowInsets.systemBars)
-                .imePadding()
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                userScrollEnabled = false,
-                beyondViewportPageCount = 1,
+                .fillMaxWidth()
+                .weight(1f)
+        ) { page ->
+            val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
+            val absOffset = kotlin.math.abs(pageOffset)
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) { page ->
-                val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
-                val absOffset = kotlin.math.abs(pageOffset)
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            val scaleVal = 1f - (0.03f * absOffset)
-                            scaleX = scaleVal
-                            scaleY = scaleVal
-                            alpha = 1f - (0.4f * absOffset)
-                        }
-                ) {
-                    when (page) {
-                        PAGE_LANGUAGE -> LanguageOnboardingPage(
-                            suggestion = localeSuggestion,
-                            selectedLanguages = profileLanguages,
-                            onLanguagesChange = { langs ->
-                                profileLanguages.clear()
-                                profileLanguages.addAll(langs)
-                            },
-                        )
-                        PAGE_WELCOME -> WelcomePage(context, svgImageLoader)
-                        PAGE_LOGIN -> LoginPage(
-                            context = context,
-                            onLoginResult = { signInResult ->
-                                if (signInResult != null) {
-                                    AnalyticsManager.trackOnboardingChoice(hasAccount = true)
-                                    isExistingUser = !signInResult.isNewUser
-                                    loginUserName = signInResult.user.displayName
-                                    if (!signInResult.isNewUser) {
-                                        scope.launch { smoothGoTo(PAGE_WELCOME_BACK) }
-                                    } else {
-                                        scope.launch {
-                                            recordReferralAttribution(
-                                                context = context,
-                                                newAccountUid = signInResult.user.uid,
-                                            )
-                                        }
-                                        scope.launch { smoothGoTo(PAGE_ABOUT_YOU) }
-                                    }
-                                }
-                            },
-                            onSkip = {
-                                AnalyticsManager.trackOnboardingChoice(hasAccount = false)
-                                isExistingUser = false
-                                scope.launch { smoothGoTo(PAGE_ABOUT_YOU) }
-                            }
-                        )
-                        PAGE_WELCOME_BACK -> WelcomeBackPage(
-                            userName = loginUserName,
-                            onFinish = {
-                                val p = UserProfile(
-                                    name = loginUserName,
-                                    preferredLanguages = profileLanguages.toList(),
-                                    onboardingCompletedAt = System.currentTimeMillis()
-                                )
-                                UserProfileStore.save(context, p)
-                                onComplete()
-                            }
-                        )
-                        PAGE_ABOUT_YOU -> AboutYouPage(
-                            context = context,
-                            imageLoader = svgImageLoader,
-                            name = profileName,
-                            age = profileAge,
-                            gender = profileGender,
-                            role = profileRole,
-                            onNameChange = { profileName = it },
-                            onAgeChange = { profileAge = it },
-                            onGenderChange = { profileGender = it },
-                            onRoleChange = { profileRole = it },
-                        )
-                        PAGE_HOW_TASKS_WORK -> HowTasksWorkPage(
-                            isActive = pagerState.settledPage == PAGE_HOW_TASKS_WORK
-                        )
-                        PAGE_REVEAL -> RevealPage(
-                            context = context,
-                            profile = buildProfile(),
-                            isActive = pagerState.settledPage == PAGE_REVEAL,
-                            notifGranted = notifPermGranted,
-                            audioGranted = audioPermGranted,
-                            alreadyAutoPrompted = permissionsAutoPrompted,
-                            onAutoPrompted = { permissionsAutoPrompted = true },
-                            onNotifChange = { notifPermGranted = it },
-                            onAudioChange = { audioPermGranted = it },
-                            onFinish = {
-                                val savedProfile = buildProfile().copy(onboardingCompletedAt = System.currentTimeMillis())
-                                UserProfileStore.save(context, savedProfile)
-                                UserProfileStore.syncToFirestore(UserProfileStore.load(context))
-                                val missingAny = !notifPermGranted || !audioPermGranted
-                                when {
-                                    missingAny -> scope.launch { smoothGoTo(PAGE_PERMISSIONS) }
-                                    premiumSnapshot.isPro -> onComplete()
-                                    else -> scope.launch { smoothGoTo(PAGE_PREMIUM) }
-                                }
-                            }
-                        )
-                        PAGE_PERMISSIONS -> MissingPermissionsPage(
-                            context = context,
-                            notifGranted = notifPermGranted,
-                            audioGranted = audioPermGranted,
-                            onNotifChange = { notifPermGranted = it },
-                            onAudioChange = { audioPermGranted = it },
-                            onContinue = {
-                                if (premiumSnapshot.isPro) {
-                                    onComplete()
-                                } else {
-                                    scope.launch { smoothGoTo(PAGE_PREMIUM) }
-                                }
-                            },
-                        )
-                        PAGE_PREMIUM -> PremiumOnboardingPage(
-                            userAge = profileAge,
-                            countryCode = localeSuggestion.countryCode,
-                            onExploreStudentPlan = { showStudentVerificationSheet = true },
-                            onSeePlans = { showOnboardingPaywall = true },
-                            onSkip = onComplete,
-                        )
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val scaleVal = 1f - (0.03f * absOffset)
+                        scaleX = scaleVal
+                        scaleY = scaleVal
+                        alpha = 1f - (0.4f * absOffset)
                     }
+            ) {
+                when (page) {
+                    PAGE_LANGUAGE -> LanguageOnboardingPage(
+                        suggestion = localeSuggestion,
+                        selectedLanguages = profileLanguages,
+                        onLanguagesChange = { langs -> profileLanguages = langs },
+                    )
+                    PAGE_WELCOME -> WelcomePage(context, svgImageLoader)
+                    PAGE_LOGIN -> LoginPage(
+                        context = context,
+                        showAnalyticsConsent = analyticsOptInRequired,
+                        analyticsConsentGranted = analyticsConsentGranted,
+                        onAnalyticsConsentChange = { granted ->
+                            analyticsConsentGranted = granted
+                            AnalyticsConsent.setChoice(context, granted)
+                            AnalyticsManager.applyConsent(context, granted)
+                        },
+                        onLoginResult = { signInResult ->
+                            if (signInResult != null) {
+                                AnalyticsManager.trackOnboardingChoice(hasAccount = true)
+                                isExistingUser = !signInResult.isNewUser
+                                loginUserName = signInResult.user.displayName
+                                if (!signInResult.isNewUser) {
+                                    scope.launch { smoothGoTo(PAGE_WELCOME_BACK) }
+                                } else {
+                                    scope.launch {
+                                        recordReferralAttribution(
+                                            context = context,
+                                            newAccountUid = signInResult.user.uid,
+                                        )
+                                    }
+                                    scope.launch { smoothGoTo(PAGE_ABOUT_YOU) }
+                                }
+                            }
+                        },
+                        onSkip = {
+                            AnalyticsManager.trackOnboardingChoice(hasAccount = false)
+                            isExistingUser = false
+                            scope.launch { smoothGoTo(PAGE_ABOUT_YOU) }
+                        }
+                    )
+                    PAGE_WELCOME_BACK -> WelcomeBackPage(
+                        userName = loginUserName,
+                        imageLoader = svgImageLoader,
+                        onFinish = {
+                            // Merge onto what is already stored: a returning user
+                            // keeps their age, role and goals instead of having
+                            // them wiped by a freshly built profile.
+                            val existing = UserProfileStore.load(context)
+                            val merged = existing.copy(
+                                name = loginUserName?.takeIf { it.isNotBlank() } ?: existing.name,
+                                preferredLanguages = profileLanguages.ifEmpty { existing.preferredLanguages },
+                                onboardingCompletedAt = System.currentTimeMillis(),
+                            )
+                            UserProfileStore.save(context, merged)
+                            UserProfileStore.syncToFirestore(UserProfileStore.load(context))
+                            onComplete()
+                        }
+                    )
+                    PAGE_ABOUT_YOU -> AboutYouPage(
+                        context = context,
+                        imageLoader = svgImageLoader,
+                        name = profileName,
+                        age = profileAge,
+                        gender = profileGender,
+                        role = profileRole,
+                        onNameChange = { profileName = it },
+                        onAgeChange = { profileAge = it },
+                        onGenderChange = { profileGender = it },
+                        onRoleChange = { profileRole = it },
+                    )
+                    PAGE_HOW_TASKS_WORK -> HowTasksWorkPage(
+                        isActive = pagerState.settledPage == PAGE_HOW_TASKS_WORK
+                    )
+                    PAGE_REVEAL -> RevealPage(
+                        context = context,
+                        profile = buildProfile(),
+                        isActive = pagerState.settledPage == PAGE_REVEAL,
+                        notifGranted = notifPermGranted,
+                        audioGranted = audioPermGranted,
+                        alreadyAutoPrompted = permissionsAutoPrompted,
+                        onAutoPrompted = { permissionsAutoPrompted = true },
+                        onNotifChange = { notifPermGranted = it },
+                        onAudioChange = { audioPermGranted = it },
+                        onFinish = {
+                            val savedProfile = buildProfile().copy(onboardingCompletedAt = System.currentTimeMillis())
+                            UserProfileStore.save(context, savedProfile)
+                            UserProfileStore.syncToFirestore(UserProfileStore.load(context))
+                            val missingAny = !notifPermGranted || !audioPermGranted
+                            when {
+                                missingAny -> scope.launch { smoothGoTo(PAGE_PERMISSIONS) }
+                                premiumSnapshot.isPro -> onComplete()
+                                else -> scope.launch { smoothGoTo(PAGE_PREMIUM) }
+                            }
+                        }
+                    )
+                    PAGE_PERMISSIONS -> MissingPermissionsPage(
+                        context = context,
+                        notifGranted = notifPermGranted,
+                        audioGranted = audioPermGranted,
+                        onNotifChange = { notifPermGranted = it },
+                        onAudioChange = { audioPermGranted = it },
+                        onContinue = {
+                            if (premiumSnapshot.isPro) {
+                                onComplete()
+                            } else {
+                                scope.launch { smoothGoTo(PAGE_PREMIUM) }
+                            }
+                        },
+                    )
+                    PAGE_PREMIUM -> PremiumOnboardingPage(
+                        userAge = profileAge,
+                        countryCode = localeSuggestion.countryCode,
+                        onExploreStudentPlan = { showStudentVerificationSheet = true },
+                        onSeePlans = { showOnboardingPaywall = true },
+                        onSkip = onComplete,
+                    )
                 }
             }
+        }
 
-            AnimatedVisibility(
-                visible = showBottomNav,
-                enter = fadeIn(tween(200)) + expandVertically(),
-                exit = fadeOut(tween(150)) + shrinkVertically(),
+        AnimatedVisibility(
+            visible = showBottomNav,
+            enter = fadeIn(tween(200)) + expandVertically(),
+            exit = fadeOut(tween(150)) + shrinkVertically(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(horizontal = 24.dp * scaleFactor, vertical = 16.dp)
             ) {
-                Column(
+                // Counts the four pages this bar is shown on plus the reveal they
+                // lead to, so it can never read 100% while pages are still to come.
+                // Sign-in and everything after the reveal never render the bar.
+                val stepIndex = when (pagerState.currentPage) {
+                    PAGE_LANGUAGE -> 0
+                    PAGE_WELCOME, PAGE_LOGIN, PAGE_WELCOME_BACK -> 1
+                    PAGE_ABOUT_YOU -> 2
+                    PAGE_HOW_TASKS_WORK -> 3
+                    else -> ONBOARDING_PROGRESS_STEPS - 1
+                }
+                val progress = (stepIndex + 1).toFloat() / ONBOARDING_PROGRESS_STEPS.toFloat()
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                        .height(4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    // Progress bar (4 main setup pages before Reveal: Language, Welcome, AboutYou, HowTasksWork)
-                    val visiblePages = 4
-                    val effectivePage = when (pagerState.currentPage) {
-                        PAGE_LANGUAGE -> 0
-                        PAGE_WELCOME -> 1
-                        PAGE_ABOUT_YOU -> 2
-                        PAGE_HOW_TASKS_WORK -> 3
-                        else -> 3
-                    }
-                    val progress = (effectivePage + 1).toFloat() / visiblePages.toFloat()
+                    val animProgress by animateFloatAsState(
+                        targetValue = progress.coerceIn(0f, 1f),
+                        animationSpec = tween(300),
+                        label = "progress"
+                    )
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .fillMaxWidth(animProgress)
                             .height(4.dp)
                             .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.08f))
-                    ) {
-                        val animProgress by animateFloatAsState(
-                            targetValue = progress.coerceIn(0f, 1f),
-                            animationSpec = tween(300),
-                            label = "progress"
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(animProgress)
-                                .height(4.dp)
-                                .clip(CircleShape)
-                                .background(Color.Black)
-                        )
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Shown wherever Back has somewhere to go — including About You,
+                    // the first data-entry page, which used to render a dead spacer.
+                    val backTarget = previousOnboardingPage(pagerState.currentPage)
+                    if (backTarget != pagerState.currentPage) {
+                        TextButton(onClick = { scope.launch { smoothGoTo(backTarget) } }) {
+                            Text(
+                                "Back",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (pagerState.currentPage == PAGE_WELCOME || pagerState.currentPage > PAGE_ABOUT_YOU) {
-                            TextButton(onClick = {
-                                scope.launch {
-                                    val prev = if (pagerState.currentPage == PAGE_WELCOME) {
-                                        PAGE_LANGUAGE
-                                    } else {
-                                        (pagerState.currentPage - 1).coerceAtLeast(PAGE_ABOUT_YOU)
-                                    }
-                                    smoothGoTo(prev)
-                                }
-                            }) {
-                                Text("Back", color = Color.Gray, fontWeight = FontWeight.Medium)
+                    val isLastBeforeReveal = pagerState.currentPage == PAGE_HOW_TASKS_WORK
+                    OnboardingPrimaryButton(
+                        onClick = {
+                            scope.launch {
+                                if (!canAdvance(pagerState.currentPage)) return@launch
+                                smoothGoTo(pagerState.currentPage + 1)
                             }
-                        } else {
-                            Spacer(modifier = Modifier.width(48.dp))
-                        }
-
-                        val enabled = canAdvance(pagerState.currentPage)
-                        val isLastBeforeReveal = pagerState.currentPage == PAGE_HOW_TASKS_WORK
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    if (!canAdvance(pagerState.currentPage)) return@launch
-                                    smoothGoTo(pagerState.currentPage + 1)
-                                }
-                            },
-                            enabled = enabled,
-                            shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.Black,
-                                contentColor = Color.White,
-                                disabledContainerColor = Color.Black.copy(alpha = 0.25f),
-                                disabledContentColor = Color.White,
-                            ),
-                            modifier = Modifier.height(48.dp).widthIn(min = 120.dp)
-                        ) {
-                            Text(if (isLastBeforeReveal) "Continue" else "Next", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
+                        },
+                        enabled = canAdvance(pagerState.currentPage),
+                        scaleFactor = scaleFactor,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            if (isLastBeforeReveal) "Continue" else "Next",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                        )
                     }
                 }
             }
@@ -523,11 +667,20 @@ fun OnboardingScreen(onComplete: () -> Unit) {
 fun FeatureTag(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     SuggestionChip(
         onClick = { },
-        label = { Text(text, fontWeight = FontWeight.SemiBold, color = Color.Black) },
-        icon = { if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.Black) },
+        label = { Text(text, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        icon = {
+            if (icon != null) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
         shape = CircleShape,
         colors = SuggestionChipDefaults.suggestionChipColors(
-            containerColor = Color(0xFFF5F5F5)
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         border = null
     )
@@ -535,17 +688,19 @@ fun FeatureTag(text: String, icon: androidx.compose.ui.graphics.vector.ImageVect
 
 @Composable
 fun WelcomePage(context: Context, imageLoader: ImageLoader) {
+    val scaleFactor = rememberScaleFactor()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val heroHeight = (maxHeight * 0.46f).coerceIn(160.dp, 320.dp)
+        val heroHeight = (maxHeight * 0.46f).coerceIn(160.dp, 320.dp * scaleFactor)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = maxHeight)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = 24.dp * scaleFactor, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
+            StatusBarClearance(scaleFactor)
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data("android.resource://${context.packageName}/${R.raw.wildlife}")
@@ -565,13 +720,13 @@ fun WelcomePage(context: Context, imageLoader: ImageLoader) {
                     "Clear mind.",
                     style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
                     lineHeight = 40.sp,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
                 Text(
                     "Dump your thoughts instantly, and focus on what actually matters right now.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 24.sp,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
@@ -587,26 +742,34 @@ fun WelcomePage(context: Context, imageLoader: ImageLoader) {
 @Composable
 fun LoginPage(
     context: Context,
+    showAnalyticsConsent: Boolean,
+    analyticsConsentGranted: Boolean,
+    onAnalyticsConsentChange: (Boolean) -> Unit,
     onLoginResult: (AuthManager.SignInResult?) -> Unit,
     onSkip: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val scaleFactor = rememberScaleFactor()
     var isLoading by remember { mutableStateOf(false) }
     var termsAccepted by remember { mutableStateOf(false) }
     var showPrivacySheet by remember { mutableStateOf(false) }
     var showTermsSheet by remember { mutableStateOf(false) }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val heroHeight = (maxHeight * 0.28f).coerceIn(110.dp, 210.dp)
+        val heroHeight = (maxHeight * 0.28f).coerceIn(110.dp, 210.dp * scaleFactor)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = maxHeight)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 18.dp),
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = 24.dp * scaleFactor, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
+            StatusBarClearance(scaleFactor)
+
             Image(
                 painter = painterResource(R.drawable.new_beginnings),
                 contentDescription = "Sign in",
@@ -624,7 +787,7 @@ fun LoginPage(
                     "All in sync,\neverywhere.",
                     style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
                     lineHeight = 36.sp,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
 
@@ -633,106 +796,139 @@ fun LoginPage(
                 Text(
                     "Sign in to share tasks and unlock AI. Upgrade anytime to sync Calendar events, Tasks, and cloud backup.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 20.sp,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { termsAccepted = !termsAccepted }
-                    .padding(vertical = 4.dp)
-            ) {
-                Checkbox(
-                    checked = termsAccepted,
-                    onCheckedChange = { termsAccepted = it },
-                    colors = CheckboxDefaults.colors(checkedColor = Color.Black, uncheckedColor = Color.Gray, checkmarkColor = Color.White)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                val annotated = androidx.compose.ui.text.buildAnnotatedString {
-                    append("I agree to the ")
-                    pushLink(
-                        androidx.compose.ui.text.LinkAnnotation.Clickable(
-                            tag = "PRIVACY",
-                            linkInteractionListener = { showPrivacySheet = true },
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { termsAccepted = !termsAccepted }
+                        .padding(vertical = 4.dp)
+                ) {
+                    Checkbox(
+                        checked = termsAccepted,
+                        onCheckedChange = { termsAccepted = it },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = MaterialTheme.colorScheme.primary,
+                            uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            checkmarkColor = MaterialTheme.colorScheme.onPrimary,
                         )
                     )
-                    withStyle(
-                        androidx.compose.ui.text.SpanStyle(
-                            color = Color.Black,
-                            fontWeight = FontWeight.Bold,
-                            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                    Spacer(modifier = Modifier.width(6.dp))
+                    val linkColor = MaterialTheme.colorScheme.onSurface
+                    val annotated = androidx.compose.ui.text.buildAnnotatedString {
+                        append("I agree to the ")
+                        pushLink(
+                            androidx.compose.ui.text.LinkAnnotation.Clickable(
+                                tag = "PRIVACY",
+                                linkInteractionListener = { showPrivacySheet = true },
+                            )
                         )
-                    ) { append("Privacy Policy") }
-                    pop()
-                    append(" & ")
-                    pushLink(
-                        androidx.compose.ui.text.LinkAnnotation.Clickable(
-                            tag = "TERMS",
-                            linkInteractionListener = { showTermsSheet = true },
+                        withStyle(
+                            androidx.compose.ui.text.SpanStyle(
+                                color = linkColor,
+                                fontWeight = FontWeight.Bold,
+                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                            )
+                        ) { append("Privacy Policy") }
+                        pop()
+                        append(" & ")
+                        pushLink(
+                            androidx.compose.ui.text.LinkAnnotation.Clickable(
+                                tag = "TERMS",
+                                linkInteractionListener = { showTermsSheet = true },
+                            )
                         )
+                        withStyle(
+                            androidx.compose.ui.text.SpanStyle(
+                                color = linkColor,
+                                fontWeight = FontWeight.Bold,
+                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                            )
+                        ) { append("Terms") }
+                        pop()
+                        append(".")
+                    }
+                    Text(
+                        text = annotated,
+                        style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurface),
                     )
-                    withStyle(
-                        androidx.compose.ui.text.SpanStyle(
-                            color = Color.Black,
-                            fontWeight = FontWeight.Bold,
-                            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                        )
-                    ) { append("Terms") }
-                    pop()
-                    append(".")
                 }
-                Text(
-                    text = annotated,
-                    style = MaterialTheme.typography.bodySmall.copy(color = Color.Black),
-                )
-            }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = {
-                    if (!termsAccepted) {
-                        Toast.makeText(context, "Please accept terms first", Toast.LENGTH_SHORT).show()
-                        return@Button
-                    }
-                    isLoading = true
-                    scope.launch {
-                        val result = AuthManager.signInWithGoogle(context)
-                        isLoading = false
-                        if (result.isSuccess) {
-                            onLoginResult(result.getOrNull())
-                        } else {
-                            val error = result.exceptionOrNull()
-                            val message = if (error is androidx.credentials.exceptions.GetCredentialException) {
-                                "Sign-in unavailable. Please check storage space or try again."
-                            } else {
-                                "Sign in failed. Please try again."
-                            }
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
-                enabled = termsAccepted && !isLoading
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.CloudSync, contentDescription = null, tint = Color.White)
+                // Analytics consent, shown only where opting in is required. It is a
+                // separate choice from the Terms above, starts off, and gates nothing:
+                // both sign-in paths work whichever way it is left.
+                if (showAnalyticsConsent) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.analytics_consent_onboarding),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 17.sp,
+                            modifier = Modifier.weight(1f),
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Sign in with Google", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
+                        Switch(
+                            checked = analyticsConsentGranted,
+                            onCheckedChange = onAnalyticsConsentChange,
+                        )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OnboardingPrimaryButton(
+                    onClick = {
+                        if (!termsAccepted) {
+                            Toast.makeText(context, "Please accept terms first", Toast.LENGTH_SHORT).show()
+                            return@OnboardingPrimaryButton
+                        }
+                        isLoading = true
+                        scope.launch {
+                            val result = AuthManager.signInWithGoogle(context)
+                            isLoading = false
+                            if (result.isSuccess) {
+                                onLoginResult(result.getOrNull())
+                            } else {
+                                val error = result.exceptionOrNull()
+                                val message = if (error is androidx.credentials.exceptions.GetCredentialException) {
+                                    "Sign-in unavailable. Please check storage space or try again."
+                                } else {
+                                    "Sign in failed. Please try again."
+                                }
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
+                    enabled = termsAccepted && !isLoading,
+                    scaleFactor = scaleFactor,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    } else {
+                        Icon(Icons.Default.CloudSync, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Sign in with Google", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
 
                 TextButton(
                     onClick = {
@@ -745,7 +941,12 @@ fun LoginPage(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = CircleShape,
                 ) {
-                    Text("Continue without account", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.Black)
+                    Text(
+                        "Continue without account",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -769,11 +970,9 @@ fun LoginPage(
 }
 
 @Composable
-fun WelcomeBackPage(userName: String?, onFinish: () -> Unit) {
+fun WelcomeBackPage(userName: String?, imageLoader: ImageLoader, onFinish: () -> Unit) {
     val context = LocalContext.current
-    val imageLoader = remember {
-        ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
-    }
+    val scaleFactor = rememberScaleFactor()
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val greet = userName?.takeIf { it.isNotBlank() }?.let { "Welcome back, $it!" } ?: "Welcome back!"
 
@@ -813,10 +1012,12 @@ fun WelcomeBackPage(userName: String?, onFinish: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp, vertical = 32.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 28.dp * scaleFactor, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
+            StatusBarClearance(scaleFactor)
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data("android.resource://${context.packageName}/${R.raw.doodle_thank_you}")
@@ -839,7 +1040,7 @@ fun WelcomeBackPage(userName: String?, onFinish: () -> Unit) {
                     greet,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     letterSpacing = (-0.5).sp,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -847,16 +1048,15 @@ fun WelcomeBackPage(userName: String?, onFinish: () -> Unit) {
                 Text(
                     "Your data is still here.\nPick up right where you left off.",
                     fontSize = 16.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     lineHeight = 24.sp,
                     modifier = Modifier.padding(bottom = 28.dp)
                 )
-                Button(
+                OnboardingPrimaryButton(
                     onClick = onFinish,
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
-                    modifier = Modifier.fillMaxWidth().height(56.dp)
+                    scaleFactor = scaleFactor,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Let's go", fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
@@ -872,7 +1072,7 @@ private fun SyncCapabilitiesStrip(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .clip(CircleShape)
-            .background(Color(0xFFF3F4F6))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -884,7 +1084,7 @@ private fun SyncCapabilitiesStrip(modifier: Modifier = Modifier) {
         Icon(
             Icons.Default.SyncAlt,
             contentDescription = null,
-            tint = Color.Gray,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .padding(horizontal = 10.dp)
                 .size(16.dp),
@@ -904,7 +1104,7 @@ private fun SyncCapabilityItem(
     Row(
         modifier = Modifier
             .clip(CircleShape)
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -914,7 +1114,7 @@ private fun SyncCapabilityItem(
             text = label,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             softWrap = false,
         )
@@ -990,6 +1190,7 @@ private fun PreambleTasksBadgeIcon(modifier: Modifier = Modifier) {
 /** Minimal borderless animated showcase of how tasks behave inside Preamble. */
 @Composable
 fun HowTasksWorkPage(isActive: Boolean) {
+    val scaleFactor = rememberScaleFactor()
     val cycle = remember { Animatable(0f) }
     LaunchedEffect(isActive) {
         if (!isActive) return@LaunchedEffect
@@ -999,27 +1200,31 @@ fun HowTasksWorkPage(isActive: Boolean) {
         }
     }
     val t = cycle.value
+    // Canvas draws outside composition, so the indicator colours are read here.
+    val indicatorColor = MaterialTheme.colorScheme.onSurface
+    val onIndicatorColor = MaterialTheme.colorScheme.surface
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 28.dp, vertical = 28.dp),
+            .padding(horizontal = 28.dp * scaleFactor, vertical = 28.dp),
         verticalArrangement = Arrangement.Center,
     ) {
+        StatusBarClearance(scaleFactor)
         Text(
             "How tasks behave.",
             style = MaterialTheme.typography.displaySmall.copy(
                 fontWeight = FontWeight.Black,
                 letterSpacing = (-1).sp,
             ),
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             "Three subtle indicators show what each task does — no clutter.",
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 23.sp,
         )
 
@@ -1034,7 +1239,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
             contentAlpha = oneDayAlpha,
             indicator = {
                 Canvas(modifier = Modifier.size(34.dp)) {
-                    drawCircle(color = Color.Black, radius = size.minDimension / 2f)
+                    drawCircle(color = indicatorColor, radius = size.minDimension / 2f)
                     if (oneDayCheck > 0f) {
                         val s = size.minDimension
                         val p1x = s * 0.28f
@@ -1045,7 +1250,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
                         val p3y = s * 0.36f
                         val firstLeg = (oneDayCheck * 2f).coerceIn(0f, 1f)
                         drawLine(
-                            color = Color.White,
+                            color = onIndicatorColor,
                             start = Offset(p1x, p1y),
                             end = Offset(
                                 p1x + (p2x - p1x) * firstLeg,
@@ -1057,7 +1262,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
                         if (oneDayCheck > 0.5f) {
                             val secondLeg = ((oneDayCheck - 0.5f) * 2f).coerceIn(0f, 1f)
                             drawLine(
-                                color = Color.White,
+                                color = onIndicatorColor,
                                 start = Offset(p2x, p2y),
                                 end = Offset(
                                     p2x + (p3x - p2x) * secondLeg,
@@ -1089,7 +1294,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
                 ) {
                     val strokeW = 2.6.dp.toPx()
                     drawArc(
-                        color = Color.Black,
+                        color = indicatorColor,
                         startAngle = 180f,
                         sweepAngle = 180f,
                         useCenter = false,
@@ -1099,7 +1304,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
                         ),
                     )
                     drawArc(
-                        color = Color.Black,
+                        color = indicatorColor,
                         startAngle = 0f,
                         sweepAngle = 180f,
                         useCenter = false,
@@ -1124,7 +1329,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
                         .graphicsLayer { rotationZ = t * 360f }
                 ) {
                     drawCircle(
-                        color = Color.Black,
+                        color = indicatorColor,
                         radius = (size.minDimension / 2f) - 1.5.dp.toPx(),
                         style = Stroke(
                             width = 2.6.dp.toPx(),
@@ -1165,20 +1370,20 @@ private fun AnimatedBehaviorRow(
                     title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     badgeText,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.height(3.dp))
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 20.sp,
             )
         }
@@ -1222,7 +1427,7 @@ private fun OnboardingThemePicker(
             "Theme",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.ExtraBold,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1275,11 +1480,12 @@ private fun ThemeChoiceCard(
     modifier: Modifier = Modifier,
 ) {
     val bg by animateColorAsState(
-        targetValue = if (active) Color.Black else Color(0xFFF5F5F5),
+        targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
         animationSpec = tween(180),
         label = "themeChoiceBg",
     )
-    val fg = if (active) Color.White else Color.Black
+    val fg = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val swatchOutline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
     Card(
         modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
@@ -1298,8 +1504,10 @@ private fun ThemeChoiceCard(
                             .clip(CircleShape)
                             .background(color)
                             .border(
+                                // The swatches preview the actual theme options, so they
+                                // stay fixed; a white one needs an outline to be visible.
                                 width = 1.dp,
-                                color = if (color == Color.White) Color.Black.copy(alpha = 0.18f) else Color.Transparent,
+                                color = if (color == Color.White) swatchOutline else Color.Transparent,
                                 shape = CircleShape,
                             )
                     )
@@ -1321,8 +1529,14 @@ fun PermissionRow(
     onRequest: () -> Unit,
 ) {
     val pulse = remember { Animatable(1f) }
+    // The pulse stays a standard Material warning tint; the resting states follow
+    // the theme.
+    val surfaceTint = MaterialTheme.colorScheme.surfaceVariant
     val attentionColor by animateColorAsState(
-        targetValue = if (!isGranted && pulse.value > 1f) Color(0xFFFFF1F1) else if (isGranted) Color(0xFFEDEDED) else Color(0xFFF5F5F5),
+        targetValue = when {
+            !isGranted && pulse.value > 1f -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.18f)
+            else -> surfaceTint
+        },
         animationSpec = tween(110),
         label = "permissionAttentionColor",
     )
@@ -1351,15 +1565,25 @@ fun PermissionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.size(40.dp).clip(CircleShape).background(if (isGranted) Color.Black else Color.LightGray),
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isGranted) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(if (isGranted) Icons.Default.Check else icon, contentDescription = null, tint = Color.White)
+                Icon(
+                    if (isGranted) Icons.Default.Check else icon,
+                    contentDescription = null,
+                    tint = if (isGranted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.surface,
+                )
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.ExtraBold, color = Color.Black)
-                Text(desc, style = MaterialTheme.typography.bodySmall, color = Color.DarkGray)
+                Text(title, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -1374,21 +1598,21 @@ private fun QuestionHeader(kicker: String, title: String, sub: String) {
             kicker.uppercase(),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             letterSpacing = 1.6.sp,
             modifier = Modifier.padding(bottom = 12.dp)
         )
         Text(
             title,
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             lineHeight = 40.sp,
             modifier = Modifier.padding(bottom = 12.dp)
         )
         Text(
             sub,
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 22.sp,
         )
     }
@@ -1424,16 +1648,22 @@ fun AboutYouPage(
     )
 
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    var sliderAge by remember(age) { mutableStateOf((age ?: 22).coerceIn(8, 99)) }
+    val scaleFactor = rememberScaleFactor()
+    // The age is unanswered until the user moves the slider: there is no silent
+    // auto-commit, so an untouched control records nothing.
+    val ageAnswered = age != null
+    var sliderAge by remember(age) {
+        mutableStateOf((age ?: ONBOARDING_AGE_DEFAULT).coerceIn(ONBOARDING_AGE_MIN, ONBOARDING_AGE_MAX))
+    }
     var lastHapticAge by remember { mutableStateOf(sliderAge) }
-    LaunchedEffect(Unit) { if (age == null) onAgeChange(sliderAge) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 14.dp),
+            .padding(horizontal = 24.dp * scaleFactor, vertical = 14.dp),
     ) {
+        StatusBarClearance(scaleFactor)
         AsyncImage(
             model = ImageRequest.Builder(context)
                 .data("android.resource://${context.packageName}/${R.raw.what_should_be_call_you}")
@@ -1443,7 +1673,7 @@ fun AboutYouPage(
             imageLoader = imageLoader,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .height(84.dp)
+                .height(84.dp * scaleFactor)
                 .fillMaxWidth()
         )
 
@@ -1452,12 +1682,12 @@ fun AboutYouPage(
         Text(
             "Tell us about you.",
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black, letterSpacing = (-0.8).sp),
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             "Personalizes reminders and unlocks student discounts.",
             style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Spacer(Modifier.height(14.dp))
@@ -1466,24 +1696,24 @@ fun AboutYouPage(
             "What should we call you?",
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 6.dp),
         )
         TextField(
             value = name,
             onValueChange = { if (it.length <= 40) onNameChange(it) },
-            placeholder = { Text("Your first name", color = Color.Gray) },
+            placeholder = { Text("Your first name", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             shape = RoundedCornerShape(16.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFFF3F4F6),
-                unfocusedContainerColor = Color(0xFFF3F4F6),
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
                 disabledIndicatorColor = Color.Transparent,
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             ),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -1494,7 +1724,7 @@ fun AboutYouPage(
             "Gender",
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 6.dp),
         )
         FlowRow(
@@ -1503,7 +1733,14 @@ fun AboutYouPage(
         ) {
             genderOptions.forEach { opt ->
                 val selected = gender == opt.key
-                val bg by animateColorAsState(if (selected) Color.Black else Color(0xFFF0F1F4), tween(180), label = "gBg")
+                val selectedBg = MaterialTheme.colorScheme.primary
+                val unselectedBg = MaterialTheme.colorScheme.secondaryContainer
+                val bg by animateColorAsState(if (selected) selectedBg else unselectedBg, tween(180), label = "gBg")
+                val fg = if (selected) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                }
                 Row(
                     modifier = Modifier
                         .clip(CircleShape)
@@ -1515,9 +1752,9 @@ fun AboutYouPage(
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(opt.icon, contentDescription = null, tint = if (selected) Color.White else Color.Black, modifier = Modifier.size(14.dp))
+                    Icon(opt.icon, contentDescription = null, tint = fg, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text(opt.label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) Color.White else Color.DarkGray)
+                    Text(opt.label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = fg)
                 }
             }
         }
@@ -1526,21 +1763,32 @@ fun AboutYouPage(
 
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                sliderAge.toString(),
+                if (ageAnswered) sliderAge.toString() else "––",
                 fontSize = 36.sp,
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.Black,
+                color = if (ageAnswered) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 letterSpacing = (-1.5).sp,
             )
             Spacer(Modifier.width(6.dp))
-            Text("years old", fontSize = 13.sp, color = Color.Gray, modifier = Modifier.padding(bottom = 5.dp))
+            Text(
+                if (ageAnswered) "years old" else stringResource(R.string.onboarding_age_prompt),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 5.dp),
+            )
         }
         Slider(
             value = sliderAge.toFloat(),
             onValueChange = { v ->
-                val next = v.toInt().coerceIn(8, 99)
-                if (next != sliderAge) {
+                val next = v.toInt().coerceIn(ONBOARDING_AGE_MIN, ONBOARDING_AGE_MAX)
+                // `!ageAnswered` covers a tap that lands on the resting value: the
+                // first touch must still record an age.
+                if (next != sliderAge || !ageAnswered) {
                     sliderAge = next
                     onAgeChange(next)
                     if (next != lastHapticAge) {
@@ -1549,8 +1797,19 @@ fun AboutYouPage(
                     }
                 }
             },
-            valueRange = 8f..99f,
-            steps = (99 - 8 - 1),
+            valueRange = ONBOARDING_AGE_MIN.toFloat()..ONBOARDING_AGE_MAX.toFloat(),
+            steps = (ONBOARDING_AGE_MAX - ONBOARDING_AGE_MIN - 1),
+            colors = if (ageAnswered) {
+                SliderDefaults.colors()
+            } else {
+                // Unset: the control reads as waiting for an answer rather than
+                // showing a number the user never chose.
+                SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    activeTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -1560,7 +1819,7 @@ fun AboutYouPage(
             "What describes you best?",
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 6.dp),
         )
         FlowRow(
@@ -1569,7 +1828,14 @@ fun AboutYouPage(
         ) {
             roleOptions.forEach { opt ->
                 val selected = role == opt.value
-                val bg by animateColorAsState(if (selected) Color.Black else Color(0xFFF0F1F4), tween(180), label = "roleBg")
+                val selectedBg = MaterialTheme.colorScheme.primary
+                val unselectedBg = MaterialTheme.colorScheme.secondaryContainer
+                val bg by animateColorAsState(if (selected) selectedBg else unselectedBg, tween(180), label = "roleBg")
+                val fg = if (selected) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                }
                 Row(
                     modifier = Modifier
                         .clip(CircleShape)
@@ -1581,9 +1847,9 @@ fun AboutYouPage(
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(opt.icon, contentDescription = null, tint = if (selected) Color.White else Color.Black, modifier = Modifier.size(14.dp))
+                    Icon(opt.icon, contentDescription = null, tint = fg, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text(opt.label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) Color.White else Color.Black)
+                    Text(opt.label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = fg)
                 }
             }
         }
@@ -1641,31 +1907,37 @@ fun RevealPage(
         }
     }
 
+    val scaleFactor = rememberScaleFactor()
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val heroHeight = (maxHeight * 0.34f).coerceIn(140.dp, 260.dp)
+        val heroHeight = (maxHeight * 0.34f).coerceIn(140.dp, 260.dp * scaleFactor)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = maxHeight)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp * scaleFactor, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
+            StatusBarClearance(scaleFactor)
             // Top row with centered kicker and corner Theme button
             Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     "YOU'RE IN",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.8.sp,
                     modifier = Modifier.align(Alignment.Center),
                 )
                 Surface(
                     onClick = { showThemeSheet = true },
                     shape = CircleShape,
-                    color = Color(0xFFF3F4F6),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                     modifier = Modifier.align(Alignment.CenterEnd),
                 ) {
                     Row(
@@ -1673,8 +1945,18 @@ fun RevealPage(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
-                        Icon(Icons.Default.Palette, contentDescription = "Theme", tint = Color.Black, modifier = Modifier.size(15.dp))
-                        Text("Theme", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                        Icon(
+                            Icons.Default.Palette,
+                            contentDescription = "Theme",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            "Theme",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -1685,7 +1967,7 @@ fun RevealPage(
                 greet,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
 
@@ -1703,20 +1985,24 @@ fun RevealPage(
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     "Start with one task",
-                    fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.Black,
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "Add a task, start a Focus timer, and check your Focus stats & Procrastination score anytime.",
-                    fontSize = 15.sp, color = Color.DarkGray, textAlign = TextAlign.Center, lineHeight = 22.sp,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 22.sp,
                 )
                 Spacer(modifier = Modifier.height(20.dp))
-                Button(
+                OnboardingPrimaryButton(
                     onClick = onFinish,
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
-                    modifier = Modifier.fillMaxWidth().height(54.dp)
+                    scaleFactor = scaleFactor,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Let's go", fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
@@ -1729,7 +2015,7 @@ fun RevealPage(
         val materialYou by ThemePreferences.materialYou.collectAsState()
         ModalBottomSheet(
             onDismissRequest = { showThemeSheet = false },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) {
             Column(
                 modifier = Modifier
@@ -1741,7 +2027,7 @@ fun RevealPage(
                     "Choose your look",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Black,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
                 OnboardingThemePicker(
@@ -1799,17 +2085,22 @@ private fun MissingPermissionsPage(
         }
     }
 
+    val scaleFactor = rememberScaleFactor()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 28.dp),
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp * scaleFactor, vertical = 28.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            StatusBarClearance(scaleFactor)
             Box(
                 modifier = Modifier
                     .size(48.dp)
+                    // Standard Material warning tint — a status indicator, not decoration.
                     .clip(CircleShape)
                     .background(Color(0xFFFFEFEA)),
                 contentAlignment = Alignment.Center,
@@ -1820,13 +2111,13 @@ private fun MissingPermissionsPage(
             Text(
                 "Permission needed.",
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 "You haven't granted the permission below. Enable it so quick task capture works smoothly.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 23.sp,
             )
 
@@ -1863,7 +2154,7 @@ private fun MissingPermissionsPage(
         }
 
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Button(
+            OnboardingPrimaryButton(
                 onClick = {
                     if (!notifGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         if (notifDeclinedCount >= 1) openAppSettings()
@@ -1875,9 +2166,8 @@ private fun MissingPermissionsPage(
                         onContinue()
                     }
                 },
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth().height(54.dp),
+                scaleFactor = scaleFactor,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     if (notifGranted && audioGranted) "Continue" else "Grant permission",
@@ -1887,7 +2177,11 @@ private fun MissingPermissionsPage(
             }
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = onContinue) {
-                Text("Skip for now", color = Color.Gray, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Skip for now",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
@@ -1917,18 +2211,20 @@ fun LanguageOnboardingPage(
         )
     }
     var showAllSheet by remember { mutableStateOf(false) }
+    val scaleFactor = rememberScaleFactor()
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val heroHeight = (maxHeight * 0.32f).coerceIn(110.dp, 210.dp)
+        val heroHeight = (maxHeight * 0.32f).coerceIn(110.dp, 210.dp * scaleFactor)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = maxHeight)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 14.dp),
+                .padding(horizontal = 24.dp * scaleFactor, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
+            StatusBarClearance(scaleFactor)
             // Hero doodle + subtle country/script tags communicating Language + Country
             Box(
                 modifier = Modifier
@@ -1946,7 +2242,9 @@ fun LanguageOnboardingPage(
                 )
                 Surface(
                     shape = CircleShape,
-                    color = Color(0xFFF3F4F6),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(top = 6.dp),
@@ -1956,18 +2254,25 @@ fun LanguageOnboardingPage(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
-                        Icon(Icons.Default.Public, contentDescription = null, tint = Color.Black, modifier = Modifier.size(13.dp))
+                        Icon(
+                            Icons.Default.Public,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(13.dp),
+                        )
                         Text(
                             suggestion.countryName,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Black,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 Surface(
                     shape = CircleShape,
-                    color = Color(0xFF111111),
+                    color = MaterialTheme.colorScheme.primary,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(bottom = 8.dp),
@@ -1976,7 +2281,7 @@ fun LanguageOnboardingPage(
                         "Aa · ${sampleNativeGreeting(suggestion.countryLanguage)}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
@@ -1991,13 +2296,13 @@ fun LanguageOnboardingPage(
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-0.8).sp,
                     ),
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "Preamble AI understands and replies in your language.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 14.dp),
                 )
 
@@ -2034,17 +2339,28 @@ fun LanguageOnboardingPage(
                 } else {
                     "Browse all languages"
                 }
-                OutlinedButton(
+                // Borderless: a tinted fill at zero elevation rather than an outline,
+                // matching every other selectable row in onboarding.
+                val browseSelected = mode == LanguageChoiceMode.CUSTOM_BROWSED
+                Button(
                     onClick = { showAllSheet = true },
-                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    modifier = Modifier.fillMaxWidth().height(46.dp),
                     shape = CircleShape,
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (mode == LanguageChoiceMode.CUSTOM_BROWSED) Color.Black else Color.Transparent,
-                        contentColor = if (mode == LanguageChoiceMode.CUSTOM_BROWSED) Color.White else Color.Black,
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 0.dp,
+                        pressedElevation = 0.dp,
                     ),
-                    border = BorderStroke(
-                        1.dp,
-                        if (mode == LanguageChoiceMode.CUSTOM_BROWSED) Color.Black else Color.Black.copy(alpha = 0.16f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (browseSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                        contentColor = if (browseSelected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     ),
                 ) {
                     Icon(Icons.Default.Language, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -2106,12 +2422,18 @@ private fun LanguagePillChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val selectedBg = MaterialTheme.colorScheme.primary
+    val unselectedBg = MaterialTheme.colorScheme.secondaryContainer
     val bg by animateColorAsState(
-        targetValue = if (selected) Color.Black else Color(0xFFF1F2F6),
+        targetValue = if (selected) selectedBg else unselectedBg,
         animationSpec = tween(180),
         label = "langPillBg",
     )
-    val fg = if (selected) Color.White else Color.Black
+    val fg = if (selected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
 
     Row(
         modifier = modifier
@@ -2124,7 +2446,7 @@ private fun LanguagePillChip(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (selected) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
         }
         Text(
@@ -2157,7 +2479,7 @@ private fun AllLanguagesSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier
@@ -2170,12 +2492,12 @@ private fun AllLanguagesSheet(
                 "Browse all languages",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Black,
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 "Pick up to 4 languages you write in. AI adapts automatically.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (selected.isNotEmpty()) {
@@ -2193,26 +2515,40 @@ private fun AllLanguagesSheet(
                                 Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
                             },
                             colors = InputChipDefaults.inputChipColors(
-                                selectedContainerColor = Color.Black,
-                                selectedLabelColor = Color.White,
-                                selectedTrailingIconColor = Color.White,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         )
                     }
                 }
             }
 
-            OutlinedTextField(
+            // Borderless pill search field on a surfaceVariant tint.
+            TextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search languages...", color = Color.Gray) },
+                placeholder = {
+                    Text("Search languages...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Color.Gray) },
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Black,
-                    unfocusedBorderColor = Color.Black.copy(alpha = 0.15f),
+                leadingIcon = {
+                    Icon(
+                        Icons.Filled.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                shape = CircleShape,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 ),
             )
 
@@ -2227,7 +2563,10 @@ private fun AllLanguagesSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) Color.Black.copy(alpha = 0.06f) else Color.Transparent)
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.surfaceVariant
+                                else Color.Transparent
+                            )
                             .clickable {
                                 if (isSelected) {
                                     selected.remove(lang)
@@ -2243,13 +2582,13 @@ private fun AllLanguagesSheet(
                             lang,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = Color.Black,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         if (isSelected) {
                             Icon(
                                 Icons.Filled.CheckCircle,
                                 contentDescription = null,
-                                tint = Color.Black,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp),
                             )
                         }
@@ -2257,11 +2596,9 @@ private fun AllLanguagesSheet(
                 }
             }
 
-            Button(
+            OnboardingPrimaryButton(
                 onClick = { onConfirm(selected.toList()) },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     if (selected.isEmpty()) "Use Device Default" else "Save (${selected.size} selected)",
@@ -2287,14 +2624,17 @@ private fun PremiumOnboardingPage(
     onSeePlans: () -> Unit,
     onSkip: () -> Unit,
 ) {
+    val scaleFactor = rememberScaleFactor()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 28.dp, vertical = 24.dp),
+            .navigationBarsPadding()
+            .padding(horizontal = 28.dp * scaleFactor, vertical = 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        StatusBarClearance(scaleFactor)
         com.theblankstate.preamble.ui.components.PremiumOnboardingCard(
             userAge = userAge,
             countryCode = countryCode,

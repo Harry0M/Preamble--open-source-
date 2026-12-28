@@ -204,6 +204,22 @@
             android:name="google_analytics_adid_collection_enabled"
             android:value="false" />
 
+        <!--
+          Analytics and crash collection start OFF, so nothing is collected in
+          the EEA, Switzerland or the UK before PreambleApplication.onCreate has
+          resolved the consent state (AnalyticsConsent). Outside those countries
+          onCreate switches both on immediately via
+          AnalyticsManager.applyConsent, keeping today's behaviour there.
+          These are defaults only: setAnalyticsCollectionEnabled and
+          setCrashlyticsCollectionEnabled override them and persist.
+        -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+
         <!-- FileProvider for sharing generated shareable-moment images -->
         <provider
             android:name="androidx.core.content.FileProvider"

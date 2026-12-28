@@ -18,6 +18,7 @@ import com.theblankstate.preamble.sync.FirebaseTaskSyncManager
 import com.theblankstate.preamble.sync.GoogleCalendarManager
 import com.theblankstate.preamble.sync.GoogleTasksManager
 import com.theblankstate.preamble.ads.FeatureGateManager
+import com.theblankstate.preamble.analytics.AnalyticsConsent
 import com.theblankstate.preamble.analytics.AnalyticsManager
 import com.theblankstate.preamble.recurrence.RecurrenceWorker
 import com.theblankstate.preamble.sync.GoogleSyncWorker
@@ -90,11 +91,24 @@ class PreambleApplication : Application() {
         // before any Dispatchers.IO coroutines can attempt to initialize Firestore concurrently.
         FirebaseTaskSyncManager.enableOfflinePersistence()
 
+        // 3. Consent before collection. The manifest defaults Firebase Analytics
+        // and Crashlytics collection to false, so nothing is collected before this
+        // point; here the stored choice (or, with no choice yet, the user's
+        // country) decides. Outside the opt-in countries this switches collection
+        // on immediately, which is exactly today's behaviour.
+        val analyticsCountry = runCatching {
+            com.theblankstate.preamble.locale.LanguageCatalog.detectSuggestion(this).countryCode
+        }.getOrDefault("")
+        val analyticsGranted = AnalyticsConsent.isCollectionAllowed(this, analyticsCountry)
+        AnalyticsManager.applyConsent(this, analyticsGranted)
+
         // Keep events and feature flags without recording screen sessions.
         val posthogConfig = PostHogAndroidConfig(
             apiKey = BuildConfig.POSTHOG_API_KEY,
             host = BuildConfig.POSTHOG_HOST
         ).apply {
+            // Opted out until consent is in hand: PostHog then queues nothing.
+            optOut = !analyticsGranted
             // App lifecycle events automatically capture karo (app_opened, app_backgrounded etc.)
             captureApplicationLifecycleEvents = true
             // Screen views auto-capture (Activity-based; Compose screens manually track hoti hain)

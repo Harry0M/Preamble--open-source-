@@ -29,6 +29,38 @@ object AnalyticsManager {
         }
     }
 
+    /**
+     * Applies the resolved consent state to every collector at once.
+     *
+     * Called from PreambleApplication.onCreate before PostHog is set up, and
+     * again whenever the user changes the choice in onboarding or Settings, so
+     * PostHog, Firebase Analytics and Crashlytics can never disagree about
+     * whether collection is allowed. See [AnalyticsConsent] for the rule.
+     */
+    fun applyConsent(context: Context, granted: Boolean) {
+        try {
+            FirebaseAnalytics.getInstance(context.applicationContext)
+                .setAnalyticsCollectionEnabled(granted)
+        } catch (e: Exception) {
+            Log.w(TAG, "Firebase Analytics consent apply failed", e)
+        }
+
+        try {
+            com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
+                .setCrashlyticsCollectionEnabled(granted)
+        } catch (e: Exception) {
+            Log.w(TAG, "Crashlytics consent apply failed", e)
+        }
+
+        try {
+            if (granted) PostHog.optIn() else PostHog.optOut()
+        } catch (e: Exception) {
+            Log.w(TAG, "PostHog consent apply failed", e)
+        }
+
+        Log.d(TAG, "Analytics collection ${if (granted) "enabled" else "disabled"} by consent state")
+    }
+
     // ═══════════════════════════════════════════════════
     //  USER IDENTIFICATION — Firebase UID link karna
     // ═══════════════════════════════════════════════════

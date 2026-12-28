@@ -12,6 +12,12 @@
   <string name="ai_limit_resets_at">Resets at %1$s.</string>
   <string name="ai_limit_pro_resets">Your limit resets at %1$s.</string>
   <string name="ai_premium_bigger_limit">Go Premium for a bigger limit</string>
+  <!-- Analytics consent (opt-in in the EEA, Switzerland and the UK) -->
+  <string name="analytics_consent_onboarding">Share usage analytics and crash reports to help improve Preamble. You can change this anytime in Settings.</string>
+  <string name="analytics_consent_setting_title">Usage analytics &amp; crash reports</string>
+  <string name="analytics_consent_setting_subtitle">Share app usage and crash reports to help improve Preamble</string>
+  <!-- Onboarding -->
+  <string name="onboarding_age_prompt">Drag to set your age</string>
   <!-- Markdown / chat rendering -->
   <string name="action_copy">Copy</string>
   <string name="action_copy_code">Copy code</string>

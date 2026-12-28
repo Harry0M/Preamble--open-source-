@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.theblankstate.preamble.PreambleApplication
+import com.theblankstate.preamble.R
 import com.theblankstate.preamble.auth.AuthManager
 import com.theblankstate.preamble.data.ProblemReport
 import com.theblankstate.preamble.repository.ProblemReportRepository
@@ -1545,6 +1547,34 @@ private fun SupportAndAboutSubscreen(
                 scaleFactor = scaleFactor,
                 onClick = onOpenPrivacy,
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            )
+            // Available to every user in every region. In the EEA, Switzerland
+            // and the UK collection stays off until it is switched on here or
+            // during onboarding; elsewhere this is the way to switch it off.
+            val analyticsCountry = remember {
+                runCatching {
+                    com.theblankstate.preamble.locale.LanguageCatalog.detectSuggestion(context).countryCode
+                }.getOrDefault("")
+            }
+            var analyticsGranted by remember {
+                mutableStateOf(
+                    com.theblankstate.preamble.analytics.AnalyticsConsent
+                        .isCollectionAllowed(context, analyticsCountry)
+                )
+            }
+            SettingsToggleItemRow(
+                title = stringResource(R.string.analytics_consent_setting_title),
+                subtitle = stringResource(R.string.analytics_consent_setting_subtitle),
+                icon = Icons.Default.Insights,
+                iconTint = Color(0xFF546E7A),
+                iconBgColor = Color(0xFFECEFF1),
+                checked = analyticsGranted,
+                onToggle = { granted ->
+                    analyticsGranted = granted
+                    com.theblankstate.preamble.analytics.AnalyticsConsent.setChoice(context, granted)
+                    com.theblankstate.preamble.analytics.AnalyticsManager.applyConsent(context, granted)
+                },
+                scaleFactor = scaleFactor
             )
             SettingsItemRow(
                 title = "Terms and Conditions",

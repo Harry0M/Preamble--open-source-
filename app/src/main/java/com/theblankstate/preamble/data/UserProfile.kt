@@ -3,6 +3,7 @@ package com.theblankstate.preamble.data
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.theblankstate.preamble.billing.StudentEligibility
 import kotlinx.coroutines.launch
 
 enum class UserRole(val key: String, val label: String) {
@@ -49,8 +50,9 @@ data class UserProfile(
     val photoUrl: String? = null,
     val preferredLanguages: List<String> = emptyList(),
 ) {
+    /** One rule for the student offer, owned by [StudentEligibility]. */
     val discountEligible: Boolean
-        get() = role == UserRole.STUDENT || (age != null && age < 25)
+        get() = StudentEligibility.decide(role, age) == StudentEligibility.Eligibility.Eligible
 
     val effectiveGoals: Set<PrimaryGoal>
         get() = if (goals.isNotEmpty()) goals else goal?.let { setOf(it) } ?: emptySet()
