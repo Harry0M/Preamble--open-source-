@@ -14,7 +14,13 @@ $checks = @(
     @{ what = "Settings hosts paywall";  file = "ui\screens\SettingsScreen.kt";   pattern = "PremiumPaywallSheet\(" },
     @{ what = "Onboarding page";         file = "ui\screens\OnboardingScreen.kt"; pattern = "PAGE_PREMIUM ->" },
     @{ what = "Onboarding hosts paywall"; file = "ui\screens\OnboardingScreen.kt"; pattern = "PremiumPaywallSheet\(" },
-    @{ what = "PremiumState started";    file = "PreambleApplication.kt";         pattern = "PremiumState.start\(" }
+    @{ what = "PremiumState started";    file = "PreambleApplication.kt";         pattern = "PremiumState.start\(" },
+    # Requirement A: the student row under the purchase CTA, plus the three
+    # capabilities that used to fail their gate silently with no entry point.
+    @{ what = "Paywall student row";     file = "ui\components\PremiumPaywallSheet.kt"; pattern = "StudentVerifyRow\(" },
+    @{ what = "Settings cloud-backup row"; file = "ui\screens\SettingsScreen.kt";  pattern = "premium_backup_row_title" },
+    @{ what = "Focus history premium row"; file = "ui\screens\FocusHistoryScreen.kt"; pattern = "premium_backup_row_title" },
+    @{ what = "Add task sync toggles";   file = "ui\components\AddTaskSheet.kt";   pattern = "PremiumSyncLockedRow\(" }
 )
 
 $fail = 0
