@@ -16,7 +16,9 @@ object MarkdownParser {
     private val BULLET_ITEM = Regex("""^[-*+•◦○▪‣]\s+(.*)$""")
     private val GLYPH_BULLET = Regex("""^[•◦○▪‣]\s*(.*)$""")
     private val ORDERED_ITEM = Regex("""^\(?(\d{1,3})[.)]\s+(.*)$""")
-    private val TASK_ITEM = Regex("""^[-*+]\s+\[([ xX✓])]\s*(.*)$""")
+    // The trailing `\]` must stay escaped: Android's ICU engine rejects a bracket
+    // that closes nothing, even though the JVM accepts it.
+    private val TASK_ITEM = Regex("""^[-*+]\s+\[([ xX✓])\]\s*(.*)$""")
     private val THEMATIC_BREAK = Regex("""^(?:-{3,}|\*{3,}|_{3,})$""")
     private val SETEXT_H1 = Regex("""^={3,}$""")
     private val FENCE = Regex("""^(`{3,}|~{3,})\s*(.*)$""")

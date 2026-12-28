@@ -2359,7 +2359,12 @@ private fun RichMarkdownText(
     MarkdownText(text = cleaned, modifier = modifier, color = color)
 }
 
-private val SUGGEST_MARKER = Regex("""\[SUGGEST:\s*\{[\s\S]*?}\s*]""")
+// Every closing brace and bracket is escaped on purpose. Android's regex engine is
+// ICU, which rejects a `}` or `]` that closes nothing — it throws
+// PatternSyntaxException while this file's top-level properties initialize, so the
+// screen dies on open. The JVM accepts the unescaped form, which is why the build
+// and the JVM tests never caught it.
+private val SUGGEST_MARKER = Regex("""\[SUGGEST:\s*\{[\s\S]*?\}\s*\]""")
 
 private fun stripSuggestionMarkers(raw: String): String =
     SUGGEST_MARKER.replace(raw, "")
