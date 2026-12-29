@@ -110,6 +110,11 @@ elseif ($consentLine.LineNumber -lt $setupLine.LineNumber) {
 $manifest = Get-Content "app\src\main\AndroidManifest.xml" -Raw
 if ($manifest -match 'permission\.AD_ID"\s*\r?\n\s*tools:node="remove"') { Pass "AD_ID permission removed" "AndroidManifest.xml" }
 else { Fail "AD_ID permission removed" "tools:node=`"remove`" is no longer on AD_ID" }
+# Firebase Analytics also brings the Privacy Sandbox ad-services permissions.
+foreach ($perm in @("ACCESS_ADSERVICES_AD_ID", "ACCESS_ADSERVICES_ATTRIBUTION")) {
+    if ($manifest -match ('permission\.' + $perm + '"\s*\r?\n\s*tools:node="remove"')) { Pass "$perm removed" "AndroidManifest.xml" }
+    else { Fail "$perm removed" "tools:node=`"remove`" is no longer on $perm" }
+}
 # The value, not just the key: a meta-data entry flipped to "true" would pass a
 # check that only looks for the name.
 if ($manifest -match 'google_analytics_adid_collection_enabled"\s*\r?\n\s*android:value="false"') {

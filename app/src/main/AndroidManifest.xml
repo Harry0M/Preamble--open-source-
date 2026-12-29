@@ -35,6 +35,19 @@
     <uses-permission
         android:name="com.google.android.gms.permission.AD_ID"
         tools:node="remove" />
+    <!--
+      The Privacy Sandbox ad-services permissions, stripped for the same reason.
+      play-services-measurement-api (Firebase Analytics) declares both so it can
+      reach the AdServices advertising-ID and attribution APIs. Preamble serves
+      no ads and its privacy policy says it uses no advertising ID, so the merged
+      manifest must not ask for either.
+    -->
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+        tools:node="remove" />
 
     <application
         android:name=".PreambleApplication"
