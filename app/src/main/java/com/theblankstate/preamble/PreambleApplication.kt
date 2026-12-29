@@ -221,9 +221,14 @@ class PreambleApplication : Application() {
     }
 
     private fun scheduleNotificationKeepAlive() {
+        // The first run waits one interval. A periodic request with no delay is
+        // handed to JobScheduler as due now, so on a fresh install it was
+        // dispatched during the first cold start, the slowest one, and its
+        // main-thread onStartJob timed out. onCreate starts the service itself
+        // just above, so a check at install time had nothing to recover.
         val request = PeriodicWorkRequestBuilder<NotificationKeepAliveWorker>(
             15, TimeUnit.MINUTES  // minimum WorkManager interval
-        ).build()
+        ).setInitialDelay(15, TimeUnit.MINUTES).build()
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             NotificationKeepAliveWorker.WORK_NAME,
@@ -233,9 +238,11 @@ class PreambleApplication : Application() {
     }
 
     private fun scheduleRecurrenceWorker() {
+        // Delayed one interval for the same reason as the keep-alive: the start-up
+        // pass in generateRecurrenceInstancesNow() already covers today.
         val request = PeriodicWorkRequestBuilder<RecurrenceWorker>(
             24, TimeUnit.HOURS
-        ).build()
+        ).setInitialDelay(24, TimeUnit.HOURS).build()
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             RecurrenceWorker.WORK_NAME,
@@ -254,9 +261,22 @@ class PreambleApplication : Application() {
         // schedules or cancels the periodic worker once PremiumState settles.
     }
 
+    /**
+     * Materializes today's and tomorrow's recurring instances on every process start.
+     *
+     * Runs in-process, not as a one-time WorkManager request. WorkManager hands
+     * every request to JobScheduler, which bound SystemJobService and called
+     * onStartJob within milliseconds of each launch, just as the main thread began
+     * the activity's first frame. onStartJob runs on the main thread and must
+     * answer within 8 s; on a slow cold start it could not, and Android raised
+     * "No response to onStartJob". The daily RecurrenceWorker still covers the
+     * days the app is not opened.
+     */
     private fun generateRecurrenceInstancesNow() {
-        val workRequest = androidx.work.OneTimeWorkRequestBuilder<RecurrenceWorker>().build()
-        WorkManager.getInstance(this).enqueue(workRequest)
+        appScope.launch(Dispatchers.IO) {
+            runCatching { RecurrenceWorker.materializeUpcoming(this@PreambleApplication) }
+                .onFailure { android.util.Log.w("PreambleApp", "Start-up recurrence pass failed", it) }
+        }
     }
 
     private fun persistFcmToken() {
