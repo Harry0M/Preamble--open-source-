@@ -124,6 +124,9 @@ private const val ONBOARDING_AGE_MAX = 99
 /** Where an unanswered slider rests. Never stored until the user moves it. */
 private const val ONBOARDING_AGE_DEFAULT = 18
 
+/** Material's compact window-height breakpoint: a phone held in landscape is below it. */
+private const val COMPACT_HEIGHT_DP = 480
+
 /**
  * Steps the progress bar counts: the four pages it is drawn on (Language,
  * Welcome, About You, How tasks work) plus the Reveal they lead to. Sign-in,
@@ -1658,6 +1661,12 @@ fun AboutYouPage(
         mutableStateOf((age ?: ONBOARDING_AGE_DEFAULT).coerceIn(ONBOARDING_AGE_MIN, ONBOARDING_AGE_MAX))
     }
     var lastHapticAge by remember { mutableStateOf(sliderAge) }
+    // In landscape the page gets about 260dp between the status bar and the
+    // Back/Next bar, and the illustration pushed the name field to that fold:
+    // only its top edge showed and the typed name was cut off. Below the
+    // compact-height breakpoint the decorative illustration gives its room to
+    // the form.
+    val compactHeight = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
 
     Column(
         modifier = Modifier
@@ -1666,20 +1675,22 @@ fun AboutYouPage(
             .padding(horizontal = 24.dp * scaleFactor, vertical = 14.dp),
     ) {
         StatusBarClearance(scaleFactor)
-        AsyncImage(
-            model = ImageRequest.Builder(context)
-                .data("android.resource://${context.packageName}/${R.raw.what_should_be_call_you}")
-                .crossfade(false)
-                .build(),
-            contentDescription = "About you",
-            imageLoader = imageLoader,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .height(84.dp * scaleFactor)
-                .fillMaxWidth()
-        )
+        if (!compactHeight) {
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data("android.resource://${context.packageName}/${R.raw.what_should_be_call_you}")
+                    .crossfade(false)
+                    .build(),
+                contentDescription = "About you",
+                imageLoader = imageLoader,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .height(84.dp * scaleFactor)
+                    .fillMaxWidth()
+            )
 
-        Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(6.dp))
+        }
 
         Text(
             "Tell us about you.",
