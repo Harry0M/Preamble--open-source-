@@ -384,17 +384,20 @@ export const studentVerificationStart = onRequest(
         // One mailbox, one account. The claim is written by …Confirm; a second
         // account cannot even request a code for an already-verified mailbox.
         //
-        // Checked AFTER the cooldown and the caps, and charged against the
-        // mailbox's daily budget rather than thrown: an answer that cost
-        // nothing let any signed-in account read the claim state of any college
-        // address off a 409, as often as it liked. Now it costs one of the five
-        // daily sends for that address and is rate-limited like one.
+        // Checked AFTER the cooldown and the caps, and charged rather than
+        // thrown: an answer that cost nothing let any signed-in account read the
+        // claim state of any college address off a 409, as often as it liked.
+        // The charge is the ASKER's: one of their five daily sends and their
+        // cooldown, on their own student_otp/{uid}. It used to come out of the
+        // mailbox's budget, so five free probes exhausted a claimed address for
+        // the day and locked its owner out of re-verifying. The merge keeps any
+        // code the asker has pending for their own mailbox.
         if (claimSnap.exists && String(claimSnap.data()?.uid || "") !== uid) {
-          tx.set(sendsRef, {
-            dayKey,
-            dailyCount: mailboxDailyCount + 1,
-            lastSentAtMs: now,
-          });
+          tx.set(
+            otpDocRef,
+            { dayKey, dailyCount: dailyCount + 1, sentAtMs: now },
+            { merge: true },
+          );
           return { kind: "claimed" };
         }
 
@@ -522,10 +525,13 @@ export const studentVerificationConfirm = onRequest(
     try {
       const result = await db.runTransaction(async (tx) => {
         const snap = await tx.get(otpDocRef);
-        if (!snap.exists) {
+        const data = snap.data() || {};
+        // A document with no code in it is only a claim probe's charge (see
+        // …Start). There is no challenge to check, so the answer is "request a
+        // code first", not "expired".
+        if (!snap.exists || !data.otpHash) {
           throw new Error("NO_CHALLENGE");
         }
-        const data = snap.data() || {};
         const expiresAtMs = Number(data.expiresAtMs || 0);
         const attempts = Number(data.attempts || 0);
 

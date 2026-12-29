@@ -50,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -164,6 +165,13 @@ fun StudentVerificationSheet(
         else -> liveMonthlyPkg ?: liveYearlyPkg
     } ?: studentPackages.firstOrNull { it.billingTerm() != null }
     val chosenTerm = chosenPackage?.billingTerm()
+    // The tiles follow the same package: a term the store cannot sell is
+    // disabled, and the highlight sits on the term being charged.
+    val tiles = PremiumCatalog.studentTiles(
+        liveTerms = studentPackages.mapNotNull { it.billingTerm() }.toSet(),
+        chargedTerm = chosenTerm,
+        requestedTerm = selectedTerm,
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -229,7 +237,8 @@ fun StudentVerificationSheet(
                         price = price.monthlyPriceLabel,
                         caption = "Billed monthly",
                         badge = null,
-                        selected = selectedTerm != PremiumCatalog.Term.YEARLY,
+                        selected = tiles.monthlySelected,
+                        enabled = tiles.monthlyEnabled,
                         onClick = { selectedTerm = PremiumCatalog.Term.MONTHLY },
                         modifier = Modifier.weight(1f),
                     )
@@ -243,7 +252,8 @@ fun StudentVerificationSheet(
                         badge = price.yearlySavingsPercent?.let {
                             stringResource(R.string.student_tile_save_badge, it)
                         },
-                        selected = selectedTerm == PremiumCatalog.Term.YEARLY,
+                        selected = tiles.yearlySelected,
+                        enabled = tiles.yearlyEnabled,
                         onClick = { selectedTerm = PremiumCatalog.Term.YEARLY },
                         modifier = Modifier.weight(1f),
                     )
@@ -657,6 +667,7 @@ private fun StudentBillingTile(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val bg by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
@@ -667,7 +678,9 @@ private fun StudentBillingTile(
     Surface(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick)
+            // Material's disabled-content alpha.
+            .alpha(if (enabled) 1f else 0.38f),
         shape = RoundedCornerShape(16.dp),
         color = bg,
         tonalElevation = 0.dp,

@@ -415,4 +415,38 @@ object PremiumCatalog {
             isLiveStorePrice = monthly != null && yearly != null,
         )
     }
+
+    /** Whether each student plan tile can be picked, and which one is highlighted. */
+    data class StudentTiles(
+        val monthlyEnabled: Boolean,
+        val monthlySelected: Boolean,
+        val yearlyEnabled: Boolean,
+        val yearlySelected: Boolean,
+    )
+
+    /**
+     * The student plan tiles as the store allows them.
+     *
+     * With a partial offering (one student base plan live, the other missing or
+     * still in review) the term the store cannot sell is disabled, and the
+     * highlight sits on the term the purchase would charge. The selected tile and
+     * the disclosure beneath it therefore always name the same period. With
+     * nothing live both tiles stay open: every figure is indicative and nothing
+     * can be charged yet.
+     *
+     * @param liveTerms terms of the student packages the store returned.
+     * @param chargedTerm term of the package the purchase button would buy, if any.
+     * @param requestedTerm the tile the user last picked.
+     */
+    fun studentTiles(liveTerms: Set<Term>, chargedTerm: Term?, requestedTerm: Term): StudentTiles {
+        val monthlyEnabled = liveTerms.isEmpty() || Term.MONTHLY in liveTerms
+        val yearlyEnabled = liveTerms.isEmpty() || Term.YEARLY in liveTerms
+        val yearlyShown = (chargedTerm ?: requestedTerm) == Term.YEARLY
+        return StudentTiles(
+            monthlyEnabled = monthlyEnabled,
+            monthlySelected = monthlyEnabled && !yearlyShown,
+            yearlyEnabled = yearlyEnabled,
+            yearlySelected = yearlyEnabled && yearlyShown,
+        )
+    }
 }

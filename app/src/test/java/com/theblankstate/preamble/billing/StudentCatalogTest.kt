@@ -160,4 +160,55 @@ class StudentCatalogTest {
         assertEquals("€8.99", view.yearlyPriceLabel)
         assertFalse(view.isLiveStorePrice)
     }
+
+    // The review case: a monthly-only offering with Yearly picked. The purchase
+    // charges the monthly package, so Monthly is the highlighted tile and Yearly
+    // cannot be picked at all.
+    @Test
+    fun aTermTheStoreCannotSellIsDisabledAndTheHighlightFollowsTheCharge() {
+        val tiles = PremiumCatalog.studentTiles(
+            liveTerms = setOf(PremiumCatalog.Term.MONTHLY),
+            chargedTerm = PremiumCatalog.Term.MONTHLY,
+            requestedTerm = PremiumCatalog.Term.YEARLY,
+        )
+        assertTrue(tiles.monthlyEnabled)
+        assertTrue(tiles.monthlySelected)
+        assertFalse(tiles.yearlyEnabled)
+        assertFalse(tiles.yearlySelected)
+    }
+
+    @Test
+    fun aYearlyOnlyOfferingHighlightsYearlyEvenWhenMonthlyWasPicked() {
+        val tiles = PremiumCatalog.studentTiles(
+            liveTerms = setOf(PremiumCatalog.Term.YEARLY),
+            chargedTerm = PremiumCatalog.Term.YEARLY,
+            requestedTerm = PremiumCatalog.Term.MONTHLY,
+        )
+        assertFalse(tiles.monthlyEnabled)
+        assertFalse(tiles.monthlySelected)
+        assertTrue(tiles.yearlyEnabled)
+        assertTrue(tiles.yearlySelected)
+    }
+
+    @Test
+    fun withBothTermsLiveTheHighlightFollowsThePick() {
+        val both = setOf(PremiumCatalog.Term.MONTHLY, PremiumCatalog.Term.YEARLY)
+        val yearly = PremiumCatalog.studentTiles(both, PremiumCatalog.Term.YEARLY, PremiumCatalog.Term.YEARLY)
+        assertTrue(yearly.monthlyEnabled && yearly.yearlyEnabled)
+        assertTrue(yearly.yearlySelected)
+        assertFalse(yearly.monthlySelected)
+        val monthly = PremiumCatalog.studentTiles(both, PremiumCatalog.Term.MONTHLY, PremiumCatalog.Term.MONTHLY)
+        assertTrue(monthly.monthlySelected)
+        assertFalse(monthly.yearlySelected)
+    }
+
+    // No live package: the tiles are indicative and nothing can be charged, so
+    // both stay open and the highlight is simply the pick.
+    @Test
+    fun withNothingLiveBothTilesStayOpen() {
+        val tiles = PremiumCatalog.studentTiles(emptySet(), null, PremiumCatalog.Term.YEARLY)
+        assertTrue(tiles.monthlyEnabled && tiles.yearlyEnabled)
+        assertTrue(tiles.yearlySelected)
+        assertFalse(tiles.monthlySelected)
+    }
 }
