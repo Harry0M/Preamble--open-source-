@@ -11,7 +11,15 @@ param(
 )
 
 $uri    = "https://us-central1-preambl-fbea6.cloudfunctions.net/grantLaunchGift"
-$secret = "Qu7jYJXkfTrgZmn9AtCwaszBI6py2LxiFhMKVoS4ePc0UbGl"
+
+# The admin token is read from Secret Manager at run time and must never be
+# written into this file. The repository is public, and an earlier version of
+# this script leaked the previous token by hardcoding it here.
+$secret = (& gcloud secrets versions access latest --secret=ADMIN_TASK_SECRET --project preambl-fbea6 2>$null | Out-String).Trim()
+if (-not $secret) {
+    Write-Error "Could not read ADMIN_TASK_SECRET from Secret Manager. Run: gcloud auth login"
+    exit 1
+}
 $headers = @{ Authorization = "Bearer $secret" }
 
 $dryRun = -not $Apply
