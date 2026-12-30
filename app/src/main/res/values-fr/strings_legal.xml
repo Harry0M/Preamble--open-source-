@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- In-app legal documents (LegalDocuments.kt). Legal register: de Sie, es usted, it Lei. -->
+  <string name="legal_privacy_title">Politique de confidentialité</string>
+  <string name="legal_terms_title">Conditions générales</string>
+  <string name="legal_contact_heading">Contact</string>
+  <string name="legal_contact_email_line">E-mail : %1$s</string>
+  <string name="legal_contact_website_line">Site web : %1$s</string>
+  <!-- Privacy Policy, section 1 -->
+  <string name="legal_privacy_s1_heading">Notre engagement en matière de confidentialité</string>
+  <string name="legal_privacy_s1_body">Preamble ne vend pas vos données personnelles. Nous utilisons les données uniquement à des fins légitimes liées au produit :</string>
+  <string name="legal_privacy_s1_b1">Assurer le bon fonctionnement de l\'app</string>
+  <string name="legal_privacy_s1_b2">Améliorer le produit et l\'expérience utilisateur</string>
+  <string name="legal_privacy_s1_b3">Prendre en charge les fonctionnalités d\'IA</string>
+  <string name="legal_privacy_s1_b4">Gérer les plantages et les pannes</string>
+  <string name="legal_privacy_s1_b5">Prévenir les abus et maintenir la sécurité</string>
+  <string name="legal_privacy_s1_b6">Répondre aux demandes d\'assistance</string>
+  <!-- Privacy Policy, section 2 -->
+  <string name="legal_privacy_s2_heading">Ce que nous ne conservons pas</string>
+  <string name="legal_privacy_s2_body">Nous ne conservons pas le contenu de vos tâches pour notre propre usage, notamment :</string>
+  <string name="legal_privacy_s2_b1">Les titres et descriptions des tâches</string>
+  <string name="legal_privacy_s2_b2">Les étiquettes, priorités et dates</string>
+  <string name="legal_privacy_s2_b3">Les rappels et sous-tâches</string>
+  <string name="legal_privacy_s2_b4">Le statut d\'achèvement</string>
+  <string name="legal_privacy_s2_b5">L\'historique des discussions avec l\'IA sous forme d\'archive permanente</string>
+  <!-- Privacy Policy, section 3 -->
+  <string name="legal_privacy_s3_heading">Ce que nous pouvons conserver</string>
+  <string name="legal_privacy_s3_body">Nous conservons les informations nécessaires au fonctionnement des fonctionnalités que vous utilisez :</string>
+  <string name="legal_privacy_s3_b1">Les informations du compte (nom, e-mail, identifiant utilisateur Firebase)</string>
+  <string name="legal_privacy_s3_b2">La mémoire de l\'IA, uniquement si vous activez cette fonctionnalité</string>
+  <string name="legal_privacy_s3_b3">Les paramètres et préférences de l\'app</string>
+  <string name="legal_privacy_s3_b4">Les signalements de problème et les pièces jointes que vous choisissez d\'ajouter</string>
+  <string name="legal_privacy_s3_b5">Les informations sur l\'appareil, la version de l\'app et les données de diagnostic</string>
+  <string name="legal_privacy_s3_b6">Votre adresse e-mail étudiante et le nom de votre établissement, uniquement si vous faites vérifier votre statut étudiant</string>
+  <!-- Privacy Policy, section 4 -->
+  <string name="legal_privacy_s4_heading">Services d\'IA</string>
+  <string name="legal_privacy_s4_body">Preamble utilise des services d\'IA tiers pour le chat avec l\'IA, l\'analyse des tâches, le traitement du langage naturel, les résumés, les suggestions et la personnalisation. Les requêtes concernées peuvent être envoyées à des fournisseurs d\'IA. La mémoire de l\'IA n\'est conservée que si elle est activée.</string>
+  <string name="legal_privacy_s4_b1">L\'IA peut se tromper : ses résultats peuvent être inexacts</string>
+  <string name="legal_privacy_s4_b2">L\'analyse des tâches peut mal détecter les dates, les priorités ou les rappels</string>
+  <string name="legal_privacy_s4_b3">Il vous appartient de vérifier les informations importantes avant d\'agir en conséquence</string>
+  <!-- Privacy Policy, section 5 -->
+  <string name="legal_privacy_s5_heading">Services Google et Firebase</string>
+  <string name="legal_privacy_s5_body">Preamble s\'intègre aux services suivants :</string>
+  <string name="legal_privacy_s5_b1">Connexion Google : authentification</string>
+  <string name="legal_privacy_s5_b2">Synchronisation Google Calendar : facultative, si vous l\'activez</string>
+  <string name="legal_privacy_s5_b3">Synchronisation Google Tasks : facultative, si vous l\'activez</string>
+  <string name="legal_privacy_s5_b4">Firebase Authentication, Firestore, Cloud Functions, Messaging, Storage</string>
+  <!-- Privacy Policy, section 6 -->
+  <string name="legal_privacy_s6_heading">Statistiques et fiabilité</string>
+  <string name="legal_privacy_s6_body">Nous utilisons les statistiques PostHog et les données opérationnelles Firebase pour :</string>
+  <string name="legal_privacy_s6_b1">comprendre quelles fonctionnalités fonctionnent bien</string>
+  <string name="legal_privacy_s6_b2">détecter et corriger les plantages et les pannes</string>
+  <string name="legal_privacy_s6_b3">améliorer la fiabilité et les performances</string>
+  <string name="legal_privacy_s6_b4">et NON pour vendre vos données personnelles</string>
+  <string name="legal_privacy_s6_b5">Vous pouvez désactiver les statistiques et les rapports de plantage à tout moment dans Paramètres → À propos et mentions légales</string>
+  <!-- Privacy Policy, section 7 -->
+  <string name="legal_privacy_s7_heading">Partage des données</string>
+  <string name="legal_privacy_s7_body">Nous ne partageons vos données personnelles qu\'avec les prestataires nécessaires au fonctionnement de certaines fonctionnalités :</string>
+  <string name="legal_privacy_s7_b1">Google/Firebase : authentification, stockage, synchronisation</string>
+  <string name="legal_privacy_s7_b2">PostHog : statistiques</string>
+  <string name="legal_privacy_s7_b3">Fournisseurs d\'IA tiers : fonctionnalités d\'IA</string>
+  <string name="legal_privacy_s7_b4">RevenueCat et Google Play Billing : abonnements</string>
+  <string name="legal_privacy_s7_b5">Resend : envoi du code de vérification à votre adresse e-mail étudiante</string>
+  <string name="legal_privacy_s7_b6">Autorités : uniquement lorsque la loi l\'exige</string>
+  <!-- Privacy Policy, section 8 (contact) -->
+  <string name="legal_privacy_s8_body">Pour toute question ou demande relative à la confidentialité :</string>
+  <!-- Terms and Conditions, section 1 -->
+  <string name="legal_terms_s1_heading">Acceptation des conditions</string>
+  <string name="legal_terms_s1_body">En utilisant Preamble, vous acceptez les présentes Conditions et notre Politique de confidentialité. Preamble propose :</string>
+  <string name="legal_terms_s1_b1">La gestion et l\'organisation des tâches</string>
+  <string name="legal_terms_s1_b2">Des rappels et notifications</string>
+  <string name="legal_terms_s1_b3">Des fonctionnalités d\'assistance basées sur l\'IA</string>
+  <string name="legal_terms_s1_b4">Une intégration facultative avec Google Calendar</string>
+  <string name="legal_terms_s1_b5">Une intégration facultative avec Google Tasks</string>
+  <!-- Terms and Conditions, section 2 -->
+  <string name="legal_terms_s2_heading">Responsabilités de l\'utilisateur</string>
+  <string name="legal_terms_s2_body">En utilisant Preamble, vous vous engagez à :</string>
+  <string name="legal_terms_s2_b1">utiliser l\'app uniquement à des fins licites</string>
+  <string name="legal_terms_s2_b2">protéger vos identifiants de connexion</string>
+  <string name="legal_terms_s2_b3">vérifier les tâches et rappels importants avant d\'agir en conséquence</string>
+  <string name="legal_terms_s2_b4">ne pas mettre en ligne de contenu préjudiciable, illégal ou abusif</string>
+  <string name="legal_terms_s2_b5">ne pas tenter de perturber le service, d\'en extraire les données ou d\'en faire de l\'ingénierie inverse</string>
+  <string name="legal_terms_s2_b6">respecter l\'ensemble des lois et réglementations applicables</string>
+  <!-- Terms and Conditions, section 3 -->
+  <string name="legal_terms_s3_heading">Fonctionnalités d\'IA et limites</string>
+  <string name="legal_terms_s3_body">Preamble utilise une IA tierce pour le chat, l\'analyse des tâches, le traitement du langage naturel et les suggestions.</string>
+  <string name="legal_terms_s3_b1">L\'IA peut se tromper : ses résultats peuvent être inexacts ou incomplets</string>
+  <string name="legal_terms_s3_b2">L\'analyse des tâches peut mal détecter les dates, les priorités ou les rappels</string>
+  <string name="legal_terms_s3_b3">Les suggestions de l\'IA ne remplacent pas votre propre jugement</string>
+  <string name="legal_terms_s3_b4">Il vous appartient exclusivement de vérifier toutes les informations importantes</string>
+  <!-- Terms and Conditions, section 4 -->
+  <string name="legal_terms_s4_heading">Services Google et Firebase</string>
+  <string name="legal_terms_s4_body">Preamble s\'intègre aux services suivants :</string>
+  <string name="legal_terms_s4_b1">Connexion Google : authentification</string>
+  <string name="legal_terms_s4_b2">Google Calendar : synchronisation facultative</string>
+  <string name="legal_terms_s4_b3">Google Tasks : synchronisation facultative</string>
+  <string name="legal_terms_s4_b4">Firebase Authentication, Firestore, Cloud Functions, Messaging, Storage</string>
+  <string name="legal_terms_s4_b5">Nous ne partageons pas vos données Google avec des tiers</string>
+  <!-- Terms and Conditions, section 5 -->
+  <string name="legal_terms_s5_heading">Statistiques et amélioration du service</string>
+  <string name="legal_terms_s5_body">Nous utilisons les données PostHog et Firebase pour :</string>
+  <string name="legal_terms_s5_b1">améliorer les fonctionnalités et l\'ergonomie du produit</string>
+  <string name="legal_terms_s5_b2">détecter et résoudre les plantages et les pannes</string>
+  <string name="legal_terms_s5_b3">surveiller la fiabilité et les performances</string>
+  <string name="legal_terms_s5_b4">Les données statistiques ne sont jamais vendues</string>
+  <!-- Terms and Conditions, section 6 -->
+  <string name="legal_terms_s6_heading">Abonnements, renouvellement et résiliation</string>
+  <string name="legal_terms_s6_body">Preamble Premium est vendu sous forme d\'abonnement à renouvellement automatique via Google Play. Le prix, la période de facturation et toute période d\'essai gratuit éventuelle s\'affichent sur l\'écran d\'achat avant votre confirmation, dans votre devise locale et taxes comprises.</string>
+  <string name="legal_terms_s6_b1">Le paiement est prélevé par Google Play lors de votre confirmation, puis à chaque renouvellement</string>
+  <string name="legal_terms_s6_b2">L\'abonnement se renouvelle automatiquement au même prix jusqu\'à ce que vous le résiliiez</string>
+  <string name="legal_terms_s6_b3">Vous pouvez résilier à tout moment dans Google Play, rubrique Abonnements : la résiliation empêche le prochain renouvellement et vous conservez Premium jusqu\'à la fin de la période payée</string>
+  <string name="legal_terms_s6_b4">En cas d\'essai gratuit, le prix de l\'abonnement vous est facturé à la fin de l\'essai, sauf si vous résiliez avant</string>
+  <string name="legal_terms_s6_b5">Les remboursements suivent la politique de remboursement de Google Play, sans préjudice de vos droits légaux</string>
+  <string name="legal_terms_s6_b6">Vos tâches locales restent sur votre appareil si votre abonnement prend fin</string>
+  <!-- Terms and Conditions, section 7 -->
+  <string name="legal_terms_s7_heading">Conditions de l\'offre étudiante</string>
+  <string name="legal_terms_s7_body">Le tarif étudiant est une formule de base permanente du même abonnement Premium, et non une réduction temporaire.</string>
+  <string name="legal_terms_s7_b1">Conditions : avoir entre 16 et 24 ans et une adresse e-mail d\'établissement d\'enseignement supérieur reconnue par le registre JetBrains SWOT</string>
+  <string name="legal_terms_s7_b2">Vérification : nous envoyons un code à 6 chiffres à cette adresse, que vous saisissez dans l\'app</string>
+  <string name="legal_terms_s7_b3">Une adresse e-mail étudiante ne peut être utilisée que pour un seul compte Preamble</string>
+  <string name="legal_terms_s7_b4">Une vérification est valable 365 jours et est contrôlée lorsque vous souscrivez un abonnement étudiant</string>
+  <string name="legal_terms_s7_b5">Une fois les conditions d\'éligibilité plus remplies, rien ne change : le prix et les avantages restent les mêmes tant que l\'abonnement se poursuit</string>
+  <string name="legal_terms_s7_b6">La résiliation, le renouvellement et les remboursements fonctionnent exactement comme pour toute autre formule</string>
+  <!-- Terms and Conditions, section 8. The provider is named as on the website master (Pal Hariom, trading as The Blank State). -->
+  <string name="legal_terms_s8_heading">Disponibilité du service et responsabilité</string>
+  <string name="legal_terms_s8_body">Preamble peut modifier, suspendre ou limiter des fonctionnalités à tout moment. Pal Hariom, exerçant sous le nom commercial The Blank State, n\'est pas responsable :</string>
+  <string name="legal_terms_s8_b1">des pannes ou interruptions du service</string>
+  <string name="legal_terms_s8_b2">des pertes de données ou échecs de synchronisation</string>
+  <string name="legal_terms_s8_b3">des pertes liées à des résultats erronés de l\'IA</string>
+  <string name="legal_terms_s8_b4">des rappels ou notifications manqués</string>
+  <string name="legal_terms_s8_b5">des défaillances de services tiers échappant à notre contrôle</string>
+  <!-- Terms and Conditions, section 9 -->
+  <string name="legal_terms_s9_heading">Modification des conditions</string>
+  <string name="legal_terms_s9_body">Nous pouvons modifier les présentes Conditions à tout moment. Si vous continuez à utiliser Preamble après une modification, vous acceptez les Conditions révisées.</string>
+  <!-- Terms and Conditions, section 10 (contact) -->
+  <string name="legal_terms_s10_body">Pour toute question juridique ou d\'assistance :</string>
+</resources>

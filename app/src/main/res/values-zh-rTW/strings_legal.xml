@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- In-app legal documents (LegalDocuments.kt). Legal register: de Sie, es usted, it Lei. -->
+  <string name="legal_privacy_title">隱私權政策</string>
+  <string name="legal_terms_title">條款及細則</string>
+  <string name="legal_contact_heading">聯絡方式</string>
+  <string name="legal_contact_email_line">電子郵件：%1$s</string>
+  <string name="legal_contact_website_line">網站：%1$s</string>
+  <!-- Privacy Policy, section 1 -->
+  <string name="legal_privacy_s1_heading">我們的隱私承諾</string>
+  <string name="legal_privacy_s1_body">Preamble 不會出售你的個人資料。我們僅將資料用於以下正當的產品用途：</string>
+  <string name="legal_privacy_s1_b1">確保應用程式穩定運作</string>
+  <string name="legal_privacy_s1_b2">改善產品和使用者體驗</string>
+  <string name="legal_privacy_s1_b3">支援 AI 功能</string>
+  <string name="legal_privacy_s1_b4">處理當機和故障</string>
+  <string name="legal_privacy_s1_b5">防止濫用並維護安全</string>
+  <string name="legal_privacy_s1_b6">回覆支援請求</string>
+  <!-- Privacy Policy, section 2 -->
+  <string name="legal_privacy_s2_heading">我們不保存的內容</string>
+  <string name="legal_privacy_s2_body">我們不會為自身用途保存你的任務內容，包括：</string>
+  <string name="legal_privacy_s2_b1">任務標題和描述</string>
+  <string name="legal_privacy_s2_b2">標籤、優先順序和日期</string>
+  <string name="legal_privacy_s2_b3">提醒和子任務</string>
+  <string name="legal_privacy_s2_b4">完成狀態</string>
+  <string name="legal_privacy_s2_b5">作為永久紀錄的 AI 聊天記錄</string>
+  <!-- Privacy Policy, section 3 -->
+  <string name="legal_privacy_s3_heading">我們可能保存的內容</string>
+  <string name="legal_privacy_s3_body">我們會保存提供你所用功能所需的資訊：</string>
+  <string name="legal_privacy_s3_b1">帳戶資訊（姓名、電子郵件、Firebase 使用者 ID）</string>
+  <string name="legal_privacy_s3_b2">AI 記憶（僅在你開啟此功能時）</string>
+  <string name="legal_privacy_s3_b3">應用程式設定和偏好</string>
+  <string name="legal_privacy_s3_b4">問題回報及你選擇新增的附件</string>
+  <string name="legal_privacy_s3_b5">裝置資訊、應用程式版本和診斷資料</string>
+  <string name="legal_privacy_s3_b6">你的學生電子郵件地址和學校名稱（僅在你進行學生認證時）</string>
+  <!-- Privacy Policy, section 4 -->
+  <string name="legal_privacy_s4_heading">AI 服務</string>
+  <string name="legal_privacy_s4_body">Preamble 使用第三方 AI 服務提供 AI 聊天、任務解析、自然語言處理、摘要、建議和個人化功能。相關提示詞可能會傳送給 AI 服務供應商。AI 記憶僅在開啟時保存。</string>
+  <string name="legal_privacy_s4_b1">AI 可能出錯，輸出可能不準確</string>
+  <string name="legal_privacy_s4_b2">任務解析可能錯誤辨識日期、優先順序或提醒</string>
+  <string name="legal_privacy_s4_b3">在依據重要資訊採取行動前，你有責任自行核實</string>
+  <!-- Privacy Policy, section 5 -->
+  <string name="legal_privacy_s5_heading">Google 和 Firebase 服務</string>
+  <string name="legal_privacy_s5_body">Preamble 與以下服務整合：</string>
+  <string name="legal_privacy_s5_b1">Google 登入：身分驗證</string>
+  <string name="legal_privacy_s5_b2">Google Calendar 同步：可選，在你連結後</string>
+  <string name="legal_privacy_s5_b3">Google Tasks 同步：可選，在你連結後</string>
+  <string name="legal_privacy_s5_b4">Firebase Authentication、Firestore、Cloud Functions、Messaging、Storage</string>
+  <!-- Privacy Policy, section 6 -->
+  <string name="legal_privacy_s6_heading">分析與可靠性</string>
+  <string name="legal_privacy_s6_body">我們使用 PostHog 分析和 Firebase 營運資料，以便：</string>
+  <string name="legal_privacy_s6_b1">了解哪些功能運作良好</string>
+  <string name="legal_privacy_s6_b2">發現並修復當機和故障</string>
+  <string name="legal_privacy_s6_b3">提升可靠性和效能</string>
+  <string name="legal_privacy_s6_b4">而不是出售你的個人資料</string>
+  <string name="legal_privacy_s6_b5">你可以隨時在「設定 → 關於與法律資訊」中關閉分析和當機報告</string>
+  <!-- Privacy Policy, section 7 -->
+  <string name="legal_privacy_s7_heading">資料分享</string>
+  <string name="legal_privacy_s7_body">除運行所選功能所必需的服務供應商外，我們不會分享你的個人資料：</string>
+  <string name="legal_privacy_s7_b1">Google/Firebase：身分驗證、儲存、同步</string>
+  <string name="legal_privacy_s7_b2">PostHog：分析</string>
+  <string name="legal_privacy_s7_b3">第三方 AI 服務供應商：AI 功能</string>
+  <string name="legal_privacy_s7_b4">RevenueCat 和 Google Play 帳款服務：訂閱</string>
+  <string name="legal_privacy_s7_b5">Resend：向你的學生電子郵件地址傳送驗證碼</string>
+  <string name="legal_privacy_s7_b6">司法機關：僅在法律要求時</string>
+  <!-- Privacy Policy, section 8 (contact) -->
+  <string name="legal_privacy_s8_body">如有隱私方面的問題或請求：</string>
+  <!-- Terms and Conditions, section 1 -->
+  <string name="legal_terms_s1_heading">接受條款</string>
+  <string name="legal_terms_s1_body">使用 Preamble 即表示你同意本條款和我們的隱私權政策。Preamble 提供：</string>
+  <string name="legal_terms_s1_b1">任務管理與整理</string>
+  <string name="legal_terms_s1_b2">提醒和通知</string>
+  <string name="legal_terms_s1_b3">AI 輔助功能</string>
+  <string name="legal_terms_s1_b4">可選的 Google Calendar 整合</string>
+  <string name="legal_terms_s1_b5">可選的 Google Tasks 整合</string>
+  <!-- Terms and Conditions, section 2 -->
+  <string name="legal_terms_s2_heading">使用者責任</string>
+  <string name="legal_terms_s2_body">使用 Preamble 即表示你同意：</string>
+  <string name="legal_terms_s2_b1">僅將應用程式用於合法用途</string>
+  <string name="legal_terms_s2_b2">妥善保管你的帳戶憑證</string>
+  <string name="legal_terms_s2_b3">在依據重要任務和提醒行動前先行核實</string>
+  <string name="legal_terms_s2_b4">不上傳有害、違法或濫用性內容</string>
+  <string name="legal_terms_s2_b5">不試圖干擾、擷取或逆向工程本服務</string>
+  <string name="legal_terms_s2_b6">遵守所有適用的法律法規</string>
+  <!-- Terms and Conditions, section 3 -->
+  <string name="legal_terms_s3_heading">AI 功能及其限制</string>
+  <string name="legal_terms_s3_body">Preamble 使用第三方 AI 提供聊天、任務解析、自然語言處理和建議功能。</string>
+  <string name="legal_terms_s3_b1">AI 可能出錯，輸出可能不準確或不完整</string>
+  <string name="legal_terms_s3_b2">任務解析可能錯誤辨識日期、優先順序或提醒</string>
+  <string name="legal_terms_s3_b3">AI 建議不能取代你自己的判斷</string>
+  <string name="legal_terms_s3_b4">核實所有重要資訊完全是你自己的責任</string>
+  <!-- Terms and Conditions, section 4 -->
+  <string name="legal_terms_s4_heading">Google 和 Firebase 服務</string>
+  <string name="legal_terms_s4_body">Preamble 與以下服務整合：</string>
+  <string name="legal_terms_s4_b1">Google 登入：身分驗證</string>
+  <string name="legal_terms_s4_b2">Google Calendar：可選同步</string>
+  <string name="legal_terms_s4_b3">Google Tasks：可選同步</string>
+  <string name="legal_terms_s4_b4">Firebase Authentication、Firestore、Cloud Functions、Messaging、Storage</string>
+  <string name="legal_terms_s4_b5">我們不會與第三方分享你的 Google 資料</string>
+  <!-- Terms and Conditions, section 5 -->
+  <string name="legal_terms_s5_heading">分析與服務改善</string>
+  <string name="legal_terms_s5_body">我們使用 PostHog 和 Firebase 資料，以便：</string>
+  <string name="legal_terms_s5_b1">改善產品功能和易用性</string>
+  <string name="legal_terms_s5_b2">發現並解決當機和故障</string>
+  <string name="legal_terms_s5_b3">監控可靠性和效能</string>
+  <string name="legal_terms_s5_b4">分析資料絕不會被出售</string>
+  <!-- Terms and Conditions, section 6 -->
+  <string name="legal_terms_s6_heading">訂閱、續訂和取消</string>
+  <string name="legal_terms_s6_body">Preamble Premium 透過 Google Play 以自動續訂的方式銷售。價格、計費週期以及任何免費試用期，都會在你確認前以你當地的貨幣（含稅）顯示在購買畫面上。</string>
+  <string name="legal_terms_s6_b1">付款由 Google Play 在你確認時以及每次續訂時收取</string>
+  <string name="legal_terms_s6_b2">在你取消之前，方案會以相同價格自動續訂</string>
+  <string name="legal_terms_s6_b3">你可以隨時在 Google Play 的「訂閱」中取消。取消後將停止下一次續訂，你可以繼續使用會員直到已付費週期結束</string>
+  <string name="legal_terms_s6_b4">如適用免費試用，除非你在試用結束前取消，否則試用結束時將按方案價格扣款</string>
+  <string name="legal_terms_s6_b5">退款遵循 Google Play 的退款政策，且不影響你依法享有的權利</string>
+  <string name="legal_terms_s6_b6">方案結束後，你的本機任務仍會保留在裝置上</string>
+  <!-- Terms and Conditions, section 7 -->
+  <string name="legal_terms_s7_heading">學生優惠條款</string>
+  <string name="legal_terms_s7_body">學生價是同一會員訂閱的長期基本方案，而非臨時折扣。</string>
+  <string name="legal_terms_s7_b1">資格：年齡 16 至 24 歲，並擁有 JetBrains SWOT 名錄認可的大專院校電子郵件地址</string>
+  <string name="legal_terms_s7_b2">驗證：我們會寄送 6 位數驗證碼到該地址，由你在應用程式中輸入</string>
+  <string name="legal_terms_s7_b3">一個學生電子郵件地址只能用於一個 Preamble 帳戶</string>
+  <string name="legal_terms_s7_b4">驗證有效期為 365 天，並在你開始學生訂閱時進行核查</string>
+  <string name="legal_terms_s7_b5">資格結束後不會有任何變化：只要訂閱持續，價格和權益都維持不變</string>
+  <string name="legal_terms_s7_b6">取消、續訂和退款與其他方案完全相同</string>
+  <!-- Terms and Conditions, section 8. The provider is named as on the website master (Pal Hariom, trading as The Blank State). -->
+  <string name="legal_terms_s8_heading">服務可用性與責任</string>
+  <string name="legal_terms_s8_body">Preamble 可能隨時變更、暫停或限制功能。以 The Blank State 名義經營的 Pal Hariom 對以下情況不承擔責任：</string>
+  <string name="legal_terms_s8_b1">服務中斷或停止</string>
+  <string name="legal_terms_s8_b2">資料遺失或同步失敗</string>
+  <string name="legal_terms_s8_b3">因 AI 輸出錯誤造成的損失</string>
+  <string name="legal_terms_s8_b4">錯過的提醒或通知</string>
+  <string name="legal_terms_s8_b5">我們無法控制的第三方服務故障</string>
+  <!-- Terms and Conditions, section 9 -->
+  <string name="legal_terms_s9_heading">條款變更</string>
+  <string name="legal_terms_s9_body">我們可能隨時更新本條款。更新後繼續使用 Preamble，即表示你接受修訂後的條款。</string>
+  <!-- Terms and Conditions, section 10 (contact) -->
+  <string name="legal_terms_s10_body">如有法律或支援方面的問題：</string>
+</resources>

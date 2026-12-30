@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- In-app legal documents (LegalDocuments.kt). Legal register: de Sie, es usted, it Lei. -->
+  <string name="legal_privacy_title">निजता नीति</string>
+  <string name="legal_terms_title">नियम और शर्तें</string>
+  <string name="legal_contact_heading">संपर्क</string>
+  <string name="legal_contact_email_line">ईमेल: %1$s</string>
+  <string name="legal_contact_website_line">वेबसाइट: %1$s</string>
+  <!-- Privacy Policy, section 1 -->
+  <string name="legal_privacy_s1_heading">निजता के प्रति हमारी प्रतिबद्धता</string>
+  <string name="legal_privacy_s1_body">Preamble आपका निजी डेटा नहीं बेचता। हम डेटा का इस्तेमाल सिर्फ़ इन वैध प्रोडक्ट उद्देश्यों के लिए करते हैं:</string>
+  <string name="legal_privacy_s1_b1">ऐप को भरोसेमंद तरीके से चलाने के लिए</string>
+  <string name="legal_privacy_s1_b2">प्रोडक्ट और यूज़र अनुभव को बेहतर बनाने के लिए</string>
+  <string name="legal_privacy_s1_b3">AI फ़ीचर चलाने के लिए</string>
+  <string name="legal_privacy_s1_b4">क्रैश और गड़बड़ियों से निपटने के लिए</string>
+  <string name="legal_privacy_s1_b5">दुरुपयोग रोकने और सुरक्षा बनाए रखने के लिए</string>
+  <string name="legal_privacy_s1_b6">सपोर्ट अनुरोधों का जवाब देने के लिए</string>
+  <!-- Privacy Policy, section 2 -->
+  <string name="legal_privacy_s2_heading">हम क्या सेव नहीं करते</string>
+  <string name="legal_privacy_s2_body">हम आपके टास्क की सामग्री अपने इस्तेमाल के लिए सेव नहीं करते, जिसमें शामिल हैं:</string>
+  <string name="legal_privacy_s2_b1">टास्क के टाइटल और विवरण</string>
+  <string name="legal_privacy_s2_b2">टैग, प्राथमिकताएं और तारीख़ें</string>
+  <string name="legal_privacy_s2_b3">रिमाइंडर और सब-टास्क</string>
+  <string name="legal_privacy_s2_b4">पूरा होने की स्थिति</string>
+  <string name="legal_privacy_s2_b5">स्थायी रिकॉर्ड के रूप में AI चैट हिस्ट्री</string>
+  <!-- Privacy Policy, section 3 -->
+  <string name="legal_privacy_s3_heading">हम क्या सेव कर सकते हैं</string>
+  <string name="legal_privacy_s3_body">आप जिन फ़ीचर का इस्तेमाल करते हैं, उन्हें देने के लिए ज़रूरी जानकारी हम सेव करते हैं:</string>
+  <string name="legal_privacy_s3_b1">अकाउंट की जानकारी (नाम, ईमेल, Firebase यूज़र ID)</string>
+  <string name="legal_privacy_s3_b2">AI मेमोरी — सिर्फ़ तब, जब आप यह फ़ीचर चालू करें</string>
+  <string name="legal_privacy_s3_b3">ऐप सेटिंग्स और पसंद</string>
+  <string name="legal_privacy_s3_b4">समस्या रिपोर्ट, उन अटैचमेंट के साथ जो आप जोड़ना चुनें</string>
+  <string name="legal_privacy_s3_b5">डिवाइस की जानकारी, ऐप वर्ज़न और डायग्नोस्टिक डेटा</string>
+  <string name="legal_privacy_s3_b6">आपका स्टूडेंट ईमेल पता और संस्थान का नाम — सिर्फ़ तब, जब आप स्टूडेंट के रूप में वेरिफ़ाई करें</string>
+  <!-- Privacy Policy, section 4 -->
+  <string name="legal_privacy_s4_heading">AI सेवाएं</string>
+  <string name="legal_privacy_s4_body">Preamble, AI चैट, टास्क पार्सिंग, नेचुरल लैंग्वेज प्रोसेसिंग, सारांश, सुझाव और पर्सनलाइज़ेशन के लिए थर्ड-पार्टी AI सेवाओं का इस्तेमाल करता है। संबंधित प्रॉम्प्ट AI प्रदाताओं को भेजे जा सकते हैं। AI मेमोरी सिर्फ़ चालू होने पर सेव होती है।</string>
+  <string name="legal_privacy_s4_b1">AI गलती कर सकता है — नतीजे गलत हो सकते हैं</string>
+  <string name="legal_privacy_s4_b2">टास्क पार्सिंग तारीख़, प्राथमिकता या रिमाइंडर गलत पहचान सकती है</string>
+  <string name="legal_privacy_s4_b3">किसी ज़रूरी जानकारी पर काम करने से पहले उसे जांचना आपकी ज़िम्मेदारी है</string>
+  <!-- Privacy Policy, section 5 -->
+  <string name="legal_privacy_s5_heading">Google और Firebase सेवाएं</string>
+  <string name="legal_privacy_s5_body">Preamble इन सेवाओं से जुड़ा है:</string>
+  <string name="legal_privacy_s5_b1">Google साइन-इन — ऑथेंटिकेशन</string>
+  <string name="legal_privacy_s5_b2">Google Calendar सिंक — वैकल्पिक, जब आप इसे जोड़ें</string>
+  <string name="legal_privacy_s5_b3">Google Tasks सिंक — वैकल्पिक, जब आप इसे जोड़ें</string>
+  <string name="legal_privacy_s5_b4">Firebase Authentication, Firestore, Cloud Functions, Messaging, Storage</string>
+  <!-- Privacy Policy, section 6 -->
+  <string name="legal_privacy_s6_heading">एनालिटिक्स और भरोसेमंदी</string>
+  <string name="legal_privacy_s6_body">हम PostHog एनालिटिक्स और Firebase ऑपरेशनल डेटा का इस्तेमाल इन कामों के लिए करते हैं:</string>
+  <string name="legal_privacy_s6_b1">यह समझने के लिए कि कौन-से फ़ीचर अच्छे से काम कर रहे हैं</string>
+  <string name="legal_privacy_s6_b2">क्रैश और गड़बड़ियां पहचानकर ठीक करने के लिए</string>
+  <string name="legal_privacy_s6_b3">भरोसेमंदी और परफ़ॉर्मेंस बेहतर करने के लिए</string>
+  <string name="legal_privacy_s6_b4">आपका निजी डेटा बेचने के लिए नहीं</string>
+  <string name="legal_privacy_s6_b5">आप एनालिटिक्स और क्रैश रिपोर्टिंग कभी भी सेटिंग्स → जानकारी और कानूनी में बंद कर सकते हैं</string>
+  <!-- Privacy Policy, section 7 -->
+  <string name="legal_privacy_s7_heading">डेटा शेयरिंग</string>
+  <string name="legal_privacy_s7_body">हम आपका निजी डेटा शेयर नहीं करते, सिवाय उन सेवा प्रदाताओं के जो चुने गए फ़ीचर चलाने के लिए ज़रूरी हैं:</string>
+  <string name="legal_privacy_s7_b1">Google/Firebase — ऑथेंटिकेशन, स्टोरेज, सिंक</string>
+  <string name="legal_privacy_s7_b2">PostHog — एनालिटिक्स</string>
+  <string name="legal_privacy_s7_b3">थर्ड-पार्टी AI प्रदाता — AI फ़ीचर</string>
+  <string name="legal_privacy_s7_b4">RevenueCat और Google Play Billing — सब्सक्रिप्शन</string>
+  <string name="legal_privacy_s7_b5">Resend — आपके स्टूडेंट ईमेल पते पर वेरिफ़िकेशन कोड भेजना</string>
+  <string name="legal_privacy_s7_b6">कानूनी अधिकारी — सिर्फ़ तब, जब कानून के तहत ज़रूरी हो</string>
+  <!-- Privacy Policy, section 8 (contact) -->
+  <string name="legal_privacy_s8_body">निजता से जुड़े सवालों या अनुरोधों के लिए:</string>
+  <!-- Terms and Conditions, section 1 -->
+  <string name="legal_terms_s1_heading">शर्तों की स्वीकृति</string>
+  <string name="legal_terms_s1_body">Preamble इस्तेमाल करके आप इन शर्तों और हमारी निजता नीति से सहमत होते हैं। Preamble ये सुविधाएं देता है:</string>
+  <string name="legal_terms_s1_b1">टास्क मैनेजमेंट और व्यवस्था</string>
+  <string name="legal_terms_s1_b2">रिमाइंडर और नोटिफ़िकेशन</string>
+  <string name="legal_terms_s1_b3">AI से चलने वाले सहायक फ़ीचर</string>
+  <string name="legal_terms_s1_b4">वैकल्पिक Google Calendar इंटीग्रेशन</string>
+  <string name="legal_terms_s1_b5">वैकल्पिक Google Tasks इंटीग्रेशन</string>
+  <!-- Terms and Conditions, section 2 -->
+  <string name="legal_terms_s2_heading">यूज़र की ज़िम्मेदारियां</string>
+  <string name="legal_terms_s2_body">Preamble इस्तेमाल करके आप इन बातों से सहमत होते हैं:</string>
+  <string name="legal_terms_s2_b1">ऐप का इस्तेमाल सिर्फ़ कानूनी कामों के लिए करना</string>
+  <string name="legal_terms_s2_b2">अपने अकाउंट की लॉग-इन जानकारी सुरक्षित रखना</string>
+  <string name="legal_terms_s2_b3">ज़रूरी टास्क और रिमाइंडर पर काम करने से पहले उन्हें जांचना</string>
+  <string name="legal_terms_s2_b4">हानिकारक, गैरकानूनी या अपमानजनक सामग्री अपलोड न करना</string>
+  <string name="legal_terms_s2_b5">सेवा में बाधा डालने, डेटा स्क्रैप करने या रिवर्स-इंजीनियर करने की कोशिश न करना</string>
+  <string name="legal_terms_s2_b6">सभी लागू कानूनों और नियमों का पालन करना</string>
+  <!-- Terms and Conditions, section 3 -->
+  <string name="legal_terms_s3_heading">AI फ़ीचर और उनकी सीमाएं</string>
+  <string name="legal_terms_s3_body">Preamble चैट, टास्क पार्सिंग, नेचुरल लैंग्वेज प्रोसेसिंग और सुझावों के लिए थर्ड-पार्टी AI का इस्तेमाल करता है।</string>
+  <string name="legal_terms_s3_b1">AI गलती कर सकता है — नतीजे गलत या अधूरे हो सकते हैं</string>
+  <string name="legal_terms_s3_b2">टास्क पार्सिंग तारीख़, प्राथमिकता या रिमाइंडर गलत पहचान सकती है</string>
+  <string name="legal_terms_s3_b3">AI के सुझाव आपकी अपनी समझ की जगह नहीं ले सकते</string>
+  <string name="legal_terms_s3_b4">सभी ज़रूरी जानकारी जांचने की ज़िम्मेदारी पूरी तरह आपकी है</string>
+  <!-- Terms and Conditions, section 4 -->
+  <string name="legal_terms_s4_heading">Google और Firebase सेवाएं</string>
+  <string name="legal_terms_s4_body">Preamble इन सेवाओं से जुड़ा है:</string>
+  <string name="legal_terms_s4_b1">Google साइन-इन — ऑथेंटिकेशन</string>
+  <string name="legal_terms_s4_b2">Google Calendar — वैकल्पिक सिंक</string>
+  <string name="legal_terms_s4_b3">Google Tasks — वैकल्पिक सिंक</string>
+  <string name="legal_terms_s4_b4">Firebase Authentication, Firestore, Cloud Functions, Messaging, Storage</string>
+  <string name="legal_terms_s4_b5">हम आपका Google डेटा किसी तीसरे पक्ष के साथ शेयर नहीं करते</string>
+  <!-- Terms and Conditions, section 5 -->
+  <string name="legal_terms_s5_heading">एनालिटिक्स और सेवा में सुधार</string>
+  <string name="legal_terms_s5_body">हम PostHog और Firebase डेटा का इस्तेमाल इन कामों के लिए करते हैं:</string>
+  <string name="legal_terms_s5_b1">प्रोडक्ट फ़ीचर और इस्तेमाल में आसानी बेहतर करने के लिए</string>
+  <string name="legal_terms_s5_b2">क्रैश और गड़बड़ियां पहचानकर दूर करने के लिए</string>
+  <string name="legal_terms_s5_b3">भरोसेमंदी और परफ़ॉर्मेंस पर नज़र रखने के लिए</string>
+  <string name="legal_terms_s5_b4">एनालिटिक्स डेटा कभी नहीं बेचा जाता</string>
+  <!-- Terms and Conditions, section 6 -->
+  <string name="legal_terms_s6_heading">सब्सक्रिप्शन, रिन्यूअल और रद्द करना</string>
+  <string name="legal_terms_s6_body">Preamble Premium, Google Play के ज़रिए अपने आप रिन्यू होने वाले सब्सक्रिप्शन के रूप में बेचा जाता है। कीमत, बिलिंग अवधि और कोई भी फ़्री ट्रायल, पुष्टि करने से पहले ख़रीद स्क्रीन पर आपकी स्थानीय मुद्रा में टैक्स सहित दिखाए जाते हैं।</string>
+  <string name="legal_terms_s6_b1">भुगतान, पुष्टि करने पर और हर रिन्यूअल पर Google Play द्वारा लिया जाता है</string>
+  <string name="legal_terms_s6_b2">जब तक आप रद्द नहीं करते, प्लान इसी कीमत पर अपने आप रिन्यू होता रहता है</string>
+  <string name="legal_terms_s6_b3">आप Google Play में सदस्यताएं के तहत कभी भी रद्द कर सकते हैं — रद्द करने से अगला रिन्यूअल रुक जाता है और भुगतान की गई अवधि के अंत तक प्रीमियम आपके पास रहता है</string>
+  <string name="legal_terms_s6_b4">अगर फ़्री ट्रायल लागू है, तो उसके ख़त्म होने से पहले रद्द न करने पर ट्रायल ख़त्म होते ही प्लान की कीमत ली जाएगी</string>
+  <string name="legal_terms_s6_b5">रिफ़ंड, आपके किसी भी क़ानूनी अधिकार के साथ-साथ, Google Play की रिफ़ंड नीति के अनुसार होते हैं</string>
+  <string name="legal_terms_s6_b6">प्लान ख़त्म होने पर भी आपके लोकल टास्क आपके डिवाइस पर रहते हैं</string>
+  <!-- Terms and Conditions, section 7 -->
+  <string name="legal_terms_s7_heading">स्टूडेंट ऑफ़र की शर्तें</string>
+  <string name="legal_terms_s7_body">स्टूडेंट कीमत उसी प्रीमियम सब्सक्रिप्शन का एक स्थायी बेस प्लान है, कोई अस्थायी छूट नहीं।</string>
+  <string name="legal_terms_s7_b1">योग्यता: 16 से 24 साल की उम्र, और ऐसा कॉलेज या यूनिवर्सिटी ईमेल पता जिसे JetBrains SWOT रजिस्ट्री पहचानती हो</string>
+  <string name="legal_terms_s7_b2">वेरिफ़िकेशन: हम उस पते पर 6 अंकों का कोड ईमेल करते हैं, जिसे आप ऐप में डालते हैं</string>
+  <string name="legal_terms_s7_b3">एक स्टूडेंट ईमेल पता एक ही Preamble अकाउंट के लिए इस्तेमाल हो सकता है</string>
+  <string name="legal_terms_s7_b4">एक वेरिफ़िकेशन 365 दिन तक मान्य रहता है और स्टूडेंट सब्सक्रिप्शन शुरू करते समय जांचा जाता है</string>
+  <string name="legal_terms_s7_b5">योग्यता ख़त्म होने के बाद भी कुछ नहीं बदलता: सब्सक्रिप्शन जारी रहने तक कीमत और फ़ायदे वही रहते हैं</string>
+  <string name="legal_terms_s7_b6">रद्द करना, रिन्यूअल और रिफ़ंड बिल्कुल वैसे ही होते हैं जैसे किसी दूसरे प्लान में</string>
+  <!-- Terms and Conditions, section 8. The provider is named as on the website master (Pal Hariom, trading as The Blank State). -->
+  <string name="legal_terms_s8_heading">सेवा की उपलब्धता और ज़िम्मेदारी</string>
+  <string name="legal_terms_s8_body">Preamble कभी भी फ़ीचर बदल, रोक या सीमित कर सकता है। The Blank State नाम से काम करने वाले Pal Hariom इनके लिए ज़िम्मेदार नहीं हैं:</string>
+  <string name="legal_terms_s8_b1">सेवा बंद होना या रुकावट</string>
+  <string name="legal_terms_s8_b2">डेटा खोना या सिंक न होना</string>
+  <string name="legal_terms_s8_b3">AI के गलत नतीजों से हुआ नुकसान</string>
+  <string name="legal_terms_s8_b4">छूटे हुए रिमाइंडर या नोटिफ़िकेशन</string>
+  <string name="legal_terms_s8_b5">हमारे नियंत्रण से बाहर की थर्ड-पार्टी सेवाओं की गड़बड़ियां</string>
+  <!-- Terms and Conditions, section 9 -->
+  <string name="legal_terms_s9_heading">शर्तों में बदलाव</string>
+  <string name="legal_terms_s9_body">हम ये शर्तें कभी भी अपडेट कर सकते हैं। अपडेट के बाद भी Preamble इस्तेमाल करते रहने का मतलब है कि आप बदली हुई शर्तें स्वीकार करते हैं।</string>
+  <!-- Terms and Conditions, section 10 (contact) -->
+  <string name="legal_terms_s10_body">कानूनी या सपोर्ट से जुड़े सवालों के लिए:</string>
+</resources>
