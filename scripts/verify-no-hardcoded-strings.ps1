@@ -34,6 +34,9 @@ $tokenRegex = New-Object System.Text.RegularExpressions.Regex(
 $templateRegex = '\$\{(?:[^{}"]|"(?:\\.|[^"\\\n])*")*\}|\$[A-Za-z_][A-Za-z0-9_]*'
 $xmlRegex = 'android:(text|hint|contentDescription|label|title)="([^"]*)"'
 
+# powershell -File passes "-Include a.kt,b.kt" as one string, so split on commas.
+$Include = @($Include | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" })
+
 function In-Scope([string]$rel) {
     if ($Include.Count -eq 0) { return $true }
     foreach ($i in $Include) { if ($rel.Contains($i.Replace('\', '/'))) { return $true } }
@@ -87,7 +90,7 @@ foreach ($f in (Get-ChildItem $javaRoot -Recurse -Filter *.kt)) {
         $src = $lines[$lineNo]
         if ($src.Contains("Log.") -or $src.Contains("const val") -or $src.Contains("@Query(") -or $src.Contains("@Suppress")) { continue }
         $lit = $m.Groups[1].Value
-        if ($lit -match '^[a-z0-9_.:/-]+$') { continue }
+        if ($lit -cmatch '^[a-z0-9_.:/-]+$') { continue }
         if ($lit -cmatch '^[A-Z0-9_]+$') { continue }
         if ($lit -match '^[a-zA-Z][a-zA-Z0-9+.-]*://') { continue }
         $hasTemplate = [regex]::IsMatch($lit, $templateRegex)
