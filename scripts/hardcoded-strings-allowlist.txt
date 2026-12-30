@@ -176,3 +176,125 @@ ui/components/ColorPickerComponent.kt | Butter | dead-code
 ui/components/ColorPickerComponent.kt | Sky | dead-code
 focus/TimerPreferences.kt | Material Alive Wavy | dead-code
 focus/TimerPreferences.kt | Pulsing Ripple Wave | dead-code
+
+# FEAT-003 (settings, AI chat, AI memory, Plan my day).
+# AiRenderLabels.kt is the keyword table that maps the English chat-card protocol to resources.
+# license: library names, copyright lines and license names/texts. ai-prompt: reminder prompts
+# and the summary message sent to the model. protocol: tool results fed back to the model,
+# the sign-in sentinel, server-error prefixes, ids, pref keys, ClipData labels, animation
+# labels, the stored linked-account fallback, the shared admin-name fallback and the
+# day-end free-text parser. brand: Preamble / model names. log: AI activity-log notes.
+ai/AiChatEngine.kt | Error: ${it.message} | protocol
+ai/AiChatEngine.kt | cloud path (${executedTools.size} tools) | log
+ai/AiChatEngine.kt | Sign in to use AI features. | protocol
+ai/AiChatEngine.kt | no tool call | log
+ai/AiChatEngine.kt | Error: ${it.message ?: "tool failed"} | protocol
+ai/AiChatEngine.kt | Earlier conversation summary: ${summaryRow.content} | ai-prompt
+ai/AiChatEngine.kt | Server error: 401 | protocol
+ai/AiChatEngine.kt | Server error: 403 | protocol
+ai/AiChatEngine.kt | Server error: | protocol
+ai/AiChatEngine.kt | Unable to resolve host | protocol
+ai/AiChatViewModel.kt | cloud voice | log
+ai/AiChatViewModel.kt | no tool call — fallback save | log
+ai/AiChatViewModel.kt | no tool call produced | log
+ai/AiChatViewModel.kt | Duplicate detected: ${_taskDuplicateWarning.value} | log
+ai/AiChatViewModel.kt | Preview built. | log
+ai/AiChatViewModel.kt | No add_task in response. | log
+ai/AiParsingWorker.kt | Preamble user | protocol
+ai/AiReminderEngine.kt | no text in response | log
+ai/AiReminderEngine.kt | Tone=$tone, tasks=${topTasks.size} | log
+ai/AiReminderEngine.kt | Preamble AI | brand
+ai/AiReminderEngine.kt | You write mobile push notification reminders for a productivity app called Preamble. | ai-prompt
+ai/AiReminderEngine.kt | You must remind the user about their incomplete tasks. | ai-prompt
+ai/AiReminderEngine.kt | TONE: ${tone.key.uppercase()} | ai-prompt
+ai/AiReminderEngine.kt | Be warm, caring, and supportive. Acknowledge the user might be busy or tired. | ai-prompt
+ai/AiReminderEngine.kt | Use gentle encouragement. Never pressure. Make them feel understood. | ai-prompt
+ai/AiReminderEngine.kt | Example style: 'Hey ${userName ?: "friend"}, whenever you get a moment...' | ai-prompt
+ai/AiReminderEngine.kt | Be witty, fun, and a little cheeky. Use a joke, pun, or playful jab related to the task. | ai-prompt
+ai/AiReminderEngine.kt | Make the user laugh but still feel the nudge. Keep humor friendly, not sarcastic. | ai-prompt
+ai/AiReminderEngine.kt | Example style: 'Your tasks are giving you the side-eye... 👀' | ai-prompt
+ai/AiReminderEngine.kt | Be energetic, motivating, direct. Talk like a personal trainer pushing them forward. | ai-prompt
+ai/AiReminderEngine.kt | Use action language. No excuses. Celebrate small wins. Drive urgency. | ai-prompt
+ai/AiReminderEngine.kt | Example style: 'Come on! These tasks won't complete themselves!' | ai-prompt
+ai/AiReminderEngine.kt | Be short, direct, no fluff. State what's undone. No emoji overload. No softening. | ai-prompt
+ai/AiReminderEngine.kt | Example style: '3 tasks unfinished. Get to it.' | ai-prompt
+ai/AiReminderEngine.kt | Line 1: Short title (max 60 chars) — catchy, unique, NOT generic like 'Task Reminder'. | ai-prompt
+ai/AiReminderEngine.kt | Line 2 onward: Body text (max 200 chars) — reference the actual task names naturally. | ai-prompt
+ai/AiReminderEngine.kt | MUST reference at least one real task name from the list the user gives you. | ai-prompt
+ai/AiReminderEngine.kt | NEVER say 'click here', 'tap here', 'open app'. Never generic 'You have X tasks'. | ai-prompt
+ai/AiReminderEngine.kt | Keep total under 300 chars across both lines. Be creative. Vary the message every time. | ai-prompt
+ai/AiReminderEngine.kt | Respond in the SAME language the task titles are in (Hindi → Hindi, English → English, Hinglish → Hinglish). | ai-prompt
+ai/AiReminderEngine.kt | Incomplete tasks:\n | ai-prompt
+ai/AiReminderEngine.kt | since yesterday | ai-prompt
+ai/AiReminderEngine.kt | $days days old | ai-prompt
+ai/AiReminderEngine.kt | \nWrite the reminder notification now. | ai-prompt
+ai/ChatRepository.kt | chat_last_sync_${uid}_$cid | protocol
+ai/ChatRepository.kt | chat_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(8)} | protocol
+ui/components/markdown/MarkdownInline.kt | mailto:$url | protocol
+ui/components/markdown/MarkdownText.kt | Code | protocol
+ui/screens/AiChatScreen.kt | Sign in to use AI features. | protocol
+ui/screens/AiChatScreen.kt | Preamble AI | brand
+ui/screens/AiChatScreen.kt | Preamble | brand
+ui/screens/AiChatScreen.kt | AI Response | protocol
+ui/screens/AiChatScreen.kt | Flash Lite | brand
+ui/screens/AiChatScreen.kt | Flash | brand
+ui/screens/AiChatScreen.kt | Pro | brand
+ui/screens/AiChatScreen.kt | Mistral M | brand
+ui/screens/AiChatScreen.kt | Mistral S | brand
+ui/screens/AiChatScreen.kt | Gemini | brand
+ui/screens/AiChatScreen.kt | Mistral | brand
+ui/screens/AiRenderLabels.kt | * | protocol
+ui/screens/OssLicensesScreen.kt | Jetpack Compose | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) The Android Open Source Project | license
+ui/screens/OssLicensesScreen.kt | Apache 2.0 | license
+ui/screens/OssLicensesScreen.kt | AndroidX (Core, Lifecycle, Activity, Navigation, Room, Work, Glance, Credentials, ProfileInstaller) | license
+ui/screens/OssLicensesScreen.kt | Material Components for Android & Material 3 | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) Google LLC | license
+ui/screens/OssLicensesScreen.kt | Material Symbols / Icons | license
+ui/screens/OssLicensesScreen.kt | Kotlin & kotlinx-coroutines | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) JetBrains s.r.o. | license
+ui/screens/OssLicensesScreen.kt | Firebase Android SDK (Auth, Firestore, Messaging, Storage, Remote Config) | license
+ui/screens/OssLicensesScreen.kt | Google Play Services (Auth, Identity) | license
+ui/screens/OssLicensesScreen.kt | Google API Client for Java & Calendar / Tasks API services | license
+ui/screens/OssLicensesScreen.kt | OkHttp | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) Square, Inc. | license
+ui/screens/OssLicensesScreen.kt | Gson | license
+ui/screens/OssLicensesScreen.kt | Coil (compose, svg) | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) Coil Contributors | license
+ui/screens/OssLicensesScreen.kt | AndroidX Graphics Shapes | license
+ui/screens/OssLicensesScreen.kt | PostHog Android | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) PostHog Inc. | license
+ui/screens/OssLicensesScreen.kt | Konfetti | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) Dion Segijn | license
+ui/screens/OssLicensesScreen.kt | gRPC for Java | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) The gRPC Authors | license
+ui/screens/OssLicensesScreen.kt | JUnit 4 | license
+ui/screens/OssLicensesScreen.kt | Copyright (c) JUnit | license
+ui/screens/OssLicensesScreen.kt | EPL 1.0 | license
+ui/screens/OssLicensesScreen.kt | Eclipse Public License - v 1.0. Full text: https://www.eclipse.org/legal/epl-v10.html | license
+ui/screens/OssLicensesScreen.kt | Espresso | license
+ui/screens/OssLicensesScreen.kt | Streamline HQ Illustrations | license
+ui/screens/OssLicensesScreen.kt | Free illustrations by Streamline | license
+ui/screens/OssLicensesScreen.kt | CC BY 4.0 | license
+ui/screens/OssLicensesScreen.kt | Creative Commons Attribution 4.0 International (CC BY 4.0).\n\nYou are free to share and adapt, as long as appropriate credit is given.\n\nFull text: https://creativecommons.org/licenses/by/4.0/ | license
+ui/screens/SettingsScreen.kt | Unknown | protocol
+ui/screens/SettingsScreen.kt | Preamble AI | brand
+ui/screens/SettingsScreen.kt | %.1f MB | format-pattern
+ui/screens/SettingsScreen.kt | %.0f KB | format-pattern
+ui/screens/SettingsScreen.kt | Jetpack Compose | license
+ui/screens/SettingsScreen.kt | Apache 2.0 | license
+ui/screens/SettingsScreen.kt | Kotlin Coroutines | license
+ui/screens/SettingsScreen.kt | Material Components | license
+ui/screens/SettingsScreen.kt | Firebase Android SDK | license
+ui/screens/SettingsScreen.kt | Google AI Client SDK | license
+ui/screens/SettingsScreen.kt | Room Persistence Library | license
+ui/screens/SettingsScreen.kt | WorkManager | license
+ui/screens/SettingsScreen.kt | package:${context.packageName} | protocol
+ui/screens/SettingsScreen.kt | pillBg_$label | protocol
+ui/screens/SettingsScreen.kt | pillText_$label | protocol
+ui/screens/SettingsScreen.kt | pillScale_$label | protocol
+ui/screens/SettingsScreen.kt | ps$i | protocol
+ui/screens/SettingsScreen.kt | pc$i | protocol
+ui/screens/SettingsScreen.kt | vs$i | protocol
+viewmodel/DayPlanViewModel.kt | 12 am | protocol
+viewmodel/DayPlanViewModel.kt | Unknown ViewModel class: ${modelClass.name} | protocol
