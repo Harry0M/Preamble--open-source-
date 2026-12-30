@@ -21,6 +21,21 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
+// 2026-12-30: compat rules. firebase-firestore-rules.rules leaves the legacy
+// task mirror (tasks, tagOverrides) open to its owner without a Premium check
+// and accepts the PROMOTIONAL first-run seed that builds 14 and 15 send, until
+// no build <= 15 is in use. When the strict rules ship (isCallerPremium() back
+// on the mirror, no seed exception on users/{uid}), restore the assertions of
+// commit 7209853 and flip the compat ones:
+// - bob without Premium is denied his own mirror: assertFails on getDoc
+//   tasks/bob-task, setDoc tasks/bob-new and setDoc tagOverrides/bob-new, in
+//   place of the four assertSucceeds under "the mirror stays open to its owner";
+// - the grant loop checks getDoc tasks/bob-task and setDoc tagOverrides/bob-tag
+//   again, next to its tombstone and focus-backup checks;
+// - the promoSeed assertSucceeds on users/bob and users/seeded, and matrix rows
+//   T1, T2, T5, T6, U7 and U8 at the end, become assertFails.
+// Against the 7209853 rules exactly these assertions fail.
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rules = fs.readFileSync(path.join(__dirname, "..", "firebase-firestore-rules.rules"), "utf8");
 
@@ -139,9 +154,13 @@ try {
   // A subscription grants access only to the owner's private mirror.
   await assertFails(setDoc(doc(aliceDb, "tasks/bob-task"), legacyTask("alice")));
   await assertFails(setDoc(doc(aliceDb, "tagOverrides/bob-tag"), { uid: "alice", tags: "x" }));
-  await assertFails(getDoc(doc(bobDb, "tasks/bob-task")));
-  await assertFails(setDoc(doc(bobDb, "tasks/bob-new"), legacyTask("bob")));
-  await assertFails(setDoc(doc(bobDb, "tagOverrides/bob-new"), { uid: "bob", tags: "x" }));
+  // Builds up to versionCode 12 sync every signed-in user's own mirror with no
+  // Premium check, and v11 deletes local tasks a snapshot does not contain, so
+  // the mirror stays open to its owner until those builds are gone.
+  await assertSucceeds(getDoc(doc(bobDb, "tasks/bob-task")));
+  await assertSucceeds(getDocs(query(collection(bobDb, "tasks"), where("uid", "==", "bob"))));
+  await assertSucceeds(setDoc(doc(bobDb, "tasks/bob-new"), legacyTask("bob")));
+  await assertSucceeds(setDoc(doc(bobDb, "tagOverrides/bob-new"), { uid: "bob", tags: "x" }));
   await assertFails(setDoc(doc(bobDb, "users/bob"), { is_premium: true }));
   await assertFails(setDoc(doc(bobDb, "users/bob"), { entitlement_tier: "PRO" }));
   await assertSucceeds(setDoc(doc(bobDb, "users/bob"), { uid: "bob", appVersionCode: 1 }));
@@ -159,9 +178,38 @@ try {
       await setDoc(doc(ctx.firestore(), "users/bob"), grant);
     });
     const check = allowed ? assertSucceeds : assertFails;
-    await check(getDoc(doc(bobDb, "tasks/bob-task")));
-    await check(setDoc(doc(bobDb, "tagOverrides/bob-tag"), { uid: "bob", tags: "work" }));
+    // isCallerPremium() now guards the tombstones and the focus backup only.
+    await check(getDocs(query(collection(bobDb, "deletedTasks"), where("uid", "==", "bob"))));
+    await check(setDoc(doc(bobDb, "users/bob/timer_sessions/grant-check"), {
+      sessionId: "grant-check", startedAt: now, actualDurationCompleted: 60, updatedAt: serverTimestamp(),
+    }));
   }
+  await assertFails(getDocs(query(collection(aliceDb, "deletedTasks"), where("uid", "==", "bob"))));
+
+  // The stamp FirebaseTaskSyncManager.ensureUserProfile writes on every sync,
+  // onto a profile that already carries server-owned fields.
+  await assertSucceeds(setDoc(doc(bobDb, "users/bob"), {
+    uid: "bob", lastSeenAt: now, updatedTimestamp: now,
+    appVersionCode: 18, appVersionName: "1.8", email: "bob@example.com",
+  }, { merge: true }));
+
+  // Builds up to versionCode 15 seed their own PROMOTIONAL label on first run.
+  // Accept exactly that shape on a profile without a tier; never a tier the
+  // server trusts, and never over a tier the server wrote.
+  const promoSeed = { entitlement_tier: "PROMOTIONAL", entitlement_activated_at: now, entitlement_expires_at: 0 };
+  await assertFails(setDoc(doc(bobDb, "users/bob"), promoSeed, { merge: true }));
+  await testEnv.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), "users/bob"), { uid: "bob" });
+  });
+  await assertFails(setDoc(doc(bobDb, "users/bob"), { ...promoSeed, entitlement_tier: "PRO" }, { merge: true }));
+  await assertFails(setDoc(doc(bobDb, "users/bob"), { ...promoSeed, entitlement_expires_at: now + 86_400_000 }, { merge: true }));
+  await assertFails(setDoc(doc(bobDb, "users/bob"), { ...promoSeed, is_premium: true }, { merge: true }));
+  await assertSucceeds(setDoc(doc(bobDb, "users/bob"), promoSeed, { merge: true }));
+  await assertFails(setDoc(doc(bobDb, "users/bob"), { ...promoSeed, entitlement_activated_at: now + 1 }, { merge: true }));
+  await assertSucceeds(setDoc(doc(authed("seeded"), "users/seeded"), promoSeed, { merge: true }));
+  await assertFails(setDoc(doc(authed("seeded-pro"), "users/seeded-pro"), { ...promoSeed, entitlement_tier: "PRO" }));
+  // The label grants nothing: the tombstones stay closed to bob.
+  await assertFails(getDocs(query(collection(bobDb, "deletedTasks"), where("uid", "==", "bob"))));
   await assertSucceeds(deleteDoc(doc(bobDb, "tasks/bob-task")));
   await assertSucceeds(deleteDoc(doc(bobDb, "tagOverrides/bob-tag")));
 
@@ -342,6 +390,106 @@ try {
       entitlement_student_expires_at: Date.now() + 86_400_000,
     }));
     await assertSucceeds(setDoc(doc(student, "users/student"), { uid: "student", appVersionCode: 1 }));
+  }
+
+  // The rules-compat matrix (2026-12-30), COMPAT column: every profile, mirror,
+  // tombstone and focus-backup request a shipped build (v9 to v18) makes, and
+  // the attacks the compat rules close. Row ids follow the matrix; profile
+  // shapes follow the census of users/{uid} on the preamble database.
+  {
+    const lifetimeExpiry = 253_402_300_799_000;
+    const profile = uid => ({
+      uid, email: `${uid}@example.com`, name: "N", lastSeenAt: now - 9e9, updatedTimestamp: now - 9e9,
+      appVersionCode: 11, appVersionName: "1.6", baselineScore: 70, percentile: 30,
+    });
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      // One of the 245 lifetime users the server granted.
+      await setDoc(doc(db, "users/lifetime"), {
+        ...profile("lifetime"),
+        entitlement_tier: "PROMOTIONAL", entitlement_expires_at: lifetimeExpiry,
+        entitlement_activated_at: now - 6e9, entitlement_state: "active",
+        is_premium: true, expires_at: lifetimeExpiry,
+        plan_id: "complimentary_launch_2026", comp_grant_launch_2026: now - 6e9,
+      });
+      // A v11 sign-up after the launch-gift cutoff: free, no entitlement fields.
+      await setDoc(doc(db, "users/free"), {
+        ...profile("free"), discountEligible: false, onboardingCompletedAt: now - 9e9,
+      });
+      // The v15 profile that carries its own client-written PROMOTIONAL label.
+      await setDoc(doc(db, "users/client-promo"), {
+        ...profile("client-promo"), appVersionCode: 15, appVersionName: "1.7",
+        discountEligible: false, onboardingCompletedAt: now - 9e9,
+        entitlement_tier: "PROMOTIONAL", entitlement_expires_at: 0, entitlement_activated_at: now - 9e9,
+      });
+      for (const uid of ["lifetime", "free", "client-promo"]) {
+        await setDoc(doc(db, `tasks/${uid}::t1`), legacyTask(uid));
+        await setDoc(doc(db, `deletedTasks/${uid}-t9`), { uid, taskId: "t9", deletedAt: now - 1000 });
+      }
+    });
+    const lifetime = authed("lifetime");
+    const free = authed("free");
+    const clientPromo = authed("client-promo");
+    const seed = { entitlement_tier: "PROMOTIONAL", entitlement_activated_at: now, entitlement_expires_at: 0 };
+    // FirebaseTaskSyncManager.ensureUserProfile, the same keys in every build.
+    const stamp = (uid, appVersionCode = 11, appVersionName = "1.6") => ({
+      uid, lastSeenAt: now, updatedTimestamp: now, appVersionCode, appVersionName, email: `${uid}@example.com`,
+    });
+    const tasksOf = (db, uid) => getDocs(query(collection(db, "tasks"), where("uid", "==", uid)));
+    const tombstonesOf = (db, uid) => getDocs(query(
+      collection(db, "deletedTasks"), where("uid", "==", uid), where("deletedAt", ">", 0),
+    ));
+    // TimerSessionRepository: v17/v18 back up a batch stamped with the server
+    // time; v12 pushed a single session with a numeric updatedAt.
+    const focusSession = (id, updatedAt) => ({
+      sessionId: id, taskId: "t1", taskName: "Read", durationSelected: 1500, actualDurationCompleted: 1500,
+      startedAt: now - 2e6, endedAt: now - 5e5, completionStatus: "COMPLETED", createdTimestamp: now - 2e6,
+      date: "2026-06-22", updatedAt,
+    });
+    const focusBackup = (db, uid) => {
+      const batch = writeBatch(db);
+      batch.set(doc(db, `users/${uid}/timer_sessions/s1`), focusSession("s1", serverTimestamp()));
+      return batch.commit();
+    };
+
+    await assertSucceeds(setDoc(doc(lifetime, "users/lifetime"), stamp("lifetime"), { merge: true })); // U1
+    await assertSucceeds(setDoc(doc(free, "users/free"), stamp("free"), { merge: true })); // U1
+    await assertSucceeds(setDoc(doc(lifetime, "users/lifetime"), stamp("lifetime", 18, "1.8"), { merge: true })); // U2
+    await assertSucceeds(setDoc(doc(authed("fresh-stamp"), "users/fresh-stamp"), stamp("fresh-stamp"), { merge: true })); // U3
+    await assertSucceeds(setDoc(doc(authed("fresh-onboarding"), "users/fresh-onboarding"), {
+      name: "N", age: 21, gender: "f", role: "student", tasksPerDay: "moderate", goals: ["study"], goal: "study",
+      baselineScore: 70, percentile: 30, discountEligible: true, onboardingCompletedAt: now,
+    }, { merge: true })); // U4
+    await assertSucceeds(setDoc(doc(free, "users/free"), {
+      name: "F2", role: "working", discountEligible: false, onboardingCompletedAt: now,
+      preambleId: "ABCD1234", photoUrl: "https://example.com/p.png", preferredLanguages: ["en", "hi"],
+    }, { merge: true })); // U5
+    await assertSucceeds(updateDoc(doc(free, "users/free"), { fcmToken: "token", fcmTokenUpdatedAt: now })); // U6
+    await assertSucceeds(setDoc(doc(authed("fresh-seed"), "users/fresh-seed"), seed, { merge: true })); // U8
+    await assertFails(setDoc(doc(free, "users/free"), { entitlement_tier: "PRO" }, { merge: true })); // U9
+    await assertFails(setDoc(doc(authed("fresh-pro"), "users/fresh-pro"), { ...seed, entitlement_tier: "PRO" })); // U10
+    await assertFails(setDoc(doc(lifetime, "users/lifetime"), seed, { merge: true })); // U11
+    await assertFails(setDoc(doc(free, "users/free"), { is_premium: true }, { merge: true })); // U12
+    await assertFails(setDoc(doc(authed("fresh-ai"), "users/fresh-ai"), { uid: "fresh-ai", ai_credits: 9999 })); // U13
+    await assertFails(setDoc(doc(authed("fresh-tp"), "users/fresh-tp"), { uid: "fresh-tp", tp_blocked_until: 0 })); // U13
+    await assertSucceeds(setDoc(doc(free, "tasks/free::t2"), legacyTask("free"))); // T1
+    await assertSucceeds(tasksOf(free, "free")); // T2
+    await assertSucceeds(setDoc(doc(lifetime, "tasks/lifetime::t2"), legacyTask("lifetime"))); // T3
+    await assertSucceeds(tasksOf(lifetime, "lifetime")); // T3
+    await assertFails(setDoc(doc(free, "tasks/lifetime::t1"), legacyTask("free"))); // T4
+    await assertSucceeds(setDoc(doc(free, "tagOverrides/free::g1"), {
+      uid: "free", googleId: "g1", tags: "work", updatedTimestamp: now,
+    })); // T5
+    await assertSucceeds(tasksOf(clientPromo, "client-promo")); // T6
+    await assertSucceeds(tombstonesOf(lifetime, "lifetime")); // D1
+    await assertFails(tombstonesOf(free, "free")); // D2
+    await assertFails(tombstonesOf(clientPromo, "client-promo")); // D3
+    await assertSucceeds(focusBackup(lifetime, "lifetime")); // S1
+    await assertFails(setDoc(doc(lifetime, "users/lifetime/timer_sessions/s2"), focusSession("s2", now))); // S2
+    await assertSucceeds(getDocs(collection(lifetime, "users/lifetime/timer_sessions"))); // S3
+    await assertFails(focusBackup(free, "free")); // S4
+    // Last, because it leaves a client-written label on free's profile.
+    await assertSucceeds(setDoc(doc(free, "users/free"), seed, { merge: true })); // U7
   }
 
   console.log("Firestore rules tests passed");

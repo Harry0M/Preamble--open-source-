@@ -360,13 +360,40 @@ service cloud.firestore {
         'email', 'displayName', 'timezone', 'createdAt', 'updatedAt', 'lastSeenAt'
       ]);
     }
+    // The entitlement labels the Android app displays. The server writes them;
+    // a client may write exactly one legacy shape. Builds 14 and 15 run
+    // EntitlementStore.seedPromotionalIfFirstTime against this database: a
+    // standalone write of {entitlement_tier: 'PROMOTIONAL',
+    // entitlement_expires_at: 0, entitlement_activated_at: <ms>} when the
+    // profile has no tier yet. Accept only that shape, and only on a profile
+    // without a tier, so a client can neither write the one tier the server's
+    // checks trust ('PRO') nor replace a tier the server wrote.
+    // isCallerPremium() here and hasPremiumAccess() in
+    // functions/src/entitlement.ts ignore PROMOTIONAL unless the server-only
+    // is_premium flag is set, so the label grants nothing.
+    // Remove together with the open task mirror below once no build <= 15 is in use.
+    function entitlementLabelKeys() {
+      return ['entitlement_tier', 'entitlement_activated_at', 'entitlement_expires_at'];
+    }
+    function writesLegacyPromoSeed(before) {
+      let d = request.resource.data;
+      return !('entitlement_tier' in before)
+        && d.entitlement_tier == 'PROMOTIONAL'
+        && d.entitlement_expires_at == 0
+        && d.entitlement_activated_at is int;
+    }
     match /users/{uid} {
       allow read: if isOwner(uid);
       // First write of a profile: no prior document to diff against.
       allow create: if isOwner(uid)
-        && writesOnlyOwnProfileFields(request.resource.data.keys());
+        && writesOnlyOwnProfileFields(request.resource.data.keys().removeAll(entitlementLabelKeys()))
+        && (!request.resource.data.keys().hasAny(entitlementLabelKeys())
+            || writesLegacyPromoSeed({}));
       allow update: if isOwner(uid)
-        && writesOnlyOwnProfileFields(request.resource.data.diff(resource.data).affectedKeys());
+        && writesOnlyOwnProfileFields(request.resource.data.diff(resource.data).affectedKeys()
+             .difference(entitlementLabelKeys().toSet()))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(entitlementLabelKeys())
+            || writesLegacyPromoSeed(resource.data));
       allow delete: if isOwner(uid);
 
       // Local history is independent of subscriptions. Only the owner may
@@ -435,19 +462,28 @@ service cloud.firestore {
 
     // Legacy root task mirror used by the current Play Store app.
     // Tightened: users can only read/delete docs whose stored uid is their own.
+    // No premium gate here yet. Builds up to versionCode 15 sync every
+    // signed-in user's tasks through this mirror without a Premium check. The
+    // v9/v11 builds keep a snapshot listener on tasks where uid == me and
+    // delete any Room task missing from a snapshot; a denied push is rolled
+    // back out of the Firestore cache, so the next cold start's cached snapshot
+    // would delete every task a free user created after a premium gate went
+    // live. Builds from versionCode 17 gate uploads on the client
+    // (PremiumGate.cloudBackupAllowed). Add `&& isCallerPremium()` to read,
+    // create and update once no build <= 15 is in use.
     match /tasks/{taskId} {
-      allow read: if isOwnLegacyDocument() && isCallerPremium();
-      allow create: if writesOwnLegacyDocument() && isValidTask() && isCallerPremium();
+      allow read: if isOwnLegacyDocument();
+      allow create: if writesOwnLegacyDocument() && isValidTask();
       allow update: if isOwnLegacyDocument() && writesOwnLegacyDocument()
-        && isValidTask() && isCallerPremium();
+        && isValidTask();
       allow delete: if isOwnLegacyDocument();
     }
 
     match /tagOverrides/{overrideId} {
-      allow read: if isOwnLegacyDocument() && isCallerPremium();
-      allow create: if writesOwnLegacyDocument() && isValidTagOverride() && isCallerPremium();
+      allow read: if isOwnLegacyDocument();
+      allow create: if writesOwnLegacyDocument() && isValidTagOverride();
       allow update: if isOwnLegacyDocument() && writesOwnLegacyDocument()
-        && isValidTagOverride() && isCallerPremium();
+        && isValidTagOverride();
       allow delete: if isOwnLegacyDocument();
     }
 
