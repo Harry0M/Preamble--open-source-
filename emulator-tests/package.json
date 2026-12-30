@@ -1,0 +1,12 @@
+{
+  "name": "preamble-emulator-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pretest": "node write-secret-local.mjs && npm --prefix ../functions run build",
+    "test": "npx --yes firebase-tools@14.18.0 emulators:exec --project demo-preamble --only auth,firestore,functions,storage \"node --test --test-concurrency=1 *.test.mjs\""
+  },
+  "dependencies": {
+    "firebase": "^11.10.0"
+  }
+}

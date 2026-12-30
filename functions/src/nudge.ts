@@ -20,6 +20,7 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
+import { hasBlocked } from "./safety";
 
 /** Nudge_Rate_Limit window: 60 minutes (Req 12). */
 const NUDGE_WINDOW_MILLIS = 60 * 60 * 1000;
@@ -80,6 +81,11 @@ export const sendNudge = onCall(async (request) => {
   const targetStatus = typeof targetState.status === "string" ? targetState.status : null;
   if (targetStatus !== "pending") {
     throw new HttpsError("failed-precondition", "Only pending members can be nudged.");
+  }
+
+  // Blocked in either direction: no nudge.
+  if ((await hasBlocked(db, targetUid, senderUid)) || (await hasBlocked(db, senderUid, targetUid))) {
+    throw new HttpsError("failed-precondition", "You can't nudge this person.");
   }
 
   // (4) Enforce the 60-minute rolling rate limit per (sender, target, task) (Req 12).

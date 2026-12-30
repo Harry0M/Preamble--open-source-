@@ -327,6 +327,20 @@ service cloud.firestore {
         && request.resource.data.memberUidMap == resource.data.memberUidMap;
     }
 
+    // Blocking (Play UGC policy). setUserBlocked writes users/{a}/blocked/{b} and
+    // blockedBy/{b}.uids with the Admin SDK; clients never write either.
+    function isBlockedBetween(otherUid) {
+      return exists(/databases/$(database)/documents/users/$(otherUid)/blocked/$(request.auth.uid))
+        || exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(otherUid));
+    }
+    // Only members added by this write are checked, so an admin whose existing
+    // member blocked them later can still edit the task or circle.
+    function addsNoBlockerOfCaller(beforeMembers) {
+      let path = /databases/$(database)/documents/blockedBy/$(request.auth.uid);
+      return !exists(path)
+        || !request.resource.data.memberUids.removeAll(beforeMembers).hasAny(get(path).data.get('uids', []));
+    }
+
     // Public directory for discovering users by Preamble ID.
     match /preambleIds/{preambleId} {
       allow read: if signedIn();
@@ -416,11 +430,13 @@ service cloud.firestore {
             isOwner(uid)
             && isFriendRecordFor(friendId)
             && hasIncomingInviteFrom(uid, friendId)
+            && !isBlockedBetween(friendId)
           )
           || (
             friendId == request.auth.uid
             && isFriendRecordFor(friendId)
             && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(uid))
+            && !isBlockedBetween(uid)
           )
         );
         allow update: if isOwner(uid)
@@ -435,7 +451,7 @@ service cloud.firestore {
         // guard in sendInvite works without exposing anyone else's invites (Req 1.7, 17).
         allow get: if isOwner(uid) || (signedIn() && inviteId == request.auth.uid);
         allow list: if isOwner(uid);
-        allow create: if signedIn() && isValidInviteFor(uid, inviteId);
+        allow create: if signedIn() && isValidInviteFor(uid, inviteId) && !isBlockedBetween(uid);
         allow update: if false;
         allow delete: if isOwner(uid) || (signedIn() && inviteId == request.auth.uid);
       }
@@ -457,6 +473,13 @@ service cloud.firestore {
       // only at /collaborativeTasks/{taskId}.
       match /collaborativeTasks/{taskId} {
         allow read, write: if false;
+      }
+
+      // The owner's block list. Written only by the setUserBlocked and
+      // submitAbuseReport callables (Admin SDK).
+      match /blocked/{blockedUid} {
+        allow read: if isOwner(uid);
+        allow write: if false;
       }
     }
 
@@ -496,8 +519,8 @@ service cloud.firestore {
     match /collaborativeTasks/{taskId} {
       allow get: if isCollabMember();
       allow list: if isQueryableCollabMember();
-      allow create: if isCollaborativeAdminCreate(taskId);
-      allow update: if isCollaborativeAdminUpdate(taskId)
+      allow create: if isCollaborativeAdminCreate(taskId) && addsNoBlockerOfCaller([]);
+      allow update: if (isCollaborativeAdminUpdate(taskId) && addsNoBlockerOfCaller(resource.data.memberUids))
         || updatesOwnMemberStatusOnly()
         || updatesOwnSubtaskStateOnly()
         || updatesOwnReactionOnly()
@@ -510,8 +533,8 @@ service cloud.firestore {
     match /circles/{circleId} {
       allow get: if circleIsMember();
       allow list: if circleIsQueryableMember();
-      allow create: if isCircleAdminCreate(circleId);
-      allow update: if isCircleAdminUpdate(circleId)
+      allow create: if isCircleAdminCreate(circleId) && addsNoBlockerOfCaller([]);
+      allow update: if (isCircleAdminUpdate(circleId) && addsNoBlockerOfCaller(resource.data.memberUids))
         || removesSelfFromCircleOnly();
       allow delete: if signedIn() && resource.data.adminUid == request.auth.uid;
     }
@@ -634,6 +657,32 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /student_email_sends/{emailHash} {
+      allow read, write: if false;
+    }
+
+    // Safety and account deletion are server-only too. setUserBlocked writes
+    // blockedBy (rules read it with get(), so nobody can list who blocked
+    // them); submitAbuseReport and reportAiResponse write abuseReports,
+    // aiResponseReports and reportCounters; deleteAccount writes
+    // deletedAccounts; the admin panel writes deletionRequests and
+    // onDeletionRequested consumes them. All through the Admin SDK. Redundant
+    // against the catch-all on purpose, like the student_* blocks above.
+    match /blockedBy/{uid} {
+      allow read, write: if false;
+    }
+    match /abuseReports/{reportId} {
+      allow read, write: if false;
+    }
+    match /aiResponseReports/{reportId} {
+      allow read, write: if false;
+    }
+    match /reportCounters/{uid} {
+      allow read, write: if false;
+    }
+    match /deletedAccounts/{uid} {
+      allow read, write: if false;
+    }
+    match /deletionRequests/{uid} {
       allow read, write: if false;
     }
 

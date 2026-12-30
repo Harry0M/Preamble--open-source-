@@ -20,8 +20,10 @@ import {
   onDocumentCreated,
   onDocumentUpdated,
 } from "firebase-functions/v2/firestore";
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldPath, FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
+import { recipientsNotBlocking } from "./safety";
+import { calendarFieldsPresent } from "./shared-task-privacy";
 import {
   buildPayload,
   classifyTaskUpdate,
@@ -94,13 +96,18 @@ async function claimEvent(
  * absent/empty, then send the data-only payload with high Android priority.
  * Each send is wrapped in its own try/catch that logs `{ ...ctx, recipientUid,
  * error }` and continues to the next recipient. Never re-throws (Req 9.1/9.2/9.3).
+ *
+ * When `actorUid` is given, recipients who blocked the actor are dropped first.
  */
 async function sendToRecipients(
   db: FirebaseFirestore.Firestore,
-  recipientUids: string[],
+  allRecipientUids: string[],
   payload: NotificationPayload,
-  ctx: Record<string, unknown>
+  ctx: Record<string, unknown>,
+  actorUid?: string | null
 ): Promise<void> {
+  if (allRecipientUids.length === 0) return;
+  const recipientUids = await recipientsNotBlocking(db, allRecipientUids, actorUid);
   if (recipientUids.length === 0) return;
   
   // Batch-fetch all FCM tokens in one round-trip (replaces N individual reads)
@@ -130,6 +137,27 @@ async function sendToRecipients(
         error: err?.message,
       });
     }
+  }
+}
+
+/**
+ * Delete the calendar-only keys (shared-task-privacy.ts) from a shared task's
+ * `task` map. Logs and swallows failures, like the rest of this module.
+ */
+async function stripCalendarFields(
+  ref: FirebaseFirestore.DocumentReference,
+  task: unknown,
+  taskId: string
+): Promise<void> {
+  const keys = calendarFieldsPresent(task);
+  if (keys.length === 0) return;
+  try {
+    const [first, ...rest] = keys;
+    const more: unknown[] = [];
+    for (const key of rest) more.push(new FieldPath("task", key), FieldValue.delete());
+    await ref.update(new FieldPath("task", first), FieldValue.delete(), ...more);
+  } catch (err: any) {
+    console.error("stripCalendarFields: update failed", { taskId, keys, error: err?.message });
   }
 }
 
@@ -219,7 +247,7 @@ export const onInviteAccepted = onDocumentCreated(
         function: "onInviteAccepted",
         ownerUid,
         friendUid,
-      });
+      }, friendUid);
     } catch (err: any) {
       // Post-commit trigger: never re-throw (Req 9.4).
       console.error("onInviteAccepted: unexpected failure", {
@@ -265,6 +293,9 @@ export const onCollaborativeTaskCreated = onDocumentCreated(
 
       const data = event.data.data() ?? {};
 
+      // Older clients (v12-v17) still share calendar-only fields; remove them.
+      await stripCalendarFields(event.data.ref, data.task, event.params.taskId);
+
       // Read the created doc into a TaskDoc-shaped object using the same
       // defensive guards as kudos.ts for nested maps/arrays.
       const doc: TaskDoc = {
@@ -308,7 +339,7 @@ export const onCollaborativeTaskCreated = onDocumentCreated(
       await sendToRecipients(db, recipients, payload, {
         function: "onCollaborativeTaskCreated",
         taskId,
-      });
+      }, doc.adminUid);
     } catch (err: any) {
       // Post-commit trigger: never re-throw (Req 9.4).
       console.error("onCollaborativeTaskCreated: unexpected failure", {
@@ -367,6 +398,11 @@ export const onCollaborativeTaskUpdated = onDocumentUpdated(
 
       const before = event.data.before.data() ?? {};
       const after = event.data.after.data() ?? {};
+
+      // Older clients (v12-v17) still share calendar-only fields; remove them.
+      // The follow-up update finds none, and these keys are not member-relevant,
+      // so the strip neither loops nor sends a push.
+      await stripCalendarFields(event.data.after.ref, after.task, event.params.taskId);
 
       // Read both snapshots into TaskDoc-shaped objects using the same
       // defensive guards as kudos.ts for nested maps/arrays.
@@ -430,7 +466,7 @@ export const onCollaborativeTaskUpdated = onDocumentUpdated(
               function: "onCollaborativeTaskUpdated",
               event: "changed",
               taskId,
-            });
+            }, afterDoc.adminUid);
           }
         }
       }
@@ -461,7 +497,7 @@ export const onCollaborativeTaskUpdated = onDocumentUpdated(
           event: "completed",
           taskId,
           completingUid: uid,
-        });
+        }, uid);
       }
     } catch (err: any) {
       // Post-commit trigger: never re-throw (Req 9.4).

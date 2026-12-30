@@ -13,6 +13,7 @@
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
+import { recipientsNotBlocking } from "./safety";
 
 const DEFAULT_NAME = "Someone";
 
@@ -83,12 +84,14 @@ export const onCollaborativeTaskReaction = onDocumentUpdated(
 
       // Recipients: every member other than the reactor whose status == "completed"
       // (Req 6.1, 6.4). No completed members → send nothing.
-      const recipients = Object.entries(memberStates)
+      const completedMembers = Object.entries(memberStates)
         .filter(([uid, state]) => {
           if (uid === reactorUid) return false;
           return asStringMap(state).status === "completed";
         })
         .map(([uid]) => uid);
+      // Members who blocked the reactor get no kudos push from them.
+      const recipients = await recipientsNotBlocking(db, completedMembers, reactorUid);
 
       if (recipients.length === 0) continue;
 

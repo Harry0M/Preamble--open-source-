@@ -492,6 +492,137 @@ try {
     await assertSucceeds(setDoc(doc(free, "users/free"), seed, { merge: true })); // U7
   }
 
+  // Blocking (Play UGC policy). alice has blocked bob. setUserBlocked writes
+  // users/alice/blocked/bob and blockedBy/bob with the Admin SDK; the rules
+  // then refuse new invites, friendships, shared tasks and circles between
+  // them, in either direction.
+  await clear();
+  {
+    const members = list => Object.fromEntries(list.map(uid => [uid, true]));
+    const taskOf = (taskId, list) => collaborativeTask({
+      taskId,
+      adminUid: "bob",
+      adminName: "Bob",
+      memberUids: list,
+      assigneeUids: list.filter(uid => uid !== "bob"),
+      memberUidMap: members(list),
+      memberStates: Object.fromEntries(list.map(uid => [uid, {
+        uid, name: uid, role: uid === "bob" ? "admin" : "member",
+        status: uid === "bob" ? "accepted" : "pending", isCompleted: false,
+        completedTimestamp: null, assignedTimestamp: now,
+      }])),
+    });
+    const circleOf = (circleId, list) => ({
+      circleId,
+      adminUid: "bob",
+      name: "Circle",
+      memberUids: list,
+      memberUidMap: members(list),
+      memberStates: Object.fromEntries(list.map(uid => [uid, { uid, name: uid, status: "active" }])),
+      createdAt: now,
+      updatedAt: now,
+    });
+    const invite = (senderUid, targetUid) => ({
+      id: senderUid,
+      senderUid,
+      targetUid,
+      senderName: senderUid,
+      senderPreambleId: senderUid.toUpperCase(),
+      timestamp: now,
+    });
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "users/alice/blocked/bob"), { uid: "bob", name: "Bob", preambleId: "BOB", blockedAt: now });
+      await setDoc(doc(db, "blockedBy/bob"), { uids: ["alice"], updatedAt: now });
+      await setDoc(doc(db, "collaborativeTasks/bob-with-alice"), taskOf("bob-with-alice", ["bob", "alice"]));
+      await setDoc(doc(db, "collaborativeTasks/bob-with-carol"), taskOf("bob-with-carol", ["bob", "carol"]));
+      await setDoc(doc(db, "circles/circle-with-alice"), circleOf("circle-with-alice", ["bob", "alice"]));
+      await setDoc(doc(db, "circles/circle-with-carol"), circleOf("circle-with-carol", ["bob", "carol"]));
+    });
+    const alice = authed("alice");
+    const bob = authed("bob");
+    const carol = authed("carol");
+
+    // The block list is the owner's to read, and nobody's to write.
+    await assertSucceeds(getDoc(doc(alice, "users/alice/blocked/bob")));
+    await assertSucceeds(getDocs(collection(alice, "users/alice/blocked")));
+    await assertFails(getDoc(doc(bob, "users/alice/blocked/bob")));
+    await assertFails(setDoc(doc(alice, "users/alice/blocked/carol"), { uid: "carol", name: "Carol", preambleId: "CAROL", blockedAt: now }));
+    await assertFails(deleteDoc(doc(alice, "users/alice/blocked/bob")));
+    await assertFails(setDoc(doc(bob, "users/bob/blocked/alice"), { uid: "alice", name: "Alice", preambleId: "ALICE", blockedAt: now }));
+    await assertFails(getDoc(doc(bob, "blockedBy/bob")));
+    await assertFails(setDoc(doc(bob, "blockedBy/bob"), { uids: [] }));
+    await assertFails(setDoc(doc(carol, "blockedBy/carol"), { uids: ["bob"] }));
+
+    // Invites: refused in both directions, open to everyone else.
+    await assertFails(setDoc(doc(bob, "users/alice/invites/bob"), invite("bob", "alice")));
+    await assertFails(setDoc(doc(alice, "users/bob/invites/alice"), invite("alice", "bob")));
+    await assertSucceeds(setDoc(doc(carol, "users/alice/invites/carol"), invite("carol", "alice")));
+
+    // An invite sent before the block can no longer be accepted.
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "users/bob/invites/alice"), invite("alice", "bob"));
+    });
+    const blockedAccept = writeBatch(bob);
+    blockedAccept.set(doc(bob, "users/bob/friends/alice"), friend("alice", "Alice"));
+    blockedAccept.set(doc(bob, "users/alice/friends/bob"), friend("bob", "Bob"));
+    blockedAccept.delete(doc(bob, "users/bob/invites/alice"));
+    await assertFails(blockedAccept.commit());
+    await assertFails(setDoc(doc(bob, "users/bob/friends/alice"), friend("alice", "Alice")));
+
+    // Shared tasks: bob cannot add alice; existing tasks stay editable.
+    await assertFails(setDoc(doc(bob, "collaborativeTasks/new-with-alice"), taskOf("new-with-alice", ["bob", "alice"])));
+    await assertSucceeds(setDoc(doc(bob, "collaborativeTasks/new-with-carol"), taskOf("new-with-carol", ["bob", "carol"])));
+    await assertSucceeds(updateDoc(doc(bob, "collaborativeTasks/bob-with-alice"), {
+      "task.title": "Renamed by bob",
+      updatedAt: now + 1,
+    }));
+    const addAlice = taskOf("bob-with-carol", ["bob", "carol", "alice"]);
+    await assertFails(updateDoc(doc(bob, "collaborativeTasks/bob-with-carol"), {
+      memberUids: addAlice.memberUids,
+      assigneeUids: addAlice.assigneeUids,
+      memberUidMap: addAlice.memberUidMap,
+      "memberStates.alice": addAlice.memberStates.alice,
+      updatedAt: now + 1,
+    }));
+    const addDave = taskOf("bob-with-carol", ["bob", "carol", "dave"]);
+    await assertSucceeds(updateDoc(doc(bob, "collaborativeTasks/bob-with-carol"), {
+      memberUids: addDave.memberUids,
+      assigneeUids: addDave.assigneeUids,
+      memberUidMap: addDave.memberUidMap,
+      "memberStates.dave": addDave.memberStates.dave,
+      updatedAt: now + 2,
+    }));
+
+    // Circles: the same pairs.
+    await assertFails(setDoc(doc(bob, "circles/new-circle-alice"), circleOf("new-circle-alice", ["bob", "alice"])));
+    await assertSucceeds(setDoc(doc(bob, "circles/new-circle-carol"), circleOf("new-circle-carol", ["bob", "carol"])));
+    await assertSucceeds(updateDoc(doc(bob, "circles/circle-with-alice"), { name: "Renamed", updatedAt: now + 1 }));
+    const circleAddAlice = circleOf("circle-with-carol", ["bob", "carol", "alice"]);
+    await assertFails(updateDoc(doc(bob, "circles/circle-with-carol"), {
+      memberUids: circleAddAlice.memberUids,
+      memberUidMap: circleAddAlice.memberUidMap,
+      "memberStates.alice": circleAddAlice.memberStates.alice,
+      updatedAt: now + 1,
+    }));
+    const circleAddDave = circleOf("circle-with-carol", ["bob", "carol", "dave"]);
+    await assertSucceeds(updateDoc(doc(bob, "circles/circle-with-carol"), {
+      memberUids: circleAddDave.memberUids,
+      memberUidMap: circleAddDave.memberUidMap,
+      "memberStates.dave": circleAddDave.memberStates.dave,
+      updatedAt: now + 2,
+    }));
+
+    // Server-only safety and deletion collections: no client reads or writes.
+    for (const path of [
+      "abuseReports/x", "aiResponseReports/x", "reportCounters/alice",
+      "blockedBy/x", "deletedAccounts/x", "deletionRequests/x",
+    ]) {
+      await assertFails(getDoc(doc(alice, path)));
+      await assertFails(setDoc(doc(alice, path), { uid: "alice" }));
+    }
+  }
+
   console.log("Firestore rules tests passed");
 } finally {
   await testEnv.cleanup();

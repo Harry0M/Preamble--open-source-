@@ -29,6 +29,7 @@ graphify-out/
 
 # Cloud Functions
 functions/.env
+functions/.secret.local
 functions/lib/
 
 # Design refs and dev artifacts (must not ship)

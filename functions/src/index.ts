@@ -31,6 +31,9 @@ export { onTaskCreated, onTaskDeleted } from "./counters";
 export { sendNudge } from "./nudge";
 export { onCollaborativeTaskReaction } from "./kudos";
 
+// Safety: user blocking, abuse reports and AI-response reports (Admin SDK)
+export { setUserBlocked, submitAbuseReport, reportAiResponse } from "./safety";
+
 // WS7 social/collaborative notifications: invite-accepted + task assigned/changed/completed (data-only FCM)
 export { onInviteAccepted, onCollaborativeTaskCreated, onCollaborativeTaskUpdated } from "./social-notifications";
 
