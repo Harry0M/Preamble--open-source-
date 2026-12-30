@@ -124,6 +124,12 @@ android {
     }
 
     buildTypes {
+        // Only the e2e build type below talks to the Firebase emulators.
+        debug {
+            buildConfigField("boolean", "USE_FIREBASE_EMULATORS", "false")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
+            buildConfigField("String", "E2E_TEST_EMAIL", "\"\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -138,6 +144,31 @@ android {
             if (hasUploadKeystore) {
                 signingConfig = signingConfigs.getByName("release")
             }
+
+            buildConfigField("boolean", "USE_FIREBASE_EMULATORS", "false")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
+            buildConfigField("String", "E2E_TEST_EMAIL", "\"\"")
+        }
+        // End-to-end tests on an Android emulator against the local Firebase
+        // emulators (auth, firestore, functions, storage); 10.0.2.2 is the host
+        // machine as seen from the AVD. src/e2e holds a google-services.json for
+        // the fake demo-preamble project and a manifest that allows cleartext
+        // only to the emulator hosts. Every third-party key is blank, so
+        // RevenueCat, PostHog and the bundled AI providers stay unconfigured.
+        create("e2e") {
+            initWith(getByName("debug"))
+            matchingFallbacks += listOf("debug")
+            buildConfigField("boolean", "USE_FIREBASE_EMULATORS", "true")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
+            buildConfigField("String", "E2E_TEST_EMAIL", "\"e2e-alice@example.com\"")
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"\"")
+            buildConfigField("String", "POSTHOG_API_KEY", "\"\"")
+            buildConfigField("String", "AI_API_KEY", "\"\"")
+            buildConfigField("String", "AI_MEMORY_API_KEY", "\"\"")
+            buildConfigField("String", "AI_KEY_MISTRAL", "\"\"")
+            buildConfigField("String", "AI_KEY_GEMINI", "\"\"")
+            buildConfigField("String", "AI_KEY_OPENAI", "\"\"")
+            buildConfigField("String", "AI_KEY_CLAUDE", "\"\"")
         }
     }
     compileOptions {

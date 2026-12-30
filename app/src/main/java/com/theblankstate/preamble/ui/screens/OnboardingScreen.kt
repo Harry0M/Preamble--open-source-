@@ -830,7 +830,7 @@ fun LoginPage(
                         pushLink(
                             androidx.compose.ui.text.LinkAnnotation.Clickable(
                                 tag = "PRIVACY",
-                                linkInteractionListener = { showPrivacySheet = true },
+                                linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.PRIVACY_URL) },
                             )
                         )
                         withStyle(
@@ -845,7 +845,7 @@ fun LoginPage(
                         pushLink(
                             androidx.compose.ui.text.LinkAnnotation.Clickable(
                                 tag = "TERMS",
-                                linkInteractionListener = { showTermsSheet = true },
+                                linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.TERMS_URL) },
                             )
                         )
                         withStyle(

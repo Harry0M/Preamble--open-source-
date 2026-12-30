@@ -49,8 +49,9 @@ object TaskContextBuilder {
 
         val today = TaskRepository.todayString()
         val dao = PreambleDatabase.getInstance(context).taskDao()
-        val pendingToday = dao.getPendingTasksForDate(today).filter { !it.isSyncing }
-        val allTasks = dao.getAllTasks().filter { !it.isSyncing && it.parentTaskId == null }
+        // Google Calendar and Google Tasks items never reach the AI context.
+        val pendingToday = AiContextPolicy.filter(dao.getPendingTasksForDate(today)).filter { !it.isSyncing }
+        val allTasks = AiContextPolicy.filter(dao.getAllTasks()).filter { !it.isSyncing && it.parentTaskId == null }
 
         if (pendingToday.isEmpty() && allTasks.isEmpty()) return@withContext null
 

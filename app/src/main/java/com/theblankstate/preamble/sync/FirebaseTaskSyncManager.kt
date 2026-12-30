@@ -113,6 +113,7 @@ class FirebaseTaskSyncManager(
                 restoredUid = null
                 if (GoogleCalendarManager.isLinked.value) GoogleCalendarManager.unlink(applicationContext)
                 if (GoogleTasksManager.isLinked.value) GoogleTasksManager.unlink(applicationContext)
+                com.theblankstate.preamble.notification.PushTokenCleanup.clearForSignOut(uid)
                 com.theblankstate.preamble.auth.AuthManager.signOut()
             }
         }

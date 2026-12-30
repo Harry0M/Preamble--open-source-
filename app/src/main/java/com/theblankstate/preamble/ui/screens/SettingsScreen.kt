@@ -433,8 +433,8 @@ fun SettingsScreen(
                         SupportAndAboutSubscreen(
                             onOpenReportProblem = { settingsSubscreen = SettingsSubscreen.ReportProblem },
                             onOpenLicenses = { settingsSubscreen = SettingsSubscreen.OssLicenses },
-                            onOpenPrivacy = { showPrivacySheet = true },
-                            onOpenTerms = { showTermsSheet = true },
+                            onOpenPrivacy = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.PRIVACY_URL) },
+                            onOpenTerms = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.TERMS_URL) },
                             onOpenReview = { showReviewSheet = true },
                             scaleFactor = scaleFactor
                         )
@@ -1086,6 +1086,7 @@ private fun AccountAndSyncSubscreen(
                 )
             }
         }
+        com.theblankstate.preamble.ui.account.AccountPrivacySection(signedIn = currentUser != null, scaleFactor = scaleFactor)
         Spacer(modifier = Modifier.height(12.dp * scaleFactor))
     }
 }
@@ -1925,7 +1926,7 @@ private fun ReportDetailSubscreen(
  * Clean borderless visual anchor item row with Home-Screen matched typography.
  */
 @Composable
-private fun SettingsItemRow(
+internal fun SettingsItemRow(
     title: String,
     subtitle: String? = null,
     icon: ImageVector,
@@ -2026,7 +2027,7 @@ private fun SettingsToggleItemRow(
  * Container card section grouping related settings.
  */
 @Composable
-private fun SettingsGroupSection(
+internal fun SettingsGroupSection(
     title: String,
     scaleFactor: Float = 1f,
     content: @Composable ColumnScope.() -> Unit

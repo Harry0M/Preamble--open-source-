@@ -74,6 +74,7 @@ import com.theblankstate.preamble.ui.viewmodels.CircleViewModel
 import com.theblankstate.preamble.collab.Recipient
 import com.theblankstate.preamble.collab.CircleRef
 import com.theblankstate.preamble.ui.components.AddTaskSheet
+import com.theblankstate.preamble.ui.safety.CircleSafetyButton
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -293,6 +294,7 @@ fun CircleDetailScreen(
                             )
                         }
                     }
+                    if (circle != null) CircleSafetyButton(circle.id, circle.name, circle.adminUid, circle.members.map { it.uid to it.name }, scaleFactor)
                 }
             }
         }

@@ -95,6 +95,9 @@ import com.theblankstate.preamble.repository.Friend
 import com.theblankstate.preamble.repository.WorkspaceInvite
 import com.theblankstate.preamble.ui.components.LeaderboardEntryRow
 import com.theblankstate.preamble.ui.components.ReferralCta
+import com.theblankstate.preamble.ui.safety.SafetyActionsRow
+import com.theblankstate.preamble.ui.safety.SafetyOverflowButton
+import com.theblankstate.preamble.ui.safety.SafetyTarget
 import com.theblankstate.preamble.ui.viewmodels.FriendRemovalImpact
 import com.theblankstate.preamble.ui.viewmodels.SocialHubLoadState
 import com.theblankstate.preamble.ui.viewmodels.WorkspaceUiState
@@ -988,6 +991,7 @@ fun FriendsScreen(
                                                         fontSize = (14 * scaleFactor).sp
                                                     )
                                                 }
+                                                SafetyActionsRow(SafetyTarget(friend.uid, friend.name, friend.preambleId, SafetyTarget.CONTEXT_FRIEND))
                                             }
                                         }
                                     } else {
@@ -2089,6 +2093,7 @@ private fun IncomingInviteCard(
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
             }
+            SafetyOverflowButton(SafetyTarget(invite.senderUid, invite.senderName, invite.senderPreambleId, SafetyTarget.CONTEXT_FRIEND_REQUEST))
         }
     }
 }

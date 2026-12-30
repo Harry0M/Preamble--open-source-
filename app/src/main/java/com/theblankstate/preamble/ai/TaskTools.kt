@@ -311,7 +311,8 @@ object TaskTools {
                 // Exact mirror of what home screen shows for the requested date.
                 // Today: today's created + pending rollovers + recurring instances.
                 // Other date: same logic via repository.
-                val tasks = viewModel.fetchTasksForDate(targetDate)
+                // Google Calendar and Google Tasks items stay out of AI results.
+                val tasks = AiContextPolicy.filter(viewModel.fetchTasksForDate(targetDate))
                 if (tasks.isEmpty()) {
                     "No tasks for $targetDate"
                 } else {
@@ -360,8 +361,9 @@ object TaskTools {
                 if (startDate == null || !isValidDate(startDate)) return "Error: invalid start_date '$startDate', expected YYYY-MM-DD"
                 if (endDate == null   || !isValidDate(endDate))   return "Error: invalid end_date '$endDate', expected YYYY-MM-DD"
 
-                // Fetch all tasks for the range from Room DB (no Firestore call)
-                val allTasks = viewModel.allTasksForRange(startDate, endDate)
+                // Fetch all tasks for the range from Room DB (no Firestore call),
+                // without Google Calendar and Google Tasks items.
+                val allTasks = AiContextPolicy.filter(viewModel.allTasksForRange(startDate, endDate))
                 val filtered = if (includeCompleted) allTasks else allTasks.filter { !it.isCompleted }
 
                 if (filtered.isEmpty()) {

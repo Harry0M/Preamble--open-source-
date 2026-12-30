@@ -1243,6 +1243,7 @@ private fun ResponseMetaRow(context: Context, msg: ChatMessageEntity) {
                 )
             }
         }
+        com.theblankstate.preamble.ui.safety.ReportAiResponseButton(msg = msg)
         msg.modelUsed?.takeIf { it.isNotBlank() }?.let { ModelBadge(it) }
         if (msg.timestamp > 0L) {
             MetaBadge(formatConversationTime(msg.timestamp))

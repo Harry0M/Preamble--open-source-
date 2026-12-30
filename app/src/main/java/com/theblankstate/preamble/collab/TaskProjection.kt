@@ -67,6 +67,29 @@ object TaskProjection {
     )
 
     /**
+     * Google Calendar fields that describe the admin's own calendar event
+     * (venue, meeting link and dial-in, attendee and organizer emails,
+     * attachments, links back to Google). They are never part of a shared
+     * task, so other members cannot read them.
+     *
+     * functions/src/shared-task-privacy.ts (CALENDAR_ONLY_TASK_FIELDS) mirrors
+     * this list and strips the same keys on the server for older clients;
+     * change both together.
+     */
+    val CALENDAR_ONLY_FIELDS: Set<String> = setOf(
+        "location",
+        "meetingLink",
+        "attendeesJson",
+        "organizerJson",
+        "attachmentsJson",
+        "conferencePhone",
+        "htmlLink",
+        "googleCalendarId",
+        "webViewLink",
+        "taskLinksJson"
+    )
+
+    /**
      * Gson configured to ignore Kotlin `by lazy` delegate backing fields (named
      * `<prop>$delegate` and typed [Lazy]) so the [Task] entity round-trips through
      * plain JSON without serializing computed/cached views.
@@ -83,15 +106,16 @@ object TaskProjection {
     /**
      * Serializes the admin's [task] into the shared payload map.
      *
-     * The local-only collaboration fields are removed, and the shared completion
-     * state is forced to "not completed": per-member completion is tracked
-     * individually in `memberStates[uid]`, never as a shared scalar
-     * (Requirements 7.2, 7.7).
+     * The local-only collaboration fields and the calendar-only fields are
+     * removed, and the shared completion state is forced to "not completed":
+     * per-member completion is tracked individually in `memberStates[uid]`,
+     * never as a shared scalar (Requirements 7.2, 7.7).
      */
     fun taskPayload(task: Task): Map<String, Any?> {
         val type = object : TypeToken<MutableMap<String, Any?>>() {}.type
         val payload: MutableMap<String, Any?> = gson.fromJson(gson.toJson(task), type)
         LOCAL_COLLAB_FIELDS.forEach(payload::remove)
+        CALENDAR_ONLY_FIELDS.forEach(payload::remove)
         // Overall completion is represented per member, not as a shared mutable scalar.
         payload["isCompleted"] = false
         payload["completedTimestamp"] = null

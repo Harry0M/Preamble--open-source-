@@ -97,6 +97,7 @@ import com.theblankstate.preamble.data.Task
 import com.theblankstate.preamble.ui.components.AvatarStatusStyle
 import com.theblankstate.preamble.ui.components.MemberAvatar
 import com.theblankstate.preamble.ui.components.avatarStatusStyle
+import com.theblankstate.preamble.ui.safety.SharedTaskSafetySection
 
 // Preamble Soft Pastel Color Palette
 private val PreambleCardColors = listOf(
@@ -465,6 +466,7 @@ fun TaskCollaboratorsScreen(
                                     }
                                 }
                             }
+                            item(key = "safety_row") { SharedTaskSafetySection(task = task, currentUserUid = currentUserUid) }
                         }
                     }
                 }

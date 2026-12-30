@@ -45,6 +45,7 @@ class PreambleApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.theblankstate.preamble.debug.EmulatorBridge.connect()
 
         // Initialize Google Analytics (Firebase Analytics)
         AnalyticsManager.initialize(this)
@@ -155,6 +156,7 @@ class PreambleApplication : Application() {
         })
         com.theblankstate.preamble.notification.PreambleFcmService.createChannels(this)
         persistFcmToken()
+        com.theblankstate.preamble.telemetry.AppVersionStamp.stamp()
         GoogleCalendarManager.init(this)
         GoogleTasksManager.init(this)
         FeatureGateManager.init(this)
@@ -204,16 +206,13 @@ class PreambleApplication : Application() {
     /**
      * Firebase se currently signed-in user ko PostHog mein identify karta hai.
      * Isse PostHog events Firebase UID se link ho jaate hain — cross-referencing possible hoti hai.
+     * Only the UID is sent: no email or display name.
      */
     private fun identifyCurrentUser() {
         try {
             val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
             if (firebaseUser != null) {
-                AnalyticsManager.identifyUser(
-                    firebaseUid = firebaseUser.uid,
-                    email = firebaseUser.email,
-                    displayName = firebaseUser.displayName
-                )
+                AnalyticsManager.identifyUser(firebaseUid = firebaseUser.uid)
             }
         } catch (e: Exception) {
             android.util.Log.w("PreambleApp", "PostHog identify failed", e)

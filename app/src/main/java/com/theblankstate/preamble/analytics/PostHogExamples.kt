@@ -221,7 +221,7 @@ fun SensitiveNoteContent(note: String, modifier: Modifier = Modifier) {
  * ╠══════════════════════════════════════════════════════════════╣
  * ║                                                              ║
  * ║  IDENTIFY USER (sign-in ke baad):                           ║
- * ║  AnalyticsManager.identifyUser(firebaseUid, email, name)    ║
+ * ║  AnalyticsManager.identifyUser(firebaseUid)  (UID only)     ║
  * ║                                                              ║
  * ║  RESET USER (sign-out pe):                                  ║
  * ║  AnalyticsManager.resetUser()                                ║

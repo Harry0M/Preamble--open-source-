@@ -10,6 +10,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.theblankstate.preamble.analytics.AnalyticsManager
+import com.theblankstate.preamble.debug.EmulatorBridge
+import com.theblankstate.preamble.telemetry.AppVersionStamp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
@@ -50,36 +52,37 @@ object AuthManager {
     }
 
     private suspend fun trySignIn(context: Context, filterByAuthorizedAccounts: Boolean): Result<SignInResult> {
-        val credentialManager = CredentialManager.create(context)
+        // The e2e build signs in to the Auth emulator with a fake Google token;
+        // every other build goes through Credential Manager.
+        val idToken = EmulatorBridge.fakeGoogleIdToken() ?: run {
+            val credentialManager = CredentialManager.create(context)
 
-        val googleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(filterByAuthorizedAccounts)
-            .setServerClientId(WEB_CLIENT_ID)
-            .build()
+            val googleIdOption = GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(filterByAuthorizedAccounts)
+                .setServerClientId(WEB_CLIENT_ID)
+                .build()
 
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
-            .build()
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build()
 
-        val result = credentialManager.getCredential(context, request)
-        val credential = result.credential
+            val result = credentialManager.getCredential(context, request)
+            val credential = result.credential
 
-        val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
-        val idToken = googleIdTokenCredential.idToken
+            val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+            googleIdTokenCredential.idToken
+        }
 
         val firebaseCredential = GoogleAuthProvider.getCredential(idToken, null)
         val authResult = auth.signInWithCredential(firebaseCredential).await()
 
         _currentUser.value = authResult.user
+        AppVersionStamp.stamp()
 
         val isNew = authResult.additionalUserInfo?.isNewUser ?: true
 
         authResult.user?.let { user ->
-            AnalyticsManager.identifyUser(
-                firebaseUid = user.uid,
-                email = user.email,
-                displayName = user.displayName
-            )
+            AnalyticsManager.identifyUser(firebaseUid = user.uid)
         }
 
         val googlePhotoUrl = authResult.user?.photoUrl?.toString()

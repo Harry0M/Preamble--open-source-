@@ -70,22 +70,18 @@ object AnalyticsManager {
      * Isse Firebase aur PostHog ka data cross-reference ho sakta hai.
      * Sign-in ke baad ek baar call karo, aur sign-out pe reset().
      *
+     * Only the UID leaves the device: no email or display name goes to PostHog
+     * or Firebase Analytics. The two GA user properties are set to null, which
+     * clears the values older builds stored on this device.
+     *
      * @param firebaseUid Firebase Authentication se mila UID
-     * @param email Optional email for enrichment
-     * @param displayName Optional display name
      */
-    fun identifyUser(
-        firebaseUid: String,
-        email: String? = null,
-        displayName: String? = null
-    ) {
+    fun identifyUser(firebaseUid: String) {
         try {
             // PostHog mein user ko identify karna — unique distinctId set hota hai
             val userProperties = mutableMapOf<String, Any>(
                 "firebase_uid" to firebaseUid
             )
-            email?.let { userProperties["email"] = it }
-            displayName?.let { userProperties["name"] = it }
 
             PostHog.identify(
                 distinctId = firebaseUid,
@@ -98,8 +94,8 @@ object AnalyticsManager {
 
         try {
             firebaseAnalytics?.setUserId(firebaseUid)
-            displayName?.let { firebaseAnalytics?.setUserProperty("name", it) }
-            email?.let { firebaseAnalytics?.setUserProperty("email", it) }
+            firebaseAnalytics?.setUserProperty("email", null)
+            firebaseAnalytics?.setUserProperty("name", null)
             Log.d(TAG, "Firebase User identified: $firebaseUid")
         } catch (e: Exception) {
             Log.e(TAG, "Firebase User identify fail hua", e)
@@ -120,6 +116,8 @@ object AnalyticsManager {
 
         try {
             firebaseAnalytics?.setUserId(null)
+            firebaseAnalytics?.setUserProperty("email", null)
+            firebaseAnalytics?.setUserProperty("name", null)
             Log.d(TAG, "Firebase User session reset")
         } catch (e: Exception) {
             Log.e(TAG, "Firebase Reset fail hua", e)

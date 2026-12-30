@@ -51,8 +51,10 @@ class DayPlanService(
 
         val tasks = repository.getTasksForDateWithRecurrence(today)
 
+        // Titles of Google Calendar and Google Tasks items are never sent to the
+        // AI; fixed commitments below carry only start and end times.
         val schedulable = tasks
-            .filter { !it.isCompleted && !it.isEvent }
+            .filter { !it.isCompleted && !it.isEvent && com.theblankstate.preamble.ai.AiContextPolicy.eligible(it) }
             .map { SchedulableTask(id = it.id, title = it.title, priority = it.priority) }
 
         val fixed = tasks.mapNotNull { it.toFixedCommitment() }

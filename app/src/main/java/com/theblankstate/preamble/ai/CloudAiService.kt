@@ -30,7 +30,8 @@ object CloudAiService {
     private const val TAG = "CloudAiService"
 
     // TODO: Update with your deployed Cloud Function URL after running `firebase deploy`
-    private const val BASE_URL = "https://us-central1-preambl-fbea6.cloudfunctions.net"
+    // The e2e build type points at the functions emulator instead.
+    private val BASE_URL: String get() = com.theblankstate.preamble.debug.EmulatorBridge.functionsBaseUrl() ?: "https://us-central1-preambl-fbea6.cloudfunctions.net"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -89,10 +90,12 @@ object CloudAiService {
             if (!model.isNullOrBlank()) put("model", model)
             put("appVersionCode", com.theblankstate.preamble.BuildConfig.VERSION_CODE)
 
-            // Send local Room DB tasks so Cloud Function needs zero Firestore reads
-            if (tasks.isNotEmpty()) {
+            // Send local Room DB tasks so Cloud Function needs zero Firestore reads.
+            // Google Calendar and Google Tasks items never leave the device.
+            val aiTasks = AiContextPolicy.filter(tasks)
+            if (aiTasks.isNotEmpty()) {
                 val tasksArr = JSONArray()
-                tasks.take(24).forEach { t ->
+                aiTasks.take(24).forEach { t ->
                     tasksArr.put(JSONObject().apply {
                         put("title", t.title)
                         put("createdDate", t.createdDate ?: "")
@@ -298,11 +301,13 @@ object CloudAiService {
                 put("preferredLanguages", org.json.JSONArray(langString.split(",")))
             }
 
-            // Send local Room DB tasks so Cloud Function needs zero Firestore reads
-            if (tasks.isNotEmpty()) {
+            // Send local Room DB tasks so Cloud Function needs zero Firestore reads.
+            // Google Calendar and Google Tasks items never leave the device.
+            val aiTasks = AiContextPolicy.filter(tasks)
+            if (aiTasks.isNotEmpty()) {
                 val tasksArr = org.json.JSONArray()
                 val limit = if (isNotificationEdit) 40 else 20
-                tasks.take(limit).forEach { t ->
+                aiTasks.take(limit).forEach { t ->
                     tasksArr.put(JSONObject().apply {
                         put("title", t.title)
                         put("createdDate", t.createdDate ?: "")
