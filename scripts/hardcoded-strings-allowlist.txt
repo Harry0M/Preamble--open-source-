@@ -97,3 +97,82 @@ ui/screens/OnboardingScreen.kt | Bonjour | protocol
 ui/screens/OnboardingScreen.kt | Hallo | protocol
 ui/screens/OnboardingScreen.kt | Привет | protocol
 ui/screens/OnboardingScreen.kt | Hello | protocol
+
+# Predefined tag names are stored on tasks, assigned by the AI and compared in
+# code ("Google Calendar"/"Google Tasks" are system tags, TaskRepository).
+# Screens show PredefinedTags.displayName().
+data/TagColors.kt | Personal | protocol
+data/TagColors.kt | Home | protocol
+data/TagColors.kt | Family | protocol
+data/TagColors.kt | Social | protocol
+data/TagColors.kt | Work | protocol
+data/TagColors.kt | Meeting | protocol
+data/TagColors.kt | Project | protocol
+data/TagColors.kt | Study | protocol
+data/TagColors.kt | Health | protocol
+data/TagColors.kt | Fitness | protocol
+data/TagColors.kt | Food | protocol
+data/TagColors.kt | Finance | protocol
+data/TagColors.kt | Shopping | protocol
+data/TagColors.kt | Travel | protocol
+data/TagColors.kt | Errand | protocol
+data/TagColors.kt | Ideas | protocol
+data/TagColors.kt | Creative | protocol
+data/TagColors.kt | Urgent | protocol
+data/TagColors.kt | Important | protocol
+data/TagColors.kt | Google Calendar | protocol
+data/TagColors.kt | Google Tasks | protocol
+# The same system tag names, locked on synced tasks in the edit sheet.
+ui/components/TaskDetailSheet.kt | Google Calendar | brand
+ui/components/TaskDetailSheet.kt | Google Tasks | brand
+# Product names on source badges and "Open in" links.
+ui/components/TaskDetailBottomSheet.kt | Google Calendar | brand
+ui/components/TaskDetailBottomSheet.kt | Google Tasks | brand
+ui/components/TaskDetailDialog.kt | Google Calendar | brand
+ui/components/TaskDetailDialog.kt | Google Tasks | brand
+
+# Storage parse formats (task date + "HH:mm" deadline), not display text.
+data/Task.kt | yyyy-MM-dd HH:mm | format-pattern
+ui/components/TaskDetailBottomSheet.kt | yyyy-MM-dd HH:mm | format-pattern
+ui/components/TaskItem.kt | yyyy-MM-dd HH:mm | format-pattern
+ui/screens/HomeScreen.kt | yyyy-MM-dd HH:mm | format-pattern
+# Fire emoji and a multiplication sign around a number; no words.
+ui/components/TaskDetailBottomSheet.kt | \uD83D\uDD25\u00D7${habitStreakData.superStreakCount} | format-pattern
+
+# Maps intents, file names, the FileProvider authority, preference files,
+# LazyColumn keys, feature-discovery ids and Compose animation labels.
+ui/components/TaskDetailBottomSheet.kt | geo:0,0?q=${Uri.encode(task.location)} | protocol
+ui/components/TaskDetailDialog.kt | geo:0,0?q=${Uri.encode(task.location)} | protocol
+share/ShareSheetLauncher.kt | ${BuildConfig.APPLICATION_ID}.fileprovider | protocol
+share/ShareSheetLauncher.kt | preamble_share_${System.currentTimeMillis()}.png | protocol
+ui/screens/HomeScreen.kt | PreamblePrefs | protocol
+ui/screens/HomeScreen.kt | search_${it.id} | protocol
+ui/screens/HomeScreen.kt | admin_${it.id} | protocol
+ui/screens/HomeScreen.kt | today_${it.id} | protocol
+ui/screens/HomeScreen.kt | timeline_$date | protocol
+ui/screens/HomeScreen.kt | header_$date | protocol
+ui/screens/HomeScreen.kt | past_${date}_${it.id} | protocol
+ui/screens/FocusHistoryScreen.kt | task:$id | protocol
+repository/AdminTaskRepository.kt | feature_${AdminTask.FEATURE_THEME_CUSTOM} | protocol
+repository/AdminTaskRepository.kt | feature_${AdminTask.FEATURE_CALENDAR_LINK} | protocol
+repository/AdminTaskRepository.kt | feature_${AdminTask.FEATURE_VOICE_SYNC} | protocol
+repository/AdminTaskRepository.kt | feature_${AdminTask.FEATURE_SMART_BREAKDOWN} | protocol
+repository/AdminTaskRepository.kt | feature_${AdminTask.FEATURE_PERMANENT_NOTIFICATION} | protocol
+ui/components/ExpressiveNavigationBar.kt | icon_scale_${item.label} | protocol
+ui/components/ExpressiveNavigationBar.kt | icon_tint_${item.label} | protocol
+ui/components/ExpressiveNavigationBar.kt | pill_color_${item.label} | protocol
+ui/screens/CalendarScreen.kt | viewModeBg_${mode.name} | protocol
+ui/screens/CalendarScreen.kt | viewModeText_${mode.name} | protocol
+ui/screens/CalendarScreen.kt | filterBg_$label | protocol
+ui/screens/CalendarScreen.kt | filterText_$label | protocol
+
+# Never displayed: the pale theme presets destructure the name away, and the
+# timer style labels are never read (only one style exists).
+ui/components/ColorPickerComponent.kt | Sand | dead-code
+ui/components/ColorPickerComponent.kt | Sage | dead-code
+ui/components/ColorPickerComponent.kt | Rose | dead-code
+ui/components/ColorPickerComponent.kt | Lilac | dead-code
+ui/components/ColorPickerComponent.kt | Butter | dead-code
+ui/components/ColorPickerComponent.kt | Sky | dead-code
+focus/TimerPreferences.kt | Material Alive Wavy | dead-code
+focus/TimerPreferences.kt | Pulsing Ripple Wave | dead-code
