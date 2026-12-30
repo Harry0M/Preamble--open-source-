@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Onboarding: welcome and sign-in -->
+  <string name="onboarding_welcome_image">ウェルカムイラスト</string>
+  <string name="onboarding_welcome_title">頭をすっきり。</string>
+  <string name="onboarding_welcome_body">思いついたことをすぐに書き出して、今本当に大切なことに集中しましょう。</string>
+  <string name="onboarding_welcome_tag_clarity">頭の整理</string>
+  <string name="onboarding_welcome_tag_capture">すぐにメモ</string>
+  <string name="onboarding_login_image">ログインのイラスト</string>
+  <string name="onboarding_login_title">どこでも、\nすべてを同期。</string>
+  <string name="onboarding_login_body">ログインすると、タスクの共有と AI が使えるようになります。いつでもアップグレードして、カレンダーの予定とタスクの同期、クラウドバックアップを利用できます。</string>
+  <string name="onboarding_sync_calendar">カレンダー</string>
+  <string name="onboarding_sync_tasks">タスク</string>
+  <string name="onboarding_agree_sentence">%1$s と %2$s に同意します。</string>
+  <string name="onboarding_agree_privacy_link">プライバシーポリシー</string>
+  <string name="onboarding_agree_terms_link">利用規約</string>
+  <string name="onboarding_accept_terms_first">先に規約に同意してください</string>
+  <string name="onboarding_sign_in_unavailable">ログインできません。空き容量を確認するか、もう一度お試しください。</string>
+  <string name="onboarding_sign_in_failed">ログインに失敗しました。もう一度お試しください。</string>
+  <string name="onboarding_continue_without_account">アカウントなしで続ける</string>
+  <string name="onboarding_welcome_back_named">おかえりなさい、%1$s さん！</string>
+  <string name="onboarding_welcome_back">おかえりなさい！</string>
+  <string name="onboarding_thank_you_image">お礼のイラスト</string>
+  <string name="onboarding_welcome_back_body">データはそのまま残っています。\n前回の続きから始めましょう。</string>
+  <string name="onboarding_lets_go">はじめる</string>
+  <!-- Onboarding: how tasks behave -->
+  <string name="onboarding_how_title">タスクの動き方。</string>
+  <string name="onboarding_how_body">3 つの控えめなマークで、それぞれのタスクの動きがわかります。ごちゃごちゃしません。</string>
+  <string name="onboarding_how_one_day_title">1 日タスク</string>
+  <string name="onboarding_how_one_day_body">今日だけ集中するタスクです。深夜 0 時に自動で消えます。</string>
+  <string name="onboarding_how_badge_today">今日</string>
+  <string name="onboarding_how_badge_done">完了</string>
+  <string name="onboarding_how_rollover_title">完了するまで継続</string>
+  <string name="onboarding_how_rollover_body">まだ終わっていない？チェックするまで翌日へ自動で持ち越されます。</string>
+  <string name="onboarding_how_badge_tomorrow">明日 →</string>
+  <string name="onboarding_how_badge_carries_over">持ち越し</string>
+  <string name="onboarding_how_recurring_title">繰り返しタスク</string>
+  <string name="onboarding_how_recurring_body">毎日の習慣やルーティンが予定どおりに繰り返されます。</string>
+  <string name="onboarding_how_badge_repeats">繰り返し</string>
+  <!-- Onboarding: theme -->
+  <string name="onboarding_theme">テーマ</string>
+  <string name="onboarding_theme_material_colors">システムの色</string>
+  <string name="onboarding_theme_material_style">システムのスタイル</string>
+  <string name="onboarding_theme_light">ライト</string>
+  <string name="onboarding_theme_light_desc">白ベース</string>
+  <string name="onboarding_theme_dark">ダーク</string>
+  <string name="onboarding_theme_dark_desc">やわらかいダーク</string>
+  <string name="onboarding_theme_amoled_desc">純粋な黒</string>
+  <string name="onboarding_theme_sheet_title">見た目を選ぶ</string>
+  <!-- Onboarding: about you. Gender and role are stored as keys; these are display labels only. -->
+  <string name="onboarding_gender_male">男性</string>
+  <string name="onboarding_gender_female">女性</string>
+  <string name="onboarding_gender_nonbinary">ノンバイナリー</string>
+  <string name="onboarding_gender_skip">回答しない</string>
+  <string name="onboarding_gender_prefer_not">回答しない</string>
+  <string name="onboarding_role_student">学生</string>
+  <string name="onboarding_role_working">社会人</string>
+  <string name="onboarding_role_working_professional">社会人</string>
+  <string name="onboarding_role_other">その他</string>
+  <string name="onboarding_tasks_light_hint">必要なことだけ</string>
+  <string name="onboarding_tasks_moderate_hint">忙しいけれどバランスよく</string>
+  <string name="onboarding_tasks_heavy_hint">予定がぎっしり</string>
+  <string name="onboarding_goal_study">勉強</string>
+  <string name="onboarding_goal_work">仕事</string>
+  <string name="onboarding_goal_health">健康</string>
+  <string name="onboarding_goal_habit">習慣づくり</string>
+  <string name="onboarding_about_image">プロフィールのイラスト</string>
+  <string name="onboarding_about_title">あなたについて教えてください。</string>
+  <string name="onboarding_about_body">リマインダーをあなた向けに調整し、学生割引も利用できるようになります。</string>
+  <string name="onboarding_about_name_label">何とお呼びすればよいですか？</string>
+  <string name="onboarding_about_name_hint">名前</string>
+  <string name="onboarding_about_gender_label">性別</string>
+  <string name="onboarding_about_years_old">歳</string>
+  <string name="onboarding_about_role_label">あてはまるものはどれですか？</string>
+  <string name="onboarding_profile_dialog_title">あなたについて教えてください</string>
+  <string name="onboarding_profile_dialog_body">あなたに合わせた体験を提供するために使います。\n入力は任意で、いつでもスキップできます。</string>
+  <string name="onboarding_profile_dialog_gender">性自認</string>
+  <string name="onboarding_profile_dialog_age">年齢</string>
+  <string name="onboarding_profile_dialog_age_hint">例：22</string>
+  <!-- Onboarding: reveal and permissions -->
+  <string name="onboarding_reveal_greet_named">はじめまして、%1$s さん。</string>
+  <string name="onboarding_reveal_greet">準備ができました。</string>
+  <string name="onboarding_reveal_kicker">準備完了</string>
+  <string name="onboarding_reveal_image">お祝いのイラスト</string>
+  <string name="onboarding_reveal_title">まずはタスクを 1 つ</string>
+  <string name="onboarding_reveal_body">タスクを追加して集中タイマーを始めましょう。集中の統計と先延ばしスコアはいつでも確認できます。</string>
+  <string name="onboarding_permissions_title">権限が必要です。</string>
+  <string name="onboarding_permissions_body">次の権限が許可されていません。タスクをすばやく追加できるように、許可してください。</string>
+  <string name="onboarding_permissions_notifications_title">通知が許可されていません</string>
+  <string name="onboarding_permissions_notifications_body">常に使えるタスクバーとリマインダーを表示するために必要です。</string>
+  <string name="onboarding_permissions_microphone_title">マイクが許可されていません</string>
+  <string name="onboarding_permissions_microphone_body">音声でタスクをすばやく追加するために必要です。</string>
+  <string name="onboarding_permissions_grant">許可する</string>
+  <!-- Onboarding: AI language. Language names stay English in storage and in what is sent to the AI. -->
+  <string name="onboarding_language_image">言語のイラスト</string>
+  <string name="onboarding_language_title">言語を選んでください。</string>
+  <string name="onboarding_language_body">Preamble AI はあなたの言語を理解し、その言語で返信します。</string>
+  <string name="onboarding_language_device">端末（%1$s）</string>
+  <string name="onboarding_language_browse_all">すべての言語を見る</string>
+  <string name="onboarding_language_sheet_body">普段書く言語を最大 4 つまで選んでください。AI が自動で対応します。</string>
+  <string name="onboarding_language_search">言語を検索…</string>
+  <string name="onboarding_language_use_device">端末の設定を使う</string>
+  <plurals name="onboarding_language_save_selected">
+    <item quantity="other">保存（%1$d 件選択中）</item>
+  </plurals>
+  <string name="onboarding_language_hinglish">ヒングリッシュ</string>
+  <string name="onboarding_language_mandarin">中国語（普通話）</string>
+  <string name="onboarding_language_cantonese">中国語（広東語）</string>
+  <!-- Onboarding: Premium page -->
+  <string name="onboarding_paywall_reason">すべての機能を使って始めましょう。</string>
+</resources>

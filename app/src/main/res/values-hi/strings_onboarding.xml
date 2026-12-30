@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Onboarding: welcome and sign-in -->
+  <string name="onboarding_welcome_image">स्वागत चित्र</string>
+  <string name="onboarding_welcome_title">साफ़ मन।</string>
+  <string name="onboarding_welcome_body">अपने विचार तुरंत लिख दें और उस पर ध्यान दें जो अभी सच में ज़रूरी है।</string>
+  <string name="onboarding_welcome_tag_clarity">मानसिक स्पष्टता</string>
+  <string name="onboarding_welcome_tag_capture">तुरंत नोट करें</string>
+  <string name="onboarding_login_image">साइन इन चित्र</string>
+  <string name="onboarding_login_title">सब कुछ सिंक,\nहर जगह।</string>
+  <string name="onboarding_login_body">टास्क शेयर करने और AI इस्तेमाल करने के लिए साइन इन करें। कैलेंडर इवेंट, टास्क सिंक और क्लाउड बैकअप के लिए कभी भी अपग्रेड करें।</string>
+  <string name="onboarding_sync_calendar">कैलेंडर</string>
+  <string name="onboarding_sync_tasks">टास्क</string>
+  <string name="onboarding_agree_sentence">मैं %1$s और %2$s से सहमत हूं।</string>
+  <string name="onboarding_agree_privacy_link">निजता नीति</string>
+  <string name="onboarding_agree_terms_link">शर्तों</string>
+  <string name="onboarding_accept_terms_first">कृपया पहले शर्तें स्वीकार करें</string>
+  <string name="onboarding_sign_in_unavailable">साइन इन उपलब्ध नहीं है। कृपया स्टोरेज जांचें या फिर से कोशिश करें।</string>
+  <string name="onboarding_sign_in_failed">साइन इन नहीं हो सका। कृपया फिर से कोशिश करें।</string>
+  <string name="onboarding_continue_without_account">बिना अकाउंट के जारी रखें</string>
+  <string name="onboarding_welcome_back_named">वापसी पर स्वागत है, %1$s!</string>
+  <string name="onboarding_welcome_back">वापसी पर स्वागत है!</string>
+  <string name="onboarding_thank_you_image">धन्यवाद चित्र</string>
+  <string name="onboarding_welcome_back_body">आपका डेटा अभी भी यहीं है।\nजहां छोड़ा था, वहीं से शुरू करें।</string>
+  <string name="onboarding_lets_go">चलिए शुरू करें</string>
+  <!-- Onboarding: how tasks behave -->
+  <string name="onboarding_how_title">टास्क कैसे काम करते हैं।</string>
+  <string name="onboarding_how_body">तीन छोटे संकेत बताते हैं कि हर टास्क क्या करता है — बिना किसी भीड़-भाड़ के।</string>
+  <string name="onboarding_how_one_day_title">एक दिन का टास्क</string>
+  <string name="onboarding_how_one_day_body">आज इस पर ध्यान दें — आधी रात को यह अपने आप हट जाता है।</string>
+  <string name="onboarding_how_badge_today">आज</string>
+  <string name="onboarding_how_badge_done">पूरा</string>
+  <string name="onboarding_how_rollover_title">पूरा होने तक सक्रिय</string>
+  <string name="onboarding_how_rollover_body">अभी पूरा नहीं हुआ? जब तक आप इसे पूरा नहीं करते, यह आगे बढ़ता रहता है।</string>
+  <string name="onboarding_how_badge_tomorrow">कल →</string>
+  <string name="onboarding_how_badge_carries_over">आगे बढ़ता है</string>
+  <string name="onboarding_how_recurring_title">दोहराने वाला टास्क</string>
+  <string name="onboarding_how_recurring_body">रोज़ की आदतें और रूटीन तय समय पर दोहराए जाते हैं।</string>
+  <string name="onboarding_how_badge_repeats">दोहराता है</string>
+  <!-- Onboarding: theme -->
+  <string name="onboarding_theme">थीम</string>
+  <string name="onboarding_theme_material_colors">सिस्टम रंग</string>
+  <string name="onboarding_theme_material_style">सिस्टम स्टाइल</string>
+  <string name="onboarding_theme_light">लाइट</string>
+  <string name="onboarding_theme_light_desc">सफ़ेद बेस</string>
+  <string name="onboarding_theme_dark">डार्क</string>
+  <string name="onboarding_theme_dark_desc">हल्का डार्क</string>
+  <string name="onboarding_theme_amoled_desc">पूरा काला</string>
+  <string name="onboarding_theme_sheet_title">अपना लुक चुनें</string>
+  <!-- Onboarding: about you. Gender and role are stored as keys; these are display labels only. -->
+  <string name="onboarding_gender_male">पुरुष</string>
+  <string name="onboarding_gender_female">महिला</string>
+  <string name="onboarding_gender_nonbinary">नॉन-बाइनरी</string>
+  <string name="onboarding_gender_skip">छोड़ें</string>
+  <string name="onboarding_gender_prefer_not">बताना नहीं चाहते</string>
+  <string name="onboarding_role_student">स्टूडेंट</string>
+  <string name="onboarding_role_working">नौकरीपेशा</string>
+  <string name="onboarding_role_working_professional">नौकरीपेशा</string>
+  <string name="onboarding_role_other">अन्य</string>
+  <string name="onboarding_tasks_light_hint">बस ज़रूरी काम</string>
+  <string name="onboarding_tasks_moderate_hint">व्यस्त लेकिन संतुलित</string>
+  <string name="onboarding_tasks_heavy_hint">भरा हुआ शेड्यूल</string>
+  <string name="onboarding_goal_study">पढ़ाई</string>
+  <string name="onboarding_goal_work">काम</string>
+  <string name="onboarding_goal_health">सेहत</string>
+  <string name="onboarding_goal_habit">आदत बनाएं</string>
+  <string name="onboarding_about_image">आपके बारे में चित्र</string>
+  <string name="onboarding_about_title">अपने बारे में बताएं।</string>
+  <string name="onboarding_about_body">इससे रिमाइंडर आपके हिसाब से बनते हैं और स्टूडेंट छूट मिलती है।</string>
+  <string name="onboarding_about_name_label">हम आपको किस नाम से बुलाएं?</string>
+  <string name="onboarding_about_name_hint">आपका पहला नाम</string>
+  <string name="onboarding_about_gender_label">लिंग</string>
+  <string name="onboarding_about_years_old">साल</string>
+  <string name="onboarding_about_role_label">आप पर सबसे सही क्या बैठता है?</string>
+  <string name="onboarding_profile_dialog_title">अपने बारे में बताएं</string>
+  <string name="onboarding_profile_dialog_body">इससे हम आपका अनुभव आपके हिसाब से बना पाते हैं।\nयह पूरी तरह वैकल्पिक है — कभी भी छोड़ सकते हैं।</string>
+  <string name="onboarding_profile_dialog_gender">मेरी पहचान</string>
+  <string name="onboarding_profile_dialog_age">मेरी उम्र</string>
+  <string name="onboarding_profile_dialog_age_hint">जैसे 22</string>
+  <!-- Onboarding: reveal and permissions -->
+  <string name="onboarding_reveal_greet_named">आपसे मिलकर खुशी हुई, %1$s।</string>
+  <string name="onboarding_reveal_greet">सब तैयार है।</string>
+  <string name="onboarding_reveal_kicker">आप जुड़ गए</string>
+  <string name="onboarding_reveal_image">स्वागत का जश्न</string>
+  <string name="onboarding_reveal_title">एक टास्क से शुरू करें</string>
+  <string name="onboarding_reveal_body">एक टास्क जोड़ें, फ़ोकस टाइमर शुरू करें और कभी भी अपने फ़ोकस आंकड़े और टालमटोल स्कोर देखें।</string>
+  <string name="onboarding_permissions_title">अनुमति चाहिए।</string>
+  <string name="onboarding_permissions_body">आपने नीचे दी गई अनुमति नहीं दी है। जल्दी टास्क जोड़ने के लिए इसे चालू करें।</string>
+  <string name="onboarding_permissions_notifications_title">नोटिफ़िकेशन की अनुमति नहीं है</string>
+  <string name="onboarding_permissions_notifications_body">हमेशा तैयार टास्क बार और रिमाइंडर दिखाने के लिए ज़रूरी है।</string>
+  <string name="onboarding_permissions_microphone_title">माइक्रोफ़ोन की अनुमति नहीं है</string>
+  <string name="onboarding_permissions_microphone_body">आवाज़ से जल्दी टास्क जोड़ने के लिए ज़रूरी है।</string>
+  <string name="onboarding_permissions_grant">अनुमति दें</string>
+  <!-- Onboarding: AI language. Language names stay English in storage and in what is sent to the AI. -->
+  <string name="onboarding_language_image">भाषा चित्र</string>
+  <string name="onboarding_language_title">अपनी भाषा चुनें।</string>
+  <string name="onboarding_language_body">Preamble AI आपकी भाषा समझता है और उसी में जवाब देता है।</string>
+  <string name="onboarding_language_device">डिवाइस (%1$s)</string>
+  <string name="onboarding_language_browse_all">सभी भाषाएं देखें</string>
+  <string name="onboarding_language_sheet_body">जिन भाषाओं में आप लिखते हैं, उनमें से 4 तक चुनें। AI अपने आप ढल जाता है।</string>
+  <string name="onboarding_language_search">भाषाएं खोजें...</string>
+  <string name="onboarding_language_use_device">डिवाइस की डिफ़ॉल्ट भाषा इस्तेमाल करें</string>
+  <plurals name="onboarding_language_save_selected">
+    <item quantity="one">सेव करें (%1$d चुनी गई)</item>
+    <item quantity="other">सेव करें (%1$d चुनी गईं)</item>
+  </plurals>
+  <string name="onboarding_language_hinglish">हिंग्लिश</string>
+  <string name="onboarding_language_mandarin">चीनी (मंदारिन)</string>
+  <string name="onboarding_language_cantonese">चीनी (कैंटोनीज़)</string>
+  <!-- Onboarding: Premium page -->
+  <string name="onboarding_paywall_reason">सब कुछ अनलॉक करके शुरू करें।</string>
+</resources>

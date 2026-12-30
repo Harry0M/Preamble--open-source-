@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Onboarding: welcome and sign-in -->
+  <string name="onboarding_welcome_image">欢迎插图</string>
+  <string name="onboarding_welcome_title">清空大脑。</string>
+  <string name="onboarding_welcome_body">随时记下想法，专注于此刻真正重要的事。</string>
+  <string name="onboarding_welcome_tag_clarity">思路清晰</string>
+  <string name="onboarding_welcome_tag_capture">即时记录</string>
+  <string name="onboarding_login_image">登录插图</string>
+  <string name="onboarding_login_title">随时随地，\n全部同步。</string>
+  <string name="onboarding_login_body">登录即可分享任务并使用 AI。随时升级，即可同步日历活动和任务，并使用云备份。</string>
+  <string name="onboarding_sync_calendar">日历</string>
+  <string name="onboarding_sync_tasks">任务</string>
+  <string name="onboarding_agree_sentence">我同意%1$s和%2$s。</string>
+  <string name="onboarding_agree_privacy_link">隐私政策</string>
+  <string name="onboarding_agree_terms_link">条款</string>
+  <string name="onboarding_accept_terms_first">请先同意条款</string>
+  <string name="onboarding_sign_in_unavailable">无法登录。请检查存储空间或重试。</string>
+  <string name="onboarding_sign_in_failed">登录失败，请重试。</string>
+  <string name="onboarding_continue_without_account">不登录，继续使用</string>
+  <string name="onboarding_welcome_back_named">欢迎回来，%1$s！</string>
+  <string name="onboarding_welcome_back">欢迎回来！</string>
+  <string name="onboarding_thank_you_image">致谢插图</string>
+  <string name="onboarding_welcome_back_body">你的数据仍然都在。\n从上次中断的地方继续吧。</string>
+  <string name="onboarding_lets_go">开始吧</string>
+  <!-- Onboarding: how tasks behave -->
+  <string name="onboarding_how_title">任务如何运作。</string>
+  <string name="onboarding_how_body">三个低调的标记显示每个任务的行为，简洁不杂乱。</string>
+  <string name="onboarding_how_one_day_title">当日任务</string>
+  <string name="onboarding_how_one_day_body">今天专注完成，午夜自动清除。</string>
+  <string name="onboarding_how_badge_today">今天</string>
+  <string name="onboarding_how_badge_done">已完成</string>
+  <string name="onboarding_how_rollover_title">完成前持续有效</string>
+  <string name="onboarding_how_rollover_body">还没完成？它会顺延到下一天，直到你勾选完成。</string>
+  <string name="onboarding_how_badge_tomorrow">明天 →</string>
+  <string name="onboarding_how_badge_carries_over">顺延</string>
+  <string name="onboarding_how_recurring_title">重复任务</string>
+  <string name="onboarding_how_recurring_body">日常习惯和例行事项会按计划重复。</string>
+  <string name="onboarding_how_badge_repeats">重复</string>
+  <!-- Onboarding: theme -->
+  <string name="onboarding_theme">主题</string>
+  <string name="onboarding_theme_material_colors">系统颜色</string>
+  <string name="onboarding_theme_material_style">系统样式</string>
+  <string name="onboarding_theme_light">浅色</string>
+  <string name="onboarding_theme_light_desc">白色底</string>
+  <string name="onboarding_theme_dark">深色</string>
+  <string name="onboarding_theme_dark_desc">柔和深色</string>
+  <string name="onboarding_theme_amoled_desc">纯黑</string>
+  <string name="onboarding_theme_sheet_title">选择外观</string>
+  <!-- Onboarding: about you. Gender and role are stored as keys; these are display labels only. -->
+  <string name="onboarding_gender_male">男</string>
+  <string name="onboarding_gender_female">女</string>
+  <string name="onboarding_gender_nonbinary">非二元</string>
+  <string name="onboarding_gender_skip">跳过</string>
+  <string name="onboarding_gender_prefer_not">不愿透露</string>
+  <string name="onboarding_role_student">学生</string>
+  <string name="onboarding_role_working">在职</string>
+  <string name="onboarding_role_working_professional">职场人士</string>
+  <string name="onboarding_role_other">其他</string>
+  <string name="onboarding_tasks_light_hint">只做必要的</string>
+  <string name="onboarding_tasks_moderate_hint">忙碌但平衡</string>
+  <string name="onboarding_tasks_heavy_hint">日程排满</string>
+  <string name="onboarding_goal_study">学习</string>
+  <string name="onboarding_goal_work">工作</string>
+  <string name="onboarding_goal_health">健康</string>
+  <string name="onboarding_goal_habit">养成习惯</string>
+  <string name="onboarding_about_image">个人资料插图</string>
+  <string name="onboarding_about_title">介绍一下你自己。</string>
+  <string name="onboarding_about_body">用于个性化提醒，并可解锁学生优惠。</string>
+  <string name="onboarding_about_name_label">我们该怎么称呼你？</string>
+  <string name="onboarding_about_name_hint">你的名字</string>
+  <string name="onboarding_about_gender_label">性别</string>
+  <string name="onboarding_about_years_old">岁</string>
+  <string name="onboarding_about_role_label">哪项最符合你？</string>
+  <string name="onboarding_profile_dialog_title">介绍一下你自己</string>
+  <string name="onboarding_profile_dialog_body">这有助于我们为你提供个性化体验。\n完全可选，随时可以跳过。</string>
+  <string name="onboarding_profile_dialog_gender">我的性别认同</string>
+  <string name="onboarding_profile_dialog_age">我的年龄</string>
+  <string name="onboarding_profile_dialog_age_hint">例如：22</string>
+  <!-- Onboarding: reveal and permissions -->
+  <string name="onboarding_reveal_greet_named">很高兴认识你，%1$s。</string>
+  <string name="onboarding_reveal_greet">一切就绪。</string>
+  <string name="onboarding_reveal_kicker">欢迎加入</string>
+  <string name="onboarding_reveal_image">欢迎庆祝插图</string>
+  <string name="onboarding_reveal_title">从一个任务开始</string>
+  <string name="onboarding_reveal_body">添加任务，开启专注计时，随时查看你的专注统计和拖延指数。</string>
+  <string name="onboarding_permissions_title">需要权限。</string>
+  <string name="onboarding_permissions_body">你尚未授予以下权限。请开启，以便顺畅地快速记录任务。</string>
+  <string name="onboarding_permissions_notifications_title">未授予通知权限</string>
+  <string name="onboarding_permissions_notifications_body">用于显示常驻任务栏和提醒。</string>
+  <string name="onboarding_permissions_microphone_title">未授予麦克风权限</string>
+  <string name="onboarding_permissions_microphone_body">用于通过语音快速记录任务。</string>
+  <string name="onboarding_permissions_grant">授予权限</string>
+  <!-- Onboarding: AI language. Language names stay English in storage and in what is sent to the AI. -->
+  <string name="onboarding_language_image">语言插图</string>
+  <string name="onboarding_language_title">选择你的语言。</string>
+  <string name="onboarding_language_body">Preamble AI 能理解你的语言，并用它回复。</string>
+  <string name="onboarding_language_device">设备（%1$s）</string>
+  <string name="onboarding_language_browse_all">浏览所有语言</string>
+  <string name="onboarding_language_sheet_body">最多选择 4 种你使用的书写语言，AI 会自动适应。</string>
+  <string name="onboarding_language_search">搜索语言…</string>
+  <string name="onboarding_language_use_device">使用设备默认语言</string>
+  <plurals name="onboarding_language_save_selected">
+    <item quantity="other">保存（已选 %1$d 项）</item>
+  </plurals>
+  <string name="onboarding_language_hinglish">印式英语</string>
+  <string name="onboarding_language_mandarin">中文（普通话）</string>
+  <string name="onboarding_language_cantonese">中文（粤语）</string>
+  <!-- Onboarding: Premium page -->
+  <string name="onboarding_paywall_reason">解锁全部功能，开始使用。</string>
+</resources>

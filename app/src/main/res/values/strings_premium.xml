@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Premium: names and the header chip -->
+  <string name="premium_product_name" translatable="false">Preamble Premium</string>
+  <string name="premium_chip_pro" translatable="false">PRO</string>
+  <string name="premium_chip_try_pro">Try Pro</string>
+  <string name="premium_chip_trial">Trial</string>
+  <string name="premium_chip_paused">Paused</string>
+  <string name="premium_chip_renew">Renew</string>
+  <!-- Premium: settings row -->
+  <string name="premium_row_trialing">Premium · Free trial</string>
+  <string name="premium_row_active">Premium · Active</string>
+  <string name="premium_row_cancelled">Premium · Ending soon</string>
+  <string name="premium_row_grace">Premium · Payment issue</string>
+  <string name="premium_row_paused">Premium · Paused</string>
+  <string name="premium_row_expired">Premium · Expired</string>
+  <string name="premium_row_free_support">Cloud backup, Google sync and higher AI limits</string>
+  <string name="premium_row_trialing_support">Billing starts when the trial ends</string>
+  <string name="premium_row_active_support">Tap to manage or cancel</string>
+  <string name="premium_row_cancelled_support">Auto-renew is off · tap to resubscribe</string>
+  <string name="premium_row_grace_support">Update your payment method to keep Premium</string>
+  <string name="premium_row_paused_support">Resume from Play Store</string>
+  <string name="premium_row_expired_support">Tap to start again</string>
+  <!-- Premium: onboarding card -->
+  <string name="premium_onboarding_title">Explore Premium</string>
+  <string name="premium_onboarding_body">Back up tasks, sync Calendar &amp; Tasks, and unlock higher daily AI limits.</string>
+  <string name="premium_onboarding_student_cta">Explore Student Plan</string>
+  <string name="premium_onboarding_other_plans">Explore Other Plans</string>
+  <string name="premium_onboarding_see_plans">See plans</string>
+  <string name="premium_onboarding_continue_free">Continue with the free plan</string>
+  <string name="premium_onboarding_settings_note">You can view available plans anytime in Settings.</string>
+  <!-- Premium: student plan names (PremiumCatalog.countryLabel stays English; these are shown) -->
+  <string name="student_plan_name_country">%1$s Student Plan</string>
+  <string name="student_plan_name_europe">Europe Student Plan</string>
+  <string name="student_plan_name_generic">Student Plan</string>
+  <!-- Premium gate reasons, shown at the top of the paywall -->
+  <string name="premium_gate_cloud_backup">Premium backs up your tasks and focus history.</string>
+  <string name="premium_gate_calendar_sync">Premium syncs with Google Calendar, both ways.</string>
+  <string name="premium_gate_google_tasks_sync">Premium syncs with Google Tasks, both ways.</string>
+  <!-- Premium: benefits (PremiumCatalog.benefits). Every line is a sales claim; keep the meaning exact. -->
+  <string name="premium_benefit_backup_title">Task and focus history backup</string>
+  <string name="premium_benefit_backup_detail">Restore backed-up tasks and signed-in focus sessions on a new device. Your local tasks remain available if your plan ends.</string>
+  <string name="premium_benefit_backup_free">Local task storage</string>
+  <string name="premium_benefit_calendar_title">Google Calendar, both ways</string>
+  <string name="premium_benefit_calendar_detail">Tasks appear in your calendar and calendar events appear in Preamble, kept in step automatically.</string>
+  <string name="premium_benefit_not_available">Not available</string>
+  <string name="premium_benefit_tasks_title">Google Tasks sync</string>
+  <string name="premium_benefit_tasks_detail">Stays in step with Google Tasks on every device you use.</string>
+  <string name="premium_benefit_ai_title">More AI usage every day</string>
+  <string name="premium_benefit_ai_detail">Higher daily limits for chat, planning and turning text into tasks.</string>
+  <string name="premium_benefit_ai_free">Standard daily limits</string>
+  <!-- Premium: what the free plan keeps (PremiumCatalog.freeAlwaysIncludes) -->
+  <string name="premium_free_unlimited_tasks">Unlimited tasks, subtasks and habits</string>
+  <string name="premium_free_notification_capture">Create tasks straight from a notification</string>
+  <string name="premium_free_ai_parsing">AI understands what you type and fills in the details</string>
+  <string name="premium_free_reminders">Reminders and alarms</string>
+  <string name="premium_free_sharing">Share tasks with friends and work in circles</string>
+  <string name="premium_free_ai_chat">AI chat and day planning within daily limits</string>
+  <string name="premium_free_widgets">Widgets, themes, Pomodoro and focus history</string>
+  <!-- Premium: plan terms -->
+  <string name="premium_term_monthly">Monthly</string>
+  <string name="premium_term_quarterly">3 months</string>
+  <string name="premium_term_yearly">12 months</string>
+  <!-- Paywall -->
+  <string name="paywall_continue_to_play">Continue to Google Play</string>
+  <string name="paywall_plans_unavailable">Plans unavailable</string>
+  <string name="paywall_plans_unavailable_note">Plans aren\'t available on this build. Google Play only serves subscriptions to an app installed from a Play track and signed with the release key.</string>
+  <string name="paywall_restore">Restore purchases</string>
+  <string name="paywall_restore_done">Purchases restored.</string>
+  <string name="paywall_restore_nothing">Nothing to restore on this account.</string>
+  <string name="paywall_header_trialing">You\'re on the free trial</string>
+  <string name="paywall_header_cancelled">Premium ends soon</string>
+  <string name="paywall_header_grace">Payment needs attention</string>
+  <string name="paywall_header_paused">Premium is paused</string>
+  <string name="paywall_header_expired">Pick up where you left off</string>
+  <string name="paywall_free_plan_value">Free plan: %1$s</string>
+  <string name="paywall_free_forever_title">Free forever, with or without Premium</string>
+  <string name="paywall_free_forever_item" translatable="false">· %1$s</string>
+  <string name="paywall_per_month">%1$s/month</string>
+  <string name="paywall_save_percent">Save %1$d%%</string>
+  <string name="paywall_badge_best_value">BEST VALUE</string>
+  <string name="paywall_badge_popular">POPULAR</string>
+  <string name="paywall_subscriber_trialing">Your trial is active. You\'ll be charged when it ends unless you cancel.</string>
+  <string name="paywall_subscriber_cancelled">Auto-renew is off. You keep Premium until the end of the current period.</string>
+  <string name="paywall_subscriber_grace">We couldn\'t take the last payment. Premium stays on while Google retries — update your payment method to avoid losing it.</string>
+  <string name="paywall_subscriber_active">Premium is active. Thank you for funding the app.</string>
+  <string name="paywall_manage_subscription">Manage subscription</string>
+  <!-- Student verification sheet (no price or renewal copy here: BillingDisclosure owns it) -->
+  <string name="student_tile_monthly_caption">Billed monthly</string>
+  <string name="student_tile_yearly">Yearly</string>
+  <string name="student_sign_in_body">Sign in with Google to verify your college email and keep your student plan synced.</string>
+  <string name="student_sign_in_failed">Google sign-in failed. Please try again.</string>
+  <string name="student_offer_loading">Your student status is verified! Google Play is still loading the student offer for this build — tap below to refresh Play Store offerings.</string>
+  <string name="student_refresh_pricing">Refresh Google Play pricing</string>
+  <string name="student_age_placeholder">Age</string>
+  <string name="student_email_title">Enter your college email</string>
+  <string name="student_email_body">We verify your domain using the JetBrains university registry and email a 6-digit code.</string>
+  <string name="student_send_code">Send verification code</string>
+  <string name="student_code_sent">Code sent to %1$s</string>
+  <string name="student_enter_code">Enter the 6-digit OTP sent to %1$s</string>
+  <string name="student_code_placeholder">6-digit code</string>
+  <string name="student_verify_code">Verify code</string>
+  <string name="student_verified_toast">Student verified!</string>
+  <string name="student_change_email">Change email</string>
+  <string name="student_resend_in">Resend in %1$d s</string>
+  <string name="student_resend_code">Resend code</string>
+  <string name="student_explore_other_plans">Explore other plans instead</string>
+  <string name="student_verified_badge">Verified student</string>
+  <string name="student_verified_college_fallback">Verified College</string>
+  <!-- Student verification errors, keyed by the server's reason code (StudentVerificationRepository.studentErrorRes) -->
+  <string name="student_error_auth_required">Please sign in first to verify your student email.</string>
+  <string name="student_error_invalid_email">Enter a valid college email address.</string>
+  <string name="student_error_not_configured">Student verification is not available yet. Please try again later.</string>
+  <string name="student_error_age_ineligible">The student plan is for students aged 16 to 24. Add your age in your profile if it is missing.</string>
+  <string name="student_error_registry_unavailable">We couldn\'t check your college right now. The academic registry is unreachable, so please try again in a few minutes.</string>
+  <string name="student_error_domain_not_recognized">Domain %1$s was not found in the JetBrains academic registry. Use an official college email.</string>
+  <string name="student_error_email_claimed">This college email is already verified on another Preamble account. Sign in to that account, or use a different college email.</string>
+  <string name="student_error_email_quota">We couldn\'t send the code right now. Please try again later. This didn\'t use up any of your attempts.</string>
+  <string name="student_error_email_unavailable">We couldn\'t reach the email service. Please try again in a few minutes.</string>
+  <string name="student_error_email_rejected">We couldn\'t send the code to that address. Please try again later.</string>
+  <string name="student_error_cooldown">Please wait %1$d s before requesting a new code.</string>
+  <string name="student_error_daily_limit">Daily verification limit reached. Try again tomorrow.</string>
+  <string name="student_error_internal">Verification failed. Please try again.</string>
+  <string name="student_error_invalid_code_format">Enter the 6-digit verification code.</string>
+  <string name="student_error_no_challenge">Request a verification code first.</string>
+  <string name="student_error_expired">Code expired. Request a new one.</string>
+  <string name="student_error_too_many_attempts">Too many wrong attempts. Request a new code.</string>
+  <string name="student_error_invalid_code">Incorrect code. Check your email and try again.</string>
+  <string name="student_error_session">Could not verify your sign-in session.</string>
+  <string name="student_error_load_status">Could not load student status.</string>
+  <string name="student_error_sign_in_first">Sign in with Google first to verify your student status.</string>
+  <string name="student_error_start_failed">Could not verify college email.</string>
+  <!-- Referral -->
+  <string name="referral_title">Invite a friend</string>
+  <string name="referral_reward_body">You both get %1$d credits when they join</string>
+  <string name="referral_neutral_body">Share Preamble with your friends</string>
+  <string name="referral_link_copied">Invite link copied</string>
+  <string name="referral_share_text_reward">Join me on Preamble and we both get %1$d AI credits! %2$s</string>
+  <string name="referral_share_text">Join me on Preamble! %1$s</string>
+  <string name="referral_share_chooser">Share invite link</string>
+  <!-- What's new -->
+  <string name="changelog_title">What\'s New in Preamble</string>
+  <string name="changelog_version">Version %1$s</string>
+  <string name="changelog_habits_title">Habit Tracking &amp; Streaks</string>
+  <string name="changelog_habits_body">Build daily routines. Track streaks, earn super-streaks every 21 days, and stay consistent.</string>
+  <string name="changelog_events_title">Custom Events &amp; Celebrations</string>
+  <string name="changelog_events_body">Separate occasions from tasks — birthdays, meetings, and parties with custom icons &amp; theme colors.</string>
+  <string name="changelog_ai_title">Universal AI Understanding</string>
+  <string name="changelog_ai_body">Preamble AI understands Hinglish, Hindi, and 20+ languages. Auto-detects habits &amp; event types.</string>
+  <string name="changelog_preview_title">Smarter Task Input Preview</string>
+  <string name="changelog_preview_body">AI previews parsed title, date and priority without replacing what you type. Edit or save anytime.</string>
+  <string name="changelog_got_it">Got it!</string>
+</resources>

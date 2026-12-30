@@ -193,8 +193,8 @@ fun PremiumPaywallSheet(
                 SubscribeButton(
                     enabled = chosen != null && !isPurchasing,
                     isPurchasing = isPurchasing,
-                    label = chosen?.let { "Continue to Google Play" }
-                        ?: "Plans unavailable",
+                    label = chosen?.let { stringResource(R.string.paywall_continue_to_play) }
+                        ?: stringResource(R.string.paywall_plans_unavailable),
                     onClick = {
                         val host = activity ?: return@SubscribeButton
                         val pkg = chosenPackage ?: return@SubscribeButton
@@ -224,6 +224,7 @@ fun PremiumPaywallSheet(
                 // now handles an unknown or ineligible age itself.
                 StudentVerifyRow(
                     view = studentPrice,
+                    countryCode = countryCode,
                     onClick = { showStudentSheet = true },
                 )
 
@@ -236,12 +237,12 @@ fun PremiumPaywallSheet(
                             context = context,
                             onSuccess = {
                                 PremiumState.invalidate()
-                                statusMessage = "Purchases restored."
+                                statusMessage = context.getString(R.string.paywall_restore_done)
                             },
-                            onError = { statusMessage = "Nothing to restore on this account." },
+                            onError = { statusMessage = context.getString(R.string.paywall_restore_nothing) },
                         )
                     }) {
-                        Text("Restore purchases", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.paywall_restore), style = MaterialTheme.typography.labelLarge)
                     }
                     TextButton(onClick = { showTerms = true }) {
                         Text(
@@ -279,7 +280,7 @@ fun PremiumPaywallSheet(
 
     if (showTerms) {
         LegalDocumentSheet(
-            title = "Terms & Conditions",
+            title = stringResource(R.string.legal_terms_title),
             sections = termsAndConditionsSections(),
             onDismiss = { showTerms = false },
         )
@@ -297,6 +298,7 @@ fun PremiumPaywallSheet(
 @Composable
 private fun StudentVerifyRow(
     view: PremiumCatalog.StudentPriceView,
+    countryCode: String,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -333,7 +335,7 @@ private fun StudentVerifyRow(
                         } else {
                             R.string.paywall_student_row_price_from
                         },
-                        view.countryLabel,
+                        studentPlanName(countryCode),
                         view.monthlyPriceLabel,
                     ),
                     style = MaterialTheme.typography.bodySmall,
@@ -378,13 +380,13 @@ private fun PaywallHeader(triggeredBy: String?, status: PremiumState.Status) {
 
     Text(
         text = when (status) {
-            PremiumState.Status.TRIALING -> "You're on the free trial"
-            PremiumState.Status.ACTIVE -> "Preamble Premium"
-            PremiumState.Status.CANCELLED -> "Premium ends soon"
-            PremiumState.Status.GRACE -> "Payment needs attention"
-            PremiumState.Status.PAUSED -> "Premium is paused"
-            PremiumState.Status.EXPIRED -> "Pick up where you left off"
-            PremiumState.Status.FREE -> "Preamble Premium"
+            PremiumState.Status.TRIALING -> stringResource(R.string.paywall_header_trialing)
+            PremiumState.Status.ACTIVE -> stringResource(R.string.premium_product_name)
+            PremiumState.Status.CANCELLED -> stringResource(R.string.paywall_header_cancelled)
+            PremiumState.Status.GRACE -> stringResource(R.string.paywall_header_grace)
+            PremiumState.Status.PAUSED -> stringResource(R.string.paywall_header_paused)
+            PremiumState.Status.EXPIRED -> stringResource(R.string.paywall_header_expired)
+            PremiumState.Status.FREE -> stringResource(R.string.premium_product_name)
         },
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.ExtraBold,
@@ -418,18 +420,18 @@ private fun BenefitList() {
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = benefit.title,
+                        text = stringResource(benefit.title),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = benefit.detail,
+                        text = stringResource(benefit.detail),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     benefit.freeValue?.let {
                         Text(
-                            text = "Free plan: $it",
+                            text = stringResource(R.string.paywall_free_plan_value, stringResource(it)),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         )
@@ -458,7 +460,7 @@ private fun FreePlanNote() {
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
-                text = "Free forever, with or without Premium",
+                text = stringResource(R.string.paywall_free_forever_title),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -466,7 +468,7 @@ private fun FreePlanNote() {
             Spacer(Modifier.height(6.dp))
             PremiumCatalog.freeAlwaysIncludes().forEach { line ->
                 Text(
-                    text = "· $line",
+                    text = stringResource(R.string.paywall_free_forever_item, stringResource(line)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -507,7 +509,7 @@ private fun PlanRow(
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = option.term.label,
+                        text = stringResource(option.term.labelRes),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -520,7 +522,7 @@ private fun PlanRow(
                 // The per-month figure is what users compare across terms, so it
                 // sits directly under the term rather than beside the total.
                 Text(
-                    text = "${option.perMonthLabel}/month",
+                    text = stringResource(R.string.paywall_per_month, option.perMonthLabel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -534,7 +536,7 @@ private fun PlanRow(
                 )
                 option.savingsPercent?.let {
                     Text(
-                        text = "Save $it%",
+                        text = stringResource(R.string.paywall_save_percent, it),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -548,8 +550,8 @@ private fun PlanRow(
 @Composable
 private fun PlanBadge(badge: PremiumCatalog.Badge) {
     val (label, container) = when (badge) {
-        PremiumCatalog.Badge.BEST_VALUE -> "BEST VALUE" to MaterialTheme.colorScheme.primary
-        PremiumCatalog.Badge.POPULAR -> "POPULAR" to MaterialTheme.colorScheme.tertiary
+        PremiumCatalog.Badge.BEST_VALUE -> stringResource(R.string.paywall_badge_best_value) to MaterialTheme.colorScheme.primary
+        PremiumCatalog.Badge.POPULAR -> stringResource(R.string.paywall_badge_popular) to MaterialTheme.colorScheme.tertiary
         PremiumCatalog.Badge.NONE -> return
     }
     Surface(shape = RoundedCornerShape(6.dp), color = container) {
@@ -599,14 +601,10 @@ private fun SubscribeButton(
 private fun SubscriberPanel(status: PremiumState.Status, onManage: () -> Unit) {
     Text(
         text = when (status) {
-            PremiumState.Status.TRIALING ->
-                "Your trial is active. You'll be charged when it ends unless you cancel."
-            PremiumState.Status.CANCELLED ->
-                "Auto-renew is off. You keep Premium until the end of the current period."
-            PremiumState.Status.GRACE ->
-                "We couldn't take the last payment. Premium stays on while Google retries — " +
-                    "update your payment method to avoid losing it."
-            else -> "Premium is active. Thank you for funding the app."
+            PremiumState.Status.TRIALING -> stringResource(R.string.paywall_subscriber_trialing)
+            PremiumState.Status.CANCELLED -> stringResource(R.string.paywall_subscriber_cancelled)
+            PremiumState.Status.GRACE -> stringResource(R.string.paywall_subscriber_grace)
+            else -> stringResource(R.string.paywall_subscriber_active)
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -624,7 +622,7 @@ private fun SubscriberPanel(status: PremiumState.Status, onManage: () -> Unit) {
     ) {
         Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Manage subscription", fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.paywall_manage_subscription), fontWeight = FontWeight.Bold)
     }
 }
 
@@ -636,9 +634,7 @@ private fun PlansUnavailableNote() {
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
     ) {
         Text(
-            text = "Plans aren't available on this build. Google Play only serves " +
-                "subscriptions to an app installed from a Play track and signed with " +
-                "the release key.",
+            text = stringResource(R.string.paywall_plans_unavailable_note),
             modifier = Modifier.padding(14.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -649,8 +645,7 @@ private fun PlansUnavailableNote() {
 
 /** Deep link to the user's Play subscription page, falling back to the list. */
 private fun openPlaySubscriptions(context: android.content.Context) {
-    val uri = "https://play.google.com/store/account/subscriptions" +
-        "?package=${context.packageName}"
+    val uri = "https://play.google.com/store/account/subscriptions?package=${context.packageName}"
     runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
     }

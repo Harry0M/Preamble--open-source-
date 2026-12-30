@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Premium: names and the header chip -->
+  <string name="premium_chip_try_pro">Pro testen</string>
+  <string name="premium_chip_trial">Test</string>
+  <string name="premium_chip_paused">Pausiert</string>
+  <string name="premium_chip_renew">Erneuern</string>
+  <!-- Premium: settings row -->
+  <string name="premium_row_trialing">Premium · Kostenloser Test</string>
+  <string name="premium_row_active">Premium · Aktiv</string>
+  <string name="premium_row_cancelled">Premium · Endet bald</string>
+  <string name="premium_row_grace">Premium · Zahlungsproblem</string>
+  <string name="premium_row_paused">Premium · Pausiert</string>
+  <string name="premium_row_expired">Premium · Abgelaufen</string>
+  <string name="premium_row_free_support">Cloud-Backup, Google-Synchronisierung und höhere KI-Limits</string>
+  <string name="premium_row_trialing_support">Die Abrechnung beginnt nach dem Testzeitraum</string>
+  <string name="premium_row_active_support">Tippen zum Verwalten oder Kündigen</string>
+  <string name="premium_row_cancelled_support">Automatische Verlängerung aus · tippen, um erneut zu abonnieren</string>
+  <string name="premium_row_grace_support">Aktualisiere deine Zahlungsmethode, um Premium zu behalten</string>
+  <string name="premium_row_paused_support">Im Play Store fortsetzen</string>
+  <string name="premium_row_expired_support">Tippen, um neu zu starten</string>
+  <!-- Premium: onboarding card -->
+  <string name="premium_onboarding_title">Premium entdecken</string>
+  <string name="premium_onboarding_body">Sichere Aufgaben, synchronisiere Kalender und Aufgaben und schalte höhere tägliche KI-Limits frei.</string>
+  <string name="premium_onboarding_student_cta">Studierendentarif ansehen</string>
+  <string name="premium_onboarding_other_plans">Andere Tarife ansehen</string>
+  <string name="premium_onboarding_see_plans">Tarife ansehen</string>
+  <string name="premium_onboarding_continue_free">Mit dem kostenlosen Tarif fortfahren</string>
+  <string name="premium_onboarding_settings_note">Die verfügbaren Tarife findest du jederzeit in den Einstellungen.</string>
+  <!-- Premium: student plan names (PremiumCatalog.countryLabel stays English; these are shown) -->
+  <string name="student_plan_name_country">Studierendentarif %1$s</string>
+  <string name="student_plan_name_europe">Studierendentarif Europa</string>
+  <string name="student_plan_name_generic">Studierendentarif</string>
+  <!-- Premium gate reasons, shown at the top of the paywall -->
+  <string name="premium_gate_cloud_backup">Premium sichert deine Aufgaben und deinen Fokusverlauf.</string>
+  <string name="premium_gate_calendar_sync">Premium synchronisiert in beide Richtungen mit Google Calendar.</string>
+  <string name="premium_gate_google_tasks_sync">Premium synchronisiert in beide Richtungen mit Google Tasks.</string>
+  <!-- Premium: benefits (PremiumCatalog.benefits). Every line is a sales claim; keep the meaning exact. -->
+  <string name="premium_benefit_backup_title">Backup von Aufgaben und Fokusverlauf</string>
+  <string name="premium_benefit_backup_detail">Stelle gesicherte Aufgaben und angemeldete Fokussitzungen auf einem neuen Gerät wieder her. Deine lokalen Aufgaben bleiben verfügbar, wenn dein Tarif endet.</string>
+  <string name="premium_benefit_backup_free">Lokale Speicherung der Aufgaben</string>
+  <string name="premium_benefit_calendar_title">Google Calendar in beide Richtungen</string>
+  <string name="premium_benefit_calendar_detail">Aufgaben erscheinen in deinem Kalender und Kalendertermine in Preamble – automatisch abgeglichen.</string>
+  <string name="premium_benefit_not_available">Nicht verfügbar</string>
+  <string name="premium_benefit_tasks_title">Synchronisierung mit Google Tasks</string>
+  <string name="premium_benefit_tasks_detail">Bleibt auf jedem deiner Geräte mit Google Tasks abgeglichen.</string>
+  <string name="premium_benefit_ai_title">Jeden Tag mehr KI-Nutzung</string>
+  <string name="premium_benefit_ai_detail">Höhere Tageslimits für Chat, Planung und das Umwandeln von Text in Aufgaben.</string>
+  <string name="premium_benefit_ai_free">Standard-Tageslimits</string>
+  <!-- Premium: what the free plan keeps (PremiumCatalog.freeAlwaysIncludes) -->
+  <string name="premium_free_unlimited_tasks">Unbegrenzt viele Aufgaben, Unteraufgaben und Gewohnheiten</string>
+  <string name="premium_free_notification_capture">Aufgaben direkt aus einer Benachrichtigung erstellen</string>
+  <string name="premium_free_ai_parsing">Die KI versteht, was du tippst, und ergänzt die Details</string>
+  <string name="premium_free_reminders">Erinnerungen und Wecker</string>
+  <string name="premium_free_sharing">Aufgaben mit Freunden teilen und in Circles zusammenarbeiten</string>
+  <string name="premium_free_ai_chat">KI-Chat und Tagesplanung innerhalb der Tageslimits</string>
+  <string name="premium_free_widgets">Widgets, Designs, Pomodoro und Fokusverlauf</string>
+  <!-- Premium: plan terms -->
+  <string name="premium_term_monthly">Monatlich</string>
+  <string name="premium_term_quarterly">3 Monate</string>
+  <string name="premium_term_yearly">12 Monate</string>
+  <!-- Paywall -->
+  <string name="paywall_continue_to_play">Weiter zu Google Play</string>
+  <string name="paywall_plans_unavailable">Tarife nicht verfügbar</string>
+  <string name="paywall_plans_unavailable_note">In diesem Build sind keine Tarife verfügbar. Google Play bietet Abos nur für Apps an, die aus einem Play-Track installiert und mit dem Release-Schlüssel signiert wurden.</string>
+  <string name="paywall_restore">Käufe wiederherstellen</string>
+  <string name="paywall_restore_done">Käufe wiederhergestellt.</string>
+  <string name="paywall_restore_nothing">Für dieses Konto gibt es nichts wiederherzustellen.</string>
+  <string name="paywall_header_trialing">Du nutzt den kostenlosen Testzeitraum</string>
+  <string name="paywall_header_cancelled">Premium endet bald</string>
+  <string name="paywall_header_grace">Zahlung erfordert Aufmerksamkeit</string>
+  <string name="paywall_header_paused">Premium ist pausiert</string>
+  <string name="paywall_header_expired">Mach da weiter, wo du aufgehört hast</string>
+  <string name="paywall_free_plan_value">Kostenloser Tarif: %1$s</string>
+  <string name="paywall_free_forever_title">Für immer kostenlos, mit oder ohne Premium</string>
+  <string name="paywall_per_month">%1$s/Monat</string>
+  <string name="paywall_save_percent">%1$d %% sparen</string>
+  <string name="paywall_badge_best_value">BESTES ANGEBOT</string>
+  <string name="paywall_badge_popular">BELIEBT</string>
+  <string name="paywall_subscriber_trialing">Dein Testzeitraum läuft. Danach wird dir der Betrag berechnet, sofern du nicht kündigst.</string>
+  <string name="paywall_subscriber_cancelled">Die automatische Verlängerung ist aus. Premium bleibt bis zum Ende des aktuellen Zeitraums aktiv.</string>
+  <string name="paywall_subscriber_grace">Die letzte Zahlung ist fehlgeschlagen. Premium bleibt aktiv, während Google es erneut versucht – aktualisiere deine Zahlungsmethode, damit du es nicht verlierst.</string>
+  <string name="paywall_subscriber_active">Premium ist aktiv. Danke, dass du die App unterstützt.</string>
+  <string name="paywall_manage_subscription">Abo verwalten</string>
+  <!-- Student verification sheet (no price or renewal copy here: BillingDisclosure owns it) -->
+  <string name="student_tile_monthly_caption">Monatliche Abrechnung</string>
+  <string name="student_tile_yearly">Jährlich</string>
+  <string name="student_sign_in_body">Melde dich mit Google an, um deine Hochschul-E-Mail zu bestätigen und deinen Studierendentarif zu synchronisieren.</string>
+  <string name="student_sign_in_failed">Die Google-Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
+  <string name="student_offer_loading">Dein Studierendenstatus ist bestätigt! Google Play lädt das Studierendenangebot für diesen Build noch – tippe unten, um die Play Store-Angebote zu aktualisieren.</string>
+  <string name="student_refresh_pricing">Google Play-Preise aktualisieren</string>
+  <string name="student_age_placeholder">Alter</string>
+  <string name="student_email_title">Gib deine Hochschul-E-Mail ein</string>
+  <string name="student_email_body">Wir prüfen deine Domain über das Hochschulregister von JetBrains und senden dir einen 6-stelligen Code per E-Mail.</string>
+  <string name="student_send_code">Bestätigungscode senden</string>
+  <string name="student_code_sent">Code an %1$s gesendet</string>
+  <string name="student_enter_code">Gib den 6-stelligen Code ein, der an %1$s gesendet wurde</string>
+  <string name="student_code_placeholder">6-stelliger Code</string>
+  <string name="student_verify_code">Code bestätigen</string>
+  <string name="student_verified_toast">Studierendenstatus bestätigt!</string>
+  <string name="student_change_email">E-Mail ändern</string>
+  <string name="student_resend_in">Erneut senden in %1$d s</string>
+  <string name="student_resend_code">Code erneut senden</string>
+  <string name="student_explore_other_plans">Stattdessen andere Tarife ansehen</string>
+  <string name="student_verified_badge">Bestätigte/r Studierende/r</string>
+  <string name="student_verified_college_fallback">Bestätigte Hochschule</string>
+  <!-- Student verification errors, keyed by the server's reason code (StudentVerificationRepository.studentErrorRes) -->
+  <string name="student_error_auth_required">Bitte melde dich zuerst an, um deine Studierenden-E-Mail zu bestätigen.</string>
+  <string name="student_error_invalid_email">Gib eine gültige Hochschul-E-Mail-Adresse ein.</string>
+  <string name="student_error_not_configured">Die Studierendenbestätigung ist noch nicht verfügbar. Bitte versuche es später erneut.</string>
+  <string name="student_error_age_ineligible">Der Studierendentarif gilt für Studierende von 16 bis 24 Jahren. Trag dein Alter im Profil ein, falls es fehlt.</string>
+  <string name="student_error_registry_unavailable">Wir können deine Hochschule gerade nicht prüfen. Das Hochschulregister ist nicht erreichbar, versuche es bitte in ein paar Minuten erneut.</string>
+  <string name="student_error_domain_not_recognized">Die Domain %1$s wurde im Hochschulregister von JetBrains nicht gefunden. Verwende eine offizielle Hochschul-E-Mail.</string>
+  <string name="student_error_email_claimed">Diese Hochschul-E-Mail ist bereits mit einem anderen Preamble-Konto bestätigt. Melde dich mit diesem Konto an oder verwende eine andere Hochschul-E-Mail.</string>
+  <string name="student_error_email_quota">Wir konnten den Code gerade nicht senden. Bitte versuche es später erneut. Das hat keinen deiner Versuche verbraucht.</string>
+  <string name="student_error_email_unavailable">Wir konnten den E-Mail-Dienst nicht erreichen. Bitte versuche es in ein paar Minuten erneut.</string>
+  <string name="student_error_email_rejected">Wir konnten den Code nicht an diese Adresse senden. Bitte versuche es später erneut.</string>
+  <string name="student_error_cooldown">Bitte warte %1$d s, bevor du einen neuen Code anforderst.</string>
+  <string name="student_error_daily_limit">Tageslimit für Bestätigungen erreicht. Versuche es morgen erneut.</string>
+  <string name="student_error_internal">Die Bestätigung ist fehlgeschlagen. Bitte versuche es erneut.</string>
+  <string name="student_error_invalid_code_format">Gib den 6-stelligen Bestätigungscode ein.</string>
+  <string name="student_error_no_challenge">Fordere zuerst einen Bestätigungscode an.</string>
+  <string name="student_error_expired">Der Code ist abgelaufen. Fordere einen neuen an.</string>
+  <string name="student_error_too_many_attempts">Zu viele falsche Versuche. Fordere einen neuen Code an.</string>
+  <string name="student_error_invalid_code">Falscher Code. Prüfe deine E-Mails und versuche es erneut.</string>
+  <string name="student_error_session">Deine Anmeldesitzung konnte nicht bestätigt werden.</string>
+  <string name="student_error_load_status">Der Studierendenstatus konnte nicht geladen werden.</string>
+  <string name="student_error_sign_in_first">Melde dich zuerst mit Google an, um deinen Studierendenstatus zu bestätigen.</string>
+  <string name="student_error_start_failed">Die Hochschul-E-Mail konnte nicht bestätigt werden.</string>
+  <!-- Referral -->
+  <string name="referral_title">Freunde einladen</string>
+  <string name="referral_reward_body">Ihr bekommt beide %1$d Credits, wenn deine Freundin oder dein Freund beitritt</string>
+  <string name="referral_neutral_body">Teile Preamble mit deinen Freunden</string>
+  <string name="referral_link_copied">Einladungslink kopiert</string>
+  <string name="referral_share_text_reward">Mach mit bei Preamble, dann bekommen wir beide %1$d KI-Credits! %2$s</string>
+  <string name="referral_share_text">Mach mit bei Preamble! %1$s</string>
+  <string name="referral_share_chooser">Einladungslink teilen</string>
+  <!-- What's new -->
+  <string name="changelog_title">Neu in Preamble</string>
+  <string name="changelog_version">Version %1$s</string>
+  <string name="changelog_habits_title">Gewohnheiten &amp; Serien</string>
+  <string name="changelog_habits_body">Baue tägliche Routinen auf. Verfolge Serien, verdiene alle 21 Tage Super-Serien und bleib dran.</string>
+  <string name="changelog_events_title">Eigene Ereignisse &amp; Feiern</string>
+  <string name="changelog_events_body">Trenne Anlässe von Aufgaben – Geburtstage, Meetings und Partys mit eigenen Symbolen und Designfarben.</string>
+  <string name="changelog_ai_title">KI, die jede Sprache versteht</string>
+  <string name="changelog_ai_body">Preamble AI versteht Hinglish, Hindi und über 20 weitere Sprachen und erkennt Gewohnheiten und Ereignistypen automatisch.</string>
+  <string name="changelog_preview_title">Intelligentere Vorschau bei der Eingabe</string>
+  <string name="changelog_preview_body">Die KI zeigt erkannten Titel, Datum und Priorität als Vorschau, ohne deine Eingabe zu ersetzen. Jederzeit bearbeiten oder speichern.</string>
+  <string name="changelog_got_it">Verstanden!</string>
+</resources>

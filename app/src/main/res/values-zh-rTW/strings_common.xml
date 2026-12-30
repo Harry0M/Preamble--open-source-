@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Shared words used across screens -->
+  <string name="common_back">返回</string>
+  <string name="common_cancel">取消</string>
+  <string name="common_save">儲存</string>
+  <string name="common_delete">刪除</string>
+  <string name="common_done">完成</string>
+  <string name="common_close">關閉</string>
+  <string name="common_continue">繼續</string>
+  <string name="common_next">下一步</string>
+  <string name="common_skip">略過</string>
+  <string name="common_skip_for_now">暫時略過</string>
+  <string name="common_retry">重試</string>
+  <string name="common_edit">編輯</string>
+  <string name="common_share">分享</string>
+  <string name="common_ok">確定</string>
+  <string name="common_remove">移除</string>
+  <string name="common_add">新增</string>
+  <string name="common_search">搜尋</string>
+  <string name="common_clear">清除</string>
+  <string name="common_dismiss">關閉</string>
+  <string name="common_sign_in_with_google">使用 Google 登入</string>
+</resources>

@@ -51,6 +51,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * Beautiful profile setup dialog shown after onboarding sign-in.
@@ -66,7 +68,13 @@ fun ProfileSetupDialog(
     var genderSlider by remember { mutableFloatStateOf(-1f) }
     var ageText by remember { mutableStateOf("") }
 
-    val genderOptions = listOf("Male", "Female", "Non-binary", "Prefer not to say")
+    // Display labels only; what is stored is genderKeys.
+    val genderOptions = listOf(
+        stringResource(R.string.onboarding_gender_male),
+        stringResource(R.string.onboarding_gender_female),
+        stringResource(R.string.onboarding_gender_nonbinary),
+        stringResource(R.string.onboarding_gender_prefer_not),
+    )
     val genderKeys = listOf("male", "female", "nonbinary", null)
     val genderEmojis = listOf("👨", "👩", "🧑", "🤫")
     val genderColors = listOf(
@@ -111,14 +119,14 @@ fun ProfileSetupDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    "Tell us about yourself",
+                    stringResource(R.string.onboarding_profile_dialog_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
 
                 Text(
-                    "This helps us personalize your experience.\nCompletely optional — skip anytime.",
+                    stringResource(R.string.onboarding_profile_dialog_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -129,7 +137,7 @@ fun ProfileSetupDialog(
 
                 // ── Gender Section ──
                 Text(
-                    "I identify as",
+                    stringResource(R.string.onboarding_profile_dialog_gender),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.align(Alignment.Start)
@@ -219,7 +227,7 @@ fun ProfileSetupDialog(
 
                 // ── Age Section ──
                 Text(
-                    "My age",
+                    stringResource(R.string.onboarding_profile_dialog_age),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.align(Alignment.Start)
@@ -234,7 +242,7 @@ fun ProfileSetupDialog(
                             ageText = text
                         }
                     },
-                    placeholder = { Text("e.g. 22") },
+                    placeholder = { Text(stringResource(R.string.onboarding_profile_dialog_age_hint)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
@@ -257,7 +265,7 @@ fun ProfileSetupDialog(
                         containerColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Text("Continue", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.common_continue), fontWeight = FontWeight.SemiBold)
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -267,7 +275,7 @@ fun ProfileSetupDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        "Skip for now",
+                        stringResource(R.string.common_skip_for_now),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

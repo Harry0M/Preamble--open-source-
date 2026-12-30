@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Shared words used across screens -->
+  <string name="common_back">वापस</string>
+  <string name="common_cancel">रद्द करें</string>
+  <string name="common_save">सेव करें</string>
+  <string name="common_delete">हटाएं</string>
+  <string name="common_done">हो गया</string>
+  <string name="common_close">बंद करें</string>
+  <string name="common_continue">जारी रखें</string>
+  <string name="common_next">आगे</string>
+  <string name="common_skip">छोड़ें</string>
+  <string name="common_skip_for_now">अभी छोड़ें</string>
+  <string name="common_retry">फिर से कोशिश करें</string>
+  <string name="common_edit">बदलें</string>
+  <string name="common_share">शेयर करें</string>
+  <string name="common_ok">ठीक है</string>
+  <string name="common_remove">हटाएं</string>
+  <string name="common_add">जोड़ें</string>
+  <string name="common_search">खोजें</string>
+  <string name="common_clear">साफ़ करें</string>
+  <string name="common_dismiss">हटाएं</string>
+  <string name="common_sign_in_with_google">Google से साइन इन करें</string>
+</resources>

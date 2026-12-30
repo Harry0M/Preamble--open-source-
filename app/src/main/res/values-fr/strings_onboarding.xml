@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Onboarding: welcome and sign-in -->
+  <string name="onboarding_welcome_image">Illustration de bienvenue</string>
+  <string name="onboarding_welcome_title">L\'esprit clair.</string>
+  <string name="onboarding_welcome_body">Notez vos idées en un instant et concentrez-vous sur ce qui compte vraiment maintenant.</string>
+  <string name="onboarding_welcome_tag_clarity">Clarté mentale</string>
+  <string name="onboarding_welcome_tag_capture">Saisie instantanée</string>
+  <string name="onboarding_login_image">Illustration de connexion</string>
+  <string name="onboarding_login_title">Tout synchronisé,\npartout.</string>
+  <string name="onboarding_login_body">Connectez-vous pour partager des tâches et débloquer l\'IA. Passez à la formule supérieure à tout moment pour synchroniser vos événements d\'agenda et vos tâches, et profiter de la sauvegarde dans le cloud.</string>
+  <string name="onboarding_sync_calendar">Agenda</string>
+  <string name="onboarding_sync_tasks">Tâches</string>
+  <string name="onboarding_agree_sentence">J\'accepte la %1$s et les %2$s.</string>
+  <string name="onboarding_agree_privacy_link">Politique de confidentialité</string>
+  <string name="onboarding_agree_terms_link">Conditions</string>
+  <string name="onboarding_accept_terms_first">Veuillez d\'abord accepter les conditions</string>
+  <string name="onboarding_sign_in_unavailable">Connexion impossible. Vérifiez l\'espace de stockage ou réessayez.</string>
+  <string name="onboarding_sign_in_failed">Échec de la connexion. Veuillez réessayer.</string>
+  <string name="onboarding_continue_without_account">Continuer sans compte</string>
+  <string name="onboarding_welcome_back_named">Bon retour, %1$s !</string>
+  <string name="onboarding_welcome_back">Bon retour !</string>
+  <string name="onboarding_thank_you_image">Illustration de remerciement</string>
+  <string name="onboarding_welcome_back_body">Vos données sont toujours là.\nReprenez là où vous vous étiez arrêté.</string>
+  <string name="onboarding_lets_go">C\'est parti</string>
+  <!-- Onboarding: how tasks behave -->
+  <string name="onboarding_how_title">Le fonctionnement des tâches.</string>
+  <string name="onboarding_how_body">Trois indicateurs discrets montrent le comportement de chaque tâche, sans encombrement.</string>
+  <string name="onboarding_how_one_day_title">Tâche du jour</string>
+  <string name="onboarding_how_one_day_body">À faire aujourd\'hui : elle disparaît automatiquement à minuit.</string>
+  <string name="onboarding_how_badge_today">Aujourd\'hui</string>
+  <string name="onboarding_how_badge_done">Terminée</string>
+  <string name="onboarding_how_rollover_title">Active jusqu\'à la fin</string>
+  <string name="onboarding_how_rollover_body">Pas encore terminée ? Elle est reportée en douceur jusqu\'à ce que vous la cochiez.</string>
+  <string name="onboarding_how_badge_tomorrow">Demain →</string>
+  <string name="onboarding_how_badge_carries_over">Reportée</string>
+  <string name="onboarding_how_recurring_title">Tâche récurrente</string>
+  <string name="onboarding_how_recurring_body">Les habitudes et routines quotidiennes se répètent selon le planning.</string>
+  <string name="onboarding_how_badge_repeats">Se répète</string>
+  <!-- Onboarding: theme -->
+  <string name="onboarding_theme">Thème</string>
+  <string name="onboarding_theme_material_colors">Couleurs du système</string>
+  <string name="onboarding_theme_material_style">Style du système</string>
+  <string name="onboarding_theme_light">Clair</string>
+  <string name="onboarding_theme_light_desc">Fond blanc</string>
+  <string name="onboarding_theme_dark">Sombre</string>
+  <string name="onboarding_theme_dark_desc">Sombre doux</string>
+  <string name="onboarding_theme_amoled_desc">Noir pur</string>
+  <string name="onboarding_theme_sheet_title">Choisissez votre style</string>
+  <!-- Onboarding: about you. Gender and role are stored as keys; these are display labels only. -->
+  <string name="onboarding_gender_male">Homme</string>
+  <string name="onboarding_gender_female">Femme</string>
+  <string name="onboarding_gender_nonbinary">Non binaire</string>
+  <string name="onboarding_gender_skip">Passer</string>
+  <string name="onboarding_gender_prefer_not">Je préfère ne pas répondre</string>
+  <string name="onboarding_role_student">Étudiant·e</string>
+  <string name="onboarding_role_working">Actif·ve</string>
+  <string name="onboarding_role_working_professional">Professionnel·le en activité</string>
+  <string name="onboarding_role_other">Autre</string>
+  <string name="onboarding_tasks_light_hint">L\'essentiel seulement</string>
+  <string name="onboarding_tasks_moderate_hint">Chargé mais équilibré</string>
+  <string name="onboarding_tasks_heavy_hint">Emploi du temps chargé</string>
+  <string name="onboarding_goal_study">Études</string>
+  <string name="onboarding_goal_work">Travail</string>
+  <string name="onboarding_goal_health">Santé</string>
+  <string name="onboarding_goal_habit">Prendre une habitude</string>
+  <string name="onboarding_about_image">Illustration du profil</string>
+  <string name="onboarding_about_title">Parlez-nous de vous.</string>
+  <string name="onboarding_about_body">Personnalise les rappels et donne accès aux réductions étudiantes.</string>
+  <string name="onboarding_about_name_label">Comment devons-nous vous appeler ?</string>
+  <string name="onboarding_about_name_hint">Votre prénom</string>
+  <string name="onboarding_about_gender_label">Genre</string>
+  <string name="onboarding_about_years_old">ans</string>
+  <string name="onboarding_about_role_label">Qu\'est-ce qui vous décrit le mieux ?</string>
+  <string name="onboarding_profile_dialog_title">Parlez-nous de vous</string>
+  <string name="onboarding_profile_dialog_body">Cela nous aide à personnaliser votre expérience.\nEntièrement facultatif : vous pouvez passer à tout moment.</string>
+  <string name="onboarding_profile_dialog_gender">Je m\'identifie comme</string>
+  <string name="onboarding_profile_dialog_age">Mon âge</string>
+  <string name="onboarding_profile_dialog_age_hint">ex. : 22</string>
+  <!-- Onboarding: reveal and permissions -->
+  <string name="onboarding_reveal_greet_named">Ravi de vous rencontrer, %1$s.</string>
+  <string name="onboarding_reveal_greet">Tout est prêt.</string>
+  <string name="onboarding_reveal_kicker">C\'EST PARTI</string>
+  <string name="onboarding_reveal_image">Célébration de bienvenue</string>
+  <string name="onboarding_reveal_title">Commencez par une tâche</string>
+  <string name="onboarding_reveal_body">Ajoutez une tâche, lancez un minuteur de concentration et consultez à tout moment vos statistiques de concentration et votre score de procrastination.</string>
+  <string name="onboarding_permissions_title">Autorisation requise.</string>
+  <string name="onboarding_permissions_body">Vous n\'avez pas accordé l\'autorisation ci-dessous. Activez-la pour que l\'ajout rapide de tâches fonctionne correctement.</string>
+  <string name="onboarding_permissions_notifications_title">Notifications non autorisées</string>
+  <string name="onboarding_permissions_notifications_body">Nécessaire pour afficher votre barre de tâches toujours prête et vos rappels.</string>
+  <string name="onboarding_permissions_microphone_title">Micro non autorisé</string>
+  <string name="onboarding_permissions_microphone_body">Nécessaire pour ajouter rapidement des tâches à la voix.</string>
+  <string name="onboarding_permissions_grant">Accorder l\'autorisation</string>
+  <!-- Onboarding: AI language. Language names stay English in storage and in what is sent to the AI. -->
+  <string name="onboarding_language_image">Illustration des langues</string>
+  <string name="onboarding_language_title">Choisissez votre langue.</string>
+  <string name="onboarding_language_body">Preamble AI comprend votre langue et vous répond dans celle-ci.</string>
+  <string name="onboarding_language_device">Appareil (%1$s)</string>
+  <string name="onboarding_language_browse_all">Parcourir toutes les langues</string>
+  <string name="onboarding_language_sheet_body">Choisissez jusqu\'à 4 langues dans lesquelles vous écrivez. L\'IA s\'adapte automatiquement.</string>
+  <string name="onboarding_language_search">Rechercher une langue…</string>
+  <string name="onboarding_language_use_device">Utiliser la langue de l\'appareil</string>
+  <plurals name="onboarding_language_save_selected">
+    <item quantity="one">Enregistrer (%1$d sélectionnée)</item>
+    <item quantity="many">Enregistrer (%1$d sélectionnées)</item>
+    <item quantity="other">Enregistrer (%1$d sélectionnées)</item>
+  </plurals>
+  <string name="onboarding_language_hinglish">Hinglish</string>
+  <string name="onboarding_language_mandarin">Chinois (mandarin)</string>
+  <string name="onboarding_language_cantonese">Chinois (cantonais)</string>
+  <!-- Onboarding: Premium page -->
+  <string name="onboarding_paywall_reason">Commencez avec toutes les fonctionnalités.</string>
+</resources>

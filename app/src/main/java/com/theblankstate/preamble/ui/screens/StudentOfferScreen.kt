@@ -203,7 +203,7 @@ fun StudentOfferScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp * scaleFactor),
                 ) {
                     Text(
-                        text = price.countryLabel.uppercase(),
+                        text = com.theblankstate.preamble.ui.components.studentPlanName(countryCode).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 1.5.sp,

@@ -1,7 +1,9 @@
 package com.theblankstate.preamble.billing
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.google.firebase.auth.FirebaseAuth
+import com.theblankstate.preamble.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +35,36 @@ data class StudentOtpChallenge(
 )
 
 /**
+ * The message for a `reason` code returned by the student verification Cloud
+ * Functions (functions/src/student-verification.ts), or null for a code this
+ * build does not know, in which case the caller shows the server's own `error`
+ * text. `cooldown` takes the wait in seconds and `domain_not_recognized` the
+ * email domain as their only format argument.
+ */
+@StringRes
+internal fun studentErrorRes(reason: String?): Int? = when (reason) {
+    "auth_required" -> R.string.student_error_auth_required
+    "invalid_email" -> R.string.student_error_invalid_email
+    "not_configured" -> R.string.student_error_not_configured
+    "age_ineligible" -> R.string.student_error_age_ineligible
+    "registry_unavailable" -> R.string.student_error_registry_unavailable
+    "domain_not_recognized" -> R.string.student_error_domain_not_recognized
+    "email_claimed" -> R.string.student_error_email_claimed
+    "email_quota" -> R.string.student_error_email_quota
+    "email_unavailable" -> R.string.student_error_email_unavailable
+    "email_rejected" -> R.string.student_error_email_rejected
+    "cooldown" -> R.string.student_error_cooldown
+    "daily_limit" -> R.string.student_error_daily_limit
+    "internal" -> R.string.student_error_internal
+    "invalid_code_format" -> R.string.student_error_invalid_code_format
+    "no_challenge" -> R.string.student_error_no_challenge
+    "expired" -> R.string.student_error_expired
+    "too_many_attempts" -> R.string.student_error_too_many_attempts
+    "invalid_code" -> R.string.student_error_invalid_code
+    else -> null
+}
+
+/**
  * Calls the student verification Cloud Functions (JetBrains SWOT lookup + Resend OTP) and caches
  * the server-verified status scoped by Firebase UID.
  */
@@ -45,11 +77,16 @@ object StudentVerificationRepository {
     private const val K_EMAIL = "email"
     private const val K_EXPIRES = "expires_at"
 
-    private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+    private const val JSON_MEDIA_TYPE = "application/json; charset=utf-8"
+    private val jsonMediaType = JSON_MEDIA_TYPE.toMediaType()
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .build()
+
+    private const val AUTH_HEADER = "Authorization"
+    private const val BEARER_PREFIX = "Bearer "
+    private fun bearer(token: String) = BEARER_PREFIX + token
 
     private val _status = MutableStateFlow(StudentStatus())
     val status: StateFlow<StudentStatus> = _status.asStateFlow()
@@ -73,6 +110,26 @@ object StudentVerificationRepository {
         return loaded
     }
 
+    /**
+     * The user-facing message for a failed call: the localized text for the
+     * server's `reason`, else the server's `error`, else [fallback].
+     */
+    private fun failureMessage(
+        context: Context,
+        json: JSONObject?,
+        @StringRes fallback: Int,
+        domain: String = "",
+    ): String {
+        val reason = json?.optString("reason")?.takeIf { it.isNotBlank() }
+        val res = studentErrorRes(reason)
+        return when {
+            res == null -> json?.optString("error")?.takeIf { it.isNotBlank() } ?: context.getString(fallback)
+            reason == "cooldown" -> context.getString(res, json?.optInt("retryAfterSeconds", 60) ?: 60)
+            reason == "domain_not_recognized" -> context.getString(res, domain)
+            else -> context.getString(res)
+        }
+    }
+
     private fun saveCached(context: Context, value: StudentStatus) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(K_UID, value.uid)
@@ -89,11 +146,11 @@ object StudentVerificationRepository {
             val user = FirebaseAuth.getInstance().currentUser
                 ?: return@runCatching StudentStatus().also { _status.value = it }
             val token = user.getIdToken(false).await().token
-                ?: error("Could not verify your sign-in session.")
+                ?: error(context.getString(R.string.student_error_session))
 
             val req = Request.Builder()
-                .url("$BASE_URL/studentStatus")
-                .addHeader("Authorization", "Bearer $token")
+                .url(BASE_URL + "/studentStatus")
+                .addHeader(AUTH_HEADER, bearer(token))
                 .get()
                 .build()
 
@@ -101,7 +158,7 @@ object StudentVerificationRepository {
                 val text = res.body?.string().orEmpty()
                 val json = runCatching { JSONObject(text) }.getOrNull()
                 if (!res.isSuccessful) {
-                    error(json?.optString("error")?.takeIf { it.isNotBlank() } ?: "Could not load student status.")
+                    error(failureMessage(context, json, R.string.student_error_load_status))
                 }
                 val synced = StudentStatus(
                     uid = user.uid,
@@ -117,15 +174,16 @@ object StudentVerificationRepository {
     }
 
     suspend fun startVerification(
+        context: Context,
         collegeEmail: String,
         age: Int?,
         countryCode: String,
     ): Result<StudentOtpChallenge> = withContext(Dispatchers.IO) {
         runCatching {
             val user = FirebaseAuth.getInstance().currentUser
-                ?: error("Sign in with Google first to verify your student status.")
+                ?: error(context.getString(R.string.student_error_sign_in_first))
             val token = user.getIdToken(false).await().token
-                ?: error("Could not verify your sign-in session.")
+                ?: error(context.getString(R.string.student_error_session))
 
             val payload = JSONObject().apply {
                 put("collegeEmail", collegeEmail.trim())
@@ -134,8 +192,8 @@ object StudentVerificationRepository {
             }
 
             val req = Request.Builder()
-                .url("$BASE_URL/studentVerificationStart")
-                .addHeader("Authorization", "Bearer $token")
+                .url(BASE_URL + "/studentVerificationStart")
+                .addHeader(AUTH_HEADER, bearer(token))
                 .post(payload.toString().toRequestBody(jsonMediaType))
                 .build()
 
@@ -143,10 +201,18 @@ object StudentVerificationRepository {
                 val text = res.body?.string().orEmpty()
                 val json = runCatching { JSONObject(text) }.getOrNull()
                 if (!res.isSuccessful) {
-                    error(json?.optString("error")?.takeIf { it.isNotBlank() } ?: "Could not verify college email.")
+                    error(
+                        failureMessage(
+                            context,
+                            json,
+                            R.string.student_error_start_failed,
+                            domain = collegeEmail.trim().substringAfter("@"),
+                        )
+                    )
                 }
                 StudentOtpChallenge(
-                    institutionName = json?.optString("institutionName", "Verified College").orEmpty(),
+                    institutionName = json?.optString("institutionName")?.takeIf { it.isNotBlank() }
+                        ?: context.getString(R.string.student_verified_college_fallback),
                     maskedEmail = json?.optString("maskedEmail", collegeEmail.trim()).orEmpty(),
                     expiresInSeconds = json?.optInt("expiresInSeconds", 600) ?: 600,
                 )
@@ -160,17 +226,17 @@ object StudentVerificationRepository {
     ): Result<StudentStatus> = withContext(Dispatchers.IO) {
         runCatching {
             val user = FirebaseAuth.getInstance().currentUser
-                ?: error("Sign in with Google first.")
+                ?: error(context.getString(R.string.student_error_sign_in_first))
             val token = user.getIdToken(false).await().token
-                ?: error("Could not verify your sign-in session.")
+                ?: error(context.getString(R.string.student_error_session))
 
             val payload = JSONObject().apply {
                 put("otp", otp.trim())
             }
 
             val req = Request.Builder()
-                .url("$BASE_URL/studentVerificationConfirm")
-                .addHeader("Authorization", "Bearer $token")
+                .url(BASE_URL + "/studentVerificationConfirm")
+                .addHeader(AUTH_HEADER, bearer(token))
                 .post(payload.toString().toRequestBody(jsonMediaType))
                 .build()
 
@@ -178,7 +244,7 @@ object StudentVerificationRepository {
                 val text = res.body?.string().orEmpty()
                 val json = runCatching { JSONObject(text) }.getOrNull()
                 if (!res.isSuccessful) {
-                    error(json?.optString("error")?.takeIf { it.isNotBlank() } ?: "Invalid verification code.")
+                    error(failureMessage(context, json, R.string.student_error_invalid_code))
                 }
                 val verifiedStatus = StudentStatus(
                     uid = user.uid,

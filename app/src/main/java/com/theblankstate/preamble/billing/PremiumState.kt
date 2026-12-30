@@ -1,6 +1,8 @@
 package com.theblankstate.preamble.billing
 
+import androidx.annotation.StringRes
 import com.google.firebase.auth.FirebaseAuth
+import com.theblankstate.preamble.R
 import com.theblankstate.preamble.ai.AiQuota
 import com.theblankstate.preamble.ai.AiQuotaManager
 import com.theblankstate.preamble.ai.CloudAiService
@@ -74,15 +76,16 @@ object PremiumState {
             get() = status in setOf(Status.FREE, Status.EXPIRED, Status.PAUSED)
 
         /** Short label for the header chip and settings row. */
-        val shortLabel: String
+        @get:StringRes
+        val shortLabelRes: Int
             get() = when (status) {
-                Status.FREE -> "Try Pro"
-                Status.TRIALING -> "Trial"
-                Status.ACTIVE -> "PRO"
-                Status.CANCELLED -> "PRO"
-                Status.GRACE -> "PRO"
-                Status.PAUSED -> "Paused"
-                Status.EXPIRED -> "Renew"
+                Status.FREE -> R.string.premium_chip_try_pro
+                Status.TRIALING -> R.string.premium_chip_trial
+                Status.ACTIVE -> R.string.premium_chip_pro
+                Status.CANCELLED -> R.string.premium_chip_pro
+                Status.GRACE -> R.string.premium_chip_pro
+                Status.PAUSED -> R.string.premium_chip_paused
+                Status.EXPIRED -> R.string.premium_chip_renew
             }
     }
 

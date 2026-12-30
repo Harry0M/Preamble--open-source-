@@ -704,7 +704,7 @@ fun SettingsScreen(
 
         if (showPrivacySheet) {
             LegalDocumentSheet(
-                title = "Privacy Policy",
+                title = stringResource(R.string.legal_privacy_title),
                 sections = privacyPolicySections(),
                 onDismiss = { showPrivacySheet = false },
             )
@@ -712,7 +712,7 @@ fun SettingsScreen(
 
         if (showTermsSheet) {
             LegalDocumentSheet(
-                title = "Terms and Conditions",
+                title = stringResource(R.string.legal_terms_title),
                 sections = termsAndConditionsSections(),
                 onDismiss = { showTermsSheet = false },
             )
@@ -961,7 +961,7 @@ private fun AccountAndSyncSubscreen(
                     scaleFactor = scaleFactor,
                     onClick = {
                         onUpgrade(
-                            com.theblankstate.preamble.billing.PremiumGate.explain(
+                            com.theblankstate.preamble.billing.PremiumGate.explain(context,
                                 com.theblankstate.preamble.billing.PremiumGate.Capability.CLOUD_BACKUP
                             )
                         )
@@ -982,7 +982,7 @@ private fun AccountAndSyncSubscreen(
                     scaleFactor = scaleFactor,
                     onClick = {
                         onUpgrade(
-                            com.theblankstate.preamble.billing.PremiumGate.explain(
+                            com.theblankstate.preamble.billing.PremiumGate.explain(context,
                                 com.theblankstate.preamble.billing.PremiumGate.Capability.CALENDAR_SYNC
                             )
                         )

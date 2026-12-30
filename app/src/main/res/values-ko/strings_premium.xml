@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Premium: names and the header chip -->
+  <string name="premium_chip_try_pro">Pro 체험</string>
+  <string name="premium_chip_trial">체험 중</string>
+  <string name="premium_chip_paused">일시 중지됨</string>
+  <string name="premium_chip_renew">다시 구독</string>
+  <!-- Premium: settings row -->
+  <string name="premium_row_trialing">프리미엄 · 무료 체험</string>
+  <string name="premium_row_active">프리미엄 · 이용 중</string>
+  <string name="premium_row_cancelled">프리미엄 · 곧 종료</string>
+  <string name="premium_row_grace">프리미엄 · 결제 문제</string>
+  <string name="premium_row_paused">프리미엄 · 일시 중지됨</string>
+  <string name="premium_row_expired">프리미엄 · 만료됨</string>
+  <string name="premium_row_free_support">클라우드 백업, Google 동기화, 더 높은 AI 사용량</string>
+  <string name="premium_row_trialing_support">체험 기간이 끝나면 결제가 시작됩니다</string>
+  <string name="premium_row_active_support">탭하여 관리 또는 해지</string>
+  <string name="premium_row_cancelled_support">자동 갱신 꺼짐 · 탭하여 다시 구독</string>
+  <string name="premium_row_grace_support">프리미엄을 유지하려면 결제 수단을 업데이트하세요</string>
+  <string name="premium_row_paused_support">Play 스토어에서 다시 시작하세요</string>
+  <string name="premium_row_expired_support">탭하여 다시 시작</string>
+  <!-- Premium: onboarding card -->
+  <string name="premium_onboarding_title">프리미엄 살펴보기</string>
+  <string name="premium_onboarding_body">할 일을 백업하고 캘린더와 할 일을 동기화하며 일일 AI 사용량을 늘리세요.</string>
+  <string name="premium_onboarding_student_cta">학생 요금제 살펴보기</string>
+  <string name="premium_onboarding_other_plans">다른 요금제 살펴보기</string>
+  <string name="premium_onboarding_see_plans">요금제 보기</string>
+  <string name="premium_onboarding_continue_free">무료 요금제로 계속</string>
+  <string name="premium_onboarding_settings_note">이용 가능한 요금제는 언제든지 설정에서 볼 수 있습니다.</string>
+  <!-- Premium: student plan names (PremiumCatalog.countryLabel stays English; these are shown) -->
+  <string name="student_plan_name_country">%1$s 학생 요금제</string>
+  <string name="student_plan_name_europe">유럽 학생 요금제</string>
+  <string name="student_plan_name_generic">학생 요금제</string>
+  <!-- Premium gate reasons, shown at the top of the paywall -->
+  <string name="premium_gate_cloud_backup">프리미엄은 할 일과 집중 기록을 백업합니다.</string>
+  <string name="premium_gate_calendar_sync">프리미엄은 Google Calendar와 양방향으로 동기화합니다.</string>
+  <string name="premium_gate_google_tasks_sync">프리미엄은 Google Tasks와 양방향으로 동기화합니다.</string>
+  <!-- Premium: benefits (PremiumCatalog.benefits). Every line is a sales claim; keep the meaning exact. -->
+  <string name="premium_benefit_backup_title">할 일 및 집중 기록 백업</string>
+  <string name="premium_benefit_backup_detail">백업한 할 일과 로그인 상태에서 기록한 집중 세션을 새 기기에서 복원할 수 있습니다. 요금제가 끝나도 기기에 저장된 할 일은 계속 사용할 수 있습니다.</string>
+  <string name="premium_benefit_backup_free">기기에 저장</string>
+  <string name="premium_benefit_calendar_title">Google Calendar 양방향 동기화</string>
+  <string name="premium_benefit_calendar_detail">할 일은 캘린더에, 캘린더 일정은 Preamble에 표시되며 자동으로 맞춰집니다.</string>
+  <string name="premium_benefit_not_available">이용 불가</string>
+  <string name="premium_benefit_tasks_title">Google Tasks 동기화</string>
+  <string name="premium_benefit_tasks_detail">사용하는 모든 기기에서 Google Tasks와 동기화됩니다.</string>
+  <string name="premium_benefit_ai_title">매일 더 많은 AI 사용량</string>
+  <string name="premium_benefit_ai_detail">채팅, 계획, 텍스트를 할 일로 바꾸는 기능의 일일 사용량이 늘어납니다.</string>
+  <string name="premium_benefit_ai_free">기본 일일 사용량</string>
+  <!-- Premium: what the free plan keeps (PremiumCatalog.freeAlwaysIncludes) -->
+  <string name="premium_free_unlimited_tasks">할 일, 하위 할 일, 습관 무제한</string>
+  <string name="premium_free_notification_capture">알림에서 바로 할 일 만들기</string>
+  <string name="premium_free_ai_parsing">입력한 내용을 AI가 이해하고 세부 정보를 채워 줌</string>
+  <string name="premium_free_reminders">알림 및 알람</string>
+  <string name="premium_free_sharing">친구와 할 일 공유 및 서클에서 함께 작업</string>
+  <string name="premium_free_ai_chat">일일 사용량 안에서 AI 채팅 및 하루 계획</string>
+  <string name="premium_free_widgets">위젯, 테마, 뽀모도로, 집중 기록</string>
+  <!-- Premium: plan terms -->
+  <string name="premium_term_monthly">월간</string>
+  <string name="premium_term_quarterly">3개월</string>
+  <string name="premium_term_yearly">12개월</string>
+  <!-- Paywall -->
+  <string name="paywall_continue_to_play">Google Play로 계속</string>
+  <string name="paywall_plans_unavailable">요금제를 이용할 수 없음</string>
+  <string name="paywall_plans_unavailable_note">이 빌드에서는 요금제를 이용할 수 없습니다. Google Play는 Play 트랙에서 설치되고 출시 키로 서명된 앱에만 구독을 제공합니다.</string>
+  <string name="paywall_restore">구매 복원</string>
+  <string name="paywall_restore_done">구매를 복원했습니다.</string>
+  <string name="paywall_restore_nothing">이 계정에 복원할 구매가 없습니다.</string>
+  <string name="paywall_header_trialing">무료 체험 중입니다</string>
+  <string name="paywall_header_cancelled">프리미엄이 곧 종료됩니다</string>
+  <string name="paywall_header_grace">결제 확인이 필요합니다</string>
+  <string name="paywall_header_paused">프리미엄이 일시 중지되었습니다</string>
+  <string name="paywall_header_expired">하던 곳에서 이어서 하세요</string>
+  <string name="paywall_free_plan_value">무료 요금제: %1$s</string>
+  <string name="paywall_free_forever_title">프리미엄 여부와 관계없이 계속 무료</string>
+  <string name="paywall_per_month">월 %1$s</string>
+  <string name="paywall_save_percent">%1$d%% 할인</string>
+  <string name="paywall_badge_best_value">최고의 혜택</string>
+  <string name="paywall_badge_popular">인기</string>
+  <string name="paywall_subscriber_trialing">체험 기간이 진행 중입니다. 해지하지 않으면 체험이 끝날 때 요금이 청구됩니다.</string>
+  <string name="paywall_subscriber_cancelled">자동 갱신이 꺼져 있습니다. 현재 기간이 끝날 때까지 프리미엄을 이용할 수 있습니다.</string>
+  <string name="paywall_subscriber_grace">지난 결제를 처리하지 못했습니다. Google이 다시 시도하는 동안 프리미엄은 유지됩니다. 계속 이용하려면 결제 수단을 업데이트하세요.</string>
+  <string name="paywall_subscriber_active">프리미엄을 이용 중입니다. 앱을 후원해 주셔서 감사합니다.</string>
+  <string name="paywall_manage_subscription">구독 관리</string>
+  <!-- Student verification sheet (no price or renewal copy here: BillingDisclosure owns it) -->
+  <string name="student_tile_monthly_caption">매월 결제</string>
+  <string name="student_tile_yearly">연간</string>
+  <string name="student_sign_in_body">대학교 이메일을 인증하고 학생 요금제를 동기화하려면 Google로 로그인하세요.</string>
+  <string name="student_sign_in_failed">Google 로그인에 실패했습니다. 다시 시도해 주세요.</string>
+  <string name="student_offer_loading">학생 인증이 완료되었습니다! Google Play가 아직 이 빌드의 학생 혜택을 불러오는 중입니다. 아래를 탭해 Play 스토어 상품을 새로고침하세요.</string>
+  <string name="student_refresh_pricing">Google Play 가격 새로고침</string>
+  <string name="student_age_placeholder">나이</string>
+  <string name="student_email_title">대학교 이메일을 입력하세요</string>
+  <string name="student_email_body">JetBrains 대학 레지스트리로 도메인을 확인하고 6자리 코드를 이메일로 보내 드립니다.</string>
+  <string name="student_send_code">인증 코드 보내기</string>
+  <string name="student_code_sent">%1$s(으)로 코드를 보냈습니다</string>
+  <string name="student_enter_code">%1$s(으)로 보낸 6자리 인증번호를 입력하세요</string>
+  <string name="student_code_placeholder">6자리 코드</string>
+  <string name="student_verify_code">코드 확인</string>
+  <string name="student_verified_toast">학생 인증이 완료되었습니다!</string>
+  <string name="student_change_email">이메일 변경</string>
+  <string name="student_resend_in">%1$d초 후 다시 보내기</string>
+  <string name="student_resend_code">코드 다시 보내기</string>
+  <string name="student_explore_other_plans">다른 요금제 살펴보기</string>
+  <string name="student_verified_badge">인증된 학생</string>
+  <string name="student_verified_college_fallback">인증된 학교</string>
+  <!-- Student verification errors, keyed by the server's reason code (StudentVerificationRepository.studentErrorRes) -->
+  <string name="student_error_auth_required">학생 이메일을 인증하려면 먼저 로그인해 주세요.</string>
+  <string name="student_error_invalid_email">올바른 대학교 이메일 주소를 입력하세요.</string>
+  <string name="student_error_not_configured">학생 인증을 아직 이용할 수 없습니다. 나중에 다시 시도해 주세요.</string>
+  <string name="student_error_age_ineligible">학생 요금제는 16~24세 학생이 대상입니다. 프로필에 나이가 없다면 추가해 주세요.</string>
+  <string name="student_error_registry_unavailable">지금은 학교를 확인할 수 없습니다. 학술 기관 레지스트리에 연결할 수 없으니 몇 분 후에 다시 시도해 주세요.</string>
+  <string name="student_error_domain_not_recognized">%1$s 도메인을 JetBrains 학술 기관 레지스트리에서 찾을 수 없습니다. 학교 공식 이메일을 사용하세요.</string>
+  <string name="student_error_email_claimed">이 대학교 이메일은 이미 다른 Preamble 계정에서 인증되었습니다. 해당 계정으로 로그인하거나 다른 대학교 이메일을 사용하세요.</string>
+  <string name="student_error_email_quota">지금은 코드를 보낼 수 없습니다. 나중에 다시 시도해 주세요. 시도 횟수는 차감되지 않았습니다.</string>
+  <string name="student_error_email_unavailable">이메일 서비스에 연결할 수 없습니다. 몇 분 후에 다시 시도해 주세요.</string>
+  <string name="student_error_email_rejected">해당 주소로 코드를 보낼 수 없습니다. 나중에 다시 시도해 주세요.</string>
+  <string name="student_error_cooldown">새 코드를 요청하려면 %1$d초 기다려 주세요.</string>
+  <string name="student_error_daily_limit">일일 인증 한도에 도달했습니다. 내일 다시 시도해 주세요.</string>
+  <string name="student_error_internal">인증에 실패했습니다. 다시 시도해 주세요.</string>
+  <string name="student_error_invalid_code_format">6자리 인증 코드를 입력하세요.</string>
+  <string name="student_error_no_challenge">먼저 인증 코드를 요청하세요.</string>
+  <string name="student_error_expired">코드가 만료되었습니다. 새 코드를 요청하세요.</string>
+  <string name="student_error_too_many_attempts">잘못된 시도가 너무 많습니다. 새 코드를 요청하세요.</string>
+  <string name="student_error_invalid_code">코드가 올바르지 않습니다. 이메일을 확인하고 다시 시도하세요.</string>
+  <string name="student_error_session">로그인 세션을 확인할 수 없습니다.</string>
+  <string name="student_error_load_status">학생 상태를 불러올 수 없습니다.</string>
+  <string name="student_error_sign_in_first">학생 상태를 인증하려면 먼저 Google로 로그인하세요.</string>
+  <string name="student_error_start_failed">대학교 이메일을 확인할 수 없습니다.</string>
+  <!-- Referral -->
+  <string name="referral_title">친구 초대</string>
+  <string name="referral_reward_body">친구가 가입하면 두 사람 모두 %1$d 크레딧을 받습니다</string>
+  <string name="referral_neutral_body">친구에게 Preamble을 공유하세요</string>
+  <string name="referral_link_copied">초대 링크를 복사했습니다</string>
+  <string name="referral_share_text_reward">Preamble에 함께해요. 가입하면 우리 둘 다 AI 크레딧 %1$d개를 받아요! %2$s</string>
+  <string name="referral_share_text">Preamble에 함께해요! %1$s</string>
+  <string name="referral_share_chooser">초대 링크 공유</string>
+  <!-- What's new -->
+  <string name="changelog_title">Preamble의 새로운 기능</string>
+  <string name="changelog_version">버전 %1$s</string>
+  <string name="changelog_habits_title">습관 추적 및 연속 기록</string>
+  <string name="changelog_habits_body">매일의 루틴을 만드세요. 연속 기록을 추적하고 21일마다 슈퍼 연속 기록을 받으며 꾸준히 이어 가세요.</string>
+  <string name="changelog_events_title">맞춤 이벤트 및 기념일</string>
+  <string name="changelog_events_body">생일, 회의, 파티 같은 일정을 할 일과 구분하고 맞춤 아이콘과 테마 색상으로 표시하세요.</string>
+  <string name="changelog_ai_title">모든 언어를 이해하는 AI</string>
+  <string name="changelog_ai_body">Preamble AI는 힝글리시, 힌디어 등 20개 이상의 언어를 이해하고 습관과 이벤트 유형을 자동으로 감지합니다.</string>
+  <string name="changelog_preview_title">더 똑똑한 할 일 입력 미리보기</string>
+  <string name="changelog_preview_body">입력한 내용을 바꾸지 않고 AI가 분석한 제목, 날짜, 우선순위를 미리 보여 줍니다. 언제든지 편집하거나 저장하세요.</string>
+  <string name="changelog_got_it">확인했습니다</string>
+</resources>

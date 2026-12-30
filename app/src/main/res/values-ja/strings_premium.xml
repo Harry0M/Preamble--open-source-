@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Premium: names and the header chip -->
+  <string name="premium_chip_try_pro">Pro を試す</string>
+  <string name="premium_chip_trial">無料体験中</string>
+  <string name="premium_chip_paused">一時停止中</string>
+  <string name="premium_chip_renew">再開する</string>
+  <!-- Premium: settings row -->
+  <string name="premium_row_trialing">プレミアム · 無料体験中</string>
+  <string name="premium_row_active">プレミアム · 有効</string>
+  <string name="premium_row_cancelled">プレミアム · まもなく終了</string>
+  <string name="premium_row_grace">プレミアム · お支払いの問題</string>
+  <string name="premium_row_paused">プレミアム · 一時停止中</string>
+  <string name="premium_row_expired">プレミアム · 期限切れ</string>
+  <string name="premium_row_free_support">クラウドバックアップ、Google との同期、AI 上限の引き上げ</string>
+  <string name="premium_row_trialing_support">無料体験の終了後に請求が始まります</string>
+  <string name="premium_row_active_support">タップして管理・解約</string>
+  <string name="premium_row_cancelled_support">自動更新はオフです · タップして再登録</string>
+  <string name="premium_row_grace_support">プレミアムを続けるには、お支払い方法を更新してください</string>
+  <string name="premium_row_paused_support">Play ストアから再開できます</string>
+  <string name="premium_row_expired_support">タップしてもう一度始める</string>
+  <!-- Premium: onboarding card -->
+  <string name="premium_onboarding_title">プレミアムを見る</string>
+  <string name="premium_onboarding_body">タスクをバックアップし、カレンダーとタスクを同期して、1 日あたりの AI 上限を引き上げます。</string>
+  <string name="premium_onboarding_student_cta">学生プランを見る</string>
+  <string name="premium_onboarding_other_plans">ほかのプランを見る</string>
+  <string name="premium_onboarding_see_plans">プランを見る</string>
+  <string name="premium_onboarding_continue_free">無料プランで続ける</string>
+  <string name="premium_onboarding_settings_note">利用できるプランは、いつでも設定から確認できます。</string>
+  <!-- Premium: student plan names (PremiumCatalog.countryLabel stays English; these are shown) -->
+  <string name="student_plan_name_country">%1$s 学生プラン</string>
+  <string name="student_plan_name_europe">ヨーロッパ学生プラン</string>
+  <string name="student_plan_name_generic">学生プラン</string>
+  <!-- Premium gate reasons, shown at the top of the paywall -->
+  <string name="premium_gate_cloud_backup">プレミアムでは、タスクと集中履歴をバックアップできます。</string>
+  <string name="premium_gate_calendar_sync">プレミアムでは、Google Calendar と双方向に同期できます。</string>
+  <string name="premium_gate_google_tasks_sync">プレミアムでは、Google Tasks と双方向に同期できます。</string>
+  <!-- Premium: benefits (PremiumCatalog.benefits). Every line is a sales claim; keep the meaning exact. -->
+  <string name="premium_benefit_backup_title">タスクと集中履歴のバックアップ</string>
+  <string name="premium_benefit_backup_detail">バックアップしたタスクと、ログイン中に記録した集中セッションを新しい端末で復元できます。プランが終了しても、端末内のタスクは引き続き使えます。</string>
+  <string name="premium_benefit_backup_free">端末内に保存</string>
+  <string name="premium_benefit_calendar_title">Google Calendar と双方向同期</string>
+  <string name="premium_benefit_calendar_detail">タスクはカレンダーに、カレンダーの予定は Preamble に表示され、自動で同期されます。</string>
+  <string name="premium_benefit_not_available">利用できません</string>
+  <string name="premium_benefit_tasks_title">Google Tasks との同期</string>
+  <string name="premium_benefit_tasks_detail">使用するすべての端末で Google Tasks と同期されます。</string>
+  <string name="premium_benefit_ai_title">毎日もっと AI を使える</string>
+  <string name="premium_benefit_ai_detail">チャット、計画、テキストからのタスク作成の 1 日あたりの上限が引き上げられます。</string>
+  <string name="premium_benefit_ai_free">標準の 1 日あたりの上限</string>
+  <!-- Premium: what the free plan keeps (PremiumCatalog.freeAlwaysIncludes) -->
+  <string name="premium_free_unlimited_tasks">タスク、サブタスク、習慣は無制限</string>
+  <string name="premium_free_notification_capture">通知から直接タスクを作成</string>
+  <string name="premium_free_ai_parsing">入力内容を AI が理解して詳細を入力</string>
+  <string name="premium_free_reminders">リマインダーとアラーム</string>
+  <string name="premium_free_sharing">友だちとのタスク共有、サークルでの共同作業</string>
+  <string name="premium_free_ai_chat">1 日の上限内で AI チャットと 1 日の計画</string>
+  <string name="premium_free_widgets">ウィジェット、テーマ、ポモドーロ、集中履歴</string>
+  <!-- Premium: plan terms -->
+  <string name="premium_term_monthly">月額</string>
+  <string name="premium_term_quarterly">3 か月</string>
+  <string name="premium_term_yearly">12 か月</string>
+  <!-- Paywall -->
+  <string name="paywall_continue_to_play">Google Play へ進む</string>
+  <string name="paywall_plans_unavailable">プランを利用できません</string>
+  <string name="paywall_plans_unavailable_note">このビルドではプランを利用できません。Google Play は、Play のトラックからインストールされ、リリースキーで署名されたアプリにのみ定期購入を提供します。</string>
+  <string name="paywall_restore">購入を復元</string>
+  <string name="paywall_restore_done">購入を復元しました。</string>
+  <string name="paywall_restore_nothing">このアカウントに復元できる購入はありません。</string>
+  <string name="paywall_header_trialing">無料体験中です</string>
+  <string name="paywall_header_cancelled">プレミアムはまもなく終了します</string>
+  <string name="paywall_header_grace">お支払いの確認が必要です</string>
+  <string name="paywall_header_paused">プレミアムは一時停止中です</string>
+  <string name="paywall_header_expired">前回の続きから始めましょう</string>
+  <string name="paywall_free_plan_value">無料プラン：%1$s</string>
+  <string name="paywall_free_forever_title">プレミアムの有無にかかわらず、ずっと無料</string>
+  <string name="paywall_per_month">%1$s/月</string>
+  <string name="paywall_save_percent">%1$d%% お得</string>
+  <string name="paywall_badge_best_value">いちばんお得</string>
+  <string name="paywall_badge_popular">人気</string>
+  <string name="paywall_subscriber_trialing">無料体験中です。解約しない限り、体験期間の終了時に請求されます。</string>
+  <string name="paywall_subscriber_cancelled">自動更新はオフです。現在の期間が終わるまでプレミアムを利用できます。</string>
+  <string name="paywall_subscriber_grace">前回のお支払いを処理できませんでした。Google が再試行している間はプレミアムを利用できます。利用を続けるには、お支払い方法を更新してください。</string>
+  <string name="paywall_subscriber_active">プレミアムをご利用中です。アプリを支えていただきありがとうございます。</string>
+  <string name="paywall_manage_subscription">定期購入を管理</string>
+  <!-- Student verification sheet (no price or renewal copy here: BillingDisclosure owns it) -->
+  <string name="student_tile_monthly_caption">毎月請求</string>
+  <string name="student_tile_yearly">年額</string>
+  <string name="student_sign_in_body">大学のメールアドレスを認証し、学生プランを同期するには、Google でログインしてください。</string>
+  <string name="student_sign_in_failed">Google でのログインに失敗しました。もう一度お試しください。</string>
+  <string name="student_offer_loading">学生ステータスが認証されました。Google Play がこのビルドの学生向けオファーを読み込んでいます。下をタップして Play ストアのオファーを更新してください。</string>
+  <string name="student_refresh_pricing">Google Play の価格を更新</string>
+  <string name="student_age_placeholder">年齢</string>
+  <string name="student_email_title">大学のメールアドレスを入力してください</string>
+  <string name="student_email_body">JetBrains の大学レジストリでドメインを確認し、6 桁のコードをメールでお送りします。</string>
+  <string name="student_send_code">確認コードを送信</string>
+  <string name="student_code_sent">%1$s にコードを送信しました</string>
+  <string name="student_enter_code">%1$s に送信された 6 桁のコードを入力してください</string>
+  <string name="student_code_placeholder">6 桁のコード</string>
+  <string name="student_verify_code">コードを確認</string>
+  <string name="student_verified_toast">学生認証が完了しました！</string>
+  <string name="student_change_email">メールアドレスを変更</string>
+  <string name="student_resend_in">%1$d 秒後に再送信</string>
+  <string name="student_resend_code">コードを再送信</string>
+  <string name="student_explore_other_plans">ほかのプランを見る</string>
+  <string name="student_verified_badge">認証済みの学生</string>
+  <string name="student_verified_college_fallback">認証済みの学校</string>
+  <!-- Student verification errors, keyed by the server's reason code (StudentVerificationRepository.studentErrorRes) -->
+  <string name="student_error_auth_required">学生用メールアドレスを認証するには、先にログインしてください。</string>
+  <string name="student_error_invalid_email">有効な大学のメールアドレスを入力してください。</string>
+  <string name="student_error_not_configured">学生認証はまだ利用できません。しばらくしてからもう一度お試しください。</string>
+  <string name="student_error_age_ineligible">学生プランは 16〜24 歳の学生が対象です。プロフィールに年齢が入力されていない場合は追加してください。</string>
+  <string name="student_error_registry_unavailable">現在、学校を確認できません。学術機関レジストリに接続できないため、数分後にもう一度お試しください。</string>
+  <string name="student_error_domain_not_recognized">ドメイン %1$s は JetBrains の学術機関レジストリに見つかりませんでした。学校の公式メールアドレスを使用してください。</string>
+  <string name="student_error_email_claimed">この大学のメールアドレスは、別の Preamble アカウントで認証済みです。そのアカウントでログインするか、別のメールアドレスを使用してください。</string>
+  <string name="student_error_email_quota">現在コードを送信できません。しばらくしてからもう一度お試しください。試行回数は消費されていません。</string>
+  <string name="student_error_email_unavailable">メールサービスに接続できませんでした。数分後にもう一度お試しください。</string>
+  <string name="student_error_email_rejected">そのアドレスにコードを送信できませんでした。しばらくしてからもう一度お試しください。</string>
+  <string name="student_error_cooldown">新しいコードをリクエストするまで %1$d 秒お待ちください。</string>
+  <string name="student_error_daily_limit">1 日の認証回数の上限に達しました。明日もう一度お試しください。</string>
+  <string name="student_error_internal">認証に失敗しました。もう一度お試しください。</string>
+  <string name="student_error_invalid_code_format">6 桁の確認コードを入力してください。</string>
+  <string name="student_error_no_challenge">先に確認コードをリクエストしてください。</string>
+  <string name="student_error_expired">コードの有効期限が切れました。新しいコードをリクエストしてください。</string>
+  <string name="student_error_too_many_attempts">間違いが多すぎます。新しいコードをリクエストしてください。</string>
+  <string name="student_error_invalid_code">コードが正しくありません。メールを確認して、もう一度お試しください。</string>
+  <string name="student_error_session">ログインセッションを確認できませんでした。</string>
+  <string name="student_error_load_status">学生ステータスを読み込めませんでした。</string>
+  <string name="student_error_sign_in_first">学生ステータスを認証するには、先に Google でログインしてください。</string>
+  <string name="student_error_start_failed">大学のメールアドレスを確認できませんでした。</string>
+  <!-- Referral -->
+  <string name="referral_title">友だちを招待</string>
+  <string name="referral_reward_body">友だちが参加すると、2 人とも %1$d クレジットもらえます</string>
+  <string name="referral_neutral_body">Preamble を友だちに紹介しましょう</string>
+  <string name="referral_link_copied">招待リンクをコピーしました</string>
+  <string name="referral_share_text_reward">Preamble に参加すると、2 人とも AI クレジットを %1$d もらえます！ %2$s</string>
+  <string name="referral_share_text">一緒に Preamble を使いましょう！ %1$s</string>
+  <string name="referral_share_chooser">招待リンクを共有</string>
+  <!-- What's new -->
+  <string name="changelog_title">Preamble の新機能</string>
+  <string name="changelog_version">バージョン %1$s</string>
+  <string name="changelog_habits_title">習慣トラッキングと連続記録</string>
+  <string name="changelog_habits_body">毎日のルーティンを作りましょう。連続記録を追跡し、21 日ごとにスーパー連続記録を獲得して、続けられます。</string>
+  <string name="changelog_events_title">カスタムイベントとお祝い</string>
+  <string name="changelog_events_body">誕生日、会議、パーティーなどの予定をタスクと分けて、カスタムアイコンとテーマカラーで表示できます。</string>
+  <string name="changelog_ai_title">あらゆる言語を理解する AI</string>
+  <string name="changelog_ai_body">Preamble AI はヒングリッシュ、ヒンディー語など 20 以上の言語を理解し、習慣やイベントの種類を自動で判別します。</string>
+  <string name="changelog_preview_title">より賢いタスク入力プレビュー</string>
+  <string name="changelog_preview_body">入力内容を書き換えずに、AI が解析したタイトル、日付、優先度をプレビュー表示します。いつでも編集・保存できます。</string>
+  <string name="changelog_got_it">わかりました</string>
+</resources>

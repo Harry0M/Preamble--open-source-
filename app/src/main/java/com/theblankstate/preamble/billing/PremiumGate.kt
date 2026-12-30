@@ -1,6 +1,9 @@
 package com.theblankstate.preamble.billing
 
+import android.content.Context
+import androidx.annotation.StringRes
 import com.google.firebase.auth.FirebaseAuth
+import com.theblankstate.preamble.R
 
 /** Collaboration, local tasks and focus history remain available to everyone. */
 object PremiumGate {
@@ -21,9 +24,13 @@ object PremiumGate {
     val cloudBackupAllowed: Boolean get() = allows(Capability.CLOUD_BACKUP)
     val googleSyncAllowed: Boolean get() = allows(Capability.CALENDAR_SYNC)
 
-    fun explain(capability: Capability): String = when (capability) {
-        Capability.CLOUD_BACKUP -> "Premium backs up your tasks and focus history."
-        Capability.CALENDAR_SYNC -> "Premium syncs with Google Calendar, both ways."
-        Capability.GOOGLE_TASKS_SYNC -> "Premium syncs with Google Tasks, both ways."
+    @StringRes
+    fun explainRes(capability: Capability): Int = when (capability) {
+        Capability.CLOUD_BACKUP -> R.string.premium_gate_cloud_backup
+        Capability.CALENDAR_SYNC -> R.string.premium_gate_calendar_sync
+        Capability.GOOGLE_TASKS_SYNC -> R.string.premium_gate_google_tasks_sync
     }
+
+    fun explain(context: Context, capability: Capability): String =
+        context.getString(explainRes(capability))
 }

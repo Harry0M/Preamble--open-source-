@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Shared words used across screens -->
+  <string name="common_back">Zurück</string>
+  <string name="common_cancel">Abbrechen</string>
+  <string name="common_save">Speichern</string>
+  <string name="common_delete">Löschen</string>
+  <string name="common_done">Fertig</string>
+  <string name="common_close">Schließen</string>
+  <string name="common_continue">Weiter</string>
+  <string name="common_next">Weiter</string>
+  <string name="common_skip">Überspringen</string>
+  <string name="common_skip_for_now">Vorerst überspringen</string>
+  <string name="common_retry">Erneut versuchen</string>
+  <string name="common_edit">Bearbeiten</string>
+  <string name="common_share">Teilen</string>
+  <string name="common_ok">OK</string>
+  <string name="common_remove">Entfernen</string>
+  <string name="common_add">Hinzufügen</string>
+  <string name="common_search">Suchen</string>
+  <string name="common_clear">Löschen</string>
+  <string name="common_dismiss">Ausblenden</string>
+  <string name="common_sign_in_with_google">Mit Google anmelden</string>
+</resources>

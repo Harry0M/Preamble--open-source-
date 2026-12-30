@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 @Composable
 private fun Modifier.expressivePressScale(
@@ -96,7 +98,7 @@ fun ChangelogSheet(
 
                     Column {
                         Text(
-                            "What's New in Preamble",
+                            stringResource(R.string.changelog_title),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
@@ -104,7 +106,7 @@ fun ChangelogSheet(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            "Version 1.7",
+                            stringResource(R.string.changelog_version, "1.7"),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
@@ -123,7 +125,7 @@ fun ChangelogSheet(
                     Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.common_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
@@ -146,32 +148,32 @@ fun ChangelogSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     ChangelogItemRow(
-                        title = "Habit Tracking & Streaks",
-                        subtitle = "Build daily routines. Track streaks, earn super-streaks every 21 days, and stay consistent.",
+                        title = stringResource(R.string.changelog_habits_title),
+                        subtitle = stringResource(R.string.changelog_habits_body),
                         icon = Icons.Default.Repeat,
                         iconTint = Color(0xFF1A73E8),
                         iconBgColor = Color(0xFFE8F0FE)
                     )
 
                     ChangelogItemRow(
-                        title = "Custom Events & Celebrations",
-                        subtitle = "Separate occasions from tasks — birthdays, meetings, and parties with custom icons & theme colors.",
+                        title = stringResource(R.string.changelog_events_title),
+                        subtitle = stringResource(R.string.changelog_events_body),
                         icon = Icons.Default.Event,
                         iconTint = Color(0xFF9334E6),
                         iconBgColor = Color(0xFFF3E8FD)
                     )
 
                     ChangelogItemRow(
-                        title = "Universal AI Understanding",
-                        subtitle = "Preamble AI understands Hinglish, Hindi, and 20+ languages. Auto-detects habits & event types.",
+                        title = stringResource(R.string.changelog_ai_title),
+                        subtitle = stringResource(R.string.changelog_ai_body),
                         icon = Icons.Default.Language,
                         iconTint = Color(0xFF00897B),
                         iconBgColor = Color(0xFFE0F2F1)
                     )
 
                     ChangelogItemRow(
-                        title = "Smarter Task Input Preview",
-                        subtitle = "AI previews parsed title, date and priority without replacing what you type. Edit or save anytime.",
+                        title = stringResource(R.string.changelog_preview_title),
+                        subtitle = stringResource(R.string.changelog_preview_body),
                         icon = Icons.Default.CalendarToday,
                         iconTint = Color(0xFFF9AB00),
                         iconBgColor = Color(0xFFFEF7E0)
@@ -194,7 +196,7 @@ fun ChangelogSheet(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        "Got it!",
+                        stringResource(R.string.changelog_got_it),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold

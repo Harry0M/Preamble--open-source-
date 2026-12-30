@@ -89,7 +89,7 @@ fun ProChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.width(4.dp))
             Text(
-                text = premium.shortLabel,
+                text = stringResource(premium.shortLabelRes),
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -116,35 +116,35 @@ fun PremiumSettingsRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val support: String
     when (premium.status) {
         PremiumState.Status.FREE ->
-            headline = "Preamble Premium"
+            headline = stringResource(R.string.premium_product_name)
         PremiumState.Status.TRIALING ->
-            headline = "Premium · Free trial"
+            headline = stringResource(R.string.premium_row_trialing)
         PremiumState.Status.ACTIVE ->
-            headline = "Premium · Active"
+            headline = stringResource(R.string.premium_row_active)
         PremiumState.Status.CANCELLED ->
-            headline = "Premium · Ending soon"
+            headline = stringResource(R.string.premium_row_cancelled)
         PremiumState.Status.GRACE ->
-            headline = "Premium · Payment issue"
+            headline = stringResource(R.string.premium_row_grace)
         PremiumState.Status.PAUSED ->
-            headline = "Premium · Paused"
+            headline = stringResource(R.string.premium_row_paused)
         PremiumState.Status.EXPIRED ->
-            headline = "Premium · Expired"
+            headline = stringResource(R.string.premium_row_expired)
     }
     support = when (premium.status) {
         PremiumState.Status.FREE ->
-            "Cloud backup, Google sync and higher AI limits"
+            stringResource(R.string.premium_row_free_support)
         PremiumState.Status.TRIALING ->
-            "Billing starts when the trial ends"
+            stringResource(R.string.premium_row_trialing_support)
         PremiumState.Status.ACTIVE ->
-            "Tap to manage or cancel"
+            stringResource(R.string.premium_row_active_support)
         PremiumState.Status.CANCELLED ->
-            "Auto-renew is off · tap to resubscribe"
+            stringResource(R.string.premium_row_cancelled_support)
         PremiumState.Status.GRACE ->
-            "Update your payment method to keep Premium"
+            stringResource(R.string.premium_row_grace_support)
         PremiumState.Status.PAUSED ->
-            "Resume from Play Store"
+            stringResource(R.string.premium_row_paused_support)
         PremiumState.Status.EXPIRED ->
-            "Tap to start again"
+            stringResource(R.string.premium_row_expired_support)
     }
 
     Surface(
@@ -263,7 +263,7 @@ fun PremiumOnboardingCard(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Explore Premium",
+            text = stringResource(R.string.premium_onboarding_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.ExtraBold,
         )
@@ -271,7 +271,7 @@ fun PremiumOnboardingCard(
         Spacer(Modifier.height(6.dp))
 
         Text(
-            text = "Back up tasks, sync Calendar & Tasks, and unlock higher daily AI limits.",
+            text = stringResource(R.string.premium_onboarding_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -294,7 +294,7 @@ fun PremiumOnboardingCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = studentPrice.countryLabel.uppercase(),
+                        text = studentPlanName(countryCode).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -303,7 +303,7 @@ fun PremiumOnboardingCard(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Explore Student Plan",
+                        text = stringResource(R.string.premium_onboarding_student_cta),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onPrimary,
@@ -338,7 +338,7 @@ fun PremiumOnboardingCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = "Explore Other Plans",
+                        text = stringResource(R.string.premium_onboarding_other_plans),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -357,7 +357,7 @@ fun PremiumOnboardingCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = "See plans",
+                        text = stringResource(R.string.premium_onboarding_see_plans),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimary,
@@ -379,7 +379,7 @@ fun PremiumOnboardingCard(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
-                    text = "Continue with the free plan",
+                    text = stringResource(R.string.premium_onboarding_continue_free),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -390,11 +390,34 @@ fun PremiumOnboardingCard(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "You can view available plans anytime in Settings.",
+            text = stringResource(R.string.premium_onboarding_settings_note),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             modifier = Modifier.padding(horizontal = 12.dp),
         )
+    }
+}
+
+/**
+ * The student plan's display name for [countryCode], in the UI language.
+ *
+ * [PremiumCatalog.StudentPlanDisplay.countryLabel] stays English because tests
+ * assert it; this is what a screen shows instead.
+ */
+@Composable
+fun studentPlanName(countryCode: String): String {
+    val code = countryCode.trim().uppercase()
+    return when (code) {
+        "IE", "NL", "BE", "FI", "PT", "DE", "AT", "FR", "ES", "IT" ->
+            stringResource(R.string.student_plan_name_europe)
+        "IN", "GB", "JP", "KR", "AU", "CH", "DK", "NO", "SE" -> {
+            val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+            stringResource(
+                R.string.student_plan_name_country,
+                com.theblankstate.preamble.locale.LanguageCatalog.countryDisplayName(code, locale),
+            )
+        }
+        else -> stringResource(R.string.student_plan_name_generic)
     }
 }
 

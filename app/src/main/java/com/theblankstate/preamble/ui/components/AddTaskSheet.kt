@@ -1644,7 +1644,7 @@ fun AddTaskSheet(
                 PremiumSyncLockedRow(
                     title = "Sync to Google Calendar",
                     onClick = {
-                        syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(
+                        syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(context,
                             com.theblankstate.preamble.billing.PremiumGate.Capability.CALENDAR_SYNC
                         )
                         showSyncPaywall = true
@@ -1698,7 +1698,7 @@ fun AddTaskSheet(
                 PremiumSyncLockedRow(
                     title = "Sync to Google Tasks",
                     onClick = {
-                        syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(
+                        syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(context,
                             com.theblankstate.preamble.billing.PremiumGate.Capability.GOOGLE_TASKS_SYNC
                         )
                         showSyncPaywall = true

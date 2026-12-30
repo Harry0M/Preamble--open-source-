@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared words used across screens -->
+  <string name="common_back">Back</string>
+  <string name="common_cancel">Cancel</string>
+  <string name="common_save">Save</string>
+  <string name="common_delete">Delete</string>
+  <string name="common_done">Done</string>
+  <string name="common_close">Close</string>
+  <string name="common_continue">Continue</string>
+  <string name="common_next">Next</string>
+  <string name="common_skip">Skip</string>
+  <string name="common_skip_for_now">Skip for now</string>
+  <string name="common_retry">Retry</string>
+  <string name="common_edit">Edit</string>
+  <string name="common_share">Share</string>
+  <string name="common_ok">OK</string>
+  <string name="common_remove">Remove</string>
+  <string name="common_add">Add</string>
+  <string name="common_search">Search</string>
+  <string name="common_clear">Clear</string>
+  <string name="common_dismiss">Dismiss</string>
+  <string name="common_sign_in_with_google">Sign in with Google</string>
+</resources>

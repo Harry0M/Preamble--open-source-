@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Premium: names and the header chip -->
+  <string name="premium_chip_try_pro">試用 Pro</string>
+  <string name="premium_chip_trial">試用中</string>
+  <string name="premium_chip_paused">已暫停</string>
+  <string name="premium_chip_renew">續訂</string>
+  <!-- Premium: settings row -->
+  <string name="premium_row_trialing">會員 · 免費試用</string>
+  <string name="premium_row_active">會員 · 已啟用</string>
+  <string name="premium_row_cancelled">會員 · 即將到期</string>
+  <string name="premium_row_grace">會員 · 付款問題</string>
+  <string name="premium_row_paused">會員 · 已暫停</string>
+  <string name="premium_row_expired">會員 · 已過期</string>
+  <string name="premium_row_free_support">雲端備份、Google 同步和更高的 AI 額度</string>
+  <string name="premium_row_trialing_support">試用結束後開始計費</string>
+  <string name="premium_row_active_support">輕觸以管理或取消</string>
+  <string name="premium_row_cancelled_support">自動續訂已關閉 · 輕觸重新訂閱</string>
+  <string name="premium_row_grace_support">請更新付款方式以保留會員</string>
+  <string name="premium_row_paused_support">前往 Play 商店恢復</string>
+  <string name="premium_row_expired_support">輕觸重新開始</string>
+  <!-- Premium: onboarding card -->
+  <string name="premium_onboarding_title">了解會員</string>
+  <string name="premium_onboarding_body">備份任務，同步日曆和任務，並解鎖更高的每日 AI 額度。</string>
+  <string name="premium_onboarding_student_cta">查看學生方案</string>
+  <string name="premium_onboarding_other_plans">查看其他方案</string>
+  <string name="premium_onboarding_see_plans">查看方案</string>
+  <string name="premium_onboarding_continue_free">繼續使用免費方案</string>
+  <string name="premium_onboarding_settings_note">你可以隨時在設定中查看可用方案。</string>
+  <!-- Premium: student plan names (PremiumCatalog.countryLabel stays English; these are shown) -->
+  <string name="student_plan_name_country">%1$s 學生方案</string>
+  <string name="student_plan_name_europe">歐洲學生方案</string>
+  <string name="student_plan_name_generic">學生方案</string>
+  <!-- Premium gate reasons, shown at the top of the paywall -->
+  <string name="premium_gate_cloud_backup">會員可備份你的任務和專注記錄。</string>
+  <string name="premium_gate_calendar_sync">會員可與 Google Calendar 雙向同步。</string>
+  <string name="premium_gate_google_tasks_sync">會員可與 Google Tasks 雙向同步。</string>
+  <!-- Premium: benefits (PremiumCatalog.benefits). Every line is a sales claim; keep the meaning exact. -->
+  <string name="premium_benefit_backup_title">任務和專注記錄備份</string>
+  <string name="premium_benefit_backup_detail">在新裝置上還原已備份的任務和登入狀態下記錄的專注時段。方案結束後，本機任務仍可使用。</string>
+  <string name="premium_benefit_backup_free">任務儲存在本機</string>
+  <string name="premium_benefit_calendar_title">Google Calendar 雙向同步</string>
+  <string name="premium_benefit_calendar_detail">任務會顯示在你的日曆中，日曆活動也會顯示在 Preamble 中，並自動保持一致。</string>
+  <string name="premium_benefit_not_available">無法使用</string>
+  <string name="premium_benefit_tasks_title">Google Tasks 同步</string>
+  <string name="premium_benefit_tasks_detail">在你使用的每台裝置上與 Google Tasks 保持同步。</string>
+  <string name="premium_benefit_ai_title">每天更多 AI 用量</string>
+  <string name="premium_benefit_ai_detail">聊天、規劃和將文字轉為任務的每日額度更高。</string>
+  <string name="premium_benefit_ai_free">標準每日額度</string>
+  <!-- Premium: what the free plan keeps (PremiumCatalog.freeAlwaysIncludes) -->
+  <string name="premium_free_unlimited_tasks">無限任務、子任務和習慣</string>
+  <string name="premium_free_notification_capture">直接從通知建立任務</string>
+  <string name="premium_free_ai_parsing">AI 理解你輸入的內容並補全細節</string>
+  <string name="premium_free_reminders">提醒和鬧鐘</string>
+  <string name="premium_free_sharing">與好友分享任務，在圈子中協作</string>
+  <string name="premium_free_ai_chat">每日額度內的 AI 聊天和日程規劃</string>
+  <string name="premium_free_widgets">小工具、主題、番茄鐘和專注記錄</string>
+  <!-- Premium: plan terms -->
+  <string name="premium_term_monthly">按月</string>
+  <string name="premium_term_quarterly">3 個月</string>
+  <string name="premium_term_yearly">12 個月</string>
+  <!-- Paywall -->
+  <string name="paywall_continue_to_play">前往 Google Play</string>
+  <string name="paywall_plans_unavailable">方案無法使用</string>
+  <string name="paywall_plans_unavailable_note">此版本無法使用方案。Google Play 只向從 Play 測試群組安裝並使用發布金鑰簽署的應用程式提供訂閱。</string>
+  <string name="paywall_restore">還原購買項目</string>
+  <string name="paywall_restore_done">已還原購買項目。</string>
+  <string name="paywall_restore_nothing">此帳戶沒有可還原的購買項目。</string>
+  <string name="paywall_header_trialing">你正在免費試用</string>
+  <string name="paywall_header_cancelled">會員即將到期</string>
+  <string name="paywall_header_grace">付款需要處理</string>
+  <string name="paywall_header_paused">會員已暫停</string>
+  <string name="paywall_header_expired">從上次中斷的地方繼續</string>
+  <string name="paywall_free_plan_value">免費方案：%1$s</string>
+  <string name="paywall_free_forever_title">無論是否開通會員，永久免費</string>
+  <string name="paywall_per_month">%1$s/月</string>
+  <string name="paywall_save_percent">省 %1$d%%</string>
+  <string name="paywall_badge_best_value">最划算</string>
+  <string name="paywall_badge_popular">熱門</string>
+  <string name="paywall_subscriber_trialing">你的試用正在進行。除非你取消，試用結束時將會扣款。</string>
+  <string name="paywall_subscriber_cancelled">自動續訂已關閉。你可以使用會員到目前週期結束。</string>
+  <string name="paywall_subscriber_grace">上次付款未成功。Google 重試期間會員仍然有效，請更新付款方式以免失去會員。</string>
+  <string name="paywall_subscriber_active">會員已啟用。感謝你對應用程式的支持。</string>
+  <string name="paywall_manage_subscription">管理訂閱</string>
+  <!-- Student verification sheet (no price or renewal copy here: BillingDisclosure owns it) -->
+  <string name="student_tile_monthly_caption">按月計費</string>
+  <string name="student_tile_yearly">按年</string>
+  <string name="student_sign_in_body">使用 Google 登入，以驗證你的學校電子郵件並同步學生方案。</string>
+  <string name="student_sign_in_failed">Google 登入失敗，請再試一次。</string>
+  <string name="student_offer_loading">你的學生身分已驗證！Google Play 仍在載入此版本的學生優惠，請輕觸下方重新整理 Play 商店的優惠。</string>
+  <string name="student_refresh_pricing">重新整理 Google Play 價格</string>
+  <string name="student_age_placeholder">年齡</string>
+  <string name="student_email_title">輸入你的學校電子郵件</string>
+  <string name="student_email_body">我們會透過 JetBrains 大專院校名錄核實你的網域，並以電子郵件寄送 6 位數驗證碼。</string>
+  <string name="student_send_code">傳送驗證碼</string>
+  <string name="student_code_sent">驗證碼已傳送至 %1$s</string>
+  <string name="student_enter_code">輸入傳送至 %1$s 的 6 位數驗證碼</string>
+  <string name="student_code_placeholder">6 位數驗證碼</string>
+  <string name="student_verify_code">驗證</string>
+  <string name="student_verified_toast">學生身分已驗證！</string>
+  <string name="student_change_email">變更電子郵件</string>
+  <string name="student_resend_in">%1$d 秒後重新傳送</string>
+  <string name="student_resend_code">重新傳送驗證碼</string>
+  <string name="student_explore_other_plans">改為查看其他方案</string>
+  <string name="student_verified_badge">已驗證學生</string>
+  <string name="student_verified_college_fallback">已驗證學校</string>
+  <!-- Student verification errors, keyed by the server's reason code (StudentVerificationRepository.studentErrorRes) -->
+  <string name="student_error_auth_required">請先登入，再驗證你的學生電子郵件。</string>
+  <string name="student_error_invalid_email">請輸入有效的學校電子郵件地址。</string>
+  <string name="student_error_not_configured">學生認證暫時無法使用，請稍後再試。</string>
+  <string name="student_error_age_ineligible">學生方案適用於 16 至 24 歲的學生。若個人資料中缺少年齡，請補上。</string>
+  <string name="student_error_registry_unavailable">目前無法核實你的學校。學術名錄暫時無法連線，請幾分鐘後再試。</string>
+  <string name="student_error_domain_not_recognized">在 JetBrains 學術名錄中找不到網域 %1$s。請使用學校官方電子郵件。</string>
+  <string name="student_error_email_claimed">此學校電子郵件已在另一個 Preamble 帳戶上驗證。請登入該帳戶，或使用其他學校電子郵件。</string>
+  <string name="student_error_email_quota">目前無法傳送驗證碼，請稍後再試。本次不計入你的嘗試次數。</string>
+  <string name="student_error_email_unavailable">無法連線到電子郵件服務，請幾分鐘後再試。</string>
+  <string name="student_error_email_rejected">無法向該地址傳送驗證碼，請稍後再試。</string>
+  <string name="student_error_cooldown">請等待 %1$d 秒後再要求新的驗證碼。</string>
+  <string name="student_error_daily_limit">已達每日驗證次數上限，請明天再試。</string>
+  <string name="student_error_internal">驗證失敗，請再試一次。</string>
+  <string name="student_error_invalid_code_format">請輸入 6 位數驗證碼。</string>
+  <string name="student_error_no_challenge">請先要求驗證碼。</string>
+  <string name="student_error_expired">驗證碼已過期，請重新要求。</string>
+  <string name="student_error_too_many_attempts">錯誤次數過多，請重新要求驗證碼。</string>
+  <string name="student_error_invalid_code">驗證碼不正確。請查看電子郵件後再試一次。</string>
+  <string name="student_error_session">無法驗證你的登入狀態。</string>
+  <string name="student_error_load_status">無法載入學生身分狀態。</string>
+  <string name="student_error_sign_in_first">請先使用 Google 登入，再驗證學生身分。</string>
+  <string name="student_error_start_failed">無法驗證學校電子郵件。</string>
+  <!-- Referral -->
+  <string name="referral_title">邀請好友</string>
+  <string name="referral_reward_body">好友加入後，你們都能獲得 %1$d 點數</string>
+  <string name="referral_neutral_body">與好友分享 Preamble</string>
+  <string name="referral_link_copied">已複製邀請連結</string>
+  <string name="referral_share_text_reward">和我一起使用 Preamble，我們都能獲得 %1$d 個 AI 點數！%2$s</string>
+  <string name="referral_share_text">和我一起使用 Preamble 吧！%1$s</string>
+  <string name="referral_share_chooser">分享邀請連結</string>
+  <!-- What's new -->
+  <string name="changelog_title">Preamble 新功能</string>
+  <string name="changelog_version">版本 %1$s</string>
+  <string name="changelog_habits_title">習慣追蹤與連續打卡</string>
+  <string name="changelog_habits_body">養成日常習慣。追蹤連續打卡，每 21 天獲得一次超級連續獎勵，保持穩定。</string>
+  <string name="changelog_events_title">自訂活動與慶祝</string>
+  <string name="changelog_events_body">將生日、會議和聚會等場合與任務分開，並使用自訂圖示和主題色彩。</string>
+  <string name="changelog_ai_title">理解多種語言的 AI</string>
+  <string name="changelog_ai_body">Preamble AI 能理解印式英語、印地語等 20 多種語言，並自動辨識習慣和活動類型。</string>
+  <string name="changelog_preview_title">更聰明的任務輸入預覽</string>
+  <string name="changelog_preview_body">AI 會預覽解析出的標題、日期和優先順序，而不會取代你輸入的內容。可隨時編輯或儲存。</string>
+  <string name="changelog_got_it">知道了！</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.billing
 
+import androidx.annotation.StringRes
+import com.theblankstate.preamble.R
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Currency
@@ -21,35 +23,33 @@ object PremiumCatalog {
      * benefit once something in the product actually enforces it.
      */
     data class Benefit(
-        val title: String,
-        val detail: String,
+        @StringRes val title: Int,
+        @StringRes val detail: Int,
         /** Free-tier equivalent, shown as the "before" side of the comparison. */
-        val freeValue: String? = null,
+        @StringRes val freeValue: Int? = null,
     )
 
     /** The server meters AI by tokens and may change limits per model. */
     fun benefits(): List<Benefit> = listOf(
         Benefit(
-            title = "Task and focus history backup",
-            detail = "Restore backed-up tasks and signed-in focus sessions on a new device. " +
-                "Your local tasks remain available if your plan ends.",
-            freeValue = "Local task storage",
+            title = R.string.premium_benefit_backup_title,
+            detail = R.string.premium_benefit_backup_detail,
+            freeValue = R.string.premium_benefit_backup_free,
         ),
         Benefit(
-            title = "Google Calendar, both ways",
-            detail = "Tasks appear in your calendar and calendar events appear in Preamble, " +
-                "kept in step automatically.",
-            freeValue = "Not available",
+            title = R.string.premium_benefit_calendar_title,
+            detail = R.string.premium_benefit_calendar_detail,
+            freeValue = R.string.premium_benefit_not_available,
         ),
         Benefit(
-            title = "Google Tasks sync",
-            detail = "Stays in step with Google Tasks on every device you use.",
-            freeValue = "Not available",
+            title = R.string.premium_benefit_tasks_title,
+            detail = R.string.premium_benefit_tasks_detail,
+            freeValue = R.string.premium_benefit_not_available,
         ),
         Benefit(
-            title = "More AI usage every day",
-            detail = "Higher daily limits for chat, planning and turning text into tasks.",
-            freeValue = "Standard daily limits",
+            title = R.string.premium_benefit_ai_title,
+            detail = R.string.premium_benefit_ai_detail,
+            freeValue = R.string.premium_benefit_ai_free,
         ),
     )
 
@@ -61,25 +61,24 @@ object PremiumCatalog {
      * leave an angry review, and far more likely to come back and subscribe
      * later for the right reason.
      */
-    fun freeAlwaysIncludes(): List<String> = listOf(
-        "Unlimited tasks, subtasks and habits",
-        "Create tasks straight from a notification",
-        "AI understands what you type and fills in the details",
-        "Reminders and alarms",
-        "Share tasks with friends and work in circles",
-        "AI chat and day planning within daily limits",
-        "Widgets, themes, Pomodoro and focus history",
+    fun freeAlwaysIncludes(): List<Int> = listOf(
+        R.string.premium_free_unlimited_tasks,
+        R.string.premium_free_notification_capture,
+        R.string.premium_free_ai_parsing,
+        R.string.premium_free_reminders,
+        R.string.premium_free_sharing,
+        R.string.premium_free_ai_chat,
+        R.string.premium_free_widgets,
     )
-
     // -----------------------------------------------------------------------
     // Plan presentation
     // -----------------------------------------------------------------------
 
     /** How long a plan bills for. Ordering is the display order on the paywall. */
-    enum class Term(val months: Int, val label: String, val interval: String) {
-        MONTHLY(1, "Monthly", "month"),
-        QUARTERLY(3, "3 months", "3 months"),
-        YEARLY(12, "12 months", "year"),
+    enum class Term(val months: Int, @StringRes val labelRes: Int, @StringRes val intervalRes: Int) {
+        MONTHLY(1, R.string.premium_term_monthly, R.string.billing_period_month),
+        QUARTERLY(3, R.string.premium_term_quarterly, R.string.billing_period_quarter),
+        YEARLY(12, R.string.premium_term_yearly, R.string.billing_period_year),
     }
 
     /** Emphasis a plan gets. At most one plan may be [BEST_VALUE]. */

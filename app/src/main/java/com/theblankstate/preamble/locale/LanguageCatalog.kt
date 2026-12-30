@@ -2,7 +2,9 @@ package com.theblankstate.preamble.locale
 
 import android.content.Context
 import android.telephony.TelephonyManager
+import androidx.annotation.StringRes
 import androidx.core.os.ConfigurationCompat
+import com.theblankstate.preamble.R
 import java.util.Locale
 
 /**
@@ -217,6 +219,45 @@ object LanguageCatalog {
         "su" to "Sundanese",
         "ceb" to "Cebuano",
     )
+
+    /** English name -> ISO 639 code, the first code listed for each name. */
+    private val NAME_TO_ISO: Map<String, String> by lazy {
+        val map = LinkedHashMap<String, String>()
+        for ((iso, name) in ISO_LANGUAGE_TO_NAME) map.putIfAbsent(name, iso)
+        map["Hawaiian"] = "haw"
+        map
+    }
+
+    /**
+     * Names with no single ISO code. The UI shows them from string resources;
+     * [ALL_LANGUAGES] and everything sent to the server keep the English name.
+     */
+    @StringRes
+    fun specialLanguageNameRes(name: String): Int? = when (name) {
+        "Hinglish" -> R.string.onboarding_language_hinglish
+        "Chinese (Mandarin)" -> R.string.onboarding_language_mandarin
+        "Chinese (Cantonese)" -> R.string.onboarding_language_cantonese
+        else -> null
+    }
+
+    /**
+     * [name] (an English entry of [ALL_LANGUAGES]) as the UI language calls it,
+     * e.g. "German" -> "Deutsch" in German, "ドイツ語" in Japanese. English UIs
+     * keep the catalogue name unchanged. Unknown names come back as given.
+     * The names in [specialLanguageNameRes] need resources, so callers check it first.
+     */
+    fun languageDisplayName(name: String, uiLocale: Locale): String {
+        if (uiLocale.language == "en") return name
+        val iso = NAME_TO_ISO[name] ?: return name
+        val shown = Locale.forLanguageTag(iso).getDisplayLanguage(uiLocale)
+        if (shown.isBlank() || shown.equals(iso, ignoreCase = true)) return name
+        return shown.replaceFirstChar { it.titlecase(uiLocale) }
+    }
+
+    /** The country [code] (ISO 3166 alpha-2) as the UI language names it. */
+    fun countryDisplayName(code: String, uiLocale: Locale): String =
+        Locale.Builder().setRegion(code).build().getDisplayCountry(uiLocale)
+            .takeIf { it.isNotBlank() } ?: code
 
     fun detectSuggestion(context: Context): LocaleLanguageSuggestion {
         val tm = runCatching {

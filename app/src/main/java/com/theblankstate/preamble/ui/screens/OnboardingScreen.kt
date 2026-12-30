@@ -94,6 +94,7 @@ import nl.dionsegijn.konfetti.core.emitter.Emitter
 import java.util.concurrent.TimeUnit
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.pluralStringResource
 
 private const val ONBOARDING_PAGES = 9
 private const val PAGE_LANGUAGE = 0
@@ -605,7 +606,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                     if (backTarget != pagerState.currentPage) {
                         TextButton(onClick = { scope.launch { smoothGoTo(backTarget) } }) {
                             Text(
-                                "Back",
+                                stringResource(R.string.common_back),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.Medium,
                             )
@@ -625,7 +626,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                         modifier = Modifier.weight(1f),
                     ) {
                         Text(
-                            if (isLastBeforeReveal) "Continue" else "Next",
+                            if (isLastBeforeReveal) stringResource(R.string.common_continue) else stringResource(R.string.common_next),
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
                         )
@@ -663,7 +664,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 // rather than leaving the offer on screen.
                 if (premiumSnapshot.isPro) onComplete()
             },
-            triggeredBy = "Start with everything unlocked.",
+            triggeredBy = stringResource(R.string.onboarding_paywall_reason),
         )
     }
 }
@@ -711,7 +712,7 @@ fun WelcomePage(context: Context, imageLoader: ImageLoader) {
                     .data("android.resource://${context.packageName}/${R.raw.wildlife}")
                     .crossfade(false)
                     .build(),
-                contentDescription = "Wildlife Welcome",
+                contentDescription = stringResource(R.string.onboarding_welcome_image),
                 imageLoader = imageLoader,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -722,22 +723,22 @@ fun WelcomePage(context: Context, imageLoader: ImageLoader) {
             Spacer(modifier = Modifier.height(16.dp))
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "Clear mind.",
+                    stringResource(R.string.onboarding_welcome_title),
                     style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
                     lineHeight = 40.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
                 Text(
-                    "Dump your thoughts instantly, and focus on what actually matters right now.",
+                    stringResource(R.string.onboarding_welcome_body),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 24.sp,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FeatureTag("Mental Clarity", Icons.Default.AutoAwesome)
-                    FeatureTag("Instant Capture", Icons.Default.Bolt)
+                    FeatureTag(stringResource(R.string.onboarding_welcome_tag_clarity), Icons.Default.AutoAwesome)
+                    FeatureTag(stringResource(R.string.onboarding_welcome_tag_capture), Icons.Default.Bolt)
                 }
             }
         }
@@ -777,7 +778,7 @@ fun LoginPage(
 
             Image(
                 painter = painterResource(R.drawable.new_beginnings),
-                contentDescription = "Sign in",
+                contentDescription = stringResource(R.string.onboarding_login_image),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .height(heroHeight)
@@ -789,7 +790,7 @@ fun LoginPage(
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "All in sync,\neverywhere.",
+                    stringResource(R.string.onboarding_login_title),
                     style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
                     lineHeight = 36.sp,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -799,7 +800,7 @@ fun LoginPage(
                 SyncCapabilitiesStrip(modifier = Modifier.padding(bottom = 10.dp))
 
                 Text(
-                    "Sign in to share tasks and unlock AI. Upgrade anytime to sync Calendar events, Tasks, and cloud backup.",
+                    stringResource(R.string.onboarding_login_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 20.sp,
@@ -825,38 +826,46 @@ fun LoginPage(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     val linkColor = MaterialTheme.colorScheme.onSurface
+                    // One sentence in every language; the two links are found in
+                    // the formatted text rather than glued together from pieces.
+                    val privacyLabel = stringResource(R.string.onboarding_agree_privacy_link)
+                    val termsLabel = stringResource(R.string.onboarding_agree_terms_link)
+                    val sentence = stringResource(R.string.onboarding_agree_sentence, privacyLabel, termsLabel)
                     val annotated = androidx.compose.ui.text.buildAnnotatedString {
-                        append("I agree to the ")
-                        pushLink(
-                            androidx.compose.ui.text.LinkAnnotation.Clickable(
-                                tag = "PRIVACY",
-                                linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.PRIVACY_URL) },
-                            )
+                        append(sentence)
+                        val linkStyle = androidx.compose.ui.text.SpanStyle(
+                            color = linkColor,
+                            fontWeight = FontWeight.Bold,
+                            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                         )
-                        withStyle(
-                            androidx.compose.ui.text.SpanStyle(
-                                color = linkColor,
-                                fontWeight = FontWeight.Bold,
-                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                        val privacyStart = sentence.indexOf(privacyLabel)
+                        val privacyEnd = privacyStart + privacyLabel.length
+                        var termsStart = sentence.indexOf(termsLabel)
+                        if (privacyStart >= 0 && termsStart in privacyStart until privacyEnd) {
+                            termsStart = sentence.indexOf(termsLabel, privacyEnd)
+                        }
+                        if (privacyStart >= 0) {
+                            addLink(
+                                androidx.compose.ui.text.LinkAnnotation.Clickable(
+                                    tag = "PRIVACY",
+                                    linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.PRIVACY_URL) },
+                                ),
+                                privacyStart,
+                                privacyEnd,
                             )
-                        ) { append("Privacy Policy") }
-                        pop()
-                        append(" & ")
-                        pushLink(
-                            androidx.compose.ui.text.LinkAnnotation.Clickable(
-                                tag = "TERMS",
-                                linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.TERMS_URL) },
+                            addStyle(linkStyle, privacyStart, privacyEnd)
+                        }
+                        if (termsStart >= 0) {
+                            addLink(
+                                androidx.compose.ui.text.LinkAnnotation.Clickable(
+                                    tag = "TERMS",
+                                    linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.TERMS_URL) },
+                                ),
+                                termsStart,
+                                termsStart + termsLabel.length,
                             )
-                        )
-                        withStyle(
-                            androidx.compose.ui.text.SpanStyle(
-                                color = linkColor,
-                                fontWeight = FontWeight.Bold,
-                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                            )
-                        ) { append("Terms") }
-                        pop()
-                        append(".")
+                            addStyle(linkStyle, termsStart, termsStart + termsLabel.length)
+                        }
                     }
                     Text(
                         text = annotated,
@@ -897,7 +906,7 @@ fun LoginPage(
                 OnboardingPrimaryButton(
                     onClick = {
                         if (!termsAccepted) {
-                            Toast.makeText(context, "Please accept terms first", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.onboarding_accept_terms_first), Toast.LENGTH_SHORT).show()
                             return@OnboardingPrimaryButton
                         }
                         isLoading = true
@@ -909,9 +918,9 @@ fun LoginPage(
                             } else {
                                 val error = result.exceptionOrNull()
                                 val message = if (error is androidx.credentials.exceptions.GetCredentialException) {
-                                    "Sign-in unavailable. Please check storage space or try again."
+                                    context.getString(R.string.onboarding_sign_in_unavailable)
                                 } else {
-                                    "Sign in failed. Please try again."
+                                    context.getString(R.string.onboarding_sign_in_failed)
                                 }
                                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                             }
@@ -929,7 +938,7 @@ fun LoginPage(
                     } else {
                         Icon(Icons.Default.CloudSync, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Sign in with Google", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(stringResource(R.string.common_sign_in_with_google), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
 
@@ -938,7 +947,7 @@ fun LoginPage(
                 TextButton(
                     onClick = {
                         if (!termsAccepted) {
-                            Toast.makeText(context, "Please accept terms first", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.onboarding_accept_terms_first), Toast.LENGTH_SHORT).show()
                             return@TextButton
                         }
                         onSkip()
@@ -947,7 +956,7 @@ fun LoginPage(
                     shape = CircleShape,
                 ) {
                     Text(
-                        "Continue without account",
+                        stringResource(R.string.onboarding_continue_without_account),
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -959,7 +968,7 @@ fun LoginPage(
 
     if (showPrivacySheet) {
         LegalDocumentSheet(
-            title = "Privacy Policy",
+            title = stringResource(R.string.legal_privacy_title),
             sections = privacyPolicySections(),
             onDismiss = { showPrivacySheet = false },
         )
@@ -967,7 +976,7 @@ fun LoginPage(
 
     if (showTermsSheet) {
         LegalDocumentSheet(
-            title = "Terms and Conditions",
+            title = stringResource(R.string.legal_terms_title),
             sections = termsAndConditionsSections(),
             onDismiss = { showTermsSheet = false },
         )
@@ -979,7 +988,8 @@ fun WelcomeBackPage(userName: String?, imageLoader: ImageLoader, onFinish: () ->
     val context = LocalContext.current
     val scaleFactor = rememberScaleFactor()
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val greet = userName?.takeIf { it.isNotBlank() }?.let { "Welcome back, $it!" } ?: "Welcome back!"
+    val greet = userName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.onboarding_welcome_back_named, it) }
+        ?: stringResource(R.string.onboarding_welcome_back)
 
     val party = remember {
         listOf(
@@ -1027,7 +1037,7 @@ fun WelcomeBackPage(userName: String?, imageLoader: ImageLoader, onFinish: () ->
                 model = ImageRequest.Builder(context)
                     .data("android.resource://${context.packageName}/${R.raw.doodle_thank_you}")
                     .crossfade(true).build(),
-                contentDescription = "Thank You",
+                contentDescription = stringResource(R.string.onboarding_thank_you_image),
                 imageLoader = imageLoader,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -1051,7 +1061,7 @@ fun WelcomeBackPage(userName: String?, imageLoader: ImageLoader, onFinish: () ->
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 Text(
-                    "Your data is still here.\nPick up right where you left off.",
+                    stringResource(R.string.onboarding_welcome_back_body),
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -1063,7 +1073,7 @@ fun WelcomeBackPage(userName: String?, imageLoader: ImageLoader, onFinish: () ->
                     scaleFactor = scaleFactor,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Let's go", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.onboarding_lets_go), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1083,7 +1093,7 @@ private fun SyncCapabilitiesStrip(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.Center,
     ) {
         SyncCapabilityItem(
-            label = "Calendar",
+            label = stringResource(R.string.onboarding_sync_calendar),
             icon = { PreambleCalendarBadgeIcon(modifier = Modifier.size(20.dp)) },
         )
         Icon(
@@ -1095,7 +1105,7 @@ private fun SyncCapabilitiesStrip(modifier: Modifier = Modifier) {
                 .size(16.dp),
         )
         SyncCapabilityItem(
-            label = "Tasks",
+            label = stringResource(R.string.onboarding_sync_tasks),
             icon = { PreambleTasksBadgeIcon(modifier = Modifier.size(20.dp)) },
         )
     }
@@ -1218,7 +1228,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
     ) {
         StatusBarClearance(scaleFactor)
         Text(
-            "How tasks behave.",
+            stringResource(R.string.onboarding_how_title),
             style = MaterialTheme.typography.displaySmall.copy(
                 fontWeight = FontWeight.Black,
                 letterSpacing = (-1).sp,
@@ -1227,7 +1237,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Three subtle indicators show what each task does — no clutter.",
+            stringResource(R.string.onboarding_how_body),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 23.sp,
@@ -1239,8 +1249,8 @@ fun HowTasksWorkPage(isActive: Boolean) {
         val oneDayCheck = ((t - 0.15f) / 0.35f).coerceIn(0f, 1f)
         val oneDayAlpha = if (t > 0.75f) (1f - (t - 0.75f) / 0.25f).coerceIn(0.35f, 1f) else 1f
         AnimatedBehaviorRow(
-            title = "One-Day Task",
-            subtitle = "Focus on it today — clears automatically at midnight.",
+            title = stringResource(R.string.onboarding_how_one_day_title),
+            subtitle = stringResource(R.string.onboarding_how_one_day_body),
             contentAlpha = oneDayAlpha,
             indicator = {
                 Canvas(modifier = Modifier.size(34.dp)) {
@@ -1280,7 +1290,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
                     }
                 }
             },
-            badgeText = if (t < 0.5f) "Today" else "Done",
+            badgeText = if (t < 0.5f) stringResource(R.string.onboarding_how_badge_today) else stringResource(R.string.onboarding_how_badge_done),
         )
 
         Spacer(Modifier.height(34.dp))
@@ -1288,8 +1298,8 @@ fun HowTasksWorkPage(isActive: Boolean) {
         // 2. Active Until Complete: half-dotted dot slides cleanly from Today -> Next day
         val rolloverShift = kotlin.math.sin(t * kotlin.math.PI).toFloat()
         AnimatedBehaviorRow(
-            title = "Active Until Complete",
-            subtitle = "Not done yet? Gently rolls forward until you check it off.",
+            title = stringResource(R.string.onboarding_how_rollover_title),
+            subtitle = stringResource(R.string.onboarding_how_rollover_body),
             contentAlpha = 1f,
             indicator = {
                 Canvas(
@@ -1317,15 +1327,19 @@ fun HowTasksWorkPage(isActive: Boolean) {
                     )
                 }
             },
-            badgeText = if (rolloverShift > 0.5f) "Tomorrow →" else "Carries over",
+            badgeText = if (rolloverShift > 0.5f) {
+                stringResource(R.string.onboarding_how_badge_tomorrow)
+            } else {
+                stringResource(R.string.onboarding_how_badge_carries_over)
+            },
         )
 
         Spacer(Modifier.height(34.dp))
 
         // 3. Recurring Task: dotted circle rotates cleanly continuously
         AnimatedBehaviorRow(
-            title = "Recurring Task",
-            subtitle = "Daily habits and routines repeat smoothly on schedule.",
+            title = stringResource(R.string.onboarding_how_recurring_title),
+            subtitle = stringResource(R.string.onboarding_how_recurring_body),
             contentAlpha = 1f,
             indicator = {
                 Canvas(
@@ -1343,7 +1357,7 @@ fun HowTasksWorkPage(isActive: Boolean) {
                     )
                 }
             },
-            badgeText = "Repeats",
+            badgeText = stringResource(R.string.onboarding_how_badge_repeats),
         )
     }
 }
@@ -1429,7 +1443,7 @@ private fun OnboardingThemePicker(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            "Theme",
+            stringResource(R.string.onboarding_theme),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1437,16 +1451,20 @@ private fun OnboardingThemePicker(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             ThemeChoiceCard(
-                label = "Material",
-                desc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "System colors" else "System style",
+                label = stringResource(R.string.onboarding_theme_material),
+                desc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    stringResource(R.string.onboarding_theme_material_colors)
+                } else {
+                    stringResource(R.string.onboarding_theme_material_style)
+                },
                 active = materialYou,
                 preview = listOf(Color(0xFFE9EEF8), Color(0xFFB9C7E6), Color.White),
                 onClick = { onSelect(OnboardingThemeChoice.MATERIAL) },
                 modifier = Modifier.weight(1f),
             )
             ThemeChoiceCard(
-                label = "Light",
-                desc = "White base",
+                label = stringResource(R.string.onboarding_theme_light),
+                desc = stringResource(R.string.onboarding_theme_light_desc),
                 active = !materialYou && currentMode == ThemePreferences.ThemeMode.LIGHT,
                 preview = listOf(Color.White, Color(0xFFEDEDED), Color.Black),
                 onClick = { onSelect(OnboardingThemeChoice.LIGHT) },
@@ -1456,8 +1474,8 @@ private fun OnboardingThemePicker(
         Spacer(modifier = Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             ThemeChoiceCard(
-                label = "Dark",
-                desc = "Soft dark",
+                label = stringResource(R.string.onboarding_theme_dark),
+                desc = stringResource(R.string.onboarding_theme_dark_desc),
                 active = !materialYou && currentMode == ThemePreferences.ThemeMode.DARK,
                 preview = listOf(Color(0xFF121212), Color(0xFF2C2C2C), Color.White),
                 onClick = { onSelect(OnboardingThemeChoice.DARK) },
@@ -1465,7 +1483,7 @@ private fun OnboardingThemePicker(
             )
             ThemeChoiceCard(
                 label = "AMOLED",
-                desc = "Pure black",
+                desc = stringResource(R.string.onboarding_theme_amoled_desc),
                 active = !materialYou && currentMode == ThemePreferences.ThemeMode.AMOLED,
                 preview = listOf(Color.Black, Color(0xFF101010), Color.White),
                 onClick = { onSelect(OnboardingThemeChoice.AMOLED) },
@@ -1639,17 +1657,17 @@ fun AboutYouPage(
 ) {
     data class GenderOpt(val key: String, val label: String, val icon: ImageVector)
     val genderOptions = listOf(
-        GenderOpt("male", "Male", Icons.Filled.Person),
-        GenderOpt("female", "Female", Icons.Filled.Female),
-        GenderOpt("nonbinary", "Non-binary", Icons.Filled.Transgender),
-        GenderOpt("na", "Skip", Icons.Filled.VisibilityOff),
+        GenderOpt("male", stringResource(R.string.onboarding_gender_male), Icons.Filled.Person),
+        GenderOpt("female", stringResource(R.string.onboarding_gender_female), Icons.Filled.Female),
+        GenderOpt("nonbinary", stringResource(R.string.onboarding_gender_nonbinary), Icons.Filled.Transgender),
+        GenderOpt("na", stringResource(R.string.onboarding_gender_skip), Icons.Filled.VisibilityOff),
     )
 
     data class RoleOpt(val value: UserRole, val label: String, val icon: ImageVector)
     val roleOptions = listOf(
-        RoleOpt(UserRole.STUDENT, "Student", Icons.Filled.School),
-        RoleOpt(UserRole.WORKING, "Working", Icons.Filled.Work),
-        RoleOpt(UserRole.OTHER, "Other", Icons.Filled.AutoAwesome),
+        RoleOpt(UserRole.STUDENT, stringResource(R.string.onboarding_role_student), Icons.Filled.School),
+        RoleOpt(UserRole.WORKING, stringResource(R.string.onboarding_role_working), Icons.Filled.Work),
+        RoleOpt(UserRole.OTHER, stringResource(R.string.onboarding_role_other), Icons.Filled.AutoAwesome),
     )
 
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -1681,7 +1699,7 @@ fun AboutYouPage(
                     .data("android.resource://${context.packageName}/${R.raw.what_should_be_call_you}")
                     .crossfade(false)
                     .build(),
-                contentDescription = "About you",
+                contentDescription = stringResource(R.string.onboarding_about_image),
                 imageLoader = imageLoader,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -1693,12 +1711,12 @@ fun AboutYouPage(
         }
 
         Text(
-            "Tell us about you.",
+            stringResource(R.string.onboarding_about_title),
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black, letterSpacing = (-0.8).sp),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            "Personalizes reminders and unlocks student discounts.",
+            stringResource(R.string.onboarding_about_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1706,7 +1724,7 @@ fun AboutYouPage(
         Spacer(Modifier.height(14.dp))
 
         Text(
-            "What should we call you?",
+            stringResource(R.string.onboarding_about_name_label),
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1715,7 +1733,7 @@ fun AboutYouPage(
         TextField(
             value = name,
             onValueChange = { if (it.length <= 40) onNameChange(it) },
-            placeholder = { Text("Your first name", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            placeholder = { Text(stringResource(R.string.onboarding_about_name_hint), color = MaterialTheme.colorScheme.onSurfaceVariant) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             shape = RoundedCornerShape(16.dp),
@@ -1734,7 +1752,7 @@ fun AboutYouPage(
         Spacer(Modifier.height(14.dp))
 
         Text(
-            "Gender",
+            stringResource(R.string.onboarding_about_gender_label),
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1789,7 +1807,7 @@ fun AboutYouPage(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                if (ageAnswered) "years old" else stringResource(R.string.onboarding_age_prompt),
+                if (ageAnswered) stringResource(R.string.onboarding_about_years_old) else stringResource(R.string.onboarding_age_prompt),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 5.dp),
@@ -1829,7 +1847,7 @@ fun AboutYouPage(
         Spacer(Modifier.height(6.dp))
 
         Text(
-            "What describes you best?",
+            stringResource(R.string.onboarding_about_role_label),
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1885,7 +1903,8 @@ fun RevealPage(
     onAudioChange: (Boolean) -> Unit,
     onFinish: () -> Unit,
 ) {
-    val greet = profile.name?.takeIf { it.isNotBlank() }?.let { "Nice to meet you, $it." } ?: "You're all set."
+    val greet = profile.name?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.onboarding_reveal_greet_named, it) }
+        ?: stringResource(R.string.onboarding_reveal_greet)
     var showThemeSheet by remember { mutableStateOf(false) }
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
@@ -1938,7 +1957,7 @@ fun RevealPage(
             // Top row with centered kicker and corner Theme button
             Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "YOU'RE IN",
+                    stringResource(R.string.onboarding_reveal_kicker),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1960,12 +1979,12 @@ fun RevealPage(
                     ) {
                         Icon(
                             Icons.Default.Palette,
-                            contentDescription = "Theme",
+                            contentDescription = stringResource(R.string.onboarding_theme),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(15.dp),
                         )
                         Text(
-                            "Theme",
+                            stringResource(R.string.onboarding_theme),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1986,7 +2005,7 @@ fun RevealPage(
 
             Image(
                 painter = painterResource(R.drawable.feliz),
-                contentDescription = "Welcome celebration",
+                contentDescription = stringResource(R.string.onboarding_reveal_image),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .height(heroHeight)
@@ -1997,7 +2016,7 @@ fun RevealPage(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "Start with one task",
+                    stringResource(R.string.onboarding_reveal_title),
                     fontSize = 25.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -2005,7 +2024,7 @@ fun RevealPage(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "Add a task, start a Focus timer, and check your Focus stats & Procrastination score anytime.",
+                    stringResource(R.string.onboarding_reveal_body),
                     fontSize = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -2017,7 +2036,7 @@ fun RevealPage(
                     scaleFactor = scaleFactor,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Let's go", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.onboarding_lets_go), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -2037,7 +2056,7 @@ fun RevealPage(
                     .padding(bottom = 28.dp),
             ) {
                 Text(
-                    "Choose your look",
+                    stringResource(R.string.onboarding_theme_sheet_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -2122,13 +2141,13 @@ private fun MissingPermissionsPage(
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                "Permission needed.",
+                stringResource(R.string.onboarding_permissions_title),
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "You haven't granted the permission below. Enable it so quick task capture works smoothly.",
+                stringResource(R.string.onboarding_permissions_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 23.sp,
@@ -2138,8 +2157,8 @@ private fun MissingPermissionsPage(
 
             if (!notifGranted) {
                 PermissionRow(
-                    title = "Notifications not granted",
-                    desc = "Required to keep your always-ready task bar and reminders visible.",
+                    title = stringResource(R.string.onboarding_permissions_notifications_title),
+                    desc = stringResource(R.string.onboarding_permissions_notifications_body),
                     icon = Icons.Default.Notifications,
                     isGranted = false,
                     onRequest = {
@@ -2155,8 +2174,8 @@ private fun MissingPermissionsPage(
 
             if (!audioGranted) {
                 PermissionRow(
-                    title = "Microphone not granted",
-                    desc = "Required to capture tasks quickly by voice.",
+                    title = stringResource(R.string.onboarding_permissions_microphone_title),
+                    desc = stringResource(R.string.onboarding_permissions_microphone_body),
                     icon = Icons.Default.Mic,
                     isGranted = false,
                     onRequest = {
@@ -2183,7 +2202,7 @@ private fun MissingPermissionsPage(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    if (notifGranted && audioGranted) "Continue" else "Grant permission",
+                    if (notifGranted && audioGranted) stringResource(R.string.common_continue) else stringResource(R.string.onboarding_permissions_grant),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -2191,7 +2210,7 @@ private fun MissingPermissionsPage(
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = onContinue) {
                 Text(
-                    "Skip for now",
+                    stringResource(R.string.common_skip_for_now),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -2247,7 +2266,7 @@ fun LanguageOnboardingPage(
             ) {
                 Image(
                     painter = painterResource(R.drawable.growth),
-                    contentDescription = "Choose language",
+                    contentDescription = stringResource(R.string.onboarding_language_image),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
@@ -2274,7 +2293,10 @@ fun LanguageOnboardingPage(
                             modifier = Modifier.size(13.dp),
                         )
                         Text(
-                            suggestion.countryName,
+                            LanguageCatalog.countryDisplayName(
+                                suggestion.countryCode,
+                                LocalConfiguration.current.locales[0],
+                            ),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2291,7 +2313,7 @@ fun LanguageOnboardingPage(
                         .padding(bottom = 8.dp),
                 ) {
                     Text(
-                        "Aa · ${sampleNativeGreeting(suggestion.countryLanguage)}",
+                        stringResource(R.string.onboarding_language_sample, sampleNativeGreeting(suggestion.countryLanguage)),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimary,
@@ -2304,7 +2326,7 @@ fun LanguageOnboardingPage(
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "Choose your language.",
+                    stringResource(R.string.onboarding_language_title),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-0.8).sp,
@@ -2313,7 +2335,7 @@ fun LanguageOnboardingPage(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "Preamble AI understands and replies in your language.",
+                    stringResource(R.string.onboarding_language_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 14.dp),
@@ -2325,7 +2347,7 @@ fun LanguageOnboardingPage(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     LanguagePillChip(
-                        label = "Device (${suggestion.deviceLanguage})",
+                        label = stringResource(R.string.onboarding_language_device, languageDisplayLabel(suggestion.deviceLanguage)),
                         selected = mode == LanguageChoiceMode.DEVICE_DEFAULT,
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -2334,7 +2356,7 @@ fun LanguageOnboardingPage(
                         },
                     )
                     LanguagePillChip(
-                        label = suggestion.countryLanguage,
+                        label = languageDisplayLabel(suggestion.countryLanguage),
                         selected = mode == LanguageChoiceMode.COUNTRY_SPECIFIC,
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -2347,10 +2369,11 @@ fun LanguageOnboardingPage(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Option 3: Compact cylindrical button to browse all languages
+                val selectedLabels = selectedLanguages.map { languageDisplayLabel(it) }
                 val customLabel = if (mode == LanguageChoiceMode.CUSTOM_BROWSED && selectedLanguages.isNotEmpty()) {
-                    selectedLanguages.joinToString(", ")
+                    selectedLabels.joinToString(", ")
                 } else {
-                    "Browse all languages"
+                    stringResource(R.string.onboarding_language_browse_all)
                 }
                 // Borderless: a tinted fill at zero elevation rather than an outline,
                 // matching every other selectable row in onboarding.
@@ -2410,6 +2433,17 @@ fun LanguageOnboardingPage(
             },
         )
     }
+}
+
+/**
+ * A catalogue language name as the UI language shows it. The catalogue (and
+ * everything sent to the AI) keeps the English name; only the display changes.
+ */
+@Composable
+fun languageDisplayLabel(name: String): String {
+    val special = LanguageCatalog.specialLanguageNameRes(name)
+    if (special != null) return stringResource(special)
+    return LanguageCatalog.languageDisplayName(name, LocalConfiguration.current.locales[0])
 }
 
 private fun sampleNativeGreeting(languageName: String): String = when (languageName) {
@@ -2484,9 +2518,14 @@ private fun AllLanguagesSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val selected = remember { mutableStateListOf<String>().apply { addAll(initialSelected) } }
     var searchQuery by remember { mutableStateOf("") }
-    val filtered = remember(searchQuery) {
+    // Search matches the English catalogue name or the name shown in the UI language.
+    val labels = LanguageCatalog.ALL_LANGUAGES.associateWith { languageDisplayLabel(it) }
+    val filtered = remember(searchQuery, labels) {
         if (searchQuery.isBlank()) LanguageCatalog.ALL_LANGUAGES
-        else LanguageCatalog.ALL_LANGUAGES.filter { it.contains(searchQuery, ignoreCase = true) }
+        else LanguageCatalog.ALL_LANGUAGES.filter {
+            it.contains(searchQuery, ignoreCase = true) ||
+                labels[it].orEmpty().contains(searchQuery, ignoreCase = true)
+        }
     }
 
     ModalBottomSheet(
@@ -2502,13 +2541,13 @@ private fun AllLanguagesSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Browse all languages",
+                stringResource(R.string.onboarding_language_browse_all),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Black,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                "Pick up to 4 languages you write in. AI adapts automatically.",
+                stringResource(R.string.onboarding_language_sheet_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2523,9 +2562,9 @@ private fun AllLanguagesSheet(
                         InputChip(
                             selected = true,
                             onClick = { selected.remove(lang) },
-                            label = { Text("${index + 1}. $lang", fontWeight = FontWeight.SemiBold) },
+                            label = { Text("${index + 1}. ${labels[lang] ?: lang}", fontWeight = FontWeight.SemiBold) },
                             trailingIcon = {
-                                Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_remove), modifier = Modifier.size(16.dp))
                             },
                             colors = InputChipDefaults.inputChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -2542,7 +2581,7 @@ private fun AllLanguagesSheet(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 placeholder = {
-                    Text("Search languages...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.onboarding_language_search), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -2592,7 +2631,7 @@ private fun AllLanguagesSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            lang,
+                            labels[lang] ?: lang,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -2614,7 +2653,11 @@ private fun AllLanguagesSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    if (selected.isEmpty()) "Use Device Default" else "Save (${selected.size} selected)",
+                    if (selected.isEmpty()) {
+                        stringResource(R.string.onboarding_language_use_device)
+                    } else {
+                        pluralStringResource(R.plurals.onboarding_language_save_selected, selected.size, selected.size)
+                    },
                     fontWeight = FontWeight.Bold,
                 )
             }

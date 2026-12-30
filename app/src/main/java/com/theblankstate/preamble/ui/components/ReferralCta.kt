@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theblankstate.preamble.analytics.AnalyticsManager
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /** Fixed Referral_Reward granted to each side of an eligible referral (Requirements 1.1, 1.5). */
 private const val REFERRAL_REWARD = 50
@@ -109,7 +111,7 @@ fun ReferralCta(
                 }
                 Column(modifier = Modifier.padding(start = 12.dp)) {
                     Text(
-                        text = "Invite a friend",
+                        text = stringResource(R.string.referral_title),
                         fontWeight = FontWeight.Black,
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -120,9 +122,9 @@ fun ReferralCta(
                         // claim and use neutral copy; when enabled, state both sides earn
                         // the 50-credit reward (Req 1.1, 1.5).
                         text = if (rewardsEnabled) {
-                            "You both get $REFERRAL_REWARD credits when they join"
+                            stringResource(R.string.referral_reward_body, REFERRAL_REWARD)
                         } else {
-                            "Share Preamble with your friends"
+                            stringResource(R.string.referral_neutral_body)
                         },
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -136,7 +138,7 @@ fun ReferralCta(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Dismiss",
+                        contentDescription = stringResource(R.string.common_dismiss),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -165,12 +167,12 @@ fun ReferralCta(
                     // Copy to clipboard + confirmation snackbar (Req 1.3), funnel (Req 6.1).
                     clipboard.setText(AnnotatedString(inviteLink))
                     AnalyticsManager.trackReferralInviteShared("copy")
-                    scope.launch { snackbarHostState.showSnackbar("Invite link copied") }
+                    scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.referral_link_copied)) }
                 },
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Copy", modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.action_copy), modifier = Modifier.padding(start = 8.dp))
             }
 
             Button(
@@ -178,22 +180,22 @@ fun ReferralCta(
                     // ACTION_SEND text carrying the link (Req 1.4), funnel (Req 6.1).
                     // The credits claim is gated on the reward being enabled (Req 8.2).
                     val shareText = if (rewardsEnabled) {
-                        "Join me on Preamble and we both get $REFERRAL_REWARD AI credits! $inviteLink"
+                        context.getString(R.string.referral_share_text_reward, REFERRAL_REWARD, inviteLink)
                     } else {
-                        "Join me on Preamble! $inviteLink"
+                        context.getString(R.string.referral_share_text, inviteLink)
                     }
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, shareText)
                     }
                     AnalyticsManager.trackReferralInviteShared("share")
-                    context.startActivity(Intent.createChooser(shareIntent, "Share invite link"))
+                    context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.referral_share_chooser)))
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color.White)
-                Text("Share", color = Color.White, modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.common_share), color = Color.White, modifier = Modifier.padding(start = 8.dp))
             }
         }
 

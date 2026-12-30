@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Shared words used across screens -->
+  <string name="common_back">戻る</string>
+  <string name="common_cancel">キャンセル</string>
+  <string name="common_save">保存</string>
+  <string name="common_delete">削除</string>
+  <string name="common_done">完了</string>
+  <string name="common_close">閉じる</string>
+  <string name="common_continue">続ける</string>
+  <string name="common_next">次へ</string>
+  <string name="common_skip">スキップ</string>
+  <string name="common_skip_for_now">今はスキップ</string>
+  <string name="common_retry">再試行</string>
+  <string name="common_edit">編集</string>
+  <string name="common_share">共有</string>
+  <string name="common_ok">OK</string>
+  <string name="common_remove">削除</string>
+  <string name="common_add">追加</string>
+  <string name="common_search">検索</string>
+  <string name="common_clear">クリア</string>
+  <string name="common_dismiss">閉じる</string>
+  <string name="common_sign_in_with_google">Google でログイン</string>
+</resources>

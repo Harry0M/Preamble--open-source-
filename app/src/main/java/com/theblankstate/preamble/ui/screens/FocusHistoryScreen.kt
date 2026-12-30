@@ -218,7 +218,7 @@ fun FocusHistoryScreen(
             if (showPaywall) {
                 com.theblankstate.preamble.ui.components.PremiumPaywallSheet(
                     onDismissRequest = { showPaywall = false },
-                    triggeredBy = PremiumGate.explain(PremiumGate.Capability.CLOUD_BACKUP),
+                    triggeredBy = androidx.compose.ui.res.stringResource(PremiumGate.explainRes(PremiumGate.Capability.CLOUD_BACKUP)),
                 )
             }
         }

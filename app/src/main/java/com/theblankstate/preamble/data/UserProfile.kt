@@ -1,36 +1,48 @@
 package com.theblankstate.preamble.data
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.google.firebase.auth.FirebaseAuth
+import com.theblankstate.preamble.R
 import com.google.firebase.firestore.FirebaseFirestore
 import com.theblankstate.preamble.billing.StudentEligibility
 import kotlinx.coroutines.launch
 
-enum class UserRole(val key: String, val label: String) {
-    STUDENT("student", "Student"),
-    WORKING("working", "Working professional"),
-    OTHER("other", "Other");
+/**
+ * [label] and [TasksPerDay.hint] stay English: [UserProfileStore] writes them
+ * into AI memory. Screens show [labelRes] / [hintRes].
+ */
+enum class UserRole(val key: String, val label: String, @StringRes val labelRes: Int) {
+    STUDENT("student", "Student", R.string.onboarding_role_student),
+    WORKING("working", "Working professional", R.string.onboarding_role_working_professional),
+    OTHER("other", "Other", R.string.onboarding_role_other);
 
     companion object {
         fun fromKey(k: String?): UserRole? = values().firstOrNull { it.key == k }
     }
 }
 
-enum class TasksPerDay(val key: String, val label: String, val hint: String) {
-    LIGHT("light", "1–3", "Just the essentials"),
-    MODERATE("moderate", "4–8", "Busy but balanced"),
-    HEAVY("heavy", "9+", "Packed schedule");
+enum class TasksPerDay(
+    val key: String,
+    val label: String,
+    val hint: String,
+    @StringRes val labelRes: Int,
+    @StringRes val hintRes: Int,
+) {
+    LIGHT("light", "1–3", "Just the essentials", R.string.onboarding_tasks_light, R.string.onboarding_tasks_light_hint),
+    MODERATE("moderate", "4–8", "Busy but balanced", R.string.onboarding_tasks_moderate, R.string.onboarding_tasks_moderate_hint),
+    HEAVY("heavy", "9+", "Packed schedule", R.string.onboarding_tasks_heavy, R.string.onboarding_tasks_heavy_hint);
 
     companion object {
         fun fromKey(k: String?): TasksPerDay? = values().firstOrNull { it.key == k }
     }
 }
 
-enum class PrimaryGoal(val key: String, val label: String, val iconName: String) {
-    STUDY("study", "Study", "menu_book"),
-    WORK("work", "Work", "business_center"),
-    HEALTH("health", "Health", "fitness_center"),
-    HABIT("habit", "Build a habit", "loop");
+enum class PrimaryGoal(val key: String, val label: String, val iconName: String, @StringRes val labelRes: Int) {
+    STUDY("study", "Study", "menu_book", R.string.onboarding_goal_study),
+    WORK("work", "Work", "business_center", R.string.onboarding_goal_work),
+    HEALTH("health", "Health", "fitness_center", R.string.onboarding_goal_health),
+    HABIT("habit", "Build a habit", "loop", R.string.onboarding_goal_habit);
 
     companion object {
         fun fromKey(k: String?): PrimaryGoal? = values().firstOrNull { it.key == k }

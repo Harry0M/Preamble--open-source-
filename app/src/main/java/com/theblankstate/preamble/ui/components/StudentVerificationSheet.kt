@@ -207,7 +207,7 @@ fun StudentVerificationSheet(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        price.countryLabel,
+                        studentPlanName(countryCode),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                     )
@@ -233,9 +233,9 @@ fun StudentVerificationSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     StudentBillingTile(
-                        title = "Monthly",
+                        title = stringResource(R.string.premium_term_monthly),
                         price = price.monthlyPriceLabel,
-                        caption = "Billed monthly",
+                        caption = stringResource(R.string.student_tile_monthly_caption),
                         badge = null,
                         selected = tiles.monthlySelected,
                         enabled = tiles.monthlyEnabled,
@@ -243,7 +243,7 @@ fun StudentVerificationSheet(
                         modifier = Modifier.weight(1f),
                     )
                     StudentBillingTile(
-                        title = "Yearly",
+                        title = stringResource(R.string.student_tile_yearly),
                         price = price.yearlyPriceLabel,
                         caption = stringResource(
                             R.string.student_tile_yearly_caption,
@@ -278,14 +278,14 @@ fun StudentVerificationSheet(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            "Sign in with Google to verify your college email and keep your student plan synced.",
+                            stringResource(R.string.student_sign_in_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(14.dp),
                         )
                     }
                     StudentPrimaryButton(
-                        label = "Sign in with Google",
+                        label = stringResource(R.string.common_sign_in_with_google),
                         busy = busy,
                         enabled = !busy,
                         onClick = {
@@ -295,7 +295,7 @@ fun StudentVerificationSheet(
                                 val res = AuthManager.signInWithGoogle(context)
                                 busy = false
                                 if (res.isFailure) {
-                                    errorMsg = "Google sign-in failed. Please try again."
+                                    errorMsg = context.getString(R.string.student_sign_in_failed)
                                 }
                             }
                         },
@@ -346,7 +346,7 @@ fun StudentVerificationSheet(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                "Your student status is verified! Google Play is still loading the student offer for this build — tap below to refresh Play Store offerings.",
+                                stringResource(R.string.student_offer_loading),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(14.dp),
@@ -357,7 +357,7 @@ fun StudentVerificationSheet(
                             modifier = Modifier.fillMaxWidth().height(48.dp),
                             shape = CircleShape,
                         ) {
-                            Text("Refresh Google Play pricing", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.student_refresh_pricing), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -406,7 +406,7 @@ fun StudentVerificationSheet(
                             ageAnswer = raw.filter { it.isDigit() }.take(2)
                             errorMsg = null
                         },
-                        placeholder = { Text("Age") },
+                        placeholder = { Text(stringResource(R.string.student_age_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(14.dp),
@@ -429,12 +429,12 @@ fun StudentVerificationSheet(
 
                 challenge == null -> {
                     Text(
-                        "Enter your college email",
+                        stringResource(R.string.student_email_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        "We verify your domain using the JetBrains university registry and email a 6-digit code.",
+                        stringResource(R.string.student_email_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -448,7 +448,7 @@ fun StudentVerificationSheet(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     StudentPrimaryButton(
-                        label = "Send verification code",
+                        label = stringResource(R.string.student_send_code),
                         busy = busy,
                         enabled = collegeEmail.contains("@") && !busy,
                         onClick = {
@@ -457,6 +457,7 @@ fun StudentVerificationSheet(
                             infoMsg = null
                             scope.launch {
                                 val res = StudentVerificationRepository.startVerification(
+                                    context = context,
                                     collegeEmail = collegeEmail,
                                     age = effectiveAge,
                                     countryCode = countryCode,
@@ -465,9 +466,9 @@ fun StudentVerificationSheet(
                                 res.onSuccess {
                                     challenge = it
                                     resendCooldownSec = 60
-                                    infoMsg = "Code sent to ${it.maskedEmail}"
+                                    infoMsg = context.getString(R.string.student_code_sent, it.maskedEmail)
                                 }.onFailure { err ->
-                                    errorMsg = err.message ?: "Could not verify email."
+                                    errorMsg = err.message ?: context.getString(R.string.student_error_start_failed)
                                 }
                             }
                         },
@@ -488,7 +489,7 @@ fun StudentVerificationSheet(
                         Icon(Icons.Filled.MarkEmailRead, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(active.institutionName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                            Text("Enter the 6-digit OTP sent to ${active.maskedEmail}", style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.student_enter_code, active.maskedEmail), style = MaterialTheme.typography.bodySmall)
                         }
                     }
 
@@ -499,7 +500,7 @@ fun StudentVerificationSheet(
                             otpCode = digits
                             errorMsg = null
                         },
-                        placeholder = { Text("6-digit code") },
+                        placeholder = { Text(stringResource(R.string.student_code_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(14.dp),
@@ -507,7 +508,7 @@ fun StudentVerificationSheet(
                     )
 
                     StudentPrimaryButton(
-                        label = "Verify code",
+                        label = stringResource(R.string.student_verify_code),
                         busy = busy,
                         enabled = otpCode.length == 6 && !busy,
                         onClick = {
@@ -518,9 +519,9 @@ fun StudentVerificationSheet(
                                 busy = false
                                 res.onSuccess {
                                     challenge = null
-                                    infoMsg = "Student verified!"
+                                    infoMsg = context.getString(R.string.student_verified_toast)
                                 }.onFailure { err ->
-                                    errorMsg = err.message ?: "Verification failed."
+                                    errorMsg = err.message ?: context.getString(R.string.student_error_internal)
                                 }
                             }
                         },
@@ -531,7 +532,7 @@ fun StudentVerificationSheet(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         TextButton(onClick = { challenge = null; otpCode = ""; errorMsg = null }) {
-                            Text("Change email")
+                            Text(stringResource(R.string.student_change_email))
                         }
                         TextButton(
                             enabled = resendCooldownSec == 0 && !busy,
@@ -539,7 +540,7 @@ fun StudentVerificationSheet(
                                 busy = true
                                 errorMsg = null
                                 scope.launch {
-                                    val res = StudentVerificationRepository.startVerification(collegeEmail, effectiveAge, countryCode)
+                                    val res = StudentVerificationRepository.startVerification(context, collegeEmail, effectiveAge, countryCode)
                                     busy = false
                                     res.onSuccess {
                                         challenge = it
@@ -550,7 +551,13 @@ fun StudentVerificationSheet(
                                 }
                             },
                         ) {
-                            Text(if (resendCooldownSec > 0) "Resend in ${resendCooldownSec}s" else "Resend code")
+                            Text(
+                                if (resendCooldownSec > 0) {
+                                    stringResource(R.string.student_resend_in, resendCooldownSec)
+                                } else {
+                                    stringResource(R.string.student_resend_code)
+                                }
+                            )
                         }
                     }
                 }
@@ -576,7 +583,7 @@ fun StudentVerificationSheet(
                     onClick = onExploreOtherPlans,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text("Explore other plans instead")
+                    Text(stringResource(R.string.student_explore_other_plans))
                 }
             }
         }
@@ -644,7 +651,7 @@ private fun VerifiedStudentRow(institution: String) {
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                "Verified student",
+                stringResource(R.string.student_verified_badge),
                 fontWeight = FontWeight.Bold,
                 color = positive,
                 style = MaterialTheme.typography.labelLarge,

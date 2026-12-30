@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Onboarding: welcome and sign-in -->
+  <string name="onboarding_welcome_image">환영 일러스트</string>
+  <string name="onboarding_welcome_title">맑은 머리.</string>
+  <string name="onboarding_welcome_body">떠오르는 생각을 바로 적어 두고, 지금 정말 중요한 일에 집중하세요.</string>
+  <string name="onboarding_welcome_tag_clarity">생각 정리</string>
+  <string name="onboarding_welcome_tag_capture">바로 기록</string>
+  <string name="onboarding_login_image">로그인 일러스트</string>
+  <string name="onboarding_login_title">어디서나\n모두 동기화.</string>
+  <string name="onboarding_login_body">로그인하면 할 일을 공유하고 AI를 사용할 수 있습니다. 언제든지 업그레이드해 캘린더 일정과 할 일 동기화, 클라우드 백업을 이용하세요.</string>
+  <string name="onboarding_sync_calendar">캘린더</string>
+  <string name="onboarding_sync_tasks">할 일</string>
+  <string name="onboarding_agree_sentence">%1$s 및 %2$s에 동의합니다.</string>
+  <string name="onboarding_agree_privacy_link">개인정보처리방침</string>
+  <string name="onboarding_agree_terms_link">이용약관</string>
+  <string name="onboarding_accept_terms_first">먼저 약관에 동의해 주세요</string>
+  <string name="onboarding_sign_in_unavailable">로그인할 수 없습니다. 저장 공간을 확인하거나 다시 시도해 주세요.</string>
+  <string name="onboarding_sign_in_failed">로그인에 실패했습니다. 다시 시도해 주세요.</string>
+  <string name="onboarding_continue_without_account">계정 없이 계속</string>
+  <string name="onboarding_welcome_back_named">다시 오신 것을 환영합니다, %1$s님!</string>
+  <string name="onboarding_welcome_back">다시 오신 것을 환영합니다!</string>
+  <string name="onboarding_thank_you_image">감사 일러스트</string>
+  <string name="onboarding_welcome_back_body">데이터는 그대로 있습니다.\n하던 일을 이어서 하세요.</string>
+  <string name="onboarding_lets_go">시작하기</string>
+  <!-- Onboarding: how tasks behave -->
+  <string name="onboarding_how_title">할 일은 이렇게 동작합니다.</string>
+  <string name="onboarding_how_body">세 가지 작은 표시로 각 할 일의 동작을 알 수 있습니다. 복잡하지 않습니다.</string>
+  <string name="onboarding_how_one_day_title">하루 할 일</string>
+  <string name="onboarding_how_one_day_body">오늘만 집중하는 할 일입니다. 자정에 자동으로 사라집니다.</string>
+  <string name="onboarding_how_badge_today">오늘</string>
+  <string name="onboarding_how_badge_done">완료</string>
+  <string name="onboarding_how_rollover_title">완료할 때까지 유지</string>
+  <string name="onboarding_how_rollover_body">아직 못 끝냈나요? 완료할 때까지 다음 날로 넘어갑니다.</string>
+  <string name="onboarding_how_badge_tomorrow">내일 →</string>
+  <string name="onboarding_how_badge_carries_over">이월</string>
+  <string name="onboarding_how_recurring_title">반복 할 일</string>
+  <string name="onboarding_how_recurring_body">매일의 습관과 루틴이 일정에 맞춰 반복됩니다.</string>
+  <string name="onboarding_how_badge_repeats">반복</string>
+  <!-- Onboarding: theme -->
+  <string name="onboarding_theme">테마</string>
+  <string name="onboarding_theme_material_colors">시스템 색상</string>
+  <string name="onboarding_theme_material_style">시스템 스타일</string>
+  <string name="onboarding_theme_light">라이트</string>
+  <string name="onboarding_theme_light_desc">흰색 바탕</string>
+  <string name="onboarding_theme_dark">다크</string>
+  <string name="onboarding_theme_dark_desc">부드러운 다크</string>
+  <string name="onboarding_theme_amoled_desc">완전한 검정</string>
+  <string name="onboarding_theme_sheet_title">화면 스타일 선택</string>
+  <!-- Onboarding: about you. Gender and role are stored as keys; these are display labels only. -->
+  <string name="onboarding_gender_male">남성</string>
+  <string name="onboarding_gender_female">여성</string>
+  <string name="onboarding_gender_nonbinary">논바이너리</string>
+  <string name="onboarding_gender_skip">건너뛰기</string>
+  <string name="onboarding_gender_prefer_not">밝히지 않음</string>
+  <string name="onboarding_role_student">학생</string>
+  <string name="onboarding_role_working">직장인</string>
+  <string name="onboarding_role_working_professional">직장인</string>
+  <string name="onboarding_role_other">기타</string>
+  <string name="onboarding_tasks_light_hint">꼭 필요한 것만</string>
+  <string name="onboarding_tasks_moderate_hint">바쁘지만 균형 있게</string>
+  <string name="onboarding_tasks_heavy_hint">빡빡한 일정</string>
+  <string name="onboarding_goal_study">공부</string>
+  <string name="onboarding_goal_work">일</string>
+  <string name="onboarding_goal_health">건강</string>
+  <string name="onboarding_goal_habit">습관 만들기</string>
+  <string name="onboarding_about_image">프로필 일러스트</string>
+  <string name="onboarding_about_title">자신에 대해 알려 주세요.</string>
+  <string name="onboarding_about_body">알림을 맞춤 설정하고 학생 할인을 받을 수 있습니다.</string>
+  <string name="onboarding_about_name_label">어떻게 불러 드릴까요?</string>
+  <string name="onboarding_about_name_hint">이름</string>
+  <string name="onboarding_about_gender_label">성별</string>
+  <string name="onboarding_about_years_old">세</string>
+  <string name="onboarding_about_role_label">어디에 해당하시나요?</string>
+  <string name="onboarding_profile_dialog_title">자신에 대해 알려 주세요</string>
+  <string name="onboarding_profile_dialog_body">맞춤 경험을 제공하는 데 사용됩니다.\n완전히 선택 사항이며 언제든지 건너뛸 수 있습니다.</string>
+  <string name="onboarding_profile_dialog_gender">성 정체성</string>
+  <string name="onboarding_profile_dialog_age">나이</string>
+  <string name="onboarding_profile_dialog_age_hint">예: 22</string>
+  <!-- Onboarding: reveal and permissions -->
+  <string name="onboarding_reveal_greet_named">만나서 반갑습니다, %1$s님.</string>
+  <string name="onboarding_reveal_greet">준비가 끝났습니다.</string>
+  <string name="onboarding_reveal_kicker">시작합니다</string>
+  <string name="onboarding_reveal_image">환영 축하 일러스트</string>
+  <string name="onboarding_reveal_title">할 일 하나로 시작하세요</string>
+  <string name="onboarding_reveal_body">할 일을 추가하고 집중 타이머를 시작하세요. 집중 통계와 미루기 점수는 언제든지 확인할 수 있습니다.</string>
+  <string name="onboarding_permissions_title">권한이 필요합니다.</string>
+  <string name="onboarding_permissions_body">아래 권한이 허용되지 않았습니다. 빠른 할 일 추가가 원활히 작동하도록 허용해 주세요.</string>
+  <string name="onboarding_permissions_notifications_title">알림이 허용되지 않음</string>
+  <string name="onboarding_permissions_notifications_body">항상 준비된 할 일 바와 알림을 표시하는 데 필요합니다.</string>
+  <string name="onboarding_permissions_microphone_title">마이크가 허용되지 않음</string>
+  <string name="onboarding_permissions_microphone_body">음성으로 할 일을 빠르게 추가하는 데 필요합니다.</string>
+  <string name="onboarding_permissions_grant">권한 허용</string>
+  <!-- Onboarding: AI language. Language names stay English in storage and in what is sent to the AI. -->
+  <string name="onboarding_language_image">언어 일러스트</string>
+  <string name="onboarding_language_title">언어를 선택하세요.</string>
+  <string name="onboarding_language_body">Preamble AI는 사용자의 언어를 이해하고 그 언어로 답합니다.</string>
+  <string name="onboarding_language_device">기기(%1$s)</string>
+  <string name="onboarding_language_browse_all">모든 언어 보기</string>
+  <string name="onboarding_language_sheet_body">평소에 쓰는 언어를 최대 4개까지 고르세요. AI가 자동으로 맞춥니다.</string>
+  <string name="onboarding_language_search">언어 검색...</string>
+  <string name="onboarding_language_use_device">기기 기본값 사용</string>
+  <plurals name="onboarding_language_save_selected">
+    <item quantity="other">저장(%1$d개 선택됨)</item>
+  </plurals>
+  <string name="onboarding_language_hinglish">힝글리시</string>
+  <string name="onboarding_language_mandarin">중국어(표준어)</string>
+  <string name="onboarding_language_cantonese">중국어(광둥어)</string>
+  <!-- Onboarding: Premium page -->
+  <string name="onboarding_paywall_reason">모든 기능을 열고 시작하세요.</string>
+</resources>

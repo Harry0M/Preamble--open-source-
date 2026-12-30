@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Shared words used across screens -->
+  <string name="common_back">뒤로</string>
+  <string name="common_cancel">취소</string>
+  <string name="common_save">저장</string>
+  <string name="common_delete">삭제</string>
+  <string name="common_done">완료</string>
+  <string name="common_close">닫기</string>
+  <string name="common_continue">계속</string>
+  <string name="common_next">다음</string>
+  <string name="common_skip">건너뛰기</string>
+  <string name="common_skip_for_now">나중에 하기</string>
+  <string name="common_retry">다시 시도</string>
+  <string name="common_edit">편집</string>
+  <string name="common_share">공유</string>
+  <string name="common_ok">확인</string>
+  <string name="common_remove">삭제</string>
+  <string name="common_add">추가</string>
+  <string name="common_search">검색</string>
+  <string name="common_clear">지우기</string>
+  <string name="common_dismiss">닫기</string>
+  <string name="common_sign_in_with_google">Google로 로그인</string>
+</resources>
