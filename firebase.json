@@ -12,6 +12,31 @@
     "source": "functions",
     "runtime": "nodejs22"
   },
+  "hosting": {
+    "site": "preambl-fbea6",
+    "public": "admin-panel/dist",
+    "predeploy": [
+      "npm --prefix admin-panel run build"
+    ],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "preamble-admin",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
   "emulators": {
     "auth": {
       "port": 9099

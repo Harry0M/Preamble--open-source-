@@ -10,7 +10,10 @@ import {
   MessageSquare, 
   LogOut,
   LineChart,
-  Bot
+  Bot,
+  ShieldAlert,
+  Flag,
+  UserX
 } from 'lucide-react';
 
 export default function Sidebar({ user, onLogout }) {
@@ -23,6 +26,9 @@ export default function Sidebar({ user, onLogout }) {
     { name: 'Broadcasts', path: '/broadcasts', icon: Megaphone },
     { name: 'Notifications', path: '/notifications', icon: Bell },
     { name: 'Reports', path: '/reports', icon: FileText },
+    { name: 'Abuse reports', path: '/abuse-reports', icon: ShieldAlert },
+    { name: 'AI reports', path: '/ai-reports', icon: Flag },
+    { name: 'Account deletion', path: '/account-deletion', icon: UserX },
     { name: 'PM Messages', path: '/pm-messages', icon: MessageSquare },
     { name: 'Telemetry', path: '/posthog-analytics', icon: LineChart },
     { name: 'AI Config', path: '/ai-config', icon: Bot },

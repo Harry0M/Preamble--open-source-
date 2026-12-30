@@ -1,14 +1,14 @@
+/* global process */
 import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
-import session from 'express-session';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import admin from 'firebase-admin';
-import { Firestore } from '@google-cloud/firestore';
+import { getFirestore } from 'firebase-admin/firestore';
 import { GoogleGenAI } from '@google/genai';
 import NodeCache from 'node-cache';
 
@@ -17,27 +17,27 @@ const __dirname = path.dirname(__filename);
 
 const cache = new NodeCache({ stdTTL: 300, checkperiod: 60 });
 
-// Load Firebase Service Account in ES Modules
-const serviceAccount = JSON.parse(
-  fs.readFileSync(new URL('./serviceAccountKey.json', import.meta.url))
-);
+// Initialize Firebase Admin SDK. Emulators: no credential. Local: the key file
+// when present. Cloud Run: Application Default Credentials.
+const storageBucket = process.env.STORAGE_BUCKET || 'preambl-fbea6.firebasestorage.app';
+const serviceAccountUrl = new URL('./serviceAccountKey.json', import.meta.url);
+if (process.env.FIRESTORE_EMULATOR_HOST) {
+  admin.initializeApp({
+    projectId: process.env.GCLOUD_PROJECT || 'demo-preamble',
+    storageBucket
+  });
+} else {
+  admin.initializeApp({
+    credential: fs.existsSync(serviceAccountUrl)
+      ? admin.credential.cert(JSON.parse(fs.readFileSync(serviceAccountUrl)))
+      : admin.credential.applicationDefault(),
+    databaseURL: 'https://preambl-fbea6-default-rtdb.firebaseio.com',
+    storageBucket
+  });
+}
 
-// Initialize Firebase Admin SDK
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-  databaseURL: 'https://preambl-fbea6-default-rtdb.firebaseio.com',
-  storageBucket: 'preambl-fbea6.firebasestorage.app'
-});
-
-// Configure separate "preamble" database in Firestore
-const firestoreDb = new Firestore({
-  projectId: 'preambl-fbea6',
-  credentials: {
-    client_email: serviceAccount.client_email,
-    private_key: serviceAccount.private_key
-  },
-  databaseId: 'preamble'
-});
+// Separate "preamble" database in Firestore
+const firestoreDb = getFirestore(admin.app(), 'preamble');
 
 // Initialize Gemini (Will use process.env.GEMINI_API_KEY)
 let ai = null;
@@ -60,30 +60,67 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Persistent-ready session configuration
-const sessionSecret = process.env.SESSION_SECRET || 'preamble-admin-secret-key-2026';
-app.use(session({
-  secret: sessionSecret,
-  resave: false,
-  saveUninitialized: false,
-  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
-}));
-
 // Serve static React production bundle from 'dist'
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// Middleware to secure admin endpoints
-function requireAuth(req, res, next) {
-  if (req.session && req.session.user && (req.session.user.role === 'admin' || req.session.user.email === ADMIN_EMAIL)) {
-    return next();
-  }
-  if (req.xhr || req.headers.accept?.includes('application/json')) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-  return res.redirect('/');
+// ─── AUTHENTICATION (Firebase session cookies) ───
+// Firebase Hosting forwards only the cookie named __session to Cloud Run.
+const SESSION_COOKIE = '__session';
+const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // 8 hours
+const ADMIN_CHECK_TTL_MS = 60 * 1000;
+const adminRoleCache = new Map(); // uid -> { role: string|null, expiresAt }
+
+function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: process.env.NODE_ENV === 'production' || !!process.env.K_SERVICE,
+    path: '/'
+  };
 }
 
-// ─── AUTHENTICATION ROUTES ───
+// Returns the admin role for a verified token, or null when the user is not an admin.
+async function adminRoleFor(decoded, { useCache }) {
+  const cached = adminRoleCache.get(decoded.uid);
+  if (useCache && cached && cached.expiresAt > Date.now()) return cached.role;
+
+  const adminDoc = await firestoreDb.collection('admins').doc(decoded.uid).get();
+  const isSuperAdmin = decoded.email === ADMIN_EMAIL;
+  const role = isSuperAdmin ? 'super_admin' : (adminDoc.exists ? (adminDoc.data()?.role || 'admin') : null);
+  adminRoleCache.set(decoded.uid, { role, expiresAt: Date.now() + ADMIN_CHECK_TTL_MS });
+  return role;
+}
+
+function adminFromToken(decoded, role) {
+  return {
+    uid: decoded.uid,
+    email: decoded.email || null,
+    name: decoded.name || decoded.email || null,
+    picture: decoded.picture || null,
+    role
+  };
+}
+
+// Verifies the session cookie and the admin role; sets req.admin.
+async function resolveAdmin(req) {
+  const cookie = req.cookies?.[SESSION_COOKIE];
+  if (!cookie) return null;
+  try {
+    const decoded = await admin.auth().verifySessionCookie(cookie, true);
+    const role = await adminRoleFor(decoded, { useCache: true });
+    return role ? adminFromToken(decoded, role) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Middleware to secure admin endpoints
+async function requireAuth(req, res, next) {
+  const adminUser = await resolveAdmin(req);
+  if (!adminUser) return res.status(401).json({ error: 'Unauthorized' });
+  req.admin = adminUser;
+  next();
+}
 
 app.post('/api/auth/login', async (req, res) => {
   try {
@@ -91,40 +128,31 @@ app.post('/api/auth/login', async (req, res) => {
     if (!idToken) return res.status(400).json({ error: 'Missing ID token' });
 
     const decoded = await admin.auth().verifyIdToken(idToken);
-    
-    // Check if UID exists in Firestore 'admins' collection or is the fail-safe ADMIN_EMAIL
-    const adminDoc = await firestoreDb.collection('admins').doc(decoded.uid).get();
-    const isSuperAdmin = decoded.email === ADMIN_EMAIL;
 
-    if (!adminDoc.exists && !isSuperAdmin) {
+    // Check if UID exists in Firestore 'admins' collection or is the fail-safe ADMIN_EMAIL
+    const role = await adminRoleFor(decoded, { useCache: false });
+    if (!role) {
       return res.status(403).json({ error: 'Access denied. You are not registered as an admin.' });
     }
 
-    req.session.user = {
-      uid: decoded.uid,
-      email: decoded.email,
-      name: decoded.name || decoded.email,
-      picture: decoded.picture || null,
-      role: isSuperAdmin ? 'super_admin' : (adminDoc.data()?.role || 'admin')
-    };
-
-    res.json({ success: true, user: req.session.user });
+    const sessionCookie = await admin.auth().createSessionCookie(idToken, { expiresIn: SESSION_MAX_AGE_MS });
+    res.cookie(SESSION_COOKIE, sessionCookie, { ...sessionCookieOptions(), maxAge: SESSION_MAX_AGE_MS });
+    res.json({ success: true, user: adminFromToken(decoded, role) });
   } catch (err) {
     console.error('Login error:', err);
     res.status(401).json({ error: 'Invalid authentication token' });
   }
 });
 
+// Clears the cookie only. Refresh tokens are not revoked, because the admin's
+// phone signs in to the app with the same Google account.
 app.post('/api/auth/logout', (req, res) => {
-  req.session.destroy();
+  res.clearCookie(SESSION_COOKIE, sessionCookieOptions());
   res.json({ success: true });
 });
 
-app.get('/api/auth/me', (req, res) => {
-  if (req.session && req.session.user) {
-    return res.json({ user: req.session.user });
-  }
-  res.status(401).json({ error: 'Not authenticated' });
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ user: req.admin });
 });
 
 // ─── USER DIRECTORY ROUTES ───
@@ -406,7 +434,7 @@ app.post('/api/users/:uid/entitlement', requireAuth, async (req, res) => {
       entitlement_student_expires_at: Number.isFinite(+studentValidityExpiresAtMs) ? +studentValidityExpiresAtMs : 0,
       entitlement_youngster_expires_at: Number.isFinite(+youngsterValidityExpiresAtMs) ? +youngsterValidityExpiresAtMs : 0,
       entitlement_updated_at: now,
-      entitlement_updated_by: req.session.user.email,
+      entitlement_updated_by: req.admin.email,
     };
     if (!existing.exists || !existing.data().entitlement_activated_at) {
       payload.entitlement_activated_at = now;
@@ -785,7 +813,7 @@ app.post('/api/broadcasts', requireAuth, async (req, res) => {
           targetGroupId: broadcast.targetGroupId || null,
           sentAt: Date.now(),
           sentCount: notifySent,
-          sentBy: req.session.user.email,
+          sentBy: req.admin.email,
           source: 'broadcast_auto'
         });
       } catch (notifyErr) {
@@ -934,7 +962,7 @@ app.post('/api/notifications/send', requireAuth, async (req, res) => {
       targetGroupId: targetGroupId || null,
       sentAt: Date.now(),
       sentCount: sent,
-      sentBy: req.session.user.email
+      sentBy: req.admin.email
     });
 
     res.json({ success: true, sent });
@@ -1088,7 +1116,7 @@ app.put('/api/problem-reports/:id/status', requireAuth, async (req, res) => {
       adminNote: adminNote || null,
       updatedAt: now,
       statusUpdatedAt: now,
-      statusUpdatedBy: req.session.user.email,
+      statusUpdatedBy: req.admin.email,
       resolvedAt: status === 'resolved' ? now : null
     };
 
@@ -1419,7 +1447,7 @@ app.put('/api/ai/config', requireAuth, async (req, res) => {
     const { parseModel, chatModel, killSwitch } = req.body;
     const update = {
       updatedAt: Date.now(),
-      updatedBy: req.session.user.email,
+      updatedBy: req.admin.email,
     };
     if (parseModel !== undefined) update.parseModel = parseModel;
     if (chatModel !== undefined) update.chatModel = chatModel;
@@ -1427,7 +1455,7 @@ app.put('/api/ai/config', requireAuth, async (req, res) => {
 
     await firestoreDb.collection('config').doc('ai').set(update, { merge: true });
 
-    console.log(`[AI Config] Updated by ${req.session.user.email}: parseModel=${parseModel}, chatModel=${chatModel}, killSwitch=${killSwitch}`);
+    console.log(`[AI Config] Updated by ${req.admin.email}: parseModel=${parseModel}, chatModel=${chatModel}, killSwitch=${killSwitch}`);
     res.json({ success: true, config: update });
   } catch (err) {
     console.error('Error updating AI config:', err);
@@ -1480,7 +1508,8 @@ Or simply reply conversationally. Keep responses concise, clean, and professiona
 app.post('/api/ai/generate', requireAuth, async (req, res) => {
   try {
     const { type, context } = req.body;
-    const key = process.env.MISTRAL_API_KEY || 'kGPnSqNxoGLBMDY4acTyhVbprn0MZRJ0';
+    const key = process.env.MISTRAL_API_KEY;
+    if (!key) return res.status(503).json({ error: 'Mistral not configured' });
 
     const systemPrompt = `You are a creative copywriter for "Preamble", a modern task management app. Write short, engaging, and friendly content. Be concise — max 2 sentences. Use emoji sparingly. Match the tone: motivational for task-related content, warm for greetings, informative for announcements.`;
 
@@ -1539,9 +1568,346 @@ app.post('/api/ai/generate', requireAuth, async (req, res) => {
   }
 });
 
+// ─── MODERATION: ABUSE REPORTS & AI-RESPONSE REPORTS ───
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REPORT_RETENTION_MS = 365 * DAY_MS;
+const DELETION_DEADLINE_MS = 7 * DAY_MS;
+const REPORT_STATUSES = ['open', 'in_review', 'resolved'];
+const ABUSE_RESOLUTIONS = ['no_action', 'content_removed', 'user_warned', 'user_suspended'];
+
+function httpError(statusCode, message) {
+  return Object.assign(new Error(message), { statusCode });
+}
+
+function parseListLimit(value, fallback = 50) {
+  return Math.min(Math.max(parseInt(value, 10) || fallback, 1), 200);
+}
+
+// status=all orders by createdAt; a single status uses an equality filter and
+// an in-memory sort, so no composite index is needed.
+async function listReports(collection, status, limit) {
+  if (status === 'all') {
+    const snap = await firestoreDb.collection(collection).orderBy('createdAt', 'desc').limit(limit).get();
+    return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  }
+  const snap = await firestoreDb.collection(collection).where('status', '==', status).limit(1000).get();
+  return snap.docs
+    .map(doc => ({ id: doc.id, ...doc.data() }))
+    .sort((a, b) => (toEpochMs(b.createdAt) || 0) - (toEpochMs(a.createdAt) || 0))
+    .slice(0, limit);
+}
+
+function parseStatusFilter(value) {
+  const status = String(value || 'all');
+  return status === 'all' || REPORT_STATUSES.includes(status) ? status : null;
+}
+
+function parseAdminNote(value) {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string' || value.length > 2000) throw httpError(400, 'Invalid admin note');
+  return value.trim();
+}
+
+// Status fields shared by both report types. Resolving keeps the first resolvedAt.
+function statusUpdate(current, status, adminEmail, now) {
+  const resolvedAt = status === 'resolved' ? (current.status === 'resolved' && current.resolvedAt ? current.resolvedAt : now) : null;
+  return { status, updatedAt: now, statusUpdatedBy: adminEmail || null, resolvedAt };
+}
+
+// purgeAtMs for an abuse report: resolvedAt + 365 d, unless the reported
+// account was deleted (account deletion then owns purgeAtMs).
+function abusePurgeUpdate(current, resolvedAt) {
+  if (current.reportedAccountDeletedAt) return {};
+  return { purgeAtMs: resolvedAt ? resolvedAt + REPORT_RETENTION_MS : null };
+}
+
+async function updateReport(collection, id, buildUpdate) {
+  const ref = firestoreDb.collection(collection).doc(id);
+  return firestoreDb.runTransaction(async (tx) => {
+    const doc = await tx.get(ref);
+    if (!doc.exists) throw httpError(404, 'Report not found');
+    const updates = buildUpdate(doc.data() || {});
+    tx.update(ref, updates);
+    return { id, ...doc.data(), ...updates };
+  });
+}
+
+async function deleteResolvedReport(collection, id) {
+  const ref = firestoreDb.collection(collection).doc(id);
+  await firestoreDb.runTransaction(async (tx) => {
+    const doc = await tx.get(ref);
+    if (!doc.exists) throw httpError(404, 'Report not found');
+    if (doc.data()?.status !== 'resolved') throw httpError(400, 'Only resolved reports can be deleted.');
+    tx.delete(ref);
+  });
+}
+
+app.get('/api/abuse-reports', requireAuth, async (req, res) => {
+  try {
+    const status = parseStatusFilter(req.query.status);
+    if (!status) return res.status(400).json({ error: 'Invalid status filter' });
+    const reports = await listReports('abuseReports', status, parseListLimit(req.query.limit));
+    res.json({ reports });
+  } catch (err) {
+    console.error('Error fetching abuse reports:', err);
+    res.status(500).json({ error: 'Failed to fetch abuse reports' });
+  }
+});
+
+app.put('/api/abuse-reports/:id', requireAuth, async (req, res) => {
+  try {
+    const { status, resolution } = req.body;
+    if (!REPORT_STATUSES.includes(status)) return res.status(400).json({ error: 'Invalid report status' });
+    if (resolution !== undefined && resolution !== null && !ABUSE_RESOLUTIONS.includes(resolution)) {
+      return res.status(400).json({ error: 'Invalid resolution' });
+    }
+    const adminNote = parseAdminNote(req.body.adminNote);
+    const now = Date.now();
+    const report = await updateReport('abuseReports', req.params.id, (current) => {
+      const base = statusUpdate(current, status, req.admin.email, now);
+      return { ...base, resolution: resolution || null, adminNote, ...abusePurgeUpdate(current, base.resolvedAt) };
+    });
+    res.json({ success: true, report });
+  } catch (err) {
+    console.error('Error updating abuse report:', err);
+    res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to update abuse report' });
+  }
+});
+
+// Deletes the reported shared task or circle and resolves the report. The
+// report keeps its contextSnapshot as the preserved copy of the removed content.
+app.post('/api/abuse-reports/:id/remove-content', requireAuth, async (req, res) => {
+  try {
+    const reportRef = firestoreDb.collection('abuseReports').doc(req.params.id);
+    const reportDoc = await reportRef.get();
+    if (!reportDoc.exists) return res.status(404).json({ error: 'Report not found' });
+    const current = reportDoc.data() || {};
+    const collection = { shared_task: 'collaborativeTasks', circle: 'circles' }[current.contextType];
+    if (!collection || !current.contextId) {
+      return res.status(400).json({ error: 'Only shared task and circle reports have removable content.' });
+    }
+
+    await firestoreDb.collection(collection).doc(current.contextId).delete();
+
+    const now = Date.now();
+    const adminNote = req.body?.adminNote !== undefined ? parseAdminNote(req.body.adminNote) : (current.adminNote || '');
+    const report = await updateReport('abuseReports', req.params.id, (latest) => {
+      const base = statusUpdate(latest, 'resolved', req.admin.email, now);
+      return { ...base, resolution: 'content_removed', adminNote, ...abusePurgeUpdate(latest, base.resolvedAt) };
+    });
+    res.json({ success: true, removed: `${collection}/${current.contextId}`, report });
+  } catch (err) {
+    console.error('Error removing reported content:', err);
+    res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to remove content' });
+  }
+});
+
+app.delete('/api/abuse-reports/:id', requireAuth, async (req, res) => {
+  try {
+    await deleteResolvedReport('abuseReports', req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error deleting abuse report:', err);
+    res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to delete abuse report' });
+  }
+});
+
+app.get('/api/ai-reports', requireAuth, async (req, res) => {
+  try {
+    const status = parseStatusFilter(req.query.status);
+    if (!status) return res.status(400).json({ error: 'Invalid status filter' });
+    const reports = await listReports('aiResponseReports', status, parseListLimit(req.query.limit));
+    res.json({ reports });
+  } catch (err) {
+    console.error('Error fetching AI reports:', err);
+    res.status(500).json({ error: 'Failed to fetch AI reports' });
+  }
+});
+
+app.put('/api/ai-reports/:id', requireAuth, async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!REPORT_STATUSES.includes(status)) return res.status(400).json({ error: 'Invalid report status' });
+    const adminNote = parseAdminNote(req.body.adminNote);
+    const now = Date.now();
+    const report = await updateReport('aiResponseReports', req.params.id, (current) => ({
+      ...statusUpdate(current, status, req.admin.email, now),
+      adminNote
+    }));
+    res.json({ success: true, report });
+  } catch (err) {
+    console.error('Error updating AI report:', err);
+    res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to update AI report' });
+  }
+});
+
+app.delete('/api/ai-reports/:id', requireAuth, async (req, res) => {
+  try {
+    await deleteResolvedReport('aiResponseReports', req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error deleting AI report:', err);
+    res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to delete AI report' });
+  }
+});
+
+// ─── ACCOUNT DELETION REQUESTS (consumed by the onDeletionRequested function) ───
+
+function isValidUid(uid) {
+  return typeof uid === 'string' && uid.length >= 1 && uid.length <= 128 && !uid.includes('/');
+}
+
+function deletionRecordView(doc) {
+  const data = doc.data() || {};
+  const requestedAt = toEpochMs(data.requestedAt);
+  return { id: doc.id, ...data, deadlineAt: requestedAt ? requestedAt + DELETION_DEADLINE_MS : null };
+}
+
+app.get('/api/account-deletions/lookup', requireAuth, async (req, res) => {
+  try {
+    const email = String(req.query.email || '').trim();
+    const uidQuery = String(req.query.uid || '').trim();
+    if (!email && !uidQuery) return res.status(400).json({ error: 'Provide an email or a uid' });
+    if (uidQuery && !isValidUid(uidQuery)) return res.status(400).json({ error: 'Invalid uid' });
+
+    let authUser = null;
+    try {
+      authUser = email ? await admin.auth().getUserByEmail(email) : await admin.auth().getUser(uidQuery);
+    } catch (err) {
+      if (err.code !== 'auth/user-not-found') throw err;
+    }
+    const uid = authUser?.uid || uidQuery || null;
+
+    let profile = null;
+    if (uid) {
+      const userDoc = await firestoreDb.collection('users').doc(uid).get();
+      if (userDoc.exists) {
+        const u = userDoc.data() || {};
+        profile = {
+          name: u.name ?? null,
+          preambleId: u.preambleId ?? null,
+          entitlement_tier: u.entitlement_tier ?? null,
+          entitlement_state: u.entitlement_state ?? null,
+          plan_id: u.plan_id ?? null,
+          expires_at: u.expires_at ?? null
+        };
+      }
+    }
+
+    const records = new Map();
+    if (uid) {
+      const recordDoc = await firestoreDb.collection('deletedAccounts').doc(uid).get();
+      if (recordDoc.exists) records.set(recordDoc.id, deletionRecordView(recordDoc));
+    }
+    const lookupEmail = email || authUser?.email;
+    if (lookupEmail) {
+      const byEmail = await firestoreDb.collection('deletedAccounts').where('email', '==', lookupEmail).limit(20).get();
+      byEmail.docs.forEach(doc => records.set(doc.id, deletionRecordView(doc)));
+    }
+
+    const pending = uid ? (await firestoreDb.collection('deletionRequests').doc(uid).get()).exists : false;
+
+    if (!authUser && !profile && records.size === 0) {
+      return res.status(404).json({ error: 'No account or deletion record found' });
+    }
+    res.json({
+      uid,
+      authUser: authUser ? {
+        uid: authUser.uid,
+        email: authUser.email || null,
+        displayName: authUser.displayName || null,
+        disabled: !!authUser.disabled,
+        creationTime: authUser.metadata?.creationTime || null,
+        lastSignInTime: authUser.metadata?.lastSignInTime || null
+      } : null,
+      profile,
+      deletionRecords: [...records.values()],
+      pendingRequest: pending
+    });
+  } catch (err) {
+    console.error('Error looking up account for deletion:', err);
+    res.status(500).json({ error: 'Failed to look up account' });
+  }
+});
+
+app.post('/api/account-deletions', requireAuth, async (req, res) => {
+  try {
+    const { uid } = req.body;
+    const requestEmail = typeof req.body.requestEmail === 'string' ? req.body.requestEmail.trim() : '';
+    if (!isValidUid(uid)) return res.status(400).json({ error: 'Invalid uid' });
+    if (!requestEmail || requestEmail.length > 320 || !requestEmail.includes('@')) {
+      return res.status(400).json({ error: 'Enter the email address the request came from' });
+    }
+
+    const requestRef = firestoreDb.collection('deletionRequests').doc(uid);
+    if ((await requestRef.get()).exists) {
+      return res.status(409).json({ error: 'A deletion request for this account is already pending.' });
+    }
+    const record = await firestoreDb.collection('deletedAccounts').doc(uid).get();
+    if (record.exists && record.data()?.status === 'completed') {
+      return res.status(409).json({ error: 'This account has already been deleted.' });
+    }
+
+    const request = { uid, source: 'email', requestEmail, requestedBy: req.admin.email || null, requestedAt: Date.now() };
+    await requestRef.create(request);
+    res.json({ success: true, request });
+  } catch (err) {
+    if (err.code === 6) return res.status(409).json({ error: 'A deletion request for this account is already pending.' });
+    console.error('Error creating deletion request:', err);
+    res.status(500).json({ error: 'Failed to create deletion request' });
+  }
+});
+
+app.get('/api/account-deletions', requireAuth, async (req, res) => {
+  try {
+    const snap = await firestoreDb.collection('deletedAccounts')
+      .orderBy('requestedAt', 'desc')
+      .limit(parseListLimit(req.query.limit))
+      .get();
+    res.json({ records: snap.docs.map(deletionRecordView) });
+  } catch (err) {
+    console.error('Error fetching deletion records:', err);
+    res.status(500).json({ error: 'Failed to fetch deletion records' });
+  }
+});
+
+// The trigger fires on document creation and deletes the request when it
+// finishes, so a retry always writes a new deletionRequests document.
+app.post('/api/account-deletions/:uid/retry', requireAuth, async (req, res) => {
+  try {
+    const { uid } = req.params;
+    if (!isValidUid(uid)) return res.status(400).json({ error: 'Invalid uid' });
+
+    const record = await firestoreDb.collection('deletedAccounts').doc(uid).get();
+    if (!record.exists) return res.status(404).json({ error: 'Deletion record not found' });
+    if (record.data()?.status === 'completed') {
+      return res.status(409).json({ error: 'This account has already been deleted.' });
+    }
+
+    const request = {
+      uid,
+      source: 'admin_retry',
+      requestEmail: record.data()?.requestEmail || null,
+      requestedBy: req.admin.email || null,
+      requestedAt: Date.now()
+    };
+    await firestoreDb.collection('deletionRequests').doc(uid).create(request);
+    res.json({ success: true, request });
+  } catch (err) {
+    if (err.code === 6) return res.status(409).json({ error: 'A deletion request for this account is already pending.' });
+    console.error('Error retrying deletion:', err);
+    res.status(500).json({ error: 'Failed to retry deletion' });
+  }
+});
+
 // Serve index.html SPA entry for other requests
+const spaIndexPath = path.join(__dirname, 'dist', 'index.html');
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  if (!fs.existsSync(spaIndexPath)) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  res.sendFile(spaIndexPath);
 });
 
 // ID Generator helper

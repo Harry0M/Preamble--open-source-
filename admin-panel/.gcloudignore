@@ -1,0 +1,8 @@
+.env
+serviceAccountKey.json
+node_modules/
+dist/
+src/
+public/
+scripts/
+*.log

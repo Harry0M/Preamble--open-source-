@@ -15,6 +15,9 @@ import Reports from './pages/Reports';
 import PmMessages from './pages/PmMessages';
 import PosthogAnalytics from './pages/PosthogAnalytics';
 import AiConfig from './pages/AiConfig';
+import AbuseReports from './pages/AbuseReports';
+import AiReports from './pages/AiReports';
+import AccountDeletion from './pages/AccountDeletion';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -81,6 +84,9 @@ export default function App() {
                 <Route path="/pm-messages" element={<PmMessages />} />
                 <Route path="/posthog-analytics" element={<PosthogAnalytics />} />
                 <Route path="/ai-config" element={<AiConfig />} />
+                <Route path="/abuse-reports" element={<AbuseReports />} />
+                <Route path="/ai-reports" element={<AiReports />} />
+                <Route path="/account-deletion" element={<AccountDeletion />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </main>
