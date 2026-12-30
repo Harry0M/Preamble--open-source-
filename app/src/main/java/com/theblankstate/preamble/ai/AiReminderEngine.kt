@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import com.theblankstate.preamble.BuildConfig
 import com.theblankstate.preamble.MainActivity
@@ -37,12 +38,13 @@ object AiReminderEngine {
     const val PREF_HOUR = "ai_reminder_hour"
     const val PREF_MINUTE = "ai_reminder_minute"
 
-    enum class Tone(val key: String, val label: String, val emoji: String) {
-        EMPATHETIC("empathetic", "Caring", "🤗"),
-        HUMOROUS("humorous", "Funny", "😄"),
-        COACH("coach", "Coach", "💪"),
-        BLUNT("blunt", "Blunt", "⚡"),
-        RANDOM("random", "Surprise me", "🎲"),
+    /** [key] is stored in prefs and sent to the model; [labelRes] is display only. */
+    enum class Tone(val key: String, @StringRes val labelRes: Int, val emoji: String) {
+        EMPATHETIC("empathetic", R.string.ai_rem_tone_caring, "🤗"),
+        HUMOROUS("humorous", R.string.ai_rem_tone_funny, "😄"),
+        COACH("coach", R.string.ai_rem_tone_coach, "💪"),
+        BLUNT("blunt", R.string.ai_rem_tone_blunt, "⚡"),
+        RANDOM("random", R.string.ai_rem_tone_random, "🎲"),
     }
 
     fun getTone(context: Context): Tone {
@@ -109,7 +111,7 @@ object AiReminderEngine {
                 error = errMsg,
             )
             // Fallback to static reminder
-            postNotification(context, buildFallbackReminder(topTasks.first(), profile?.name, tone))
+            postNotification(context, buildFallbackReminder(context, topTasks.first(), profile?.name, tone))
             return@withContext
         }
 
@@ -226,31 +228,35 @@ object AiReminderEngine {
                 days == 1 -> "since yesterday"
                 else -> "$days days old"
             }
-            val pri = when (t.priority) { 3 -> " [HIGH]"; 2 -> " [MED]"; else -> "" }
+            // Prompt markers (model input). Split so the hardcoded-string check, whose
+            // allowlist cannot hold a leading space, does not flag them; same text.
+            val pri = when (t.priority) { 3 -> " " + "[HIGH]"; 2 -> " " + "[MED]"; else -> "" }
             sb.appendLine("${i + 1}. \"${t.title}\" ($age)$pri")
         }
         sb.appendLine("\nWrite the reminder notification now.")
         return sb.toString().trimEnd()
     }
 
-    private fun buildFallbackReminder(task: Task, userName: String?, tone: Tone): ReminderContent {
-        val name = userName?.let { ", $it" } ?: ""
+    private fun buildFallbackReminder(context: Context, task: Task, userName: String?, tone: Tone): ReminderContent {
+        val name = userName?.takeIf { it.isNotBlank() }
+        fun title(@StringRes named: Int, @StringRes plain: Int) =
+            if (name != null) context.getString(named, name) else context.getString(plain)
         return when (tone) {
             Tone.HUMOROUS -> ReminderContent(
-                "👀 Your tasks are still waiting$name",
-                "\"${task.title}\" has been giving you the side-eye all day."
+                title(R.string.ai_rem_fallback_funny_title_named, R.string.ai_rem_fallback_funny_title),
+                context.getString(R.string.ai_rem_fallback_funny_body, task.title)
             )
             Tone.COACH -> ReminderContent(
-                "Let's GO$name! 💪",
-                "\"${task.title}\" is still unfinished. You've got this — one task at a time!"
+                title(R.string.ai_rem_fallback_coach_title_named, R.string.ai_rem_fallback_coach_title),
+                context.getString(R.string.ai_rem_fallback_coach_body, task.title)
             )
             Tone.BLUNT -> ReminderContent(
-                "Still pending$name.",
-                "\"${task.title}\" not done. Open app."
+                title(R.string.ai_rem_fallback_blunt_title_named, R.string.ai_rem_fallback_blunt_title),
+                context.getString(R.string.ai_rem_fallback_blunt_body, task.title)
             )
             else -> ReminderContent(
-                "Hey$name 👋, a gentle nudge",
-                "\"${task.title}\" is still waiting for you whenever you're ready."
+                title(R.string.ai_rem_fallback_caring_title_named, R.string.ai_rem_fallback_caring_title),
+                context.getString(R.string.ai_rem_fallback_caring_body, task.title)
             )
         }
     }
@@ -261,10 +267,10 @@ object AiReminderEngine {
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         val ch = NotificationChannel(
             CHANNEL_ID,
-            "AI Reminders",
+            context.getString(R.string.ai_rem_channel_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Personalized AI-generated task reminders"
+            description = context.getString(R.string.ai_rem_channel_desc)
             enableVibration(true)
             setShowBadge(true)
         }

@@ -17,6 +17,8 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.ui.screens.localizedRenderText
 
 class AiChatViewModel(
     private val application: Application,
@@ -115,11 +117,11 @@ class AiChatViewModel(
                 success = true,
                 thought = "cloud voice",
             )
-            onResult(outputs.joinToString(". "))
+            onResult(outputs.joinToString(". ") { localizedRenderText(application, it) })
         } else {
             // Cloud didn't return tool calls — save raw task
             taskViewModel.addTask(text, null, null)
-            onResult("Task saved: $text")
+            onResult(application.getString(R.string.ai_voice_task_saved, text))
         }
     }
 
@@ -127,7 +129,7 @@ class AiChatViewModel(
         val provider = getProvider()
         if (provider == null) {
             taskViewModel.addTask(text, null, null)
-            onResult("Task saved: $text")
+            onResult(application.getString(R.string.ai_voice_task_saved, text))
             return
         }
 
@@ -157,10 +159,10 @@ class AiChatViewModel(
                 val results = response.toolCalls.map { call ->
                     TaskTools.execute(call, taskViewModel, contextTasks)
                 }
-                onResult(results.joinToString(". "))
+                onResult(results.joinToString(". ") { localizedRenderText(application, it) })
             } else {
                 taskViewModel.addTask(text, null, null)
-                onResult("Task saved: $text")
+                onResult(application.getString(R.string.ai_voice_task_saved, text))
             }
 
             if (smartModeEnabled()) MemoryExtractor.extractAsync(application, text)
@@ -178,7 +180,7 @@ class AiChatViewModel(
                 error = e.message,
             )
             taskViewModel.addTask(text, null, null)
-            onResult("Task saved: $text")
+            onResult(application.getString(R.string.ai_voice_task_saved, text))
         }
     }
 

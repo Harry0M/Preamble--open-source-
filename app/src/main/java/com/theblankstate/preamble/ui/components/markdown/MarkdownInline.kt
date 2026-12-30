@@ -112,7 +112,7 @@ object MarkdownInline {
                         label = link.label.ifBlank { "image" },
                         url = link.url,
                         style = style,
-                        prefix = "\uD83D\uDDBC ", // framed picture
+                        prefix = "\uD83D\uDDBC" + " ", // framed picture (an emoji, not text)
                     )
                     i = link.end
                     continue

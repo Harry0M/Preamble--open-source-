@@ -60,6 +60,10 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,6 +75,7 @@ fun AiMemoryBottomSheet(onDismiss: () -> Unit) {
     var nlpInput by remember { mutableStateOf("") }
     var isExtracting by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
+    var feedbackOk by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         runCatching {
@@ -95,19 +100,19 @@ fun AiMemoryBottomSheet(onDismiss: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
-                    "What AI remembers",
+                    stringResource(R.string.ai_mem_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 10.dp).weight(1f)
                 )
                 if (memories.isNotEmpty()) {
                     TextButton(onClick = { scope.launch { repo.clearAll() } }) {
-                        Text("Clear all", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.ai_mem_clear_all), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
             Text(
-                "Durable facts extracted from your chats. Injected into every AI request so responses stay personal.",
+                stringResource(R.string.ai_mem_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
@@ -129,7 +134,7 @@ fun AiMemoryBottomSheet(onDismiss: () -> Unit) {
                         modifier = Modifier.weight(1f),
                         placeholder = {
                             Text(
-                                "Tell me about yourself…",
+                                stringResource(R.string.ai_mem_input_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                             )
@@ -161,15 +166,16 @@ fun AiMemoryBottomSheet(onDismiss: () -> Unit) {
                                         com.theblankstate.preamble.ai.MemoryExtractor.extract(context, input)
                                     }.getOrDefault(0)
                                     isExtracting = false
-                                    feedback = if (saved > 0) "✓ Saved $saved memor${if (saved == 1) "y" else "ies"}"
-                                    else "Nothing to save — try something like 'I like dark mode' or 'My name is Raj'"
+                                    feedbackOk = saved > 0
+                                    feedback = if (saved > 0) context.resources.getQuantityString(R.plurals.ai_mem_saved, saved, saved)
+                                    else context.getString(R.string.ai_mem_nothing_saved)
                                 }
                             },
                             enabled = nlpInput.isNotBlank(),
                         ) {
                             Icon(
                                 Icons.Filled.AutoAwesome,
-                                contentDescription = "Save memory",
+                                contentDescription = stringResource(R.string.ai_mem_save),
                                 tint = if (nlpInput.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                                 else MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp),
@@ -184,7 +190,7 @@ fun AiMemoryBottomSheet(onDismiss: () -> Unit) {
                 Text(
                     feedback!!,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (feedback!!.startsWith("✓")) MaterialTheme.colorScheme.primary
+                    color = if (feedbackOk) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
@@ -197,7 +203,7 @@ fun AiMemoryBottomSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        "No memories yet. Talk to the AI and it'll learn things about you, or type something above.",
+                        stringResource(R.string.ai_mem_empty),
                         modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -269,7 +275,7 @@ private fun MemoryRow(mem: AiMemoryEntity, onDelete: () -> Unit, onUpdate: (Stri
                             }, modifier = Modifier.size(28.dp)) {
                                 Icon(
                                     Icons.Filled.CheckCircle,
-                                    contentDescription = "Save",
+                                    contentDescription = stringResource(R.string.common_save),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -287,7 +293,7 @@ private fun MemoryRow(mem: AiMemoryEntity, onDelete: () -> Unit, onUpdate: (Stri
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Filled.DeleteOutline,
-                    contentDescription = "Forget",
+                    contentDescription = stringResource(R.string.ai_mem_forget),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -311,19 +317,19 @@ fun AiProcessLogBottomSheet(onDismiss: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "AI activity",
+                    stringResource(R.string.ai_log_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 if (logs.isNotEmpty()) {
                     TextButton(onClick = { scope.launch { logger.clear() } }) {
-                        Text("Clear", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.common_clear), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
             Text(
-                "Every AI call — what you said, what the model did, how long it took. Stored on-device only.",
+                stringResource(R.string.ai_log_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
@@ -336,7 +342,7 @@ fun AiProcessLogBottomSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        "Nothing yet. As soon as you chat with the AI, activity will appear here.",
+                        stringResource(R.string.ai_log_empty),
                         modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -360,7 +366,7 @@ fun AiProcessLogBottomSheet(onDismiss: () -> Unit) {
 
 @Composable
 private fun LogRow(row: AiProcessLogEntity, expanded: Boolean, onToggle: () -> Unit) {
-    val dateFmt = remember { SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault()) }
+
     val statusTint = if (row.success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -388,13 +394,13 @@ private fun LogRow(row: AiProcessLogEntity, expanded: Boolean, onToggle: () -> U
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    "${row.durationMs}ms",
+                    stringResource(R.string.ai_log_duration_ms, row.durationMs),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
-                dateFmt.format(Date(row.timestamp)),
+                LocaleFormats.format(row.timestamp, "MMMdHHmmss"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp)
@@ -424,7 +430,7 @@ private fun LogRow(row: AiProcessLogEntity, expanded: Boolean, onToggle: () -> U
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
                 modifier = Modifier.padding(top = 4.dp)
             ) {
-                Text(if (expanded) "Hide details" else "Show details", style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(if (expanded) R.string.ai_log_hide_details else R.string.ai_log_show_details), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -481,9 +487,9 @@ fun AiReminderSettingsCard() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("AI Reminder", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ai_rem_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Daily personalized nudge based on your pending tasks and memory",
+                        stringResource(R.string.ai_rem_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
@@ -506,7 +512,7 @@ fun AiReminderSettingsCard() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Reminder time", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.ai_rem_time), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             "%02d:%02d".format(hour, minute),
                             style = MaterialTheme.typography.bodySmall,
@@ -524,9 +530,9 @@ fun AiReminderSettingsCard() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Reminder tone", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.ai_rem_tone), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "${tone.emoji} ${tone.label}",
+                            tone.emoji + " " + stringResource(tone.labelRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -542,7 +548,7 @@ fun AiReminderSettingsCard() {
         val timeState = rememberTimePickerState(initialHour = hour, initialMinute = minute, is24Hour = true)
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text("Set reminder time") },
+            title = { Text(stringResource(R.string.ai_rem_set_time)) },
             text = { TimePicker(state = timeState) },
             confirmButton = {
                 TextButton(onClick = {
@@ -550,10 +556,10 @@ fun AiReminderSettingsCard() {
                     minute = timeState.minute
                     AiReminderScheduler.setTime(context, hour, minute)
                     showTimePicker = false
-                }) { Text("Set") }
+                }) { Text(stringResource(R.string.ai_rem_set)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -568,9 +574,9 @@ fun AiReminderSettingsCard() {
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Reminder tone", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ai_rem_tone), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
-                    "How should the AI speak when it reminds you?",
+                    stringResource(R.string.ai_rem_tone_prompt),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -595,12 +601,12 @@ fun AiReminderSettingsCard() {
                             Text(t.emoji, style = MaterialTheme.typography.titleLarge)
                             Column {
                                 Text(
-                                    t.label,
+                                    stringResource(t.labelRes),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                 )
                                 Text(
-                                    toneDescription(t),
+                                    stringResource(toneDescription(t)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -614,9 +620,9 @@ fun AiReminderSettingsCard() {
 }
 
 private fun toneDescription(tone: AiReminderEngine.Tone) = when (tone) {
-    AiReminderEngine.Tone.EMPATHETIC -> "Warm and understanding. Never pushy."
-    AiReminderEngine.Tone.HUMOROUS -> "Witty and playful. Makes you smile."
-    AiReminderEngine.Tone.COACH -> "Energetic and motivating. No excuses."
-    AiReminderEngine.Tone.BLUNT -> "Short and direct. Zero fluff."
-    AiReminderEngine.Tone.RANDOM -> "Different every day — surprise yourself."
+    AiReminderEngine.Tone.EMPATHETIC -> R.string.ai_rem_tone_caring_desc
+    AiReminderEngine.Tone.HUMOROUS -> R.string.ai_rem_tone_funny_desc
+    AiReminderEngine.Tone.COACH -> R.string.ai_rem_tone_coach_desc
+    AiReminderEngine.Tone.BLUNT -> R.string.ai_rem_tone_blunt_desc
+    AiReminderEngine.Tone.RANDOM -> R.string.ai_rem_tone_random_desc
 }

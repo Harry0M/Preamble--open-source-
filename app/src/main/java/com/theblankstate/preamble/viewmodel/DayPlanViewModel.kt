@@ -393,14 +393,14 @@ class DayPlanViewModel(
     }
 
     /**
-     * Build the Req 15.5 advisory message, or null when every schedulable task was placed.
-     * Names the tasks left in [ProposedSchedule.unplaced] so the user understands what could
+     * Build the Req 15.5 advisory, or null when every schedulable task was placed: the
+     * comma-separated titles left in [ProposedSchedule.unplaced]. The screen wraps them in
+     * the localized sentence (plan_advisory_unplaced) so the user understands what could
      * not be accommodated while a reviewable schedule remains available.
      */
     private fun buildAdvisory(schedule: ProposedSchedule): String? {
         if (schedule.unplaced.isEmpty()) return null
-        val titles = schedule.unplaced.joinToString(", ") { it.title }
-        return "Some tasks couldn't be placed in the remaining time: $titles"
+        return schedule.unplaced.joinToString(", ") { it.title }
     }
 
     /**

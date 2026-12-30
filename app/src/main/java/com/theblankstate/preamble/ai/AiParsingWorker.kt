@@ -23,6 +23,7 @@ import kotlinx.coroutines.withTimeout
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.theblankstate.preamble.R
 
 /**
  * Background worker that retries AI parsing for tasks that failed due to network
@@ -166,7 +167,7 @@ class AiParsingWorker(
                         val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""
                         val newTask = com.theblankstate.preamble.data.Task(
                             id = newTaskId,
-                            title = call.args["title"] ?: "Untitled",
+                            title = call.args["title"] ?: applicationContext.getString(R.string.ai_untitled_task),
                             createdDate = today,
                             isSyncing = true,
                         )
@@ -214,7 +215,7 @@ class AiParsingWorker(
                         val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""
                         val newTask = com.theblankstate.preamble.data.Task(
                             id = newTaskId,
-                            title = call.arguments["title"] ?: "Untitled",
+                            title = call.arguments["title"] ?: applicationContext.getString(R.string.ai_untitled_task),
                             createdDate = today,
                             isSyncing = true,
                         )
@@ -242,15 +243,15 @@ class AiParsingWorker(
         val channelId = "preamble_ai_feedback"
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             val channel = android.app.NotificationChannel(
-                channelId, "Preamble AI Feedback",
+                channelId, context.getString(R.string.ai_feedback_channel_name),
                 android.app.NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "AI task parsing feedback" }
+            ).apply { description = context.getString(R.string.ai_feedback_channel_desc) }
             nm.createNotificationChannel(channel)
         }
         val notification = androidx.core.app.NotificationCompat.Builder(context, channelId)
             .setSmallIcon(com.theblankstate.preamble.R.drawable.ic_notification)
-            .setContentTitle("Task already exists")
-            .setContentText("\"$existingTitle\" is already in today's list")
+            .setContentTitle(context.getString(R.string.ai_duplicate_title))
+            .setContentText(context.getString(R.string.ai_duplicate_body, existingTitle))
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()
@@ -414,10 +415,10 @@ class AiParsingWorker(
             AssigneeResolution.Unmatched -> Unit
             // An intended name matched more than one friend (Requirement 9.7).
             is AssigneeResolution.Ambiguous ->
-                surfaceMessage("Couldn't assign the task: \"${resolution.term}\" matches more than one friend.")
+                surfaceMessage(applicationContext.getString(R.string.ai_assign_ambiguous, resolution.term))
             // Resolution failed or timed out (Requirement 9.8).
             AssigneeResolution.Failed ->
-                surfaceMessage("Couldn't determine who to assign this task to. It was saved without an assignee.")
+                surfaceMessage(applicationContext.getString(R.string.ai_assign_failed))
         }
     }
 
@@ -467,7 +468,7 @@ class AiParsingWorker(
             adminPhotoUrl = adminPhotoUrl
         ).onFailure { error ->
             Log.e(TAG, "Error publishing natural-language collaborative task after AI parsing", error)
-            surfaceMessage("The collaborative assignment could not be completed.")
+            surfaceMessage(applicationContext.getString(R.string.ai_assign_publish_failed))
         }
         app.repository.updateTask(collabTask)
     }

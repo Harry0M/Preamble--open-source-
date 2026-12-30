@@ -100,6 +100,11 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.star
 import com.theblankstate.preamble.viewmodel.DayPlanState
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.annotation.StringRes
+import com.theblankstate.preamble.util.LocaleFormats
+import com.theblankstate.preamble.R
 
 // Solid Vibrant Preamble Friends-Screen Palette
 private val PreambleCardColors = listOf(
@@ -111,63 +116,81 @@ private val PreambleCardColors = listOf(
     Color(0xFFFFC085)  // Soft Orange
 )
 
-private data class MotivationalPreset(val title: String, val description: String)
+private data class MotivationalPreset(@StringRes val title: Int, @StringRes val description: Int)
 
 private val MOTIVATIONAL_PRESETS = listOf(
-    MotivationalPreset("Conquer Your Day", "Turn your goals into momentum with an AI-crafted schedule."),
-    MotivationalPreset("Own the Clock", "Transform remaining hours into pure focus and achievement."),
-    MotivationalPreset("Make It Happen", "Streamline your tasks and unleash your highest productivity."),
-    MotivationalPreset("Focus & Flourish", "Let AI balance your workload so you stay ahead of the day."),
-    MotivationalPreset("Unstoppable Today", "Structure your remaining time for peak performance."),
-    MotivationalPreset("Master Your Workflow", "Align your energy with the right tasks at the right time."),
-    MotivationalPreset("Fuel Your Ambition", "Organize today's actions with clarity and confidence."),
-    MotivationalPreset("Seize Every Hour", "Turn open time slots into completed milestones."),
-    MotivationalPreset("Zero Distractions", "Build a high-focus daily path tailored just for you."),
-    MotivationalPreset("Daily Brilliance", "Optimize your task list and crush your priorities effortlessly."),
-    MotivationalPreset("Clarity & Power", "Transform chaos into a structured, calm schedule."),
-    MotivationalPreset("Peak Efficiency", "Let AI calculate your optimal task flow for remaining hours."),
-    MotivationalPreset("Ready for Impact", "Focus on what matters most and finish strong today."),
-    MotivationalPreset("Smart Daily Flow", "Balance priority tasks and quick wins in perfect rhythm."),
-    MotivationalPreset("Elevate Your Output", "Your daily plan, optimized for focus, energy, and success."),
-    MotivationalPreset("Execute with Ease", "Clear execution steps tailored to your working window."),
-    MotivationalPreset("Unlock Your Potential", "Every minute planned for maximum satisfaction and progress."),
-    MotivationalPreset("Drive Success", "Structure your day to achieve more with less friction."),
-    MotivationalPreset("Action Meets Purpose", "Align your tasks with realistic remaining time slots."),
-    MotivationalPreset("Finish Strong", "Turn remaining hours into your most productive streak.")
+    MotivationalPreset(R.string.plan_motto_01_title, R.string.plan_motto_01_body),
+    MotivationalPreset(R.string.plan_motto_02_title, R.string.plan_motto_02_body),
+    MotivationalPreset(R.string.plan_motto_03_title, R.string.plan_motto_03_body),
+    MotivationalPreset(R.string.plan_motto_04_title, R.string.plan_motto_04_body),
+    MotivationalPreset(R.string.plan_motto_05_title, R.string.plan_motto_05_body),
+    MotivationalPreset(R.string.plan_motto_06_title, R.string.plan_motto_06_body),
+    MotivationalPreset(R.string.plan_motto_07_title, R.string.plan_motto_07_body),
+    MotivationalPreset(R.string.plan_motto_08_title, R.string.plan_motto_08_body),
+    MotivationalPreset(R.string.plan_motto_09_title, R.string.plan_motto_09_body),
+    MotivationalPreset(R.string.plan_motto_10_title, R.string.plan_motto_10_body),
+    MotivationalPreset(R.string.plan_motto_11_title, R.string.plan_motto_11_body),
+    MotivationalPreset(R.string.plan_motto_12_title, R.string.plan_motto_12_body),
+    MotivationalPreset(R.string.plan_motto_13_title, R.string.plan_motto_13_body),
+    MotivationalPreset(R.string.plan_motto_14_title, R.string.plan_motto_14_body),
+    MotivationalPreset(R.string.plan_motto_15_title, R.string.plan_motto_15_body),
+    MotivationalPreset(R.string.plan_motto_16_title, R.string.plan_motto_16_body),
+    MotivationalPreset(R.string.plan_motto_17_title, R.string.plan_motto_17_body),
+    MotivationalPreset(R.string.plan_motto_18_title, R.string.plan_motto_18_body),
+    MotivationalPreset(R.string.plan_motto_19_title, R.string.plan_motto_19_body),
+    MotivationalPreset(R.string.plan_motto_20_title, R.string.plan_motto_20_body)
 )
 
 private val PLACEHOLDER_PRESETS = listOf(
-    "e.g. Feeling super energetic, heavy coding until 5 PM",
-    "e.g. Go outside earliest, bahar jaana pehle kar do",
-    "e.g. Tired today, focus on quick light tasks first",
-    "e.g. Important gym session at 6 PM, leave time free",
-    "e.g. Deep work block before 4 PM, light calls later",
-    "e.g. Finish client presentation first, then errands",
-    "e.g. Take short breaks between heavy tasks",
-    "e.g. Focus on high-priority items before evening",
-    "e.g. Clear remaining uncompleted tasks by 9 PM",
-    "e.g. Schedule outdoor walk at 5 PM",
-    "e.g. Finish code review first, study later tonight",
-    "e.g. Need 30 min quiet time around 6 PM",
-    "e.g. Group all small quick-win tasks together",
-    "e.g. Work late until 11:30 PM if needed",
-    "e.g. Push heavy tasks earlier, relax later",
-    "e.g. Finish admin work before focus session",
-    "e.g. Bahar jaana pehle, baaki kaam baad mein",
-    "e.g. Clear inbox first then deep focus block",
-    "e.g. Balance meetings and development tasks",
-    "e.g. Keep 7 PM to 8 PM completely free"
+    R.string.plan_hint_01,
+    R.string.plan_hint_02,
+    R.string.plan_hint_03,
+    R.string.plan_hint_04,
+    R.string.plan_hint_05,
+    R.string.plan_hint_06,
+    R.string.plan_hint_07,
+    R.string.plan_hint_08,
+    R.string.plan_hint_09,
+    R.string.plan_hint_10,
+    R.string.plan_hint_11,
+    R.string.plan_hint_12,
+    R.string.plan_hint_13,
+    R.string.plan_hint_14,
+    R.string.plan_hint_15,
+    R.string.plan_hint_16,
+    R.string.plan_hint_17,
+    R.string.plan_hint_18,
+    R.string.plan_hint_19,
+    R.string.plan_hint_20
 )
 
-private data class DayEndTimePreset(val label: String, val minuteOfDay: Int)
+private data class DayEndTimePreset(val minuteOfDay: Int, val isDefault: Boolean = false)
 
 private val DAY_END_PRESETS = listOf(
-    DayEndTimePreset("8:00 PM (20:00)", 20 * 60),
-    DayEndTimePreset("9:00 PM (21:00)", 21 * 60),
-    DayEndTimePreset("10:00 PM (22:00) • Default", 22 * 60),
-    DayEndTimePreset("11:00 PM (23:00)", 23 * 60),
-    DayEndTimePreset("Midnight (23:59)", 23 * 60 + 59)
+    DayEndTimePreset(20 * 60),
+    DayEndTimePreset(21 * 60),
+    DayEndTimePreset(22 * 60, isDefault = true),
+    DayEndTimePreset(23 * 60),
+    DayEndTimePreset(23 * 60 + 59)
 )
+
+/** A minute of the day in the locale's clock ("8:00 PM", "20:00", "20時00分"). */
+private fun formatMinuteOfDay(minuteOfDay: Int): String {
+    val cal = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, minuteOfDay / 60)
+        set(java.util.Calendar.MINUTE, minuteOfDay % 60)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }
+    return LocaleFormats.format(cal.timeInMillis, LocaleFormats.TIME)
+}
+
+@Composable
+private fun dayEndPresetLabel(preset: DayEndTimePreset): String = when {
+    preset.minuteOfDay == 23 * 60 + 59 -> stringResource(R.string.plan_day_end_midnight, formatMinuteOfDay(preset.minuteOfDay))
+    preset.isDefault -> stringResource(R.string.plan_day_end_default, formatMinuteOfDay(preset.minuteOfDay))
+    else -> formatMinuteOfDay(preset.minuteOfDay)
+}
 
 /** Custom Half-Dotted Circle AI Logo. */
 @Composable
@@ -329,10 +352,10 @@ fun PlanningScreen(
                             DayPlanState.Idle -> Unit
 
                             DayPlanState.Loading ->
-                                AlivePlanningProgress(message = "Analyzing tasks & building schedule…", scaleFactor = scaleFactor)
+                                AlivePlanningProgress(message = stringResource(R.string.plan_progress_analyzing), scaleFactor = scaleFactor)
 
                             DayPlanState.Applying ->
-                                AlivePlanningProgress(message = "Applying your plan…", scaleFactor = scaleFactor)
+                                AlivePlanningProgress(message = stringResource(R.string.plan_progress_applying), scaleFactor = scaleFactor)
 
                             is DayPlanState.Review ->
                                 ReviewContent(
@@ -364,9 +387,9 @@ fun PlanningScreen(
                                 MessageContent(
                                     icon = Icons.Filled.ErrorOutline,
                                     iconTint = MaterialTheme.colorScheme.error,
-                                    title = "Couldn't apply the plan",
-                                    body = "Something went wrong while applying your schedule. Your tasks were left unchanged.",
-                                    primaryLabel = "Done",
+                                    title = stringResource(R.string.plan_failed_title),
+                                    body = stringResource(R.string.plan_failed_body),
+                                    primaryLabel = stringResource(R.string.common_done),
                                     onPrimary = onClose,
                                     scaleFactor = scaleFactor
                                 )
@@ -375,9 +398,9 @@ fun PlanningScreen(
                                 MessageContent(
                                     icon = Icons.Filled.Info,
                                     iconTint = MaterialTheme.colorScheme.primary,
-                                    title = "No uncompleted tasks",
-                                    body = "All your tasks for today are already completed! Add a new task to plan your day.",
-                                    primaryLabel = "Done",
+                                    title = stringResource(R.string.plan_no_tasks_title),
+                                    body = stringResource(R.string.plan_no_tasks_body),
+                                    primaryLabel = stringResource(R.string.common_done),
                                     onPrimary = onClose,
                                     scaleFactor = scaleFactor
                                 )
@@ -386,9 +409,9 @@ fun PlanningScreen(
                                 MessageContent(
                                     icon = Icons.Filled.Schedule,
                                     iconTint = MaterialTheme.colorScheme.primary,
-                                    title = "No time left today",
-                                    body = "There isn't enough time remaining before your selected day-end time. Try adjusting your day-end time above.",
-                                    primaryLabel = "Done",
+                                    title = stringResource(R.string.plan_no_time_title),
+                                    body = stringResource(R.string.plan_no_time_body),
+                                    primaryLabel = stringResource(R.string.common_done),
                                     onPrimary = onClose,
                                     scaleFactor = scaleFactor
                                 )
@@ -397,9 +420,9 @@ fun PlanningScreen(
                                 MessageContent(
                                     icon = Icons.Filled.Info,
                                     iconTint = MaterialTheme.colorScheme.primary,
-                                    title = "Couldn't build a plan",
-                                    body = "We couldn't put together a legal schedule from today's tasks. Try adjusting your day-end time or task priorities.",
-                                    primaryLabel = "Done",
+                                    title = stringResource(R.string.plan_could_not_generate_title),
+                                    body = stringResource(R.string.plan_could_not_generate_body),
+                                    primaryLabel = stringResource(R.string.common_done),
                                     onPrimary = onClose,
                                     scaleFactor = scaleFactor
                                 )
@@ -408,9 +431,9 @@ fun PlanningScreen(
                                 MessageContent(
                                     icon = Icons.Filled.Info,
                                     iconTint = MaterialTheme.colorScheme.primary,
-                                    title = "Out of AI credits",
-                                    body = "You need more AI credits to plan your day. Top up and try again.",
-                                    primaryLabel = "Done",
+                                    title = stringResource(R.string.plan_no_credits_title),
+                                    body = stringResource(R.string.plan_no_credits_body),
+                                    primaryLabel = stringResource(R.string.common_done),
                                     onPrimary = onClose,
                                     scaleFactor = scaleFactor
                                 )
@@ -456,7 +479,7 @@ fun PlanningScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.common_back),
                                 tint = Color.Black,
                                 modifier = Modifier.size(18.dp * scaleFactor)
                             )
@@ -495,7 +518,7 @@ fun PlanningScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                                     Text(
-                                        text = if (chatMode) "AI Chat ❯" else "AI Day Planner ❯",
+                                        text = stringResource(if (chatMode) R.string.plan_mode_ai_chat else R.string.plan_mode_day_planner),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp * scaleFactor,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -534,7 +557,7 @@ fun PlanningScreen(
                         ) {
                             Icon(
                                 imageVector = if (isChatMode && showSetup) Icons.Filled.History else Icons.Filled.Close,
-                                contentDescription = if (isChatMode && showSetup) "Chat History" else "Close",
+                                contentDescription = stringResource(if (isChatMode && showSetup) R.string.plan_chat_history else R.string.common_close),
                                 tint = Color.Black,
                                 modifier = Modifier.size(18.dp * scaleFactor)
                             )
@@ -579,7 +602,7 @@ private fun DayPlanSetupContent(
 
         // Dynamic Energetic Title
         Text(
-            text = motivational.title,
+            text = stringResource(motivational.title),
             fontWeight = FontWeight.Black,
             fontSize = 22.sp * scaleFactor,
             color = MaterialTheme.colorScheme.onBackground,
@@ -590,7 +613,7 @@ private fun DayPlanSetupContent(
 
         // Dynamic Motivational Description
         Text(
-            text = motivational.description,
+            text = stringResource(motivational.description),
             fontSize = 12.sp * scaleFactor,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -605,7 +628,7 @@ private fun DayPlanSetupContent(
             modifier = Modifier.fillMaxWidth(),
             placeholder = {
                 Text(
-                    randomPlaceholder,
+                    stringResource(randomPlaceholder),
                     fontSize = 11.5.sp * scaleFactor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -664,7 +687,7 @@ private fun DayPlanSetupContent(
                 )
                 Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                 Text(
-                    text = "Analyze & Plan",
+                    text = stringResource(R.string.plan_analyze),
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp * scaleFactor,
                     maxLines = 1,
@@ -687,13 +710,13 @@ private fun DayPlanSetupContent(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Chat,
-                    contentDescription = "Discuss",
+                    contentDescription = stringResource(R.string.plan_discuss),
                     tint = Color.White,
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
                 Spacer(modifier = Modifier.width(5.dp * scaleFactor))
                 Text(
-                    text = "Discuss",
+                    text = stringResource(R.string.plan_discuss),
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp * scaleFactor,
                     maxLines = 1,
@@ -762,11 +785,13 @@ private fun UniqueReschedulePillToggle(
 
             // Single lightning bolt emoji used ONLY in thumb circle above; text is clean
             Text(
-                text = if (compact) {
-                    if (checked) "Re-time ON" else "Re-time Fixed"
-                } else {
-                    if (checked) "Re-time Fixed Tasks Allowed" else "Allow Rescheduling Fixed Tasks"
-                },
+                text = stringResource(
+                    if (compact) {
+                        if (checked) R.string.plan_retime_on_short else R.string.plan_retime_off_short
+                    } else {
+                        if (checked) R.string.plan_retime_on else R.string.plan_retime_off
+                    }
+                ),
                 fontSize = if (compact) 10.5.sp * scaleFactor else 11.5.sp * scaleFactor,
                 fontWeight = FontWeight.Bold,
                 color = if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
@@ -787,14 +812,7 @@ private fun PreambleDayEndCapsuleChip(
 ) {
     var isSheetOpen by remember { mutableStateOf(false) }
 
-    val formattedTime = remember(selectedDayEndMinute) {
-        val h = selectedDayEndMinute / 60
-        val m = selectedDayEndMinute % 60
-        val amPm = if (h >= 12) "PM" else "AM"
-        val displayH = if (h % 12 == 0) 12 else h % 12
-        val displayM = if (m < 10) "0$m" else "$m"
-        "$displayH:$displayM $amPm"
-    }
+    val formattedTime = remember(selectedDayEndMinute) { formatMinuteOfDay(selectedDayEndMinute) }
 
     Box(modifier = modifier) {
         val chipInteraction = remember { MutableInteractionSource() }
@@ -811,7 +829,7 @@ private fun PreambleDayEndCapsuleChip(
                 Text(text = "🌙", fontSize = 13.sp * scaleFactor)
                 Spacer(modifier = Modifier.width(5.dp * scaleFactor))
                 Text(
-                    text = "Day Ends at $formattedTime",
+                    text = stringResource(R.string.plan_day_ends_at, formattedTime),
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp * scaleFactor,
                     color = if (isColored) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant
@@ -819,7 +837,7 @@ private fun PreambleDayEndCapsuleChip(
                 Spacer(modifier = Modifier.width(4.dp * scaleFactor))
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,
-                    contentDescription = "Select Time",
+                    contentDescription = stringResource(R.string.plan_select_time),
                     tint = if (isColored) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
@@ -844,7 +862,7 @@ private fun PreambleDayEndCapsuleChip(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "🌙 Set Target Day Ending Time",
+                        text = stringResource(R.string.plan_set_day_end_title),
                         fontWeight = FontWeight.Black,
                         fontSize = 17.sp * scaleFactor,
                         color = MaterialTheme.colorScheme.onSurface
@@ -871,7 +889,7 @@ private fun PreambleDayEndCapsuleChip(
                                 modifier = Modifier.expressivePressScale(presetInteraction)
                             ) {
                                 Text(
-                                    text = preset.label,
+                                    text = dayEndPresetLabel(preset),
                                     modifier = Modifier.padding(horizontal = 12.dp * scaleFactor, vertical = 6.dp * scaleFactor),
                                     fontSize = 11.5.sp * scaleFactor,
                                     fontWeight = FontWeight.Bold,
@@ -924,7 +942,7 @@ private fun PreambleDayEndCapsuleChip(
                             .fillMaxWidth(0.7f)
                             .height(44.dp * scaleFactor)
                     ) {
-                        Text("Confirm Time", fontWeight = FontWeight.Bold, fontSize = 13.sp * scaleFactor)
+                        Text(stringResource(R.string.plan_confirm_time), fontWeight = FontWeight.Bold, fontSize = 13.sp * scaleFactor)
                     }
 
                     Spacer(modifier = Modifier.height(30.dp * scaleFactor))
@@ -1091,7 +1109,7 @@ private fun ReviewContent(
 
             // ORDER 1: TASK LIST
             Text(
-                text = "Proposed Schedule ($taskCount tasks)",
+                text = pluralStringResource(R.plurals.plan_proposed_schedule, taskCount, taskCount),
                 fontWeight = FontWeight.Black,
                 fontSize = 15.sp * scaleFactor,
                 color = MaterialTheme.colorScheme.onBackground
@@ -1104,7 +1122,7 @@ private fun ReviewContent(
             } else {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     assignments.forEachIndexed { index, assignment ->
-                        val title = review.tasksById[assignment.taskId]?.title ?: "Untitled task"
+                        val title = review.tasksById[assignment.taskId]?.title ?: stringResource(R.string.plan_untitled_task)
                         val reason = review.taskReasons[assignment.taskId]
                         val anchorColor = PreambleCardColors[index % PreambleCardColors.size]
 
@@ -1142,7 +1160,7 @@ private fun ReviewContent(
                                 )
                                 Spacer(modifier = Modifier.height(1.dp * scaleFactor))
                                 Text(
-                                    text = reason ?: "Scheduled slot",
+                                    text = reason ?: stringResource(R.string.plan_scheduled_slot),
                                     fontSize = 11.5.sp * scaleFactor,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -1179,7 +1197,7 @@ private fun ReviewContent(
 
             // HORIZONTAL SWIPEABLE CARDS CAROUSEL
             Text(
-                text = "AI Insights & Briefings (Tap for Full Detail 🔍)",
+                text = stringResource(R.string.plan_insights_title),
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.5.sp * scaleFactor,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1206,7 +1224,7 @@ private fun ReviewContent(
                 ) {
                     // Card 1: Executive Briefing
                     val briefingText = review.briefing
-                        ?: "AI analyzed your $taskCount uncompleted tasks for today and structured an optimal schedule window."
+                        ?: pluralStringResource(R.plurals.plan_default_briefing, taskCount, taskCount)
 
                     val card1Interaction = remember { MutableInteractionSource() }
                     Surface(
@@ -1230,7 +1248,7 @@ private fun ReviewContent(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                                 Text(
-                                    text = "Executive Briefing",
+                                    text = stringResource(R.string.plan_executive_briefing),
                                     fontWeight = FontWeight.Black,
                                     fontSize = 14.sp * scaleFactor,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -1271,7 +1289,7 @@ private fun ReviewContent(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                                     Text(
-                                        text = "Recommendation",
+                                        text = stringResource(R.string.plan_recommendation),
                                         fontWeight = FontWeight.Black,
                                         fontSize = 14.sp * scaleFactor,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -1314,7 +1332,7 @@ private fun ReviewContent(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                                     Text(
-                                        text = "Unplaced Items Notice",
+                                        text = stringResource(R.string.plan_unplaced_title),
                                         fontWeight = FontWeight.Black,
                                         fontSize = 14.sp * scaleFactor,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1356,7 +1374,7 @@ private fun ReviewContent(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 ) {
-                    Text("Discard", fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.plan_discard), fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
                 }
 
                 val acceptInteraction = remember { MutableInteractionSource() }
@@ -1369,7 +1387,7 @@ private fun ReviewContent(
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("Accept Plan", fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.plan_accept), fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -1382,7 +1400,7 @@ private fun ReviewContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Refine Schedule",
+                    text = stringResource(R.string.plan_refine_title),
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp * scaleFactor,
                     color = MaterialTheme.colorScheme.onBackground
@@ -1413,7 +1431,7 @@ private fun ReviewContent(
                         .height(46.dp * scaleFactor),
                     placeholder = {
                         Text(
-                            "e.g. go outside earliest",
+                            stringResource(R.string.plan_refine_hint),
                             fontSize = 11.5.sp * scaleFactor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1451,7 +1469,7 @@ private fun ReviewContent(
                         modifier = Modifier.size(14.dp * scaleFactor)
                     )
                     Spacer(modifier = Modifier.width(4.dp * scaleFactor))
-                    Text(text = "Revise", fontSize = 12.sp * scaleFactor, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.plan_revise), fontSize = 12.sp * scaleFactor, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -1473,7 +1491,7 @@ private fun ReviewContent(
                         .padding(horizontal = 20.dp * scaleFactor, vertical = 10.dp * scaleFactor)
                 ) {
                     Text(
-                        text = "Full AI Insight Cards (Swipe 👉)",
+                        text = stringResource(R.string.plan_insights_detail_title),
                         fontWeight = FontWeight.Black,
                         fontSize = 16.sp * scaleFactor,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1489,7 +1507,7 @@ private fun ReviewContent(
                     ) {
                         // Executive Briefing Detail
                         val briefingText = review.briefing
-                            ?: "AI analyzed your $taskCount uncompleted tasks for today and structured an optimal schedule window."
+                            ?: pluralStringResource(R.plurals.plan_default_briefing, taskCount, taskCount)
 
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer,
@@ -1511,7 +1529,7 @@ private fun ReviewContent(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                                     Text(
-                                        text = "Executive Briefing",
+                                        text = stringResource(R.string.plan_executive_briefing),
                                         fontWeight = FontWeight.Black,
                                         fontSize = 16.sp * scaleFactor,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -1550,7 +1568,7 @@ private fun ReviewContent(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                                         Text(
-                                            text = "Recommendation",
+                                            text = stringResource(R.string.plan_recommendation),
                                             fontWeight = FontWeight.Black,
                                             fontSize = 16.sp * scaleFactor,
                                             color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -1591,7 +1609,7 @@ private fun ReviewContent(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                                         Text(
-                                            text = "Unplaced Tasks Notice",
+                                            text = stringResource(R.string.plan_unplaced_detail_title),
                                             fontWeight = FontWeight.Black,
                                             fontSize = 16.sp * scaleFactor,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1600,7 +1618,7 @@ private fun ReviewContent(
                                     Spacer(modifier = Modifier.height(12.dp * scaleFactor))
                                     if (unplacedTitles.isNotEmpty()) {
                                         Text(
-                                            text = "The following tasks could not fit in today's remaining time window:",
+                                            text = stringResource(R.string.plan_unplaced_intro),
                                             fontSize = 12.sp * scaleFactor,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1615,7 +1633,7 @@ private fun ReviewContent(
                                         }
                                     } else if (review.advisory != null) {
                                         Text(
-                                            text = review.advisory,
+                                            text = stringResource(R.string.plan_advisory_unplaced, review.advisory),
                                             fontSize = 12.sp * scaleFactor,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1779,14 +1797,14 @@ private fun AppliedContent(
             modifier = Modifier.size(48.dp * scaleFactor),
         )
         Text(
-            text = "Day Plan Applied!",
+            text = stringResource(R.string.plan_applied_title),
             fontWeight = FontWeight.Black,
             fontSize = 18.sp * scaleFactor,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = "Your tasks now have their proposed times. You can request further adjustments anytime.",
+            text = stringResource(R.string.plan_applied_body),
             fontSize = 12.sp * scaleFactor,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -1800,7 +1818,7 @@ private fun AppliedContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(46.dp * scaleFactor),
-            placeholder = { Text("e.g. push everything 30 minutes later", fontSize = 12.sp * scaleFactor) },
+            placeholder = { Text(stringResource(R.string.plan_adjust_hint), fontSize = 12.sp * scaleFactor) },
             maxLines = 1,
             singleLine = true,
             shape = RoundedCornerShape(50),
@@ -1840,7 +1858,7 @@ private fun AppliedContent(
                     modifier = Modifier.size(14.dp * scaleFactor)
                 )
                 Spacer(modifier = Modifier.width(4.dp * scaleFactor))
-                Text("Adjust Again", fontSize = 12.sp * scaleFactor, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.plan_adjust_again), fontSize = 12.sp * scaleFactor, fontWeight = FontWeight.Bold)
             }
 
             val doneInteraction = remember { MutableInteractionSource() }
@@ -1853,7 +1871,7 @@ private fun AppliedContent(
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Done", fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.common_done), fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(modifier = Modifier.height(40.dp * scaleFactor))
@@ -1880,14 +1898,14 @@ private fun ErrorContent(
             modifier = Modifier.size(48.dp * scaleFactor),
         )
         Text(
-            text = "We couldn't reach the planner",
+            text = stringResource(R.string.plan_error_title),
             fontWeight = FontWeight.Black,
             fontSize = 18.sp * scaleFactor,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = "Check your connection and try again.",
+            text = stringResource(R.string.plan_error_body),
             fontSize = 12.sp * scaleFactor,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -1909,7 +1927,7 @@ private fun ErrorContent(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             ) {
-                Text("Close", fontSize = 13.sp * scaleFactor)
+                Text(stringResource(R.string.common_close), fontSize = 13.sp * scaleFactor)
             }
 
             val retryInteraction = remember { MutableInteractionSource() }
@@ -1922,7 +1940,7 @@ private fun ErrorContent(
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Retry", fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.common_retry), fontSize = 13.sp * scaleFactor, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(modifier = Modifier.height(40.dp * scaleFactor))

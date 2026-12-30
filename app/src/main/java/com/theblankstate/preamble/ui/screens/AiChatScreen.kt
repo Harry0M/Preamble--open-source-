@@ -142,6 +142,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import androidx.annotation.StringRes
+import com.theblankstate.preamble.util.LocaleFormats
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -339,7 +341,7 @@ fun AiChatScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Filled.ExpandMore,
-                        contentDescription = "Go to bottom",
+                        contentDescription = stringResource(R.string.ai_chat_go_to_bottom),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(21.dp),
                     )
@@ -466,11 +468,10 @@ private fun AiChatErrorBanner(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The caller never shows this banner for DAILY_LIMIT_REACHED (the limit card
+    // takes over). "Sign in to use AI features." is a sentinel from AiChatEngine.
     val errorDisplay = when (error) {
-        "DAILY_LIMIT_REACHED" ->
-            "Daily limit reached. Watch an ad to get more, or switch to Flash Lite (free & unlimited)."
-        "Sign in to use AI features." ->
-            "Sign in to unlock AI chat. Go to Settings → Sign in with Google."
+        "Sign in to use AI features." -> stringResource(R.string.ai_chat_sign_in_banner)
         else -> error
     }
 
@@ -494,7 +495,7 @@ private fun AiChatErrorBanner(
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                "tap to dismiss",
+                stringResource(R.string.ai_chat_tap_to_dismiss),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f),
             )
@@ -562,7 +563,7 @@ private fun AiChatDailyLimitCard(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Filled.AutoAwesome,
-                            contentDescription = "Daily limit reached",
+                            contentDescription = stringResource(R.string.ai_limit_title),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp * scaleFactor),
                         )
@@ -684,14 +685,14 @@ private fun AiChatComposer(
                     horizontalArrangement = Arrangement.spacedBy(8.dp * scaleFactor),
                 ) {
                     Text(
-                        "Editing question",
+                        stringResource(R.string.ai_chat_editing_question),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 11.sp * scaleFactor,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        "Cancel",
+                        stringResource(R.string.common_cancel),
                         modifier = Modifier.clickable { onCancelEdit() },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
@@ -746,7 +747,7 @@ private fun AiChatComposer(
                         ) {
                             if (input.isBlank()) {
                                 Text(
-                                    "Ask anything...",
+                                    stringResource(R.string.ai_chat_input_hint),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontSize = 13.5.sp * scaleFactor,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.58f),
@@ -773,7 +774,7 @@ private fun AiChatComposer(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "Send",
+                            contentDescription = stringResource(R.string.ai_chat_send),
                             modifier = Modifier.size(16.dp * scaleFactor),
                             tint = if (canSend) MaterialTheme.colorScheme.onPrimary
                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.42f),
@@ -826,7 +827,7 @@ private fun AiChatHeader(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Filled.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.common_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -873,7 +874,7 @@ private fun AiChatHeader(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(
                     Icons.Filled.ChatBubbleOutline,
-                    contentDescription = "Chats",
+                    contentDescription = stringResource(R.string.ai_chat_chats),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(18.dp),
                 )
@@ -906,7 +907,7 @@ private fun ChatHistorySheet(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Chats",
+                    stringResource(R.string.ai_chat_chats),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
@@ -928,7 +929,7 @@ private fun ChatHistorySheet(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            "New chat",
+                            stringResource(R.string.ai_chat_new_chat),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.SemiBold,
@@ -944,7 +945,7 @@ private fun ChatHistorySheet(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        "No previous chats yet.",
+                        stringResource(R.string.ai_chat_no_chats),
                         modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1010,7 +1011,12 @@ private fun ChatConversationRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${convo.messageCount} messages · ${formatConversationTime(convo.lastTimestamp)}",
+                    pluralStringResource(
+                        R.plurals.ai_chat_message_count,
+                        convo.messageCount,
+                        convo.messageCount,
+                        formatConversationTime(convo.lastTimestamp),
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -1020,7 +1026,7 @@ private fun ChatConversationRow(
             IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
                 Icon(
                     Icons.Filled.DeleteForever,
-                    contentDescription = "Delete chat",
+                    contentDescription = stringResource(R.string.ai_chat_delete_chat),
                     tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
                     modifier = Modifier.size(18.dp),
                 )
@@ -1029,15 +1035,17 @@ private fun ChatConversationRow(
     }
 }
 
+@Composable
 private fun conversationTitle(convo: ChatConversationPreview): String {
     val content = convo.lastContent?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
     if (content.isNotBlank()) return content.take(54)
-    return if (convo.conversationId == "default") "Default chat" else "Untitled chat"
+    return stringResource(if (convo.conversationId == "default") R.string.ai_chat_default_chat else R.string.ai_chat_untitled_chat)
 }
 
+@Composable
 private fun formatConversationTime(timestamp: Long): String {
-    if (timestamp <= 0L) return "just now"
-    return SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(timestamp))
+    if (timestamp <= 0L) return stringResource(R.string.ai_chat_just_now)
+    return LocaleFormats.format(timestamp, LocaleFormats.MONTH_DAY + LocaleFormats.TIME)
 }
 
 @Composable
@@ -1051,7 +1059,7 @@ private fun MessageRow(
     when (msg.role) {
         "user" -> UserBubble(msg, onEdit = { onEditUserMessage(msg) })
         "assistant" -> AssistantBubble(msg, dismissedSuggestions, onApproveSuggestion, onDismissSuggestion)
-        "summary" -> SystemNote("📌 Earlier conversation summarized: ${msg.content.take(180)}")
+        "summary" -> SystemNote(stringResource(R.string.ai_chat_summary_note, msg.content.take(180)))
         else -> SystemNote(msg.content)
     }
 }
@@ -1093,7 +1101,7 @@ private fun UserBubble(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
             )
             Text(
-                "Edit",
+                stringResource(R.string.common_edit),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
                 fontWeight = FontWeight.SemiBold,
@@ -1231,13 +1239,13 @@ private fun ResponseMetaRow(context: Context, msg: ChatMessageEntity) {
                 onClick = {
                     val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clip.setPrimaryClip(ClipData.newPlainText("AI Response", msg.content))
-                    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.copied_toast), Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.size(30.dp),
             ) {
                 Icon(
                     Icons.Filled.ContentCopy,
-                    contentDescription = "Copy",
+                    contentDescription = stringResource(R.string.action_copy),
                     modifier = Modifier.size(15.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 )
@@ -1327,7 +1335,7 @@ private fun StatusRenderCard(block: AiRenderBlock) {
             }
             block.subtitle?.takeIf { it.isNotBlank() }?.let {
                 Text(
-                    it,
+                    localizedRenderText(it),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1359,7 +1367,8 @@ private fun StructuredListBlock(block: AiRenderBlock, numbered: Boolean) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                block.title?.takeIf { it.isNotBlank() } ?: if (numbered) "Steps" else "Checklist",
+                block.title?.takeIf { it.isNotBlank() }?.let { localizedRenderText(it) }
+                    ?: stringResource(if (numbered) R.string.ai_card_steps else R.string.ai_card_checklist),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -1399,7 +1408,8 @@ private fun TaskListRenderBlock(block: AiRenderBlock) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                block.title?.takeIf { it.isNotBlank() } ?: "Tasks",
+                block.title?.takeIf { it.isNotBlank() }?.let { localizedRenderText(it) }
+                    ?: stringResource(R.string.ai_card_tasks),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -1414,7 +1424,7 @@ private fun TaskListRenderBlock(block: AiRenderBlock) {
             } else {
                 groups.forEach { group ->
                     Text(
-                        group.title.orEmpty(),
+                        localizedRenderText(group.title.orEmpty()),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1460,7 +1470,7 @@ private fun MetadataRow(items: List<AiRenderItem>) {
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
             ) {
                 Text(
-                    "${item.label}: ${item.value}",
+                    stringResource(R.string.ai_card_metadata, localizedRenderText(item.label.orEmpty()), item.value.orEmpty()),
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1472,18 +1482,21 @@ private fun MetadataRow(items: List<AiRenderItem>) {
     }
 }
 
+@Composable
 private fun renderBlockTitle(block: AiRenderBlock): String {
-    val fallback = when (block.type) {
-        "task_created" -> "Task created"
-        "reminder_set" -> "Reminder set"
-        "task_updated" -> "Task updated"
-        "task_completed" -> "Task completed"
-        "task_deleted" -> "Task deleted"
-        "memory_saved" -> "Memory saved"
-        "memory_updated" -> "Memory updated"
-        else -> "Result"
-    }
-    return block.title?.takeIf { it.isNotBlank() } ?: fallback
+    block.title?.takeIf { it.isNotBlank() }?.let { return localizedRenderText(it) }
+    return stringResource(
+        when (block.type) {
+            "task_created" -> R.string.ai_card_task_created
+            "reminder_set" -> R.string.ai_card_reminder_set
+            "task_updated" -> R.string.ai_card_task_updated
+            "task_completed" -> R.string.ai_card_task_completed
+            "task_deleted" -> R.string.ai_card_task_deleted
+            "memory_saved" -> R.string.ai_card_memory_saved
+            "memory_updated" -> R.string.ai_card_memory_updated
+            else -> R.string.ai_card_result
+        }
+    )
 }
 
 private data class AiRenderEnvelope(
@@ -1585,30 +1598,40 @@ private fun extractSuggestions(toolCallsJson: String?): List<Map<String, String>
 
 // ───────────── Thinking / Tool Calls Section ─────────────
 
+/** Tool names are protocol; unknown ones are shown humanized, as before. */
+@Composable
 private fun toolDisplayName(name: String): String = when (name) {
-    "list_tasks" -> "Searched your tasks"
-    "add_task" -> "Created a task"
-    "modify_task" -> "Updated a task"
-    "delete_task" -> "Deleted a task"
-    "complete_task" -> "Marked task complete"
-    "set_reminder" -> "Set a reminder"
+    "list_tasks" -> stringResource(R.string.ai_tool_list_tasks)
+    "add_task" -> stringResource(R.string.ai_tool_add_task)
+    "modify_task" -> stringResource(R.string.ai_tool_modify_task)
+    "delete_task" -> stringResource(R.string.ai_tool_delete_task)
+    "complete_task" -> stringResource(R.string.ai_tool_complete_task)
+    "set_reminder" -> stringResource(R.string.ai_tool_set_reminder)
     else -> name.replace("_", " ").replaceFirstChar { it.uppercase() }
 }
 
-private fun toolArgsSummary(name: String, args: Map<String, String>): String = when (name) {
-    "list_tasks" -> args["date"]?.let { "for $it" } ?: "for today"
-    "add_task" -> args["title"]?.let { "\"$it\"" } ?: ""
-    "modify_task" -> args["title"]?.let { "\"$it\"" } ?: ""
-    "delete_task" -> args["title"]?.let { "\"$it\"" } ?: ""
-    "complete_task" -> args["title"]?.let { "\"$it\"" } ?: ""
-    "set_reminder" -> args["title"]?.let { "for \"$it\"" } ?: ""
-    else -> args.entries.joinToString(", ") { "${it.key}: ${it.value}" }
+/** One line per executed tool: what it did and on what, as one sentence. */
+@Composable
+private fun toolStepLine(step: ToolStep): String {
+    val title = step.args["title"]?.takeIf { it.isNotBlank() }
+    return when (step.name) {
+        "list_tasks" -> step.args["date"]?.let { stringResource(R.string.ai_tool_list_tasks_for, it) }
+            ?: stringResource(R.string.ai_tool_list_tasks_today)
+        "add_task" -> title?.let { stringResource(R.string.ai_tool_add_task_titled, it) } ?: toolDisplayName(step.name)
+        "modify_task" -> title?.let { stringResource(R.string.ai_tool_modify_task_titled, it) } ?: toolDisplayName(step.name)
+        "delete_task" -> title?.let { stringResource(R.string.ai_tool_delete_task_titled, it) } ?: toolDisplayName(step.name)
+        "complete_task" -> title?.let { stringResource(R.string.ai_tool_complete_task_titled, it) } ?: toolDisplayName(step.name)
+        "set_reminder" -> title?.let { stringResource(R.string.ai_tool_set_reminder_titled, it) } ?: toolDisplayName(step.name)
+        else -> {
+            val summary = step.args.entries.joinToString(", ") { "${it.key}: ${it.value}" }
+            val display = toolDisplayName(step.name)
+            if (summary.isNotBlank()) "$display $summary" else display
+        }
+    }
 }
 
 private data class ToolStep(
     val name: String,
-    val displayName: String,
-    val argsSummary: String,
     val result: String,
     val args: Map<String, String> = emptyMap(),
 )
@@ -1638,7 +1661,7 @@ private fun parseToolSteps(toolCallsJson: String, toolResultsJson: String?): Lis
                     rObj.get("result")?.asString ?: ""
                 } else ""
             } ?: ""
-            ToolStep(fnName, toolDisplayName(fnName), toolArgsSummary(fnName, args), result, args)
+            ToolStep(fnName, result, args)
         }
     }.getOrDefault(emptyList())
 }
@@ -1662,7 +1685,7 @@ private fun ThinkingCollapsible(thinkingText: String) {
                 tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f),
             )
             Text(
-                if (expanded) "Thinking" else "Thought for a moment",
+                stringResource(if (expanded) R.string.ai_chat_thinking else R.string.ai_chat_thought_for_a_moment),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f),
                 fontWeight = FontWeight.Medium,
@@ -1729,7 +1752,7 @@ private fun SuggestionCard(
             .scale(scale),
     ) {
         Text(
-            "✨ Suggested task",
+            stringResource(R.string.ai_chat_suggested_task),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
             fontWeight = FontWeight.Medium,
@@ -1821,17 +1844,17 @@ private fun SuggestionCard(
                         // Recurrence pill
                         recurrence?.takeIf { it.isNotBlank() }?.let { r ->
                             val label = when (r) {
-                                "daily" -> if (isHabit) "🔥 Habit" else "🔁 Daily"
-                                "weekly" -> "🔁 Weekly"
-                                "monthly" -> "🔁 Monthly"
-                                "rollover" -> "↩ Rollover"
+                                "daily" -> stringResource(if (isHabit) R.string.ai_chat_pill_habit else R.string.ai_chat_pill_daily)
+                                "weekly" -> stringResource(R.string.ai_chat_pill_weekly)
+                                "monthly" -> stringResource(R.string.ai_chat_pill_monthly)
+                                "rollover" -> stringResource(R.string.ai_chat_pill_rollover)
                                 else -> "🔁 $r"
                             }
                             SuggestionPill(label = label)
                         }
                         // Event type pill (if is_event but no recurrence)
                         if (isEvent && recurrence.isNullOrBlank()) {
-                            SuggestionPill(label = "📅 Event")
+                            SuggestionPill(label = stringResource(R.string.ai_chat_pill_event))
                         }
                     }
                 }
@@ -1842,7 +1865,7 @@ private fun SuggestionCard(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
-                        "＋ Add task",
+                        stringResource(R.string.ai_chat_add_suggested_task),
                         modifier = Modifier.clickable(
                             interactionSource = interactionSource,
                             indication = null,
@@ -1852,7 +1875,7 @@ private fun SuggestionCard(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        "Dismiss",
+                        stringResource(R.string.common_dismiss),
                         modifier = Modifier.clickable { onDismiss() },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
@@ -1907,7 +1930,7 @@ private fun ThinkingSection(steps: List<ToolStep>) {
                 tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f),
             )
             Text(
-                steps.joinToString(" · ") { it.displayName }.take(80),
+                steps.map { toolDisplayName(it.name) }.joinToString(" · ").take(80),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
@@ -1941,14 +1964,14 @@ private fun ThinkingSection(steps: List<ToolStep>) {
                         )
                         Column {
                             Text(
-                                step.displayName + if (step.argsSummary.isNotBlank()) " ${step.argsSummary}" else "",
+                                toolStepLine(step),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             if (step.result.isNotBlank()) {
                                 Text(
-                                    step.result,
+                                    localizedRenderText(step.result),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                     modifier = Modifier.padding(top = 1.dp),
@@ -1967,14 +1990,15 @@ private fun ThinkingSection(steps: List<ToolStep>) {
 @Composable
 private fun InlineTaskActionRow(step: ToolStep) {
     val (actionLabel, dotColor) = when (step.name) {
-        "add_task" -> "Added" to MaterialTheme.colorScheme.primary
-        "modify_task" -> "Updated" to MaterialTheme.colorScheme.secondary
-        "delete_task" -> "Deleted" to MaterialTheme.colorScheme.error
-        "complete_task" -> "Completed" to MaterialTheme.colorScheme.tertiary
-        else -> step.displayName to MaterialTheme.colorScheme.onSurfaceVariant
+        "add_task" -> stringResource(R.string.ai_card_added) to MaterialTheme.colorScheme.primary
+        "modify_task" -> stringResource(R.string.ai_chat_action_updated) to MaterialTheme.colorScheme.secondary
+        "delete_task" -> stringResource(R.string.ai_chat_action_deleted) to MaterialTheme.colorScheme.error
+        "complete_task" -> stringResource(R.string.ai_chat_action_completed) to MaterialTheme.colorScheme.tertiary
+        else -> toolDisplayName(step.name) to MaterialTheme.colorScheme.onSurfaceVariant
     }
+    // The four task tools summarized their args as the quoted title, so the
+    // title comes straight from args.
     val title = step.args["title"]?.takeIf { it.isNotBlank() }
-        ?: step.argsSummary.trim('"').takeIf { it.isNotBlank() }
     val time = step.args["deadline_time"]
     val tagsRaw = step.args["tags"]
     val priority = step.args["priority"]?.toIntOrNull() ?: 0
@@ -2061,9 +2085,9 @@ private fun TagCapsule(tag: String) {
 @Composable
 private fun PriorityCapsule(priority: Int) {
     val (label, color) = when (priority) {
-        3 -> "P3 High" to MaterialTheme.colorScheme.error
-        2 -> "P2 Med" to MaterialTheme.colorScheme.primary
-        else -> "P1 Low" to MaterialTheme.colorScheme.secondary
+        3 -> stringResource(R.string.ai_chat_priority_high) to MaterialTheme.colorScheme.error
+        2 -> stringResource(R.string.ai_chat_priority_medium) to MaterialTheme.colorScheme.primary
+        else -> stringResource(R.string.ai_chat_priority_low) to MaterialTheme.colorScheme.secondary
     }
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -2109,7 +2133,7 @@ private fun TypingIndicator() {
             spinning = true,
         )
         Text(
-            "thinking…",
+            stringResource(R.string.ai_chat_typing),
             modifier = Modifier.padding(start = 8.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2170,61 +2194,61 @@ private fun WigglingMaterialShapeHeader(scaleFactor: Float) {
     }
 }
 
-private data class AiSuggestionItem(val text: String, val notationType: String)
+private data class AiSuggestionItem(@StringRes val text: Int, val notationType: String)
 
 private val AI_CHAT_50_SUGGESTIONS = listOf(
-    AiSuggestionItem("Focus on right now", "solid"),
-    AiSuggestionItem("Gym task for tomorrow 7am", "solid"),
-    AiSuggestionItem("Move hospital task to Friday", "half_dotted"),
-    AiSuggestionItem("Summarize my week", "fully_dotted"),
-    AiSuggestionItem("Plan my evening workflow", "solid"),
-    AiSuggestionItem("Schedule morning workout at 6am", "solid"),
-    AiSuggestionItem("What tasks are urgent today?", "half_dotted"),
-    AiSuggestionItem("Add grocery shopping at 5pm", "solid"),
-    AiSuggestionItem("How many habits did I complete?", "fully_dotted"),
-    AiSuggestionItem("Reschedule missed tasks to tomorrow", "half_dotted"),
-    AiSuggestionItem("Plan a productive 4-hour sprint", "solid"),
-    AiSuggestionItem("Which tasks are still pending?", "fully_dotted"),
-    AiSuggestionItem("Set reminder for dentist on Monday", "solid"),
-    AiSuggestionItem("Draft my daily to-do list", "solid"),
-    AiSuggestionItem("Clear my afternoon schedule", "half_dotted"),
-    AiSuggestionItem("Suggest a quick break exercise", "fully_dotted"),
-    AiSuggestionItem("Organize tasks by priority", "solid"),
-    AiSuggestionItem("Add team sync meeting at 2pm", "solid"),
-    AiSuggestionItem("Highlight my top 3 goals", "half_dotted"),
-    AiSuggestionItem("Review my progress for today", "fully_dotted"),
-    AiSuggestionItem("Schedule study session for 8pm", "solid"),
-    AiSuggestionItem("Postpone non-urgent tasks", "half_dotted"),
-    AiSuggestionItem("How much deep work time today?", "fully_dotted"),
-    AiSuggestionItem("Add client call at 11am", "solid"),
-    AiSuggestionItem("Plan a relaxed Sunday schedule", "solid"),
-    AiSuggestionItem("Break down project into small steps", "half_dotted"),
-    AiSuggestionItem("Check my completed habits count", "fully_dotted"),
-    AiSuggestionItem("Add evening reading habit at 9pm", "solid"),
-    AiSuggestionItem("Optimise my morning routine", "solid"),
-    AiSuggestionItem("Find free slots for a 30m walk", "half_dotted"),
-    AiSuggestionItem("Summarize overdue items", "fully_dotted"),
-    AiSuggestionItem("Schedule meditation at 7am", "solid"),
-    AiSuggestionItem("Create a quick meal prep task", "solid"),
-    AiSuggestionItem("Re-align my weekly priorities", "half_dotted"),
-    AiSuggestionItem("Track my daily focus score", "fully_dotted"),
-    AiSuggestionItem("Add weekly planning session on Sun", "solid"),
-    AiSuggestionItem("Move low priority items to weekend", "half_dotted"),
-    AiSuggestionItem("What is my next upcoming task?", "solid"),
-    AiSuggestionItem("Suggest time management tips", "fully_dotted"),
-    AiSuggestionItem("Schedule car service on Wednesday", "solid"),
-    AiSuggestionItem("Set 15-min pomodoro focus timer", "solid"),
-    AiSuggestionItem("Reorganize my evening routine", "half_dotted"),
-    AiSuggestionItem("Calculate total planned hours today", "fully_dotted"),
-    AiSuggestionItem("Add water intake reminder", "solid"),
-    AiSuggestionItem("Shift all morning tasks by 1 hour", "half_dotted"),
-    AiSuggestionItem("Show list of recurring habits", "fully_dotted"),
-    AiSuggestionItem("Plan a zero-distraction focus block", "solid"),
-    AiSuggestionItem("Schedule stretch break at 3pm", "solid"),
-    AiSuggestionItem("What tasks take less than 10 mins?", "half_dotted"),
-    AiSuggestionItem("Summarize my habit streaks", "fully_dotted"),
-    AiSuggestionItem("Add doctor appointment next Tuesday", "solid"),
-    AiSuggestionItem("Prepare end-of-day reflection note", "solid")
+    AiSuggestionItem(R.string.ai_sugg_01, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_02, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_03, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_04, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_05, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_06, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_07, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_08, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_09, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_10, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_11, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_12, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_13, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_14, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_15, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_16, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_17, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_18, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_19, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_20, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_21, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_22, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_23, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_24, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_25, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_26, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_27, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_28, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_29, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_30, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_31, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_32, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_33, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_34, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_35, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_36, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_37, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_38, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_39, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_40, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_41, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_42, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_43, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_44, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_45, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_46, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_47, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_48, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_49, "half_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_50, "fully_dotted"),
+    AiSuggestionItem(R.string.ai_sugg_51, "solid"),
+    AiSuggestionItem(R.string.ai_sugg_52, "solid")
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -2237,10 +2261,10 @@ private fun EmptyChatPlaceholder(modifier: Modifier = Modifier, onSuggestion: (S
 
     val motivationalList = remember {
         listOf(
-            "Ready to conquer the day!" to "Ask me to plan your day, manage tasks, or answer anything.",
-            "Let's make progress!" to "Turn your ideas into clear scheduled tasks in seconds.",
-            "Focus & Flow Mode" to "What's on your mind? I can summarize, plan, or organize your workflow.",
-            "Your AI Companion" to "Ask questions, schedule reminders, or brainstorm your next big step."
+            R.string.ai_chat_motto_1_title to R.string.ai_chat_motto_1_body,
+            R.string.ai_chat_motto_2_title to R.string.ai_chat_motto_2_body,
+            R.string.ai_chat_motto_3_title to R.string.ai_chat_motto_3_body,
+            R.string.ai_chat_motto_4_title to R.string.ai_chat_motto_4_body,
         )
     }
     val motivational = remember { motivationalList.random() }
@@ -2262,7 +2286,8 @@ private fun EmptyChatPlaceholder(modifier: Modifier = Modifier, onSuggestion: (S
 
         // Dynamic Energetic Title (without hand emoji)
         Text(
-            text = if (name != null) "Hi $name\n${motivational.first}" else motivational.first,
+            text = if (name != null) stringResource(R.string.ai_chat_greeting_named, name, stringResource(motivational.first))
+            else stringResource(motivational.first),
             fontWeight = FontWeight.Black,
             fontSize = 20.sp * scaleFactor,
             color = MaterialTheme.colorScheme.onBackground,
@@ -2273,7 +2298,7 @@ private fun EmptyChatPlaceholder(modifier: Modifier = Modifier, onSuggestion: (S
 
         // Dynamic Motivational Subtitle
         Text(
-            text = motivational.second,
+            text = stringResource(motivational.second),
             fontSize = 12.sp * scaleFactor,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -2296,8 +2321,9 @@ private fun EmptyChatPlaceholder(modifier: Modifier = Modifier, onSuggestion: (S
         ) {
             for (s in suggestions) {
                 val suggestionInteraction = remember { MutableInteractionSource() }
+                val suggestionText = stringResource(s.text)
                 Surface(
-                    onClick = { onSuggestion(s.text) },
+                    onClick = { onSuggestion(suggestionText) },
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.70f),
                     tonalElevation = 0.dp,
@@ -2320,7 +2346,7 @@ private fun EmptyChatPlaceholder(modifier: Modifier = Modifier, onSuggestion: (S
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            s.text,
+                            suggestionText,
                             style = MaterialTheme.typography.bodyMedium,
                             fontSize = 12.sp * scaleFactor,
                             fontWeight = FontWeight.SemiBold,

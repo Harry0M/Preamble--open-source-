@@ -23,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -82,7 +84,7 @@ fun OssLicensesSubscreen(modifier: Modifier = Modifier) {
     ) {
         item {
             Text(
-                "Preamble bundles open-source software. Listed below are the libraries we ship and their licenses. Tap any entry for the full license text.",
+                stringResource(R.string.settings_oss_intro),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
@@ -99,7 +101,7 @@ fun OssLicensesSubscreen(modifier: Modifier = Modifier) {
             ) {
                 Text(entry.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(entry.copyright, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("License: ${entry.license}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.settings_oss_license, entry.license), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
             HorizontalDivider()
         }

@@ -138,7 +138,7 @@ class AiChatScreenViewModel(
             try {
                 val deleted = runCatching { chatRepo.deleteFromMessage(cid, messageId) }
                 if (deleted.isFailure) {
-                    _error.value = "Could not edit that message. Please try again."
+                    _error.value = getApplication<Application>().getString(com.theblankstate.preamble.R.string.ai_chat_edit_failed)
                     return@launch
                 }
                 engine.send(cid, text, null, concise).collect { ev ->

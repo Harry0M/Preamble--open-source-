@@ -72,6 +72,9 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.util.LocaleFormats
+import com.theblankstate.preamble.locale.LanguageCatalog
 
 private enum class SettingsSubscreen {
     Main,
@@ -200,10 +203,10 @@ fun SettingsScreen(
                     context = context,
                     reason = "link_bootstrap"
                 )
-                Toast.makeText(context, "Syncing Google Calendar in background...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.settings_toast_syncing_calendar), Toast.LENGTH_SHORT).show()
                 googleLinkLoading = false
             } catch (e: Throwable) {
-                Toast.makeText(context, "Link failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.settings_toast_link_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show()
                 googleLinkLoading = false
             }
         } else {
@@ -324,7 +327,7 @@ fun SettingsScreen(
                                     try {
                                         checkNotNull(app.syncManager).signOutKeepingLocalData()
                                     } catch (e: android.database.SQLException) {
-                                        Toast.makeText(context, "Couldn't save tasks on this device. You're still signed in.", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, context.getString(R.string.settings_toast_save_failed), Toast.LENGTH_LONG).show()
                                     } finally {
                                         signOutLoading = false
                                     }
@@ -342,7 +345,7 @@ fun SettingsScreen(
                                     GoogleCalendarManager.unlink(context)
                                     GoogleTasksManager.unlink(context)
                                     com.theblankstate.preamble.sync.GoogleSyncWorker.cancelPeriodic(context)
-                                    Toast.makeText(context, "Google Calendar & Tasks unlinked", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.settings_toast_unlinked), Toast.LENGTH_SHORT).show()
                                 }
                             },
                             onSyncNow = {
@@ -354,9 +357,9 @@ fun SettingsScreen(
                                             isManual = true,
                                             reason = "settings_sync_now"
                                         )
-                                        Toast.makeText(context, "Updated ${summary.calendarEvents} events + ${summary.googleTasks} tasks", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.settings_toast_sync_summary, summary.calendarEvents, summary.googleTasks), Toast.LENGTH_SHORT).show()
                                     } catch (e: Throwable) {
-                                        Toast.makeText(context, "Sync failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.settings_toast_sync_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             },
@@ -418,7 +421,7 @@ fun SettingsScreen(
                                 ringtonePickerLauncher.launch(
                                     Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
                                         putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Select Alarm Tone")
+                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, context.getString(R.string.settings_select_alarm_tone))
                                         putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                                         putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                                         val saved = context.getSharedPreferences("preamble_prefs", Context.MODE_PRIVATE).getString("alarm_tone_uri", null)
@@ -477,10 +480,10 @@ fun SettingsScreen(
                         )
 
                         // Simplified High-Level Settings Menu Categories
-                        SettingsGroupSection(title = "General Settings", scaleFactor = scaleFactor) {
+                        SettingsGroupSection(title = stringResource(R.string.settings_group_general), scaleFactor = scaleFactor) {
                             SettingsItemRow(
-                                title = "Account & Cloud Sync",
-                                subtitle = if (currentUser != null) currentUser?.email ?: "Signed in" else "Sign in and manage Premium sync",
+                                title = stringResource(R.string.settings_account_sync),
+                                subtitle = if (currentUser != null) currentUser?.email ?: stringResource(R.string.settings_signed_in) else stringResource(R.string.settings_account_sync_signed_out),
                                 icon = Icons.Default.Person,
                                 iconTint = Color(0xFF1A73E8),
                                 iconBgColor = Color(0xFFE8F0FE),
@@ -490,8 +493,8 @@ fun SettingsScreen(
                             )
 
                             SettingsItemRow(
-                                title = "Appearance & Theme",
-                                subtitle = "Light/Dark/AMOLED, colors & card tags",
+                                title = stringResource(R.string.settings_appearance),
+                                subtitle = stringResource(R.string.settings_appearance_subtitle),
                                 icon = Icons.Default.Palette,
                                 iconTint = Color(0xFF9334E6),
                                 iconBgColor = Color(0xFFF3E8FD),
@@ -501,8 +504,8 @@ fun SettingsScreen(
                             )
 
                             SettingsItemRow(
-                                title = "Notifications & Reminders",
-                                subtitle = "Task bar notification, frequency & battery settings",
+                                title = stringResource(R.string.settings_notifications),
+                                subtitle = stringResource(R.string.settings_notifications_subtitle),
                                 icon = Icons.Default.NotificationsActive,
                                 iconTint = Color(0xFFF9AB00),
                                 iconBgColor = Color(0xFFFEF7E0),
@@ -512,10 +515,10 @@ fun SettingsScreen(
                             )
                         }
 
-                        SettingsGroupSection(title = "AI & Personalization", scaleFactor = scaleFactor) {
+                        SettingsGroupSection(title = stringResource(R.string.settings_group_ai), scaleFactor = scaleFactor) {
                             SettingsItemRow(
                                 title = "Preamble AI",
-                                subtitle = "Memory, smart auto-fill & breakdown intensity",
+                                subtitle = stringResource(R.string.settings_ai_subtitle),
                                 icon = Icons.Default.AutoAwesome,
                                 iconTint = Color(0xFF00897B),
                                 iconBgColor = Color(0xFFE0F2F1),
@@ -525,8 +528,8 @@ fun SettingsScreen(
                             )
 
                             SettingsItemRow(
-                                title = "Personal touches",
-                                subtitle = "Greetings, progress motivation & celebrations",
+                                title = stringResource(R.string.settings_personal),
+                                subtitle = stringResource(R.string.settings_personal_subtitle),
                                 icon = Icons.Default.Favorite,
                                 iconTint = Color(0xFFD81B60),
                                 iconBgColor = Color(0xFFFCE4EC),
@@ -536,8 +539,8 @@ fun SettingsScreen(
                             )
 
                             SettingsItemRow(
-                                title = "Alarms & Haptics",
-                                subtitle = "Alarm ringtone & vibration feedback",
+                                title = stringResource(R.string.settings_alarms),
+                                subtitle = stringResource(R.string.settings_alarms_subtitle),
                                 icon = Icons.Default.Tune,
                                 iconTint = Color(0xFF3F51B5),
                                 iconBgColor = Color(0xFFE8EAF6),
@@ -547,10 +550,10 @@ fun SettingsScreen(
                             )
                         }
 
-                        SettingsGroupSection(title = "Help & Information", scaleFactor = scaleFactor) {
+                        SettingsGroupSection(title = stringResource(R.string.settings_group_help), scaleFactor = scaleFactor) {
                             SettingsItemRow(
-                                title = "Support & Legal",
-                                subtitle = "Report a problem, What's New v1.7 & licenses",
+                                title = stringResource(R.string.settings_support_legal),
+                                subtitle = stringResource(R.string.settings_support_legal_subtitle),
                                 icon = Icons.Default.HelpOutline,
                                 iconTint = Color(0xFF00ACC1),
                                 iconBgColor = Color(0xFFE0F7FA),
@@ -574,7 +577,7 @@ fun SettingsScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    "Rate Preamble ★",
+                                    stringResource(R.string.settings_rate_preamble),
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontSize = (15 * scaleFactor).sp,
                                         fontWeight = FontWeight.Bold
@@ -628,7 +631,7 @@ fun SettingsScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back",
+                                    contentDescription = stringResource(R.string.common_back),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(22.dp * scaleFactor)
                                 )
@@ -653,17 +656,17 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = when (settingsSubscreen) {
-                                    SettingsSubscreen.Main -> "Settings"
-                                    SettingsSubscreen.AccountAndSync -> "Account & Cloud Sync"
-                                    SettingsSubscreen.Appearance -> "Appearance & Theme"
-                                    SettingsSubscreen.Notifications -> "Notifications & Reminders"
+                                    SettingsSubscreen.Main -> stringResource(R.string.settings_title)
+                                    SettingsSubscreen.AccountAndSync -> stringResource(R.string.settings_account_sync)
+                                    SettingsSubscreen.Appearance -> stringResource(R.string.settings_appearance)
+                                    SettingsSubscreen.Notifications -> stringResource(R.string.settings_notifications)
                                     SettingsSubscreen.Ai -> "Preamble AI"
-                                    SettingsSubscreen.Personal -> "Personal touches"
-                                    SettingsSubscreen.AlarmsAndGeneral -> "Alarms & Haptics"
-                                    SettingsSubscreen.SupportAndAbout -> "Support & About"
-                                    SettingsSubscreen.ReportProblem -> "Report a problem"
-                                    SettingsSubscreen.ReportDetail -> "Report Details"
-                                    SettingsSubscreen.OssLicenses -> "Open-source licenses"
+                                    SettingsSubscreen.Personal -> stringResource(R.string.settings_personal)
+                                    SettingsSubscreen.AlarmsAndGeneral -> stringResource(R.string.settings_alarms)
+                                    SettingsSubscreen.SupportAndAbout -> stringResource(R.string.settings_support_about)
+                                    SettingsSubscreen.ReportProblem -> stringResource(R.string.settings_report_problem)
+                                    SettingsSubscreen.ReportDetail -> stringResource(R.string.settings_report_details)
+                                    SettingsSubscreen.OssLicenses -> stringResource(R.string.settings_oss_licenses)
                                 },
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontSize = (15 * scaleFactor).sp,
@@ -763,7 +766,7 @@ private fun ReimaginedRatePreambleSheet(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    "Enjoying Preamble?",
+                    stringResource(R.string.settings_rate_title),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
@@ -772,7 +775,7 @@ private fun ReimaginedRatePreambleSheet(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "Your feedback helps us continuously improve Preamble for everyone.",
+                    stringResource(R.string.settings_rate_body),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
@@ -800,7 +803,7 @@ private fun ReimaginedRatePreambleSheet(
                     ) {
                         Icon(
                             imageVector = if (isSelected) Icons.Default.Star else Icons.Outlined.StarOutline,
-                            contentDescription = "Star $starIndex",
+                            contentDescription = stringResource(R.string.settings_rate_star, starIndex),
                             tint = if (isSelected) Color(0xFFF9AB00) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                             modifier = Modifier.size(28.dp)
                         )
@@ -828,7 +831,7 @@ private fun ReimaginedRatePreambleSheet(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            "Later",
+                            stringResource(R.string.settings_rate_later),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -849,7 +852,7 @@ private fun ReimaginedRatePreambleSheet(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            "Rate Now",
+                            stringResource(R.string.settings_rate_now),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
@@ -889,10 +892,10 @@ private fun AccountAndSyncSubscreen(
 ) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
-        SettingsGroupSection(title = "Account", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_account), scaleFactor = scaleFactor) {
             if (currentUser != null) {
                 SettingsItemRow(
-                    title = currentUser.displayName ?: "User",
+                    title = currentUser.displayName ?: stringResource(R.string.settings_user_fallback),
                     subtitle = currentUser.email ?: "",
                     icon = Icons.Default.Person,
                     iconTint = Color(0xFF1A73E8),
@@ -916,7 +919,7 @@ private fun AccountAndSyncSubscreen(
                                     CircularProgressIndicator(modifier = Modifier.size(16.dp * scaleFactor), strokeWidth = 2.dp)
                                 } else {
                                     Text(
-                                        "Sign Out",
+                                        stringResource(R.string.settings_sign_out),
                                         style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                                         color = MaterialTheme.colorScheme.error
                                     )
@@ -927,8 +930,8 @@ private fun AccountAndSyncSubscreen(
                 )
             } else {
                 SettingsItemRow(
-                    title = "Sign in with Google",
-                    subtitle = "Share tasks for free. Premium adds cloud backup and Google sync.",
+                    title = stringResource(R.string.common_sign_in_with_google),
+                    subtitle = stringResource(R.string.settings_sign_in_subtitle),
                     icon = Icons.Default.Person,
                     iconTint = Color(0xFF1A73E8),
                     iconBgColor = Color(0xFFE8F0FE),
@@ -970,12 +973,12 @@ private fun AccountAndSyncSubscreen(
             }
         }
 
-        SettingsGroupSection(title = "Google Sync", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_google_sync), scaleFactor = scaleFactor) {
             if (!canSync) {
                 SettingsItemRow(
-                    title = "Google Calendar & Tasks · Premium",
-                    subtitle = if (googleLinked) "Sync is paused. Your existing tasks stay on this device."
-                               else "Keep tasks and calendar events in sync with Google.",
+                    title = stringResource(R.string.settings_google_sync_premium),
+                    subtitle = if (googleLinked) stringResource(R.string.settings_google_sync_paused)
+                               else stringResource(R.string.settings_google_sync_pitch),
                     icon = Icons.Default.CalendarMonth,
                     iconTint = Color(0xFF1E8E3E),
                     iconBgColor = Color(0xFFE6F4EA),
@@ -991,12 +994,12 @@ private fun AccountAndSyncSubscreen(
             }
             if (googleLinked) {
                 val syncTimeString = if (lastSyncTime > 0) {
-                    SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(lastSyncTime))
+                    LocaleFormats.format(lastSyncTime, LocaleFormats.MONTH_DAY_2DIGIT + LocaleFormats.TIME_2DIGIT)
                 } else null
 
                 SettingsItemRow(
-                    title = "Linked Google Account",
-                    subtitle = listOfNotNull(calendarEmail, syncTimeString?.let { "Last synced: $it" }).joinToString(" • "),
+                    title = stringResource(R.string.settings_linked_google_account),
+                    subtitle = listOfNotNull(calendarEmail, syncTimeString?.let { stringResource(R.string.settings_last_synced, it) }).joinToString(" • "),
                     icon = Icons.Default.CloudDone,
                     iconTint = Color(0xFF1E8E3E),
                     iconBgColor = Color(0xFFE6F4EA),
@@ -1012,7 +1015,7 @@ private fun AccountAndSyncSubscreen(
                             modifier = Modifier.expressivePressScale(unlinkInteraction)
                         ) {
                             Text(
-                                "Unlink",
+                                stringResource(R.string.settings_unlink),
                                 modifier = Modifier.padding(horizontal = 12.dp * scaleFactor, vertical = 6.dp * scaleFactor),
                                 style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1024,8 +1027,8 @@ private fun AccountAndSyncSubscreen(
             }
             if (googleLinked && canSync) {
                 SettingsItemRow(
-                    title = "Sync Now",
-                    subtitle = "Fetch calendar events & Google Tasks",
+                    title = stringResource(R.string.settings_sync_now),
+                    subtitle = stringResource(R.string.settings_sync_now_subtitle),
                     icon = Icons.Default.Refresh,
                     iconTint = Color(0xFF1E8E3E),
                     iconBgColor = Color(0xFFE6F4EA),
@@ -1042,8 +1045,8 @@ private fun AccountAndSyncSubscreen(
 
                 val syncVoice by GoogleTasksManager.syncVoiceTasks.collectAsState()
                 SettingsToggleItemRow(
-                    title = "Sync Voice Tasks",
-                    subtitle = "Auto-add voice tasks to Google Tasks",
+                    title = stringResource(R.string.settings_sync_voice),
+                    subtitle = stringResource(R.string.settings_sync_voice_subtitle),
                     icon = Icons.Default.Mic,
                     iconTint = Color(0xFF1E8E3E),
                     iconBgColor = Color(0xFFE6F4EA),
@@ -1054,8 +1057,8 @@ private fun AccountAndSyncSubscreen(
 
                 val autoDelete by GoogleTasksManager.autoDeleteGoogleTasks.collectAsState()
                 SettingsToggleItemRow(
-                    title = "Auto-delete synced tasks",
-                    subtitle = "Delete from app when removed from Google Tasks",
+                    title = stringResource(R.string.settings_auto_delete),
+                    subtitle = stringResource(R.string.settings_auto_delete_subtitle),
                     icon = Icons.Default.DeleteSweep,
                     iconTint = Color(0xFF1E8E3E),
                     iconBgColor = Color(0xFFE6F4EA),
@@ -1065,8 +1068,8 @@ private fun AccountAndSyncSubscreen(
                 )
             } else if (canSync) {
                 SettingsItemRow(
-                    title = "Link Google Calendar & Tasks",
-                    subtitle = "Sync events, holidays & tasks from Google",
+                    title = stringResource(R.string.settings_link_google),
+                    subtitle = stringResource(R.string.settings_link_google_subtitle),
                     icon = Icons.Default.CalendarMonth,
                     iconTint = Color(0xFF1E8E3E),
                     iconBgColor = Color(0xFFE6F4EA),
@@ -1101,12 +1104,12 @@ private fun AppearanceSubscreen(scaleFactor: Float = 1f) {
     val showCategoryTags by ThemePreferences.showCategoryTags.collectAsState()
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
-        SettingsGroupSection(title = "Appearance & Themes", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_appearance), scaleFactor = scaleFactor) {
             ThemePickerCard(context)
 
             SettingsToggleItemRow(
-                title = "Colorful Task Cards",
-                subtitle = "Give each task card a unique color tint",
+                title = stringResource(R.string.settings_colorful_cards),
+                subtitle = stringResource(R.string.settings_colorful_cards_subtitle),
                 icon = Icons.Default.Palette,
                 iconTint = Color(0xFF9334E6),
                 iconBgColor = Color(0xFFF3E8FD),
@@ -1116,8 +1119,8 @@ private fun AppearanceSubscreen(scaleFactor: Float = 1f) {
             )
 
             SettingsToggleItemRow(
-                title = "Show Category Tags",
-                subtitle = "Display category tags below task title",
+                title = stringResource(R.string.settings_show_tags),
+                subtitle = stringResource(R.string.settings_show_tags_subtitle),
                 icon = Icons.Default.Label,
                 iconTint = Color(0xFF9334E6),
                 iconBgColor = Color(0xFFF3E8FD),
@@ -1150,10 +1153,10 @@ private fun NotificationsSubscreen(
     var showAutoStartSheet by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
-        SettingsGroupSection(title = "Notifications & Frequency", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_notifications), scaleFactor = scaleFactor) {
             SettingsToggleItemRow(
-                title = "Permanent Notification",
-                subtitle = "Quick Add & Voice Task from notification bar",
+                title = stringResource(R.string.settings_permanent_notification),
+                subtitle = stringResource(R.string.settings_permanent_notification_subtitle),
                 icon = Icons.Default.NotificationsActive,
                 iconTint = Color(0xFFF9AB00),
                 iconBgColor = Color(0xFFFEF7E0),
@@ -1167,7 +1170,7 @@ private fun NotificationsSubscreen(
                     onClick = onNotifPermissionRequest,
                     modifier = Modifier.padding(start = 12.dp * scaleFactor, bottom = 4.dp * scaleFactor),
                     shape = CircleShape
-                ) { Text("Grant Notification Permission", style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp)) }
+                ) { Text(stringResource(R.string.settings_grant_notification_permission), style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp)) }
             }
 
             if (notificationPrefEnabled) {
@@ -1177,12 +1180,12 @@ private fun NotificationsSubscreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Update Frequency", style = MaterialTheme.typography.bodyLarge.copy(fontSize = (14 * scaleFactor).sp, fontWeight = FontWeight.Medium))
+                        Text(stringResource(R.string.settings_update_frequency), style = MaterialTheme.typography.bodyLarge.copy(fontSize = (14 * scaleFactor).sp, fontWeight = FontWeight.Medium))
                         Text(
                             when (notificationUpdateMode) {
-                                com.theblankstate.preamble.notification.NotificationUpdatePreference.AGGRESSIVE -> "10s"
-                                com.theblankstate.preamble.notification.NotificationUpdatePreference.BALANCED -> "30s"
-                                com.theblankstate.preamble.notification.NotificationUpdatePreference.BATTERY_SAVER -> "2 min"
+                                com.theblankstate.preamble.notification.NotificationUpdatePreference.AGGRESSIVE -> stringResource(R.string.settings_notif_10_sec)
+                                com.theblankstate.preamble.notification.NotificationUpdatePreference.BALANCED -> stringResource(R.string.settings_notif_30_sec)
+                                com.theblankstate.preamble.notification.NotificationUpdatePreference.BATTERY_SAVER -> stringResource(R.string.settings_notif_2_min)
                             },
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = (13 * scaleFactor).sp),
                             color = MaterialTheme.colorScheme.primary
@@ -1191,9 +1194,9 @@ private fun NotificationsSubscreen(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         when (notificationUpdateMode) {
-                            com.theblankstate.preamble.notification.NotificationUpdatePreference.AGGRESSIVE -> "Fastest — changes show in ~10 sec, uses more battery"
-                            com.theblankstate.preamble.notification.NotificationUpdatePreference.BALANCED -> "Recommended — changes show in ~30 sec"
-                            com.theblankstate.preamble.notification.NotificationUpdatePreference.BATTERY_SAVER -> "Battery saver — updates every 2 min"
+                            com.theblankstate.preamble.notification.NotificationUpdatePreference.AGGRESSIVE -> stringResource(R.string.settings_notif_fastest)
+                            com.theblankstate.preamble.notification.NotificationUpdatePreference.BALANCED -> stringResource(R.string.settings_notif_recommended)
+                            com.theblankstate.preamble.notification.NotificationUpdatePreference.BATTERY_SAVER -> stringResource(R.string.settings_notif_battery_saver_desc)
                         },
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = (12 * scaleFactor).sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -1221,17 +1224,17 @@ private fun NotificationsSubscreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("2 min", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("30 sec", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("10 sec", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.settings_notif_2_min), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.settings_notif_30_sec), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.settings_notif_10_sec), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
 
             val eveningEnabled = remember { mutableStateOf(com.theblankstate.preamble.notification.EveningReminderScheduler.isEnabled(context)) }
             SettingsToggleItemRow(
-                title = "Morning Briefing",
-                subtitle = "Daily 6 AM summary of today's tasks",
+                title = stringResource(R.string.settings_morning_briefing),
+                subtitle = stringResource(R.string.settings_morning_briefing_subtitle),
                 icon = Icons.Default.WbSunny,
                 iconTint = Color(0xFFF9AB00),
                 iconBgColor = Color(0xFFFEF7E0),
@@ -1245,8 +1248,8 @@ private fun NotificationsSubscreen(
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 SettingsItemRow(
-                    title = "Battery Optimization",
-                    subtitle = if (isBatteryOptimized) "Status: Optimized - may stop notification bar" else "Status: Unrestricted",
+                    title = stringResource(R.string.settings_battery_optimization),
+                    subtitle = if (isBatteryOptimized) stringResource(R.string.settings_battery_optimized) else stringResource(R.string.settings_battery_unrestricted),
                     icon = Icons.Default.BatteryChargingFull,
                     iconTint = Color(0xFFD93025),
                     iconBgColor = Color(0xFFFCE8E6),
@@ -1263,7 +1266,7 @@ private fun NotificationsSubscreen(
                                 modifier = Modifier.expressivePressScale(optInteraction)
                             ) {
                                 Text(
-                                    "Unrestrict",
+                                    stringResource(R.string.settings_unrestrict),
                                     modifier = Modifier.padding(horizontal = 12.dp * scaleFactor, vertical = 6.dp * scaleFactor),
                                     style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -1275,8 +1278,8 @@ private fun NotificationsSubscreen(
             }
 
             SettingsItemRow(
-                title = "Fix: Always-ready task bar",
-                subtitle = "Fix background notification stopping issue in 2 steps",
+                title = stringResource(R.string.settings_fix_task_bar),
+                subtitle = stringResource(R.string.settings_fix_task_bar_subtitle),
                 icon = Icons.Default.Build,
                 iconTint = Color(0xFFD93025),
                 iconBgColor = Color(0xFFFCE8E6),
@@ -1322,12 +1325,12 @@ private fun NotificationsSubscreen(
                         }
                         Column {
                             Text(
-                                "Fix Always-Ready Task Bar",
+                                stringResource(R.string.settings_fix_sheet_title),
                                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                "Prevent your phone from stopping Preamble in background",
+                                stringResource(R.string.settings_fix_sheet_subtitle),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
@@ -1347,8 +1350,8 @@ private fun NotificationsSubscreen(
                         ) {
                             ReimaginedNotifFixStep(
                                 number = 1,
-                                title = "Set Battery to Unrestricted",
-                                body = if (batteryUnrestricted) "Already set to Unrestricted — active." else "Prevents the OS from putting Preamble to sleep.",
+                                title = stringResource(R.string.settings_fix_step1_title),
+                                body = if (batteryUnrestricted) stringResource(R.string.settings_fix_step1_done) else stringResource(R.string.settings_fix_step1_body),
                                 done = batteryUnrestricted,
                                 icon = Icons.Default.BatteryChargingFull,
                                 action = {
@@ -1363,7 +1366,7 @@ private fun NotificationsSubscreen(
                                             modifier = Modifier.fillMaxWidth().height(42.dp).expressivePressScale(btnInteraction)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
-                                                Text("Set Unrestricted", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimary)
+                                                Text(stringResource(R.string.settings_fix_step1_action), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimary)
                                             }
                                         }
                                     }
@@ -1374,8 +1377,8 @@ private fun NotificationsSubscreen(
 
                             ReimaginedNotifFixStep(
                                 number = 2,
-                                title = "Pin Preamble in Recent Apps",
-                                body = "Open recent apps → long-press Preamble → tap the lock 🔒 icon to pin.",
+                                title = stringResource(R.string.settings_fix_step2_title),
+                                body = stringResource(R.string.settings_fix_step2_body),
                                 done = false,
                                 icon = Icons.Default.PushPin,
                                 action = {}
@@ -1396,7 +1399,7 @@ private fun NotificationsSubscreen(
                             .expressivePressScale(doneInteraction)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text("Done", style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimary)
+                            Text(stringResource(R.string.common_done), style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                 }
@@ -1444,7 +1447,7 @@ private fun ReimaginedNotifFixStep(
                 Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
                 if (done) {
                     Surface(shape = CircleShape, color = Color(0xFFE6F4EA)) {
-                        Text("Active", modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = Color(0xFF1E8E3E), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.settings_active), modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = Color(0xFF1E8E3E), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1469,9 +1472,9 @@ private fun AlarmsAndGeneralSubscreen(
 ) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
-        SettingsGroupSection(title = "Alarms & Vibration", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_alarms), scaleFactor = scaleFactor) {
             SettingsItemRow(
-                title = "Alarm Tone",
+                title = stringResource(R.string.settings_alarm_tone),
                 subtitle = alarmToneName,
                 icon = Icons.Default.Alarm,
                 iconTint = Color(0xFFF57C00),
@@ -1479,7 +1482,7 @@ private fun AlarmsAndGeneralSubscreen(
                 scaleFactor = scaleFactor,
                 onClick = onPickAlarmTone,
                 trailingContent = {
-                    Text("Change", style = MaterialTheme.typography.labelLarge.copy(fontSize = (13 * scaleFactor).sp), color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.settings_change), style = MaterialTheme.typography.labelLarge.copy(fontSize = (13 * scaleFactor).sp), color = MaterialTheme.colorScheme.primary)
                 }
             )
 
@@ -1490,8 +1493,8 @@ private fun AlarmsAndGeneralSubscreen(
                 )
             }
             SettingsToggleItemRow(
-                title = "Haptic Feedback",
-                subtitle = "Vibrate on task completion & touch actions",
+                title = stringResource(R.string.settings_haptic),
+                subtitle = stringResource(R.string.settings_haptic_subtitle),
                 icon = Icons.Default.Vibration,
                 iconTint = Color(0xFF3F51B5),
                 iconBgColor = Color(0xFFE8EAF6),
@@ -1530,10 +1533,10 @@ private fun SupportAndAboutSubscreen(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
-        SettingsGroupSection(title = "Support & Feedback", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_support), scaleFactor = scaleFactor) {
             SettingsItemRow(
-                title = "Report a problem",
-                subtitle = "Send reports, track status & view admin responses",
+                title = stringResource(R.string.settings_report_problem),
+                subtitle = stringResource(R.string.settings_report_problem_subtitle),
                 icon = Icons.Default.BugReport,
                 iconTint = Color(0xFF00ACC1),
                 iconBgColor = Color(0xFFE0F7FA),
@@ -1542,7 +1545,7 @@ private fun SupportAndAboutSubscreen(
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             )
             SettingsItemRow(
-                title = "Email us",
+                title = stringResource(R.string.settings_email_us),
                 subtitle = "theblankstate@theblankstate.com",
                 icon = Icons.Default.Email,
                 iconTint = Color(0xFF00ACC1),
@@ -1551,7 +1554,7 @@ private fun SupportAndAboutSubscreen(
                 onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:theblankstate@theblankstate.com"))) }
             )
             SettingsItemRow(
-                title = "GitHub Repository",
+                title = stringResource(R.string.settings_github),
                 subtitle = "github.com/Harry0M/Preamble",
                 icon = Icons.Default.Code,
                 iconTint = Color(0xFF00ACC1),
@@ -1560,7 +1563,7 @@ private fun SupportAndAboutSubscreen(
                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Harry0M"))) }
             )
             SettingsItemRow(
-                title = "Official Website",
+                title = stringResource(R.string.settings_website),
                 subtitle = "theblankstate.com",
                 icon = Icons.Default.Language,
                 iconTint = Color(0xFF00ACC1),
@@ -1570,10 +1573,10 @@ private fun SupportAndAboutSubscreen(
             )
         }
 
-        SettingsGroupSection(title = "About & Legal", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_about), scaleFactor = scaleFactor) {
             SettingsItemRow(
-                title = "What's New in v1.6",
-                subtitle = "Habits, custom events, and smarter AI",
+                title = stringResource(R.string.settings_whats_new),
+                subtitle = stringResource(R.string.settings_whats_new_subtitle),
                 icon = Icons.Default.Info,
                 iconTint = Color(0xFF546E7A),
                 iconBgColor = Color(0xFFECEFF1),
@@ -1582,8 +1585,8 @@ private fun SupportAndAboutSubscreen(
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             )
             SettingsItemRow(
-                title = "Privacy Policy",
-                subtitle = "Data, AI services, Google integrations and analytics",
+                title = stringResource(R.string.legal_privacy_title),
+                subtitle = stringResource(R.string.settings_privacy_subtitle),
                 icon = Icons.Default.Security,
                 iconTint = Color(0xFF546E7A),
                 iconBgColor = Color(0xFFECEFF1),
@@ -1620,8 +1623,8 @@ private fun SupportAndAboutSubscreen(
                 scaleFactor = scaleFactor
             )
             SettingsItemRow(
-                title = "Terms and Conditions",
-                subtitle = "Usage rules, AI limitations and service availability",
+                title = stringResource(R.string.legal_terms_title),
+                subtitle = stringResource(R.string.settings_terms_subtitle),
                 icon = Icons.Default.Gavel,
                 iconTint = Color(0xFF546E7A),
                 iconBgColor = Color(0xFFECEFF1),
@@ -1630,8 +1633,8 @@ private fun SupportAndAboutSubscreen(
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             )
             SettingsItemRow(
-                title = "Open-source licenses",
-                subtitle = "Attribution for open-source libraries",
+                title = stringResource(R.string.settings_oss_licenses),
+                subtitle = stringResource(R.string.settings_oss_subtitle),
                 icon = Icons.Default.Description,
                 iconTint = Color(0xFF546E7A),
                 iconBgColor = Color(0xFFECEFF1),
@@ -1652,6 +1655,7 @@ private fun MyReportsSubscreen(
     onSelectReport: (ProblemReport) -> Unit,
     scaleFactor: Float = 1f
 ) {
+    val context = LocalContext.current
     val currentUser by AuthManager.currentUser.collectAsState()
     val scope = rememberCoroutineScope()
     var reports by remember { mutableStateOf<List<ProblemReport>>(emptyList()) }
@@ -1666,7 +1670,7 @@ private fun MyReportsSubscreen(
             errorText = null
             runCatching { ProblemReportRepository.loadMyReports() }
                 .onSuccess { reports = it }
-                .onFailure { errorText = it.message ?: "Could not load problem reports." }
+                .onFailure { errorText = it.message ?: context.getString(R.string.settings_report_load_failed) }
             isLoading = false
         }
     }
@@ -1679,11 +1683,11 @@ private fun MyReportsSubscreen(
     val pagedReports = reports.drop(currentPage * pageSize).take(pageSize)
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
-        SettingsGroupSection(title = "Submitted Problem Reports", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_submitted_reports), scaleFactor = scaleFactor) {
             Column(modifier = Modifier.padding(6.dp * scaleFactor)) {
                 if (currentUser == null) {
                     Text(
-                        "Sign in to view your problem reports.",
+                        stringResource(R.string.settings_report_sign_in),
                         modifier = Modifier.padding(12.dp * scaleFactor),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1695,11 +1699,11 @@ private fun MyReportsSubscreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("Loading reports...", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.settings_report_loading), style = MaterialTheme.typography.bodyMedium)
                     }
                 } else if (reports.isEmpty()) {
                     Text(
-                        "No problem reports submitted yet.",
+                        stringResource(R.string.settings_report_empty),
                         modifier = Modifier.padding(16.dp * scaleFactor),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1710,7 +1714,7 @@ private fun MyReportsSubscreen(
                             title = report.title,
                             subtitle = listOfNotNull(
                                 formatReportDate(report.createdAt),
-                                if (!report.adminNote.isNullOrBlank()) "Response received" else null
+                                if (!report.adminNote.isNullOrBlank()) stringResource(R.string.settings_report_response_received) else null
                             ).joinToString(" • "),
                             icon = when (report.status) {
                                 ProblemReport.STATUS_RESOLVED -> Icons.Default.CheckCircle
@@ -1767,7 +1771,7 @@ private fun MyReportsSubscreen(
                     modifier = Modifier.expressivePressScale(prevInteraction)
                 ) {
                     Text(
-                        "← Previous",
+                        stringResource(R.string.settings_page_previous),
                         modifier = Modifier.padding(horizontal = 14.dp * scaleFactor, vertical = 8.dp * scaleFactor),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                         color = if (currentPage > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
@@ -1775,7 +1779,7 @@ private fun MyReportsSubscreen(
                 }
 
                 Text(
-                    "Page ${currentPage + 1} of $totalPages",
+                    stringResource(R.string.settings_page_of, currentPage + 1, totalPages),
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1791,7 +1795,7 @@ private fun MyReportsSubscreen(
                     modifier = Modifier.expressivePressScale(nextInteraction)
                 ) {
                     Text(
-                        "Next →",
+                        stringResource(R.string.settings_page_next),
                         modifier = Modifier.padding(horizontal = 14.dp * scaleFactor, vertical = 8.dp * scaleFactor),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                         color = if (currentPage < totalPages - 1) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
@@ -1815,7 +1819,7 @@ private fun ReportDetailSubscreen(
     var isAdminNoteExpanded by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
-        SettingsGroupSection(title = "Report Information", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_report_info), scaleFactor = scaleFactor) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(14.dp * scaleFactor),
                 verticalArrangement = Arrangement.spacedBy(10.dp * scaleFactor)
@@ -1848,7 +1852,7 @@ private fun ReportDetailSubscreen(
                 if (report.attachments.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "Attachments (${report.attachments.size})",
+                        stringResource(R.string.settings_report_attachments, report.attachments.size),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = (13 * scaleFactor).sp, fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -1878,7 +1882,7 @@ private fun ReportDetailSubscreen(
         }
 
         if (!report.adminNote.isNullOrBlank()) {
-            SettingsGroupSection(title = "Admin Response", scaleFactor = scaleFactor) {
+            SettingsGroupSection(title = stringResource(R.string.settings_group_admin_response), scaleFactor = scaleFactor) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(14.dp * scaleFactor),
                     verticalArrangement = Arrangement.spacedBy(8.dp * scaleFactor)
@@ -1908,7 +1912,7 @@ private fun ReportDetailSubscreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    if (isAdminNoteExpanded) "Show less ▲" else "Show more ▼",
+                                    if (isAdminNoteExpanded) stringResource(R.string.settings_show_less) else stringResource(R.string.settings_show_more),
                                     style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp, fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
@@ -2109,10 +2113,10 @@ private fun AiSettingsSubscreen(
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor),
     ) {
-        SettingsGroupSection(title = "Preamble AI Memory & Automation", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_ai_memory), scaleFactor = scaleFactor) {
             SettingsToggleItemRow(
-                title = "Smart Preamble AI (long-term memory)",
-                subtitle = "AI remembers your name, goals and preferences across chats.",
+                title = stringResource(R.string.settings_smart_ai),
+                subtitle = stringResource(R.string.settings_smart_ai_subtitle),
                 icon = Icons.Default.Psychology,
                 iconTint = Color(0xFF00897B),
                 iconBgColor = Color(0xFFE0F2F1),
@@ -2126,8 +2130,9 @@ private fun AiSettingsSubscreen(
             )
 
             SettingsItemRow(
-                title = "AI Language Preferences",
-                subtitle = if (preferredLanguages.isEmpty()) "Auto-detect" else preferredLanguages.take(3).joinToString(", "),
+                title = stringResource(R.string.settings_ai_languages),
+                subtitle = if (preferredLanguages.isEmpty()) stringResource(R.string.settings_ai_languages_auto)
+                else preferredLanguages.take(3).map { languageDisplayLabel(it) }.joinToString(", "),
                 icon = Icons.Default.Translate,
                 iconTint = Color(0xFF1565C0),
                 iconBgColor = Color(0xFFE3F2FD),
@@ -2137,8 +2142,8 @@ private fun AiSettingsSubscreen(
             )
 
             SettingsItemRow(
-                title = "What Preamble AI remembers",
-                subtitle = "View or delete the facts AI has learned about you",
+                title = stringResource(R.string.settings_ai_memory),
+                subtitle = stringResource(R.string.settings_ai_memory_subtitle),
                 icon = Icons.Default.Psychology,
                 iconTint = Color(0xFF00897B),
                 iconBgColor = Color(0xFFE0F2F1),
@@ -2148,8 +2153,8 @@ private fun AiSettingsSubscreen(
             )
 
             SettingsItemRow(
-                title = "Preamble AI activity",
-                subtitle = "See every AI call, what it did and how long it took",
+                title = stringResource(R.string.settings_ai_activity),
+                subtitle = stringResource(R.string.settings_ai_activity_subtitle),
                 icon = Icons.Default.Timeline,
                 iconTint = Color(0xFF00897B),
                 iconBgColor = Color(0xFFE0F2F1),
@@ -2159,8 +2164,8 @@ private fun AiSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Let Preamble AI control task sheet",
-                subtitle = "AI auto-fills date, time, priority and tags as you type",
+                title = stringResource(R.string.settings_ai_control_sheet),
+                subtitle = stringResource(R.string.settings_ai_control_sheet_subtitle),
                 icon = Icons.Default.AutoFixHigh,
                 iconTint = Color(0xFF00897B),
                 iconBgColor = Color(0xFFE0F2F1),
@@ -2198,7 +2203,7 @@ private fun AiSettingsSubscreen(
             )
         }
 
-        SettingsGroupSection(title = "Preamble AI Reminders", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_ai_reminders), scaleFactor = scaleFactor) {
             AiReminderSettingsCard()
         }
 
@@ -2257,10 +2262,10 @@ private fun PersonalTouchSettingsSubscreen(
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor),
     ) {
-        SettingsGroupSection(title = "Personal Touches", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_personal), scaleFactor = scaleFactor) {
             SettingsToggleItemRow(
-                title = "Time-aware greeting",
-                subtitle = "Good morning greeting - updates through the day",
+                title = stringResource(R.string.settings_pm_greeting),
+                subtitle = stringResource(R.string.settings_pm_greeting_subtitle),
                 icon = Icons.Default.WbSunny,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2270,8 +2275,8 @@ private fun PersonalTouchSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Smart progress messages",
-                subtitle = "Motivation messages that adapt to your completion pace",
+                title = stringResource(R.string.settings_pm_progress),
+                subtitle = stringResource(R.string.settings_pm_progress_subtitle),
                 icon = Icons.Default.TrendingUp,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2281,8 +2286,8 @@ private fun PersonalTouchSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Late-night care banner",
-                subtitle = "Gentle reminder to rest when using app after 11 PM",
+                title = stringResource(R.string.settings_pm_late_night),
+                subtitle = stringResource(R.string.settings_pm_late_night_subtitle),
                 icon = Icons.Default.NightsStay,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2292,8 +2297,8 @@ private fun PersonalTouchSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Variable rewards",
-                subtitle = "Unpredictable haptics and cheers on task completion",
+                title = stringResource(R.string.settings_pm_rewards),
+                subtitle = stringResource(R.string.settings_pm_rewards_subtitle),
                 icon = Icons.Default.CardGiftcard,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2303,8 +2308,8 @@ private fun PersonalTouchSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Contextual empty state",
-                subtitle = "Time-aware messages when your task list is empty",
+                title = stringResource(R.string.settings_pm_empty),
+                subtitle = stringResource(R.string.settings_pm_empty_subtitle),
                 icon = Icons.Default.Inbox,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2314,8 +2319,8 @@ private fun PersonalTouchSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Last-task amplification",
-                subtitle = "Extra motivation when only 1 task remains",
+                title = stringResource(R.string.settings_pm_last_task),
+                subtitle = stringResource(R.string.settings_pm_last_task_subtitle),
                 icon = Icons.Default.CheckCircleOutline,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2325,8 +2330,8 @@ private fun PersonalTouchSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Completion sparkle",
-                subtitle = "Glow animation when you complete all tasks for the day",
+                title = stringResource(R.string.settings_pm_sparkle),
+                subtitle = stringResource(R.string.settings_pm_sparkle_subtitle),
                 icon = Icons.Default.AutoAwesome,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2336,8 +2341,8 @@ private fun PersonalTouchSettingsSubscreen(
             )
 
             SettingsToggleItemRow(
-                title = "Hidden easter egg",
-                subtitle = "Tap the app title 7 times to discover a secret message",
+                title = stringResource(R.string.settings_pm_easter_egg),
+                subtitle = stringResource(R.string.settings_pm_easter_egg_subtitle),
                 icon = Icons.Default.Casino,
                 iconTint = Color(0xFFD81B60),
                 iconBgColor = Color(0xFFFCE4EC),
@@ -2386,7 +2391,7 @@ private fun ProblemReportSettingsSubscreen(
                     selectedMedia = (selectedMedia + inspected).distinctBy { it.uri.toString() }
                     errorText = null
                 }
-                .onFailure { errorText = it.message ?: "Could not attach selected media." }
+                .onFailure { errorText = it.message ?: context.getString(R.string.settings_report_attach_failed) }
         }
     }
 
@@ -2404,7 +2409,7 @@ private fun ProblemReportSettingsSubscreen(
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor),
     ) {
-        SettingsGroupSection(title = "New Report", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_new_report), scaleFactor = scaleFactor) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(12.dp * scaleFactor),
                 verticalArrangement = Arrangement.spacedBy(12.dp * scaleFactor),
@@ -2425,7 +2430,7 @@ private fun ProblemReportSettingsSubscreen(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            "Attach images or videos up to 50 MB each. New reports stay locked while one is open.",
+                            stringResource(R.string.settings_report_attach_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
@@ -2438,7 +2443,10 @@ private fun ProblemReportSettingsSubscreen(
                         color = Color(0xFFFFF3E0),
                     ) {
                         Text(
-                            "Your current report is ${activeReports.first().statusLabel.lowercase()}. You can send another once admin marks it resolved.",
+                            stringResource(
+                                if (activeReports.first().status == ProblemReport.STATUS_IN_PROGRESS) R.string.settings_report_locked_in_review
+                                else R.string.settings_report_locked_open
+                            ),
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFE65100),
@@ -2450,7 +2458,7 @@ private fun ProblemReportSettingsSubscreen(
                     value = title,
                     onValueChange = { title = it.take(120) },
                     enabled = currentUser != null && !hasUnresolvedReport && !isSubmitting,
-                    label = { Text("Problem title") },
+                    label = { Text(stringResource(R.string.settings_report_title_label)) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth(),
@@ -2460,7 +2468,7 @@ private fun ProblemReportSettingsSubscreen(
                     value = description,
                     onValueChange = { description = it.take(2000) },
                     enabled = currentUser != null && !hasUnresolvedReport && !isSubmitting,
-                    label = { Text("What happened?") },
+                    label = { Text(stringResource(R.string.settings_report_description_label)) },
                     minLines = 4,
                     maxLines = 8,
                     shape = RoundedCornerShape(16.dp),
@@ -2502,7 +2510,7 @@ private fun ProblemReportSettingsSubscreen(
                     ) {
                         Icon(Icons.Filled.AttachFile, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Attach")
+                        Text(stringResource(R.string.settings_report_attach))
                     }
                     Button(
                         onClick = {
@@ -2520,10 +2528,10 @@ private fun ProblemReportSettingsSubscreen(
                                     title = ""
                                     description = ""
                                     selectedMedia = emptyList()
-                                    Toast.makeText(context, "Report sent", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.settings_report_sent), Toast.LENGTH_SHORT).show()
                                     reports = ProblemReportRepository.loadMyReports()
                                 }.onFailure {
-                                    errorText = it.message ?: "Could not send report."
+                                    errorText = it.message ?: context.getString(R.string.settings_report_send_failed)
                                 }
                                 isSubmitting = false
                             }
@@ -2542,25 +2550,25 @@ private fun ProblemReportSettingsSubscreen(
                             Icon(Icons.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
                         Spacer(Modifier.width(8.dp))
-                        Text(if (isSubmitting) "Sending" else "Send")
+                        Text(if (isSubmitting) stringResource(R.string.settings_report_sending) else stringResource(R.string.settings_report_send))
                     }
                 }
             }
         }
 
         // Embedded My Problem Reports Section
-        SettingsGroupSection(title = "My Submitted Reports", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_my_reports), scaleFactor = scaleFactor) {
             Column(modifier = Modifier.padding(6.dp * scaleFactor)) {
                 if (currentUser == null) {
                     Text(
-                        "Sign in to view your problem reports.",
+                        stringResource(R.string.settings_report_sign_in),
                         modifier = Modifier.padding(12.dp * scaleFactor),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else if (reports.isEmpty()) {
                     Text(
-                        "No problem reports submitted yet.",
+                        stringResource(R.string.settings_report_empty),
                         modifier = Modifier.padding(12.dp * scaleFactor),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2571,7 +2579,7 @@ private fun ProblemReportSettingsSubscreen(
                             title = report.title,
                             subtitle = listOfNotNull(
                                 formatReportDate(report.createdAt),
-                                if (!report.adminNote.isNullOrBlank()) "Response received" else null
+                                if (!report.adminNote.isNullOrBlank()) stringResource(R.string.settings_report_response_received) else null
                             ).joinToString(" • "),
                             icon = when (report.status) {
                                 ProblemReport.STATUS_RESOLVED -> Icons.Default.CheckCircle
@@ -2628,7 +2636,7 @@ private fun ProblemReportSettingsSubscreen(
                     modifier = Modifier.expressivePressScale(prevInteraction)
                 ) {
                     Text(
-                        "← Previous",
+                        stringResource(R.string.settings_page_previous),
                         modifier = Modifier.padding(horizontal = 14.dp * scaleFactor, vertical = 8.dp * scaleFactor),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                         color = if (currentPage > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
@@ -2636,7 +2644,7 @@ private fun ProblemReportSettingsSubscreen(
                 }
 
                 Text(
-                    "Page ${currentPage + 1} of $totalPages",
+                    stringResource(R.string.settings_page_of, currentPage + 1, totalPages),
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2652,7 +2660,7 @@ private fun ProblemReportSettingsSubscreen(
                     modifier = Modifier.expressivePressScale(nextInteraction)
                 ) {
                     Text(
-                        "Next →",
+                        stringResource(R.string.settings_page_next),
                         modifier = Modifier.padding(horizontal = 14.dp * scaleFactor, vertical = 8.dp * scaleFactor),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = (12 * scaleFactor).sp),
                         color = if (currentPage < totalPages - 1) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
@@ -2681,9 +2689,9 @@ private fun ProblemReportStatusChip(status: String) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(13.dp), tint = content)
             Text(
                 when (status) {
-                    ProblemReport.STATUS_RESOLVED -> "Resolved"
-                    ProblemReport.STATUS_IN_PROGRESS -> "In review"
-                    else -> "Open"
+                    ProblemReport.STATUS_RESOLVED -> stringResource(R.string.settings_report_status_resolved)
+                    ProblemReport.STATUS_IN_PROGRESS -> stringResource(R.string.settings_report_status_in_review)
+                    else -> stringResource(R.string.settings_report_status_open)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = content,
@@ -2719,7 +2727,7 @@ private fun ProblemReportMediaRow(
                 )
             }
             IconButton(onClick = onRemove, enabled = enabled) {
-                Icon(Icons.Filled.Close, contentDescription = "Remove attachment")
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.settings_report_remove_attachment))
             }
         }
     }
@@ -2731,12 +2739,17 @@ private fun SmartTaskBreakdownSetting(
     onChange: (Int) -> Unit,
     scaleFactor: Float = 1f
 ) {
-    val intensityLabels = listOf("Off", "Light", "Balanced", "Aggressive")
+    val intensityLabels = listOf(
+        stringResource(R.string.settings_breakdown_off),
+        stringResource(R.string.settings_breakdown_light),
+        stringResource(R.string.settings_breakdown_balanced),
+        stringResource(R.string.settings_breakdown_aggressive),
+    )
     val intensityDescs = listOf(
-        "No auto-subtasks. Only extract when you list items.",
-        "Subtasks only for clearly multi-step planning tasks.",
-        "Subtasks for events, trips, projects, preparations.",
-        "Subtasks for almost any task with 2+ natural steps.",
+        stringResource(R.string.settings_breakdown_off_desc),
+        stringResource(R.string.settings_breakdown_light_desc),
+        stringResource(R.string.settings_breakdown_balanced_desc),
+        stringResource(R.string.settings_breakdown_aggressive_desc),
     )
     Column(modifier = Modifier.fillMaxWidth().padding(12.dp * scaleFactor)) {
         Row(
@@ -2744,7 +2757,7 @@ private fun SmartTaskBreakdownSetting(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Smart Task Breakdown", style = MaterialTheme.typography.bodyLarge.copy(fontSize = (14 * scaleFactor).sp, fontWeight = FontWeight.SemiBold))
+            Text(stringResource(R.string.settings_breakdown_title), style = MaterialTheme.typography.bodyLarge.copy(fontSize = (14 * scaleFactor).sp, fontWeight = FontWeight.SemiBold))
             Text(
                 intensityLabels[value],
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = (13 * scaleFactor).sp),
@@ -2783,7 +2796,7 @@ private fun AiNotificationEditSetting(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Preamble AI edit from notification", style = MaterialTheme.typography.bodyLarge.copy(fontSize = (14 * scaleFactor).sp, fontWeight = FontWeight.SemiBold))
+                Text(stringResource(R.string.settings_notif_edit_title), style = MaterialTheme.typography.bodyLarge.copy(fontSize = (14 * scaleFactor).sp, fontWeight = FontWeight.SemiBold))
                 Surface(shape = RoundedCornerShape(4.dp), color = Color(0xFFFFF3E0)) {
                     Row(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -2791,12 +2804,12 @@ private fun AiNotificationEditSetting(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Icon(Icons.Filled.Science, contentDescription = null, modifier = Modifier.size(11.dp), tint = Color(0xFFE65100))
-                        Text("Experimental", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE65100), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.settings_experimental), style = MaterialTheme.typography.labelSmall, color = Color(0xFFE65100), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
             Text(
-                "Control tasks with voice commands in notification bar",
+                stringResource(R.string.settings_notif_edit_subtitle),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = (12 * scaleFactor).sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             )
@@ -2824,17 +2837,17 @@ private fun AiNotificationEditWarningSheet(
                     Icon(Icons.Filled.Science, contentDescription = null, modifier = Modifier.padding(10.dp).size(28.dp), tint = Color(0xFFE65100))
                 }
                 Column {
-                    Text("Experimental Feature", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text("Preamble AI edit from notification", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.settings_experimental_feature), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.settings_notif_edit_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text("What this feature does:", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.settings_notif_edit_what), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
-                    "\"gym cancel karo\" deletes your Gym task",
-                    "\"meeting ko kal shift karo\" moves Meeting to tomorrow",
-                    "\"hospital urgent kar do\" sets Hospital task to High priority",
-                    "\"camping alarm 7:30\" adds reminder to Camping task",
+                    stringResource(R.string.settings_notif_edit_example_1),
+                    stringResource(R.string.settings_notif_edit_example_2),
+                    stringResource(R.string.settings_notif_edit_example_3),
+                    stringResource(R.string.settings_notif_edit_example_4),
                 ).forEach { example ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("•", color = MaterialTheme.colorScheme.primary)
@@ -2850,8 +2863,8 @@ private fun AiNotificationEditWarningSheet(
                 ) {
                     Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color(0xFFF57F17))
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Use with caution", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = Color(0xFFF57F17))
-                        Text("AI uses fuzzy matching to find tasks. It may occasionally modify or delete the wrong task if multiple tasks have similar names.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF795548))
+                        Text(stringResource(R.string.settings_use_with_caution), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = Color(0xFFF57F17))
+                        Text(stringResource(R.string.settings_notif_edit_caution), style = MaterialTheme.typography.bodySmall, color = Color(0xFF795548))
                     }
                 }
             }
@@ -2859,20 +2872,22 @@ private fun AiNotificationEditWarningSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = CircleShape) { Text("Cancel") }
-                Button(onClick = onConfirm, modifier = Modifier.weight(1f), shape = CircleShape) { Text("I Understand, Enable") }
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = CircleShape) { Text(stringResource(R.string.common_cancel)) }
+                Button(onClick = onConfirm, modifier = Modifier.weight(1f), shape = CircleShape) { Text(stringResource(R.string.settings_understand_enable)) }
             }
         }
     }
 }
 
+@Composable
 private fun formatReportDate(timestamp: Long): String {
-    if (timestamp <= 0L) return "Unknown date"
-    return SimpleDateFormat("MMM d, yyyy h:mm a", Locale.getDefault()).format(Date(timestamp))
+    if (timestamp <= 0L) return stringResource(R.string.settings_unknown_date)
+    return LocaleFormats.format(timestamp, LocaleFormats.DATE + LocaleFormats.TIME)
 }
 
+@Composable
 private fun formatReportBytes(bytes: Long): String {
-    if (bytes <= 0L) return "Unknown size"
+    if (bytes <= 0L) return stringResource(R.string.settings_unknown_size)
     val mb = bytes / (1024f * 1024f)
     return if (mb >= 1f) {
         String.format(Locale.getDefault(), "%.1f MB", mb)
@@ -2887,20 +2902,20 @@ private fun OssLicensesSubscreen(
     scaleFactor: Float = 1f
 ) {
     val licenses = listOf(
-        Triple("Jetpack Compose", "Android's modern toolkit for building native UI.", "Apache 2.0"),
-        Triple("Kotlin Coroutines", "Asynchronous programming with coroutines.", "Apache 2.0"),
-        Triple("Material Components", "Modular and customizable Material Design UI components.", "Apache 2.0"),
-        Triple("Firebase Android SDK", "Google Firebase services for app development.", "Apache 2.0"),
-        Triple("Google AI Client SDK", "Google Generative AI SDK for Android.", "Apache 2.0"),
-        Triple("Room Persistence Library", "Abstraction layer over SQLite.", "Apache 2.0"),
-        Triple("WorkManager", "Background task scheduling library.", "Apache 2.0"),
+        Triple("Jetpack Compose", stringResource(R.string.settings_oss_desc_compose), "Apache 2.0"),
+        Triple("Kotlin Coroutines", stringResource(R.string.settings_oss_desc_coroutines), "Apache 2.0"),
+        Triple("Material Components", stringResource(R.string.settings_oss_desc_material), "Apache 2.0"),
+        Triple("Firebase Android SDK", stringResource(R.string.settings_oss_desc_firebase), "Apache 2.0"),
+        Triple("Google AI Client SDK", stringResource(R.string.settings_oss_desc_google_ai), "Apache 2.0"),
+        Triple("Room Persistence Library", stringResource(R.string.settings_oss_desc_room), "Apache 2.0"),
+        Triple("WorkManager", stringResource(R.string.settings_oss_desc_workmanager), "Apache 2.0"),
     )
 
     Column(
         modifier = modifier.padding(vertical = 12.dp * scaleFactor),
         verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)
     ) {
-        SettingsGroupSection(title = "Open-Source Libraries", scaleFactor = scaleFactor) {
+        SettingsGroupSection(title = stringResource(R.string.settings_group_oss), scaleFactor = scaleFactor) {
             licenses.forEachIndexed { index, (name, desc, license) ->
                 LibraryItemRow(name = name, desc = desc, license = license, scaleFactor = scaleFactor)
                 if (index != licenses.lastIndex) HorizontalDivider(modifier = Modifier.padding(horizontal = 8.dp))
@@ -2966,9 +2981,10 @@ private fun getCurrentAlarmToneName(context: Context): String {
     val savedUri = prefs.getString("alarm_tone_uri", null)
     return if (savedUri != null) {
         try {
-            RingtoneManager.getRingtone(context, Uri.parse(savedUri))?.getTitle(context) ?: "Default Alarm"
-        } catch (_: Exception) { "Default Alarm" }
-    } else "Default Alarm"
+            RingtoneManager.getRingtone(context, Uri.parse(savedUri))?.getTitle(context)
+                ?: context.getString(R.string.settings_default_alarm)
+        } catch (_: Exception) { context.getString(R.string.settings_default_alarm) }
+    } else context.getString(R.string.settings_default_alarm)
 }
 
 @Composable
@@ -2989,13 +3005,13 @@ private fun ThemePickerCard(context: Context) {
         Color(0xFF795548), Color(0xFF9E9E9E), Color(0xFF607D8B)
     )
     val modes = listOf(
-        ThemePreferences.ThemeMode.LIGHT  to "Light",
-        ThemePreferences.ThemeMode.DARK   to "Dark",
+        ThemePreferences.ThemeMode.LIGHT  to stringResource(R.string.settings_theme_light),
+        ThemePreferences.ThemeMode.DARK   to stringResource(R.string.settings_theme_dark),
         ThemePreferences.ThemeMode.AMOLED to "AMOLED",
     )
 
     Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-        Text("Theme Mode", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_theme_mode), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
 
         // Full Rounded Corner Chips (RoundedCornerShape(50) / CircleShape)
@@ -3071,7 +3087,7 @@ private fun ThemePickerCard(context: Context) {
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("You", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.settings_theme_you), style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (materialYou) FontWeight.Bold else FontWeight.Medium,
                         color = if (materialYou) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -3091,7 +3107,7 @@ private fun ThemePickerCard(context: Context) {
         ) {
             Column {
                 Spacer(Modifier.height(16.dp))
-                Text("Theme Color", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.settings_theme_color), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(10.dp))
 
                 // Pale row without text label
@@ -3192,30 +3208,17 @@ private fun LanguageSelectionBottomSheet(
     val selected = remember { mutableStateListOf<String>().apply { addAll(selectedLanguages) } }
     var searchQuery by remember { mutableStateOf("") }
 
-    // Comprehensive world languages list
-    val allLanguages = remember {
-        listOf(
-            "English", "Hindi", "Hinglish", "Spanish", "French", "German", "Portuguese", "Italian",
-            "Russian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Korean", "Arabic",
-            "Turkish", "Dutch", "Polish", "Swedish", "Norwegian", "Danish", "Finnish",
-            "Greek", "Czech", "Romanian", "Hungarian", "Bulgarian", "Croatian", "Serbian",
-            "Slovak", "Slovenian", "Lithuanian", "Latvian", "Estonian", "Ukrainian",
-            "Bengali", "Tamil", "Telugu", "Marathi", "Gujarati", "Kannada", "Malayalam",
-            "Punjabi", "Urdu", "Odia", "Assamese", "Nepali", "Sinhala",
-            "Thai", "Vietnamese", "Indonesian", "Malay", "Filipino", "Burmese", "Khmer", "Lao",
-            "Hebrew", "Persian (Farsi)", "Pashto", "Kurdish", "Azerbaijani", "Georgian", "Armenian",
-            "Swahili", "Amharic", "Hausa", "Yoruba", "Igbo", "Zulu", "Afrikaans",
-            "Maori", "Samoan", "Tongan", "Hawaiian",
-            "Catalan", "Basque", "Galician", "Welsh", "Irish", "Scottish Gaelic",
-            "Icelandic", "Maltese", "Albanian", "Macedonian", "Bosnian", "Montenegrin",
-            "Kazakh", "Uzbek", "Tajik", "Kyrgyz", "Turkmen", "Mongolian",
-            "Tibetan", "Uyghur", "Javanese", "Sundanese", "Cebuano", "Tagalog",
-        )
-    }
+    // The catalogue keeps the English names (saved and sent to the AI); only the
+    // display follows the UI language.
+    val allLanguages = LanguageCatalog.ALL_LANGUAGES
+    val displayNames = allLanguages.associateWith { languageDisplayLabel(it) }
 
-    val filteredLanguages = remember(searchQuery) {
+    val filteredLanguages = remember(searchQuery, displayNames) {
         if (searchQuery.isBlank()) allLanguages
-        else allLanguages.filter { it.contains(searchQuery, ignoreCase = true) }
+        else allLanguages.filter {
+            it.contains(searchQuery, ignoreCase = true) ||
+                displayNames[it].orEmpty().contains(searchQuery, ignoreCase = true)
+        }
     }
 
     ModalBottomSheet(
@@ -3227,9 +3230,9 @@ private fun LanguageSelectionBottomSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("AI Language Preferences", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_ai_languages), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Select up to 4 languages you commonly use. AI will auto-detect your input language and respond in the same language & script.",
+                stringResource(R.string.settings_ai_languages_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -3244,8 +3247,8 @@ private fun LanguageSelectionBottomSheet(
                         InputChip(
                             selected = true,
                             onClick = { selected.remove(lang) },
-                            label = { Text(". ") },
-                            trailingIcon = { Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp)) },
+                            label = { Text(stringResource(R.string.settings_ai_languages_chip, index + 1, displayNames[lang] ?: lang)) },
+                            trailingIcon = { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_remove), modifier = Modifier.size(16.dp)) },
                         )
                     }
                 }
@@ -3255,7 +3258,7 @@ private fun LanguageSelectionBottomSheet(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search languages...") },
+                placeholder = { Text(stringResource(R.string.settings_ai_languages_search)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -3284,7 +3287,7 @@ private fun LanguageSelectionBottomSheet(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(lang, style = MaterialTheme.typography.bodyMedium)
+                        Text(displayNames[lang] ?: lang, style = MaterialTheme.typography.bodyMedium)
                         if (isSelected) {
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
@@ -3297,7 +3300,10 @@ private fun LanguageSelectionBottomSheet(
                 onClick = { onSave(selected.toList()) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             ) {
-                Text(if (selected.isEmpty()) "Use Auto-Detect" else "Save ( selected)")
+                Text(
+                    if (selected.isEmpty()) stringResource(R.string.settings_ai_languages_use_auto)
+                    else pluralStringResource(R.plurals.settings_ai_languages_save, selected.size, selected.size)
+                )
             }
 
             Spacer(Modifier.height(8.dp))

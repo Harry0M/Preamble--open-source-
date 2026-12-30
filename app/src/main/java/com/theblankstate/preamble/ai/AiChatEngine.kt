@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import com.theblankstate.preamble.R
 
 /**
  * Stateless chat orchestrator.
@@ -152,7 +153,7 @@ class AiChatEngine(
                         return@flow
                     }
                     "AUTH_TOKEN_UNAVAILABLE" -> {
-                        emit(ChatEvent.Error("Your sign-in session is still loading. Please try again in a moment."))
+                        emit(ChatEvent.Error(appContext.getString(R.string.ai_err_session_loading)))
                         return@flow
                     }
                     else -> if (executedTools.isNotEmpty()) {
@@ -268,8 +269,9 @@ class AiChatEngine(
     ) {
         val provider = buildProvider(modelOverride) ?: run {
             val signedIn = FirebaseAuth.getInstance().currentUser != null
+            // "Sign in to use AI features." is a sentinel: AiChatScreen maps it to its own banner text.
             collector.emit(ChatEvent.Error(
-                if (signedIn) "AI service is not ready. Please try again in a moment."
+                if (signedIn) appContext.getString(R.string.ai_err_not_ready)
                 else "Sign in to use AI features."
             ))
             return
@@ -364,7 +366,7 @@ class AiChatEngine(
             }
 
             if (finalText == null && rounds == MAX_TOOL_ROUNDS) {
-                collector.emit(ChatEvent.Error("Tool-call loop exceeded max rounds"))
+                collector.emit(ChatEvent.Error(appContext.getString(R.string.ai_err_tool_loop)))
             } else {
                 collector.emit(ChatEvent.AssistantDone(assistantRowId ?: "", finalText ?: ""))
             }
@@ -376,7 +378,7 @@ class AiChatEngine(
                 input = userText, output = null, toolCalls = null,
                 durationMs = 0, success = false, error = e.message,
             )
-            collector.emit(ChatEvent.Error(e.message ?: "Unknown error"))
+            collector.emit(ChatEvent.Error(e.message ?: appContext.getString(R.string.ai_err_unknown)))
         }
     }
 
@@ -477,16 +479,16 @@ class AiChatEngine(
     private fun userFacingCloudError(error: String?): String {
         val clean = error.orEmpty().trim()
         return when {
-            clean.isBlank() -> "AI service is temporarily unavailable. Please try again."
+            clean.isBlank() -> appContext.getString(R.string.ai_err_unavailable)
             clean.startsWith("Server error: 401") || clean.startsWith("Server error: 403") ->
-                "Your sign-in session needs a refresh. Please try again in a moment."
+                appContext.getString(R.string.ai_err_session_refresh)
             clean.startsWith("Server error:") ->
-                "AI service is temporarily unavailable. Please try again. ($clean)"
+                appContext.getString(R.string.ai_err_unavailable_detail, clean)
             clean.contains("timeout", ignoreCase = true) ||
                 clean.contains("network", ignoreCase = true) ||
                 clean.contains("Unable to resolve host", ignoreCase = true) ->
-                "Network issue while reaching AI service. Please check your connection and try again."
-            else -> "AI service is temporarily unavailable. Please try again."
+                appContext.getString(R.string.ai_err_network)
+            else -> appContext.getString(R.string.ai_err_unavailable)
         }
     }
 
