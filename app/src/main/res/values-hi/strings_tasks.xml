@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
   <!-- Machine translation; needs native review. -->
   <!-- Tag display names (stored tag names stay English) -->
   <string name="tag_personal">निजी</string>
@@ -263,19 +263,23 @@
   <string name="task_recurrence_custom">कस्टम</string>
   <string name="task_repeat_on_days">इन दिनों</string>
   <string name="task_repeat_every_prefix">हर</string>
-  <plurals name="task_repeat_unit_days">
+  <!-- Unit after a number field; 'one' covers 0 and 1 here and the bare word is correct for both. -->
+  <plurals name="task_repeat_unit_days" tools:ignore="ImpliedQuantity">
     <item quantity="one">दिन</item>
     <item quantity="other">दिन</item>
   </plurals>
-  <plurals name="task_repeat_unit_weeks">
+  <!-- Unit after a number field; 'one' covers 0 and 1 here and the bare word is correct for both. -->
+  <plurals name="task_repeat_unit_weeks" tools:ignore="ImpliedQuantity">
     <item quantity="one">हफ़्ते</item>
     <item quantity="other">हफ़्ते</item>
   </plurals>
-  <plurals name="task_repeat_unit_months">
+  <!-- Unit after a number field; 'one' covers 0 and 1 here and the bare word is correct for both. -->
+  <plurals name="task_repeat_unit_months" tools:ignore="ImpliedQuantity">
     <item quantity="one">महीने</item>
     <item quantity="other">महीने</item>
   </plurals>
-  <plurals name="task_repeat_unit_years">
+  <!-- Unit after a number field; 'one' covers 0 and 1 here and the bare word is correct for both. -->
+  <plurals name="task_repeat_unit_years" tools:ignore="ImpliedQuantity">
     <item quantity="one">साल</item>
     <item quantity="other">साल</item>
   </plurals>

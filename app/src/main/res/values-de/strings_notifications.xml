@@ -25,7 +25,7 @@
   <!-- Persistent task notification -->
   <string name="notif_type_task">Aufgabe eingeben …</string>
   <string name="notif_quick_add">Schnell hinzufügen</string>
-  <string name="notif_voice">Sprache</string>
+  <string name="notif_voice">Spracheingabe</string>
   <plurals name="notif_tasks_pending">
     <item quantity="one">%1$d Aufgabe offen</item>
     <item quantity="other">%1$d Aufgaben offen</item>
