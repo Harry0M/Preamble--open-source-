@@ -50,6 +50,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import androidx.annotation.StringRes
+import com.theblankstate.preamble.R
 
 data class FriendRemovalImpact(
     val administeredTasks: List<Task> = emptyList(),
@@ -286,7 +288,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             repo.getFriendsFlow()
                 .catch {
                     reportListenerFailure("friends", it)
-                    _socialHubLoadState.value = SocialHubLoadState.Error("Could not load friends. Tap retry to try again.")
+                    _socialHubLoadState.value = SocialHubLoadState.Error(str(R.string.social_err_load_friends_retry))
                 }
                 .collect {
                     _friends.value = it
@@ -368,7 +370,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             if (mirrorFailed) {
                 // The last synced copy is retained above; tell the user the shared task
                 // could not be updated (Requirement 7.6).
-                _uiState.value = WorkspaceUiState.Error("A shared task could not be updated. Showing the last synced version.")
+                _uiState.value = WorkspaceUiState.Error(str(R.string.social_err_shared_task_update))
             }
         }
 
@@ -477,7 +479,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                     // (notifications Req 2.1, 2.2). This is a local snackbar/toast surfaced
                     // through WorkspaceScreen's uiState handling, NOT a push (Decision D2).
                     // Copy is plain — no reward/credit/referral language (Req 2.4).
-                    _uiState.value = WorkspaceUiState.Success("Invite sent to $normalizedId")
+                    _uiState.value = WorkspaceUiState.Success(str(R.string.social_msg_invite_sent, normalizedId))
                     // One-shot: take the user to the Requests_List on a successful send
                     // (Req 5.1). The optimistic mirror above guarantees the just-sent invite
                     // is already present when the list is shown (Req 5.2).
@@ -486,9 +488,9 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 onFailure = { error ->
                     // Revert the optimistic mirror so a failed send leaves the outgoing-invite
                     // set unchanged (Req 5.4, Property 4) and surface the error (Req 5.4).
-                    failedInvites.update { it + (normalizedId to error.userMessage("Couldn't send invite to $normalizedId")) }
+                    failedInvites.update { it + (normalizedId to error.userMessage(str(R.string.social_err_invite_send, normalizedId))) }
                     _uiState.value = WorkspaceUiState.Error(
-                        error.userMessage("Couldn't send invite to $normalizedId")
+                        error.userMessage(str(R.string.social_err_invite_send, normalizedId))
                     )
                 }
             )
@@ -521,11 +523,11 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             withWriteTimeout(COLLABORATIVE_WRITE_TIMEOUT_MS) {
                 repo.withdrawInvite(targetUid)
             }.fold(
-                onSuccess = { _uiState.value = WorkspaceUiState.Success("Invite withdrawn") },
+                onSuccess = { _uiState.value = WorkspaceUiState.Success(str(R.string.social_msg_invite_withdrawn)) },
                 onFailure = { error ->
                     _optimisticOutgoing.value = previousOptimistic
                     _uiState.value = WorkspaceUiState.Error(
-                        error.userMessage("Couldn't withdraw invite")
+                        error.userMessage(str(R.string.social_err_invite_withdraw))
                     )
                 }
             )
@@ -565,7 +567,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             InviteLink.ParseResult.Invalid -> {
                 // Requirement 2.4: do not pre-fill; tell the user the link is invalid.
                 _prefillPreambleId.value = null
-                _uiState.value = WorkspaceUiState.Error("That invite link is invalid")
+                _uiState.value = WorkspaceUiState.Error(str(R.string.social_err_invite_link_invalid))
             }
         }
     }
@@ -634,11 +636,11 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun InviteValidation.message(): String = when (this) {
         InviteValidation.Ok -> ""
-        InviteValidation.EmptyId -> "Enter a Preamble ID to send an invite"
-        InviteValidation.SelfInvite -> "You can't send a friend request to yourself"
-        InviteValidation.AlreadyFriends -> "You're already friends with that user"
-        InviteValidation.AlreadyPending -> "A request to that user is already pending"
-        InviteValidation.NotFound -> "No user exists with that Preamble ID"
+        InviteValidation.EmptyId -> str(R.string.social_err_enter_id)
+        InviteValidation.SelfInvite -> str(R.string.social_err_self_request)
+        InviteValidation.AlreadyFriends -> str(R.string.social_err_already_friends_user)
+        InviteValidation.AlreadyPending -> str(R.string.social_err_already_pending)
+        InviteValidation.NotFound -> str(R.string.social_err_no_such_user)
     }
 
     fun acceptInvite(invite: WorkspaceInvite) {
@@ -658,7 +660,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             }.onFailure { error ->
                 _invites.value = previousInvites
                 _friends.value = previousFriends
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to accept invite"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_accept_invite)))
             }
         }
     }
@@ -671,7 +673,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.declineInvite(inviteId)
             }.onFailure { error ->
                 _invites.value = previous
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to decline invite"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_decline_invite)))
             }
         }
     }
@@ -700,7 +702,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     fun removeFriend(friendUid: String) {
         val friend = _friends.value.firstOrNull { it.uid == friendUid } ?: return
         if (friendRemovalImpact(friendUid).requiresResolution) {
-            _uiState.value = WorkspaceUiState.Error("Resolve shared tasks before removing ${friend.name}")
+            _uiState.value = WorkspaceUiState.Error(str(R.string.social_err_resolve_before_removing, friend.name))
             return
         }
         removeFriendOptimistically(friend)
@@ -733,7 +735,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         if (impact.administeredTasks.isNotEmpty() && !transferOwnedTasks) {
             val unresolvedTitles = impact.administeredTasks.joinToString(", ") { it.title }
             _uiState.value = WorkspaceUiState.Error(
-                "Transfer ownership before removing ${friend.name}. Unresolved tasks: $unresolvedTitles"
+                str(R.string.social_err_transfer_before_removing, friend.name, unresolvedTitles)
             )
             return
         }
@@ -769,14 +771,14 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 withWriteTimeout(FRIEND_REMOVAL_TIMEOUT_MS) {
                     repo.removeFriend(friend.uid)
                 }.getOrThrow()
-                _uiState.value = WorkspaceUiState.Success("Friend removed")
+                _uiState.value = WorkspaceUiState.Success(str(R.string.social_msg_friend_removed))
             } catch (exception: Exception) {
                 // Requirement 5.8: retain the friend record, restore the friend to the list,
                 // and restore every locally-removed task to its pre-attempt state.
                 _friends.value = previousFriends
                 locallyRemoved.forEach { restoreLocalCollaborativeTask(it) }
                 _uiState.value = WorkspaceUiState.Error(
-                    exception.userMessage("Could not finish removing the friend")
+                    exception.userMessage(str(R.string.social_err_remove_friend_unfinished))
                 )
             }
         }
@@ -794,10 +796,10 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             withWriteTimeout(FRIEND_REMOVAL_TIMEOUT_MS) {
                 repo.removeFriend(friend.uid)
             }.fold(
-                onSuccess = { _uiState.value = WorkspaceUiState.Success("Friend removed") },
+                onSuccess = { _uiState.value = WorkspaceUiState.Success(str(R.string.social_msg_friend_removed)) },
                 onFailure = { error ->
                     _friends.value = previous
-                    _uiState.value = WorkspaceUiState.Error(error.userMessage("Friend removal could not be completed"))
+                    _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_remove_friend_failed)))
                 }
             )
         }
@@ -824,7 +826,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.assignTask(friend, collaborativeTask, myName)
             }.onFailure { error ->
                 withContext(Dispatchers.IO) { taskDao.updateTask(task) }
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to assign task"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_assign_task)))
             }
         }
     }
@@ -855,7 +857,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.addMember(task.id, friend)
             }.onFailure { error ->
                 withContext(Dispatchers.IO) { taskDao.updateTask(previous) }
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to add member"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_add_member)))
             }
         }
     }
@@ -875,7 +877,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             }.onFailure { error ->
                 deleteLocalCollaborativeTask(optimistic)
                 _incomingAssignments.value = previous
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to accept task"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_accept_task)))
             }
         }
     }
@@ -889,7 +891,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.updateCollabAssignmentStatus(task.id, task.collabAdminUid.orEmpty(), uid, "declined")
             }.onFailure { error ->
                 _incomingAssignments.value = previous
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to decline task"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_decline_task)))
             }
         }
     }
@@ -905,7 +907,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.removeCollaborator(task.id, memberUid)
             }.onFailure { error ->
                 withContext(Dispatchers.IO) { taskDao.updateTask(previous) }
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to remove member"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_remove_member)))
             }
         }
     }
@@ -932,7 +934,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.transferOwnership(task.id, newAdminUid)
             }.onFailure { error ->
                 withContext(Dispatchers.IO) { taskDao.updateTask(previous) }
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to transfer ownership"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_transfer)))
             }
         }
     }
@@ -945,7 +947,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             }.onFailure { error ->
                 withContext(Dispatchers.IO) { taskDao.insertTask(task) }
                 synchronizeSubtaskRows(task)
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to leave task"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_leave_task)))
             }
         }
     }
@@ -958,7 +960,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.deleteCollabTaskForAll(task.id, task.collabAssignees)
             }.onFailure { error ->
                 _outgoingAssignments.value = previous
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to recall task"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_recall_task)))
             }
         }
     }
@@ -1038,7 +1040,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
                 repo.updateMyReaction(task.id, emoji)
             }.onFailure { error ->
                 withContext(Dispatchers.IO) { taskDao.updateTask(previous) }
-                _uiState.value = WorkspaceUiState.Error(error.userMessage("Failed to update reaction"))
+                _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_reaction)))
             }
         }
     }
@@ -1063,7 +1065,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     fun nudge(task: Task, targetUid: String) {
         val uid = currentUid ?: return
         if (targetUid == uid) {
-            _uiState.value = WorkspaceUiState.Error("You cannot nudge yourself")
+            _uiState.value = WorkspaceUiState.Error(str(R.string.social_err_self_nudge))
             return
         }
         val key = task.id to targetUid
@@ -1071,7 +1073,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
 
         // Gate via the local rate limit so a too-soon repeat never reaches the backend (Req 12.2).
         if (!NudgeRateLimit.canSend(lastNudgeSentAt[key], now)) {
-            _uiState.value = WorkspaceUiState.Error("You nudged recently, try again later")
+            _uiState.value = WorkspaceUiState.Error(str(R.string.social_err_nudge_recent))
             return
         }
 
@@ -1084,12 +1086,12 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             withWriteTimeout(COLLABORATIVE_WRITE_TIMEOUT_MS) {
                 repo.sendNudge(task.id, targetUid)
             }.fold(
-                onSuccess = { _uiState.value = WorkspaceUiState.Success("Nudge sent") },
+                onSuccess = { _uiState.value = WorkspaceUiState.Success(str(R.string.social_msg_nudge_sent)) },
                 onFailure = { error ->
                     // Revert the optimistic nudged state and the recorded send time (Req 10.5).
                     _nudgedTargets.update { it - key }
                     if (previousSentAt == null) lastNudgeSentAt.remove(key) else lastNudgeSentAt[key] = previousSentAt
-                    _uiState.value = WorkspaceUiState.Error(error.userMessage("The nudge could not be sent"))
+                    _uiState.value = WorkspaceUiState.Error(error.userMessage(str(R.string.social_err_nudge_failed)))
                 }
             )
         }
@@ -1141,7 +1143,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         // successfully loaded data for this data set is retained (we never clear the
         // backing StateFlow here), and we surface a message naming the affected data set.
         Log.e(TAG, "$label listener stopped", error)
-        _uiState.value = WorkspaceUiState.Error("Could not load $label. Showing the last loaded data.")
+        _uiState.value = WorkspaceUiState.Error(str(when (label) { "friends" -> R.string.social_err_load_friends; "invites" -> R.string.social_err_load_invites; "outgoing invites" -> R.string.social_err_load_outgoing_invites; "collaborative tasks" -> R.string.social_err_load_shared_tasks; else -> R.string.social_err_load_data }))
     }
 
     /**
@@ -1159,11 +1161,13 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         Result.failure(timeout)
     }
 
+    private fun str(@StringRes id: Int, vararg args: Any): String = getApplication<Application>().getString(id, *args)
+
     private fun Throwable.userMessage(fallback: String): String = when {
         // A timeout's technical message ("Timed out waiting for 10000 ms") is not useful
         // to the user; fall back to the caller's friendly text (Requirements 4.4, 14.5).
         this is TimeoutCancellationException -> fallback
-        else -> localizedMessage?.takeIf { it.isNotBlank() } ?: fallback
+        else -> localizedMessage?.takeIf { it.isNotBlank() }?.let { SocialErrorText.localize(getApplication(), it) } ?: fallback
     }
 
     private companion object {

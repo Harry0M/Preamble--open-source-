@@ -87,6 +87,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * Circle_Detail_Screen (shared-circles Requirements 5.4, 6.1, 6.3, 7.4, 9.1, 10.1, 10.3, 11.1,
@@ -183,14 +186,14 @@ fun CircleDetailScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.common_back),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp * scaleFactor)
                     )
                 }
 
                 Text(
-                    text = circle?.name ?: "Circle",
+                    text = circle?.name ?: stringResource(R.string.social_circle),
                     fontWeight = FontWeight.Black,
                     fontSize = (18 * scaleFactor).sp,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -224,7 +227,7 @@ fun CircleDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PersonRemove,
-                                contentDescription = "Manage members",
+                                contentDescription = stringResource(R.string.social_manage_members),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp * scaleFactor)
                             )
@@ -247,7 +250,7 @@ fun CircleDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DriveFileRenameOutline,
-                                contentDescription = "Rename Circle",
+                                contentDescription = stringResource(R.string.social_rename_circle),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp * scaleFactor)
                             )
@@ -267,7 +270,7 @@ fun CircleDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete Circle",
+                                contentDescription = stringResource(R.string.social_delete_circle),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp * scaleFactor)
                             )
@@ -288,7 +291,7 @@ fun CircleDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ExitToApp,
-                                contentDescription = "Leave Circle",
+                                contentDescription = stringResource(R.string.social_leave_circle),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp * scaleFactor)
                             )
@@ -370,13 +373,13 @@ fun CircleDetailScreen(
 
                             Column {
                                 Text(
-                                    text = if (circleMembers.size == 1) "1 Member" else "${circleMembers.size} Members",
+                                    text = pluralStringResource(R.plurals.social_members_count_title, circleMembers.size, circleMembers.size),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = (14 * scaleFactor).sp,
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
                                 Text(
-                                    text = "Tap to manage members",
+                                    text = stringResource(R.string.social_tap_manage_members),
                                     fontSize = (11 * scaleFactor).sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
@@ -392,7 +395,7 @@ fun CircleDetailScreen(
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "$completedTasks/$totalTasks Done",
+                                text = stringResource(R.string.social_circle_progress, completedTasks, totalTasks),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = (11 * scaleFactor).sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -435,7 +438,7 @@ fun CircleDetailScreen(
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        "The shared list is empty.",
+                        stringResource(R.string.social_circle_empty_title),
                         fontSize = 22.sp,
                         fontFamily = FontFamily.Serif,
                         fontStyle = FontStyle.Italic,
@@ -443,7 +446,7 @@ fun CircleDetailScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Add the first shared task for this Circle.",
+                        stringResource(R.string.social_circle_empty_body),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 16.sp
                     )
@@ -502,7 +505,7 @@ fun CircleDetailScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add task",
+                    contentDescription = stringResource(R.string.social_add_task),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp * fabScaleFactor)
                 )
@@ -533,12 +536,12 @@ fun CircleDetailScreen(
     if (editingTask != null) {
         AlertDialog(
             onDismissRequest = { taskBeingEdited = null },
-            title = { Text("Edit task") },
+            title = { Text(stringResource(R.string.social_edit_task)) },
             text = {
                 OutlinedTextField(
                     value = editTitleValue,
                     onValueChange = { editTitleValue = it },
-                    label = { Text("Task title") },
+                    label = { Text(stringResource(R.string.social_task_title_label)) },
                     singleLine = true
                 )
             },
@@ -549,10 +552,10 @@ fun CircleDetailScreen(
                         taskBeingEdited = null
                     },
                     enabled = editTitleValue.isNotBlank()
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.common_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { taskBeingEdited = null }) { Text("Cancel") }
+                TextButton(onClick = { taskBeingEdited = null }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -562,16 +565,16 @@ fun CircleDetailScreen(
     if (deletingTask != null) {
         AlertDialog(
             onDismissRequest = { taskPendingDelete = null },
-            title = { Text("Delete task") },
-            text = { Text("Delete \"${deletingTask.title}\" from the shared list?") },
+            title = { Text(stringResource(R.string.social_delete_task)) },
+            text = { Text(stringResource(R.string.social_delete_task_confirm, deletingTask.title)) },
             confirmButton = {
                 Button(onClick = {
                     viewModel.deleteTask(deletingTask)
                     taskPendingDelete = null
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { taskPendingDelete = null }) { Text("Cancel") }
+                TextButton(onClick = { taskPendingDelete = null }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -601,7 +604,7 @@ fun CircleDetailScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "RENAME CIRCLE",
+                    text = stringResource(R.string.social_rename_circle_header),
                     fontWeight = FontWeight.Bold,
                     fontSize = (14 * scaleFactor).sp,
                     letterSpacing = 1.sp,
@@ -613,7 +616,7 @@ fun CircleDetailScreen(
                 OutlinedTextField(
                     value = renameValue,
                     onValueChange = { renameValue = it },
-                    placeholder = { Text("Circle name", fontSize = (14 * scaleFactor).sp) },
+                    placeholder = { Text(stringResource(R.string.social_circle_name), fontSize = (14 * scaleFactor).sp) },
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontSize = (14 * scaleFactor).sp,
@@ -645,7 +648,7 @@ fun CircleDetailScreen(
                     )
                 ) {
                     Text(
-                        text = "Save changes",
+                        text = stringResource(R.string.social_save_changes),
                         fontWeight = FontWeight.Bold,
                         fontSize = (14 * scaleFactor).sp
                     )
@@ -658,17 +661,17 @@ fun CircleDetailScreen(
     if (showDeleteCircleDialog && circle != null) {
         AlertDialog(
             onDismissRequest = { showDeleteCircleDialog = false },
-            title = { Text("Delete Circle") },
-            text = { Text("Delete \"${circle.name}\" and its shared task list for everyone? This cannot be undone.") },
+            title = { Text(stringResource(R.string.social_delete_circle)) },
+            text = { Text(stringResource(R.string.social_delete_circle_confirm, circle.name)) },
             confirmButton = {
                 Button(onClick = {
                     viewModel.deleteCircle(circle)
                     showDeleteCircleDialog = false
                     onBack()
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteCircleDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteCircleDialog = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -677,17 +680,17 @@ fun CircleDetailScreen(
     if (showLeaveDialog && circle != null) {
         AlertDialog(
             onDismissRequest = { showLeaveDialog = false },
-            title = { Text("Leave Circle") },
-            text = { Text("Leave \"${circle.name}\"? You will stop seeing its shared task list.") },
+            title = { Text(stringResource(R.string.social_leave_circle)) },
+            text = { Text(stringResource(R.string.social_leave_circle_confirm, circle.name)) },
             confirmButton = {
                 Button(onClick = {
                     viewModel.leaveCircle(circle)
                     showLeaveDialog = false
                     onBack()
-                }) { Text("Leave") }
+                }) { Text(stringResource(R.string.social_leave)) }
             },
             dismissButton = {
-                TextButton(onClick = { showLeaveDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showLeaveDialog = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -716,7 +719,7 @@ fun CircleDetailScreen(
                     .padding(bottom = 36.dp)
             ) {
                 Text(
-                    text = "CIRCLE MEMBERS",
+                    text = stringResource(R.string.social_circle_members_header),
                     fontWeight = FontWeight.Bold,
                     fontSize = (14 * scaleFactor).sp,
                     letterSpacing = 1.sp,
@@ -758,13 +761,13 @@ fun CircleDetailScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PersonAdd,
-                        contentDescription = "Add friend",
+                        contentDescription = stringResource(R.string.social_add_friend),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp * scaleFactor)
                     )
                     Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                     Text(
-                        text = "Add a friend",
+                        text = stringResource(R.string.social_add_a_friend),
                         fontWeight = FontWeight.Bold,
                         fontSize = (14 * scaleFactor).sp
                     )
@@ -778,10 +781,10 @@ fun CircleDetailScreen(
         val addableFriends = friends.filter { it.uid !in circle.memberUids }
         AlertDialog(
             onDismissRequest = { showAddMemberDialog = false },
-            title = { Text("Add a friend") },
+            title = { Text(stringResource(R.string.social_add_a_friend)) },
             text = {
                 if (addableFriends.isEmpty()) {
-                    Text("All of your friends are already in this Circle.")
+                    Text(stringResource(R.string.social_all_friends_in_circle))
                 } else {
                     Column(modifier = Modifier.heightIn(max = 360.dp)) {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -799,7 +802,7 @@ fun CircleDetailScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAddMemberDialog = false }) { Text("Done") }
+                TextButton(onClick = { showAddMemberDialog = false }) { Text(stringResource(R.string.common_done)) }
             }
         )
     }
@@ -842,7 +845,7 @@ private fun CircleTaskRow(
         ) {
             Icon(
                 imageVector = if (task.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                contentDescription = if (task.isCompleted) "Mark not done" else "Mark done",
+                contentDescription = if (task.isCompleted) stringResource(R.string.social_mark_not_done) else stringResource(R.string.social_mark_done),
                 tint = iconColor,
                 modifier = Modifier.size(20.dp * scaleFactor)
             )
@@ -859,14 +862,16 @@ private fun CircleTaskRow(
                 textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None
             )
             Spacer(modifier = Modifier.height(2.dp))
-            val subtitle = buildString {
-                if (task.isCompleted) {
-                    val completer = task.completedBy?.name
-                    append(if (!completer.isNullOrBlank()) "Done by $completer" else "Done")
-                } else {
-                    append("Not done")
-                }
-                if (!authorName.isNullOrBlank()) append(" · Added by $authorName")
+            val completer = task.completedBy?.name
+            val statusText = when {
+                !task.isCompleted -> stringResource(R.string.social_circle_task_not_done)
+                !completer.isNullOrBlank() -> stringResource(R.string.social_circle_task_done_by, completer)
+                else -> stringResource(R.string.social_circle_task_done)
+            }
+            val subtitle = if (!authorName.isNullOrBlank()) {
+                stringResource(R.string.social_circle_task_status_added_by, statusText, authorName)
+            } else {
+                statusText
             }
             Text(
                 text = subtitle,
@@ -893,7 +898,7 @@ private fun CircleTaskRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit task",
+                    contentDescription = stringResource(R.string.social_edit_task),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
@@ -916,7 +921,7 @@ private fun CircleTaskRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete task",
+                    contentDescription = stringResource(R.string.social_delete_task),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
@@ -969,7 +974,7 @@ private fun MemberRow(
             )
             if (isAdminMember) {
                 Text(
-                    text = "Admin",
+                    text = stringResource(R.string.social_admin),
                     fontSize = (11 * scaleFactor).sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -993,7 +998,7 @@ private fun MemberRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.PersonRemove,
-                    contentDescription = "Remove member",
+                    contentDescription = stringResource(R.string.social_remove_member),
                     tint = Color(0xFFD9534F),
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
@@ -1021,7 +1026,7 @@ private fun AddFriendRow(
                 Text(friend.preambleId, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Icon(Icons.Default.PersonAdd, contentDescription = "Add ${friend.name}", tint = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Default.PersonAdd, contentDescription = stringResource(R.string.social_add_name, friend.name), tint = MaterialTheme.colorScheme.primary)
     }
 }
 

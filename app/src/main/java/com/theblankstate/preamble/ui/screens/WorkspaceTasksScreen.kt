@@ -27,6 +27,8 @@ import androidx.compose.ui.window.Dialog
 import com.theblankstate.preamble.data.Task
 import com.theblankstate.preamble.repository.Friend
 import com.theblankstate.preamble.ui.viewmodels.WorkspaceViewModel
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,7 +38,7 @@ fun WorkspaceTasksScreen(
 ) {
     val context = LocalContext.current
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Incoming", "Outgoing")
+    val tabs = listOf(stringResource(R.string.social_filter_incoming), stringResource(R.string.social_filter_outgoing))
 
     val incoming by workspaceViewModel.incomingAssignments.collectAsState()
     val outgoing by workspaceViewModel.outgoingAssignments.collectAsState()
@@ -50,7 +52,7 @@ fun WorkspaceTasksScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        "Shared Tasks",
+                        stringResource(R.string.social_shared_tasks),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -73,8 +75,8 @@ fun WorkspaceTasksScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Assign Task")
-                        Text("Assign Task", style = MaterialTheme.typography.labelLarge)
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.social_assign_task))
+                        Text(stringResource(R.string.social_assign_task), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -112,11 +114,11 @@ fun WorkspaceTasksScreen(
                         tasks = incoming,
                         onAccept = { task ->
                             workspaceViewModel.acceptAssignment(task)
-                            Toast.makeText(context, "Task accepted", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.social_toast_task_accepted), Toast.LENGTH_SHORT).show()
                         },
                         onDecline = { task ->
                             workspaceViewModel.declineAssignment(task)
-                            Toast.makeText(context, "Task declined", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.social_toast_task_declined), Toast.LENGTH_SHORT).show()
                         }
                     )
                 } else {
@@ -124,7 +126,7 @@ fun WorkspaceTasksScreen(
                         tasks = outgoing,
                         onCancel = { task ->
                             workspaceViewModel.recallAssignment(task)
-                            Toast.makeText(context, "Assignment recalled", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.social_toast_assignment_recalled), Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -139,7 +141,7 @@ fun WorkspaceTasksScreen(
             onAssign = { task, friend ->
                 workspaceViewModel.assignCollaborativeTask(friend, task)
                 showAssignDialog = false
-                Toast.makeText(context, "Task assigned to ${friend.name} ✓", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.social_toast_task_assigned, friend.name), Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -162,7 +164,7 @@ fun IncomingAssignmentsView(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "No incoming tasks from friends",
+                    stringResource(R.string.social_no_incoming_tasks),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -197,7 +199,7 @@ fun OutgoingAssignmentsView(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "No assigned tasks out to friends",
+                    stringResource(R.string.social_no_outgoing_tasks),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -251,7 +253,7 @@ fun IncomingTaskCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Assigned by ${task.assignedByName ?: "Friend"}",
+                        text = stringResource(R.string.social_assigned_by, task.assignedByName ?: stringResource(R.string.social_friend)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -281,14 +283,14 @@ fun IncomingTaskCard(
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("Accept", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.social_accept), style = MaterialTheme.typography.labelLarge)
                     }
                     OutlinedButton(
                         onClick = onDecline,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Decline", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.social_decline), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             } else {
@@ -303,7 +305,7 @@ fun IncomingTaskCard(
                         tint = if (isDone) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = if (isDone) "Completed" else "Accepted (Active)",
+                        text = if (isDone) stringResource(R.string.social_status_completed) else stringResource(R.string.social_accepted_active),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (isDone) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
@@ -352,7 +354,7 @@ fun OutgoingTaskCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Assigned to ${task.assignedToName ?: "Friend"}",
+                            text = stringResource(R.string.social_assigned_to, task.assignedToName ?: stringResource(R.string.social_friend)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -362,7 +364,7 @@ fun OutgoingTaskCard(
                 IconButton(onClick = onCancel) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Recall",
+                        contentDescription = stringResource(R.string.social_recall),
                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                     )
                 }
@@ -383,10 +385,10 @@ fun OutgoingTaskCard(
             val isCompleted = task.isCompleted
 
             val statusLabel = when {
-                isCompleted -> "Completed"
-                status == "declined" -> "Declined"
-                status == "accepted" -> "Accepted"
-                else -> "Pending"
+                isCompleted -> stringResource(R.string.social_status_completed)
+                status == "declined" -> stringResource(R.string.social_status_declined)
+                status == "accepted" -> stringResource(R.string.social_status_accepted)
+                else -> stringResource(R.string.social_status_pending)
             }
             val statusColor = when {
                 isCompleted -> Color(0xFF4CAF50)
@@ -441,7 +443,7 @@ fun AssignTaskDialog(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(
-                    "Assign New Task",
+                    stringResource(R.string.social_assign_new_task),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -449,7 +451,7 @@ fun AssignTaskDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Task Title") },
+                    label = { Text(stringResource(R.string.social_task_title_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -457,7 +459,7 @@ fun AssignTaskDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Task Description (Optional)") },
+                    label = { Text(stringResource(R.string.social_task_desc_optional)) },
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -465,7 +467,7 @@ fun AssignTaskDialog(
                 // Friend Selector Button
                 selectedFriend?.let { friend ->
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text("Assign to:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.social_assign_to), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(
                             modifier = Modifier
@@ -518,7 +520,7 @@ fun AssignTaskDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.common_cancel))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -535,7 +537,7 @@ fun AssignTaskDialog(
                         enabled = title.isNotBlank() && selectedFriend != null,
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Assign")
+                        Text(stringResource(R.string.social_assign))
                     }
                 }
             }

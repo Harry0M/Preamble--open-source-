@@ -15,6 +15,7 @@ import com.theblankstate.preamble.repository.Friend
 import com.theblankstate.preamble.repository.WorkspaceRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.theblankstate.preamble.R
 
 /**
  * Durable second link of the parse→send WorkManager chain (collaborative-tasks,
@@ -130,7 +131,7 @@ class CollaborativeSendWorker(
                     )
                     app.repository.updateTask(task.copy(collabSendStatus = failedStatus.toPersistedValue()))
                     Log.e(TAG, "Collaborative send failed permanently for task $taskId (attempt $runAttemptCount)", error)
-                    surfaceMessage("Couldn't share \"${task.title}\" with collaborators. Your copy is saved.")
+                    surfaceMessage(applicationContext.getString(R.string.social_err_share_task_kept, task.title))
                     Result.failure()
                 }
             }

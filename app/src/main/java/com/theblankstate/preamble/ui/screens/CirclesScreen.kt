@@ -81,6 +81,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import android.content.Context
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * Circles_Screen (shared-circles Requirements 1.1, 2.1, 2.2, 2.4).
@@ -118,14 +121,14 @@ fun CirclesScreen(
 
     val initialSuggestions = remember {
         listOf(
-            SuggestionCircle("School", Icons.Default.School),
-            SuggestionCircle("Work", Icons.Default.Work),
-            SuggestionCircle("Family", Icons.Default.Home),
-            SuggestionCircle("Friends", Icons.Default.Group),
-            SuggestionCircle("Gym", Icons.Default.FitnessCenter),
-            SuggestionCircle("Project", Icons.Default.Build),
-            SuggestionCircle("Travel", Icons.Default.Flight),
-            SuggestionCircle("Shopping", Icons.Default.ShoppingCart)
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_school), Icons.Default.School),
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_work), Icons.Default.Work),
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_family), Icons.Default.Home),
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_friends), Icons.Default.Group),
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_gym), Icons.Default.FitnessCenter),
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_project), Icons.Default.Build),
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_travel), Icons.Default.Flight),
+            SuggestionCircle(context.getString(R.string.social_circle_suggest_shopping), Icons.Default.ShoppingCart)
         )
     }
     var suggestions by remember { mutableStateOf(initialSuggestions) }
@@ -208,11 +211,11 @@ fun CirclesScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onClose != null) {
                         IconButton(onClick = onClose, modifier = Modifier.padding(end = 8.dp)) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.common_back))
                         }
                     }
                     Text(
-                        "Circles",
+                        stringResource(R.string.social_circles),
                         fontWeight = FontWeight.Black,
                         fontSize = 28.sp,
                         color = MaterialTheme.colorScheme.onBackground
@@ -274,7 +277,7 @@ fun CirclesScreen(
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                "No Circles yet.",
+                                stringResource(R.string.social_no_circles),
                                 fontSize = 20.sp,
                                 fontFamily = FontFamily.Serif,
                                 fontStyle = FontStyle.Italic,
@@ -282,7 +285,7 @@ fun CirclesScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                "Create a Circle to share one task list with your friends.",
+                                stringResource(R.string.social_no_circles_body),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 14.sp,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -294,7 +297,7 @@ fun CirclesScreen(
                             }) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Create a Circle")
+                                Text(stringResource(R.string.social_create_a_circle))
                             }
                         }
                     }
@@ -315,7 +318,7 @@ fun CirclesScreen(
                                 OutlinedTextField(
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
-                                    placeholder = { Text("Search circles...", fontSize = (13 * scaleFactor).sp) },
+                                    placeholder = { Text(stringResource(R.string.social_search_circles_hint), fontSize = (13 * scaleFactor).sp) },
                                     singleLine = true,
                                     textStyle = androidx.compose.ui.text.TextStyle(
                                         fontSize = (13 * scaleFactor).sp,
@@ -335,7 +338,7 @@ fun CirclesScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Close Search",
+                                                contentDescription = stringResource(R.string.social_close_search),
                                                 modifier = Modifier.size((16 * scaleFactor).dp)
                                             )
                                         }
@@ -343,7 +346,7 @@ fun CirclesScreen(
                                 )
                             } else {
                                 Text(
-                                    text = "MY CIRCLES",
+                                    text = stringResource(R.string.social_my_circles_header),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = (11 * scaleFactor).sp,
                                     letterSpacing = 1.sp,
@@ -359,7 +362,7 @@ fun CirclesScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Search,
-                                            contentDescription = "Search Circles",
+                                            contentDescription = stringResource(R.string.social_search_circles),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                             modifier = Modifier.size((18 * scaleFactor).dp)
                                         )
@@ -397,12 +400,12 @@ fun CirclesScreen(
     if (showCreateDialog) {
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
-            title = { Text("Create a Circle") },
+            title = { Text(stringResource(R.string.social_create_a_circle)) },
             text = {
                 OutlinedTextField(
                     value = newCircleName,
                     onValueChange = { newCircleName = it },
-                    label = { Text("Circle name") },
+                    label = { Text(stringResource(R.string.social_circle_name)) },
                     singleLine = true
                 )
             },
@@ -414,12 +417,12 @@ fun CirclesScreen(
                     },
                     enabled = newCircleName.isNotBlank()
                 ) {
-                    Text("Create")
+                    Text(stringResource(R.string.social_create))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCreateDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -429,8 +432,8 @@ fun CirclesScreen(
     if (activeSuggest != null) {
         AlertDialog(
             onDismissRequest = { activeSuggestionOption = null },
-            title = { Text("Create '${activeSuggest.name}' Circle?") },
-            text = { Text("Would you like to create a real '${activeSuggest.name}' circle or remove this suggestion?") },
+            title = { Text(stringResource(R.string.social_create_suggested_title, activeSuggest.name)) },
+            text = { Text(stringResource(R.string.social_create_suggested_body, activeSuggest.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -440,7 +443,7 @@ fun CirclesScreen(
                         activeSuggestionOption = null
                     }
                 ) {
-                    Text("Create")
+                    Text(stringResource(R.string.social_create))
                 }
             },
             dismissButton = {
@@ -451,11 +454,11 @@ fun CirclesScreen(
                             activeSuggestionOption = null
                         }
                     ) {
-                        Text("Remove", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.common_remove), color = MaterialTheme.colorScheme.error)
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     TextButton(onClick = { activeSuggestionOption = null }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.common_cancel))
                     }
                 }
             }
@@ -503,13 +506,13 @@ fun CirclesScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PushPin,
-                        contentDescription = "Pin Status",
+                        contentDescription = stringResource(R.string.social_pin_status),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = if (isPinned) "Unpin from Grid" else "Pin to Grid",
+                        text = if (isPinned) stringResource(R.string.social_unpin_from_grid) else stringResource(R.string.social_pin_to_grid),
                         fontSize = 16.sp,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -537,13 +540,13 @@ fun CirclesScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete Circle",
+                        contentDescription = stringResource(R.string.social_delete_circle),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Delete Circle",
+                        text = stringResource(R.string.social_delete_circle),
                         fontSize = 16.sp,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -608,7 +611,7 @@ private fun CircleRowItem(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = if (circle.memberCount == 1) "1 member" else "${circle.memberCount} members",
+                text = pluralStringResource(R.plurals.social_members_count, circle.memberCount, circle.memberCount),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
             )
@@ -718,7 +721,7 @@ private fun CircleSuggestionsGrid(
             .padding(horizontal = 8.dp, vertical = 8.dp)
     ) {
         Text(
-            text = "PINNED & SUGGESTIONS",
+            text = stringResource(R.string.social_pinned_suggestions_header),
             fontWeight = FontWeight.Bold,
             fontSize = (11 * scaleFactor).sp,
             letterSpacing = 1.sp,

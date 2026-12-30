@@ -66,6 +66,9 @@ import com.theblankstate.preamble.collab.SearchableRecipient
 import com.theblankstate.preamble.collab.SocialSearch
 import com.theblankstate.preamble.repository.Circle
 import com.theblankstate.preamble.repository.Friend
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * Social Hub lime accent used across the social surfaces; the picker reuses it so it reads as
@@ -172,7 +175,7 @@ fun RecipientPicker(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Send to",
+                text = stringResource(R.string.social_send_to),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
@@ -190,12 +193,12 @@ fun RecipientPicker(
             when {
                 // Empty state: no friends AND no circles (Req 31.1).
                 recipients.isEmpty() -> RecipientEmptyState(
-                    message = "No friends or Circles to send to",
+                    message = stringResource(R.string.social_no_recipients),
                 )
 
                 // No-match state: a non-blank query that matches nothing (Req 31.3).
                 query.isNotBlank() && filtered.isEmpty() -> RecipientEmptyState(
-                    message = "No matches for \"${query.trim()}\"",
+                    message = stringResource(R.string.social_no_matches_for, query.trim()),
                     icon = true,
                 )
 
@@ -252,7 +255,7 @@ fun RecipientPicker(
                 ),
             ) {
                 Text(
-                    text = if (selectedCount == 0) "Done" else "Send to $selectedCount",
+                    text = if (selectedCount == 0) stringResource(R.string.common_done) else stringResource(R.string.social_send_to_count, selectedCount),
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -283,13 +286,13 @@ private fun RecipientSearchField(
         onValueChange = onQueryChange,
         interactionSource = interactionSource,
         modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("Search friends and Circles") },
+        placeholder = { Text(stringResource(R.string.social_search_recipients_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = leadingTint) },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 Icon(
                     Icons.Default.Close,
-                    contentDescription = "Clear search",
+                    contentDescription = stringResource(R.string.social_clear_search),
                     modifier = Modifier.clickable { onQueryChange("") },
                 )
             }
@@ -316,13 +319,13 @@ private fun SelectionSummary(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            text = "$selectedCount selected · $resolvedSize recipient${if (resolvedSize == 1) "" else "s"}",
+            text = pluralStringResource(R.plurals.social_selected_recipients, resolvedSize, selectedCount, resolvedSize),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         AnimatedVisibility(visible = !withinLimit) {
             Text(
-                text = "Exceeds maximum (${RecipientResolution.MAX_ASSIGNEES})",
+                text = stringResource(R.string.social_exceeds_max, RecipientResolution.MAX_ASSIGNEES),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.error,
@@ -390,7 +393,7 @@ private fun RecipientRow(
                     is Recipient.CircleRecipient -> {
                         val count = recipient.circle.memberUids.size
                         Text(
-                            text = "Circle · $count member${if (count == 1) "" else "s"}",
+                            text = pluralStringResource(R.plurals.social_circle_member_count, count, count),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -419,7 +422,7 @@ private fun RecipientRow(
                 if (selected) {
                     Icon(
                         Icons.Default.Check,
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.social_selected),
                         tint = Color.Black,
                         modifier = Modifier
                             .size(18.dp)
@@ -454,14 +457,14 @@ private fun RecipientAvatar(recipient: Recipient) {
                 } else {
                     Icon(
                         Icons.Default.Person,
-                        contentDescription = "Friend",
+                        contentDescription = stringResource(R.string.social_friend),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
             is Recipient.CircleRecipient -> Icon(
                 Icons.Default.Group,
-                contentDescription = "Circle",
+                contentDescription = stringResource(R.string.social_circle),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }

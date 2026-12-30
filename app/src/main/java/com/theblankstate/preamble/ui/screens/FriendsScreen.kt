@@ -105,6 +105,8 @@ import com.theblankstate.preamble.ui.viewmodels.WorkspaceViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 
 // A vibrant color palette for the stacked cards inspired by Cardfolio
 val CardColors = listOf(
@@ -376,11 +378,11 @@ fun FriendsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onClose != null) {
                         IconButton(onClick = onClose, modifier = Modifier.padding(end = 8.dp)) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.common_back))
                         }
                     }
                     Text(
-                        "Friends",
+                        stringResource(R.string.social_friends),
                         fontWeight = FontWeight.Black,
                         fontSize = 28.sp,
                         color = MaterialTheme.colorScheme.onBackground
@@ -436,7 +438,7 @@ fun FriendsScreen(
                                 ) {
                                     AsyncImage(
                                         model = "https://api.dicebear.com/9.x/micah/png?seed=${viewModel.myPreambleId}",
-                                        contentDescription = "My Avatar",
+                                        contentDescription = stringResource(R.string.social_my_avatar),
                                         modifier = Modifier
                                             .size(56.dp * scaleFactor)
                                             .clip(CircleShape)
@@ -446,7 +448,7 @@ fun FriendsScreen(
                                 Spacer(modifier = Modifier.width(16.dp * scaleFactor))
                                 Column {
                                     Text(
-                                        text = "MY PROFILE",
+                                        text = stringResource(R.string.social_my_profile_header),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = (11 * scaleFactor).sp,
                                         letterSpacing = 1.sp,
@@ -454,7 +456,7 @@ fun FriendsScreen(
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "ID: ${viewModel.myPreambleId}",
+                                        text = stringResource(R.string.social_id_label, viewModel.myPreambleId),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = (15 * scaleFactor).sp,
                                         color = MaterialTheme.colorScheme.onBackground
@@ -471,10 +473,10 @@ fun FriendsScreen(
                                     onClick = {
                                         val shareIntent = Intent().apply {
                                             action = Intent.ACTION_SEND
-                                            putExtra(Intent.EXTRA_TEXT, "Add me on Preamble! My ID is ${viewModel.myPreambleId} or click here: https://preamble.theblankstate.com/invite/${viewModel.myPreambleId}")
+                                            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.social_share_id_text, viewModel.myPreambleId, "https://preamble.theblankstate.com/invite/${viewModel.myPreambleId}"))
                                             type = "text/plain"
                                         }
-                                        context.startActivity(Intent.createChooser(shareIntent, "Share Preamble ID"))
+                                        context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.social_share_id_title)))
                                     },
                                     modifier = Modifier
                                         .size(40.dp * scaleFactor)
@@ -483,7 +485,7 @@ fun FriendsScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Share,
-                                        contentDescription = "Share",
+                                        contentDescription = stringResource(R.string.common_share),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp * scaleFactor)
                                     )
@@ -579,7 +581,7 @@ fun FriendsScreen(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Text(
-                                                text = if (section == SocialSection.Leaderboard) "Leaderboard" else "Friends",
+                                                text = if (section == SocialSection.Leaderboard) stringResource(R.string.social_leaderboard) else stringResource(R.string.social_friends),
                                                 fontWeight = FontWeight.Black,
                                                 fontSize = 14.sp,
                                                 color = if (isSelected) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
@@ -613,7 +615,7 @@ fun FriendsScreen(
                                             friendsQuery = query
                                         }
                                     },
-                                    placeholder = { Text(if (selectedSection == SocialSection.Leaderboard) "Search leaderboard..." else "Search friends...", fontSize = (13 * scaleFactor).sp) },
+                                    placeholder = { Text(if (selectedSection == SocialSection.Leaderboard) stringResource(R.string.social_search_leaderboard_hint) else stringResource(R.string.social_search_friends_hint), fontSize = (13 * scaleFactor).sp) },
                                     singleLine = true,
                                     textStyle = androidx.compose.ui.text.TextStyle(
                                         fontSize = (13 * scaleFactor).sp,
@@ -638,7 +640,7 @@ fun FriendsScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Close Search",
+                                                contentDescription = stringResource(R.string.social_close_search),
                                                 modifier = Modifier.size((16 * scaleFactor).dp)
                                              )
                                         }
@@ -646,7 +648,7 @@ fun FriendsScreen(
                                 )
                             } else {
                                 Text(
-                                    text = if (selectedSection == SocialSection.Leaderboard) "LEADERBOARD" else "MY FRIENDS",
+                                    text = if (selectedSection == SocialSection.Leaderboard) stringResource(R.string.social_leaderboard_header) else stringResource(R.string.social_my_friends_header),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = (11 * scaleFactor).sp,
                                     letterSpacing = 1.sp,
@@ -669,7 +671,7 @@ fun FriendsScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Search,
-                                            contentDescription = "Search",
+                                            contentDescription = stringResource(R.string.common_search),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                             modifier = Modifier.size((18 * scaleFactor).dp)
                                         )
@@ -708,7 +710,7 @@ fun FriendsScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "This Week's Leaderboard",
+                                    text = stringResource(R.string.social_leaderboard_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -718,7 +720,7 @@ fun FriendsScreen(
                         if (leaderboard.size <= 1) {
                             item(key = "leaderboard_empty") {
                                 Text(
-                                    text = "Add friends to see how you stack up this week.",
+                                    text = stringResource(R.string.social_leaderboard_empty),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 4.dp)
@@ -752,7 +754,7 @@ fun FriendsScreen(
                             item(key = "requests_header_outgoing") {
                                 RequestsSectionHeader(
                                     icon = Icons.Default.Outbox,
-                                    title = "Sent Requests",
+                                    title = stringResource(R.string.social_hdr_sent_requests),
                                     count = requestsSections.outgoing.size,
                                 )
                             }
@@ -787,7 +789,7 @@ fun FriendsScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "See more sent requests",
+                                            text = stringResource(R.string.social_see_more_sent),
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp
@@ -802,7 +804,7 @@ fun FriendsScreen(
                             item(key = "requests_header_incoming") {
                                 RequestsSectionHeader(
                                     icon = Icons.Default.MoveToInbox,
-                                    title = "Received Requests",
+                                    title = stringResource(R.string.social_hdr_received_requests),
                                     count = requestsSections.incoming.size,
                                 )
                             }
@@ -835,7 +837,7 @@ fun FriendsScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "See more received requests",
+                                            text = stringResource(R.string.social_see_more_received),
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp
@@ -869,7 +871,7 @@ fun FriendsScreen(
                                         }
                                         Spacer(modifier = Modifier.height(24.dp))
                                         Text(
-                                            "No friends yet.",
+                                            stringResource(R.string.social_no_friends),
                                             fontSize = 24.sp,
                                             fontFamily = FontFamily.Serif,
                                             fontStyle = FontStyle.Italic,
@@ -877,7 +879,7 @@ fun FriendsScreen(
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Text(
-                                            "Invite someone to start building your circle.",
+                                            stringResource(R.string.social_no_friends_body),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 16.sp
                                         )
@@ -892,7 +894,7 @@ fun FriendsScreen(
                                         ) {
                                             Icon(Icons.Default.GroupAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(modifier = Modifier.width(8.dp))
-                                            Text("Add a friend")
+                                            Text(stringResource(R.string.social_add_a_friend))
                                         }
                                     }
                                 }
@@ -900,13 +902,13 @@ fun FriendsScreen(
                                 item(key = "friends_section_header_empty") {
                                     RequestsSectionHeader(
                                         icon = Icons.Default.Group,
-                                        title = "My Friends",
+                                        title = stringResource(R.string.social_my_friends),
                                         count = 0
                                     )
                                 }
                                 item(key = "friends_empty_simple") {
                                     Text(
-                                        text = "No active friends yet. Add friends using their Preamble ID.",
+                                        text = stringResource(R.string.social_no_active_friends),
                                         modifier = Modifier.padding(vertical = 16.dp, horizontal = 8.dp),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                         fontSize = 14.sp
@@ -918,7 +920,7 @@ fun FriendsScreen(
                                 item(key = "friends_section_header") {
                                     RequestsSectionHeader(
                                         icon = Icons.Default.Group,
-                                        title = "My Friends",
+                                        title = stringResource(R.string.social_my_friends),
                                         count = friends.size
                                     )
                                 }
@@ -951,7 +953,7 @@ fun FriendsScreen(
                                             ) {
                                                 AsyncImage(
                                                     model = "https://api.dicebear.com/9.x/micah/png?seed=${friend.preambleId}",
-                                                    contentDescription = "Avatar",
+                                                    contentDescription = stringResource(R.string.social_avatar),
                                                     modifier = Modifier
                                                         .size(100.dp * scaleFactor)
                                                         .clip(CircleShape)
@@ -965,7 +967,7 @@ fun FriendsScreen(
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "Preamble ID: ${friend.preambleId}",
+                                                    stringResource(R.string.social_preamble_id_label, friend.preambleId),
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                                     fontSize = (13 * scaleFactor).sp,
                                                     fontWeight = FontWeight.Bold
@@ -987,7 +989,7 @@ fun FriendsScreen(
                                                     )
                                                     Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                                                     Text(
-                                                        text = "Remove Friend",
+                                                        text = stringResource(R.string.social_remove_friend),
                                                         fontSize = (14 * scaleFactor).sp
                                                     )
                                                 }
@@ -1011,7 +1013,7 @@ fun FriendsScreen(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 AsyncImage(
                                                     model = "https://api.dicebear.com/9.x/micah/png?seed=${friend.preambleId}",
-                                                    contentDescription = "Avatar",
+                                                    contentDescription = stringResource(R.string.social_avatar),
                                                     modifier = Modifier
                                                         .size(44.dp * scaleFactor)
                                                         .clip(CircleShape)
@@ -1027,7 +1029,7 @@ fun FriendsScreen(
                                                     )
                                                     Spacer(modifier = Modifier.height(2.dp))
                                                     Text(
-                                                        text = "ID: ${friend.preambleId}",
+                                                        text = stringResource(R.string.social_id_label, friend.preambleId),
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                                         fontSize = (13 * scaleFactor).sp
                                                     )
@@ -1060,15 +1062,15 @@ fun FriendsScreen(
                 removalImpact = null
                 transferOwnedTasks = false
             },
-            title = { Text("Resolve shared tasks first") },
+            title = { Text(stringResource(R.string.social_resolve_first_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "You still share ${pendingImpact.totalTasks} task${if (pendingImpact.totalTasks == 1) "" else "s"} with ${pendingFriend.name}. Choose what should happen before removing this friend."
+                        pluralStringResource(R.plurals.social_resolve_first_body, pendingImpact.totalTasks, pendingImpact.totalTasks, pendingFriend.name)
                     )
                     if (pendingImpact.administeredTasks.isNotEmpty()) {
                         Text(
-                            "Tasks you own: ${pendingImpact.administeredTasks.size}. By default, ${pendingFriend.name} will be removed from those tasks and you stay admin.",
+                            stringResource(R.string.social_resolve_owned_tasks, pendingImpact.administeredTasks.size, pendingFriend.name),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Row(
@@ -1084,12 +1086,12 @@ fun FriendsScreen(
                                 onCheckedChange = { transferOwnedTasks = it }
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Transfer my owned shared tasks to ${pendingFriend.name} and leave them")
+                            Text(stringResource(R.string.social_resolve_transfer_option, pendingFriend.name))
                         }
                     }
                     if (pendingImpact.memberTasks.isNotEmpty()) {
                         Text(
-                            "Tasks owned by someone else: ${pendingImpact.memberTasks.size}. You will leave those tasks before the friendship is removed.",
+                            stringResource(R.string.social_resolve_member_tasks, pendingImpact.memberTasks.size),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -1104,7 +1106,7 @@ fun FriendsScreen(
                         transferOwnedTasks = false
                     }
                 ) {
-                    Text("Resolve & Remove")
+                    Text(stringResource(R.string.social_resolve_and_remove))
                 }
             },
             dismissButton = {
@@ -1115,7 +1117,7 @@ fun FriendsScreen(
                         transferOwnedTasks = false
                     }
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -1243,7 +1245,7 @@ internal fun InviteEntrySheet(
                     }
                 }
             } else if (searchedProfile != null) {
-                val targetName = searchedProfile!!["name"] as? String ?: "Anonymous User"
+                val targetName = searchedProfile!!["name"] as? String ?: stringResource(R.string.social_anonymous_user)
                 val targetPId = searchedProfile!!["preambleId"] as? String ?: value
                 val targetPhoto = searchedProfile!!["photoUrl"] as? String ?: ""
 
@@ -1262,7 +1264,7 @@ internal fun InviteEntrySheet(
                     ) {
                         AsyncImage(
                             model = targetPhoto.ifBlank { "https://api.dicebear.com/9.x/micah/png?seed=$targetPId" },
-                            contentDescription = "User Avatar",
+                            contentDescription = stringResource(R.string.social_user_avatar),
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(CircleShape)
@@ -1277,7 +1279,7 @@ internal fun InviteEntrySheet(
                                 color = Color.Black
                             )
                             Text(
-                                text = "Preamble ID: $targetPId",
+                                text = stringResource(R.string.social_preamble_id_label, targetPId),
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 14.sp,
                                 color = Color.Black.copy(alpha = 0.7f)
@@ -1308,13 +1310,13 @@ internal fun InviteEntrySheet(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "User not found",
+                            text = stringResource(R.string.social_user_not_found),
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                         Text(
-                            text = "Check the Preamble ID and try again.",
+                            text = stringResource(R.string.social_check_id),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
                         )
@@ -1361,7 +1363,7 @@ internal fun InviteEntrySheet(
                                 )
                             }
                             Text(
-                                text = "Add a Friend",
+                                text = stringResource(R.string.social_add_a_friend_title),
                                 fontWeight = FontWeight.Black,
                                 fontSize = 28.sp,
                                 color = Color.Black,
@@ -1372,7 +1374,7 @@ internal fun InviteEntrySheet(
             }
 
             Text(
-                text = "Enter your friend's Preamble ID to send them an invite.",
+                text = stringResource(R.string.social_add_friend_body),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
@@ -1381,7 +1383,7 @@ internal fun InviteEntrySheet(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text("Friend's Preamble ID") },
+                label = { Text(stringResource(R.string.social_friend_id_label)) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
@@ -1409,7 +1411,7 @@ internal fun InviteEntrySheet(
             ) {
                 Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Send Invite", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(stringResource(R.string.social_send_invite), fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
         }
     }
@@ -1481,7 +1483,7 @@ private fun SocialSearchField(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Default.Close, contentDescription = "Clear search")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.social_clear_search))
                 }
             }
         },
@@ -1613,7 +1615,7 @@ private fun SocialHubErrorState(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "Something went wrong",
+                    text = stringResource(R.string.social_something_wrong),
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onErrorContainer,
@@ -1635,7 +1637,7 @@ private fun SocialHubErrorState(
             ) {
                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Retry", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.common_retry), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1670,7 +1672,7 @@ private fun NoMatchEmptyState(query: String, modifier: Modifier = Modifier) {
         }
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text = "No matches found",
+            text = stringResource(R.string.social_no_matches),
             fontSize = 22.sp,
             fontFamily = FontFamily.Serif,
             fontStyle = FontStyle.Italic,
@@ -1678,7 +1680,7 @@ private fun NoMatchEmptyState(query: String, modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Nothing matches \"$query\". Try a different name or Preamble ID.",
+            text = stringResource(R.string.social_no_matches_body, query),
             fontSize = 15.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -1725,7 +1727,7 @@ private fun RequestsList(
                 .padding(bottom = 24.dp),
         ) {
             Text(
-                text = "Requests",
+                text = stringResource(R.string.social_requests),
                 fontWeight = FontWeight.Black,
                 fontSize = 28.sp,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -1755,7 +1757,7 @@ private fun RequestsList(
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        "No pending requests.",
+                        stringResource(R.string.social_no_pending_requests_title),
                         fontSize = 24.sp,
                         fontFamily = FontFamily.Serif,
                         fontStyle = FontStyle.Italic,
@@ -1763,7 +1765,7 @@ private fun RequestsList(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Invites you send and receive will show up here.",
+                        stringResource(R.string.social_no_pending_requests_body),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 16.sp,
                     )
@@ -1780,7 +1782,7 @@ private fun RequestsList(
                         item(key = "requests_header_outgoing") {
                             RequestsSectionHeader(
                                 icon = Icons.Default.Outbox,
-                                title = "Sent",
+                                title = stringResource(R.string.social_sent),
                                 count = sections.outgoing.size,
                             )
                         }
@@ -1800,7 +1802,7 @@ private fun RequestsList(
                         item(key = "requests_header_incoming") {
                             RequestsSectionHeader(
                                 icon = Icons.Default.MoveToInbox,
-                                title = "Received",
+                                title = stringResource(R.string.social_received),
                                 count = sections.incoming.size,
                             )
                         }
@@ -1897,7 +1899,7 @@ private fun OutgoingInviteCard(
             Box {
                 AsyncImage(
                     model = "https://api.dicebear.com/9.x/micah/png?seed=${invite.targetPreambleId}",
-                    contentDescription = "Avatar",
+                    contentDescription = stringResource(R.string.social_avatar),
                     modifier = Modifier
                         .size(44.dp * scaleFactor)
                         .clip(CircleShape)
@@ -1922,7 +1924,7 @@ private fun OutgoingInviteCard(
             Spacer(modifier = Modifier.width(16.dp * scaleFactor))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "To: ${invite.targetPreambleId}",
+                    text = stringResource(R.string.social_to_label, invite.targetPreambleId),
                     fontWeight = FontWeight.Bold,
                     fontSize = (16 * scaleFactor).sp,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -1930,7 +1932,7 @@ private fun OutgoingInviteCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 if (isFailed) {
                     Text(
-                        text = errorMessage ?: "Failed. Try again.",
+                        text = errorMessage ?: stringResource(R.string.social_failed_try_again),
                         color = MaterialTheme.colorScheme.error,
                         fontSize = (12 * scaleFactor).sp,
                         fontWeight = FontWeight.Bold,
@@ -1946,7 +1948,7 @@ private fun OutgoingInviteCard(
                             modifier = Modifier.size(12.dp * scaleFactor),
                         )
                         Text(
-                            text = "Awaiting response",
+                            text = stringResource(R.string.social_awaiting_response),
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             fontSize = (12 * scaleFactor).sp,
                             fontWeight = FontWeight.Medium,
@@ -1976,7 +1978,7 @@ private fun OutgoingInviteCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Retry",
+                        contentDescription = stringResource(R.string.common_retry),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp * scaleFactor)
                     )
@@ -1997,7 +1999,7 @@ private fun OutgoingInviteCard(
             ) {
                 Icon(
                     imageVector = if (isFailed) Icons.Default.Close else Icons.AutoMirrored.Filled.Undo,
-                    contentDescription = "Withdraw",
+                    contentDescription = stringResource(R.string.social_withdraw),
                     tint = if (isFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
@@ -2028,7 +2030,7 @@ private fun IncomingInviteCard(
         Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = "https://api.dicebear.com/9.x/micah/png?seed=${invite.senderPreambleId}",
-                contentDescription = "Avatar",
+                contentDescription = stringResource(R.string.social_avatar),
                 modifier = Modifier
                     .size(44.dp * scaleFactor)
                     .clip(CircleShape)
@@ -2044,7 +2046,7 @@ private fun IncomingInviteCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "ID: ${invite.senderPreambleId}",
+                    text = stringResource(R.string.social_id_label, invite.senderPreambleId),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     fontSize = (13 * scaleFactor).sp
                 )
@@ -2067,7 +2069,7 @@ private fun IncomingInviteCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Accept",
+                    contentDescription = stringResource(R.string.social_accept),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
@@ -2088,7 +2090,7 @@ private fun IncomingInviteCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Decline",
+                    contentDescription = stringResource(R.string.social_decline),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp * scaleFactor)
                 )
@@ -2115,7 +2117,7 @@ private fun AllRequestsScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Friend Requests",
+                        text = stringResource(R.string.social_hdr_friend_requests),
                         fontWeight = FontWeight.Black,
                         fontSize = (20 * scaleFactor).sp,
                         color = MaterialTheme.colorScheme.onBackground
@@ -2129,7 +2131,7 @@ private fun AllRequestsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.common_back),
                             modifier = Modifier.size(24.dp * scaleFactor)
                         )
                     }
@@ -2152,7 +2154,7 @@ private fun AllRequestsScreen(
                 item(key = "all_requests_header_outgoing") {
                     RequestsSectionHeader(
                         icon = Icons.Default.Outbox,
-                        title = "Sent Requests",
+                        title = stringResource(R.string.social_hdr_sent_requests),
                         count = requestsSections.outgoing.size,
                     )
                 }
@@ -2183,7 +2185,7 @@ private fun AllRequestsScreen(
                 item(key = "all_requests_header_incoming") {
                     RequestsSectionHeader(
                         icon = Icons.Default.MoveToInbox,
-                        title = "Received Requests",
+                        title = stringResource(R.string.social_hdr_received_requests),
                         count = requestsSections.incoming.size,
                     )
                 }
@@ -2209,7 +2211,7 @@ private fun AllRequestsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No pending requests",
+                            text = stringResource(R.string.social_no_pending_requests),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             fontSize = (15 * scaleFactor).sp

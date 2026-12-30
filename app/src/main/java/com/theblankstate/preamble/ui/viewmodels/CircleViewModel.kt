@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import androidx.annotation.StringRes
+import com.theblankstate.preamble.R
 
 /**
  * Optimistic-UI ViewModel for Shared Circles, deliberately mirroring [WorkspaceViewModel]'s
@@ -123,7 +125,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.createCircle(name) }
                 .onFailure { error ->
                     _circles.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The Circle could not be created"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_circle_create)))
                 }
         }
     }
@@ -149,7 +151,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.renameCircle(circle.id, newName) }
                 .onFailure { error ->
                     _circles.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The rename could not be saved"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_circle_rename)))
                 }
         }
     }
@@ -198,7 +200,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.addMember(circle.id, friend) }
                 .onFailure { error ->
                     _circles.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The member could not be added"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_circle_add_member)))
                 }
         }
     }
@@ -238,7 +240,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.removeMember(circle.id, memberUid) }
                 .onFailure { error ->
                     _circles.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The member could not be removed"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_circle_remove_member)))
                 }
         }
     }
@@ -262,7 +264,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.leaveCircle(circle.id) }
                 .onFailure { error ->
                     _circles.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("Leaving the Circle did not complete"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_circle_leave)))
                 }
         }
     }
@@ -286,7 +288,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.deleteCircle(circle.id) }
                 .onFailure { error ->
                     _circles.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The Circle could not be deleted"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_circle_delete)))
                 }
         }
     }
@@ -321,7 +323,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
         val uid = currentUid ?: return
         val trimmed = title.trim()
         if (trimmed.isEmpty()) {
-            _uiState.value = CircleUiState.Error("A task title is required")
+            _uiState.value = CircleUiState.Error(str(R.string.social_err_title_required))
             return
         }
 
@@ -344,7 +346,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.addCircleTask(circleId, title) }
                 .onFailure { error ->
                     _circleTasks.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The task could not be added"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_circle_add_task)))
                 }
         }
     }
@@ -375,7 +377,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.setCircleTaskCompletion(task.id, completed) }
                 .onFailure { error ->
                     _circleTasks.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The change could not be saved"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_change_not_saved)))
                 }
         }
     }
@@ -388,12 +390,12 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun editTaskTitle(task: CircleTaskModel, newTitle: String) {
         if (!isAuthorOrAdmin(task)) {
-            _uiState.value = CircleUiState.Error(MESSAGE_NOT_AUTHORIZED)
+            _uiState.value = CircleUiState.Error(str(R.string.social_err_circle_not_authorized))
             return
         }
         val trimmed = newTitle.trim()
         if (trimmed.isEmpty()) {
-            _uiState.value = CircleUiState.Error("A task title is required")
+            _uiState.value = CircleUiState.Error(str(R.string.social_err_title_required))
             return
         }
 
@@ -407,7 +409,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.editCircleTaskTitle(task.id, newTitle) }
                 .onFailure { error ->
                     _circleTasks.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The change could not be saved"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_change_not_saved)))
                 }
         }
     }
@@ -419,7 +421,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun deleteTask(task: CircleTaskModel) {
         if (!isAuthorOrAdmin(task)) {
-            _uiState.value = CircleUiState.Error(MESSAGE_NOT_AUTHORIZED)
+            _uiState.value = CircleUiState.Error(str(R.string.social_err_circle_not_authorized))
             return
         }
 
@@ -430,7 +432,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
             withWriteTimeout { repo.deleteCircleTask(task.id) }
                 .onFailure { error ->
                     _circleTasks.value = previous
-                    _uiState.value = CircleUiState.Error(error.userMessage("The change could not be saved"))
+                    _uiState.value = CircleUiState.Error(error.userMessage(str(R.string.social_err_change_not_saved)))
                 }
         }
     }
@@ -463,7 +465,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
         // this data set is retained (we never clear the backing StateFlow here), and we surface a
         // message naming the affected data set (Requirements 10.4, 15.1).
         Log.e(TAG, "$label listener stopped", error)
-        _uiState.value = CircleUiState.Error("Could not load $label. Showing the last loaded data.")
+        _uiState.value = CircleUiState.Error(str(when (label) { "Circles" -> R.string.social_err_load_circles; "friends" -> R.string.social_err_load_friends; "Circle tasks" -> R.string.social_err_load_circle_tasks; else -> R.string.social_err_load_data }))
     }
 
     /**
@@ -478,10 +480,12 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
         Result.failure(timeout)
     }
 
+    private fun str(@StringRes id: Int, vararg args: Any): String = getApplication<Application>().getString(id, *args)
+
     private fun Throwable.userMessage(fallback: String): String = when {
         // A timeout's technical message is not useful to the user; use the caller's friendly text.
         this is TimeoutCancellationException -> fallback
-        else -> localizedMessage?.takeIf { it.isNotBlank() } ?: fallback
+        else -> localizedMessage?.takeIf { it.isNotBlank() }?.let { SocialErrorText.localize(getApplication(), it) } ?: fallback
     }
 
     private companion object {

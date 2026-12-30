@@ -67,6 +67,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.theblankstate.preamble.ui.viewmodels.CircleViewModel
 import com.theblankstate.preamble.ui.viewmodels.WorkspaceViewModel
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * The organized, top-level destinations reachable from the single "Circles" bottom-nav tab.
@@ -75,10 +78,10 @@ import com.theblankstate.preamble.ui.viewmodels.WorkspaceViewModel
  * whole social/collaboration feature area lives behind one predictable tap target instead of
  * being scattered across the app.
  */
-enum class SocialHubRoute(val label: String, val icon: ImageVector) {
-    Friends("Friends", Icons.Default.Group),
-    Circles("Circles", Icons.Default.Groups),
-    Tasks("Tasks", Icons.AutoMirrored.Filled.Assignment),
+enum class SocialHubRoute(@StringRes val labelRes: Int, val icon: ImageVector) {
+    Friends(R.string.social_friends, Icons.Default.Group),
+    Circles(R.string.social_circles, Icons.Default.Groups),
+    Tasks(R.string.social_tasks, Icons.AutoMirrored.Filled.Assignment),
 }
 
 /**
@@ -291,13 +294,13 @@ fun SocialHubScreen(
                             ) {
                                 Icon(
                                     imageVector = entry.icon,
-                                    contentDescription = entry.label,
+                                    contentDescription = stringResource(entry.labelRes),
                                     tint = contentColor,
                                     modifier = Modifier.size(iconSize),
                                 )
                                 Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                                 Text(
-                                    text = entry.label,
+                                    text = stringResource(entry.labelRes),
                                     fontWeight = FontWeight.Black,
                                     fontSize = fontSize,
                                     color = contentColor,
@@ -383,7 +386,7 @@ fun SocialHubScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.GroupAdd,
-                                contentDescription = "Add Friend",
+                                contentDescription = stringResource(R.string.social_add_friend),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(iconSize)
                             )
@@ -435,14 +438,14 @@ fun SocialHubScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Create Circle",
+                        contentDescription = stringResource(R.string.social_create_circle),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(currentIconSize)
                     )
                     if (isTabRowVisible && textAlpha > 0.05f) {
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "New",
+                            text = stringResource(R.string.social_new),
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp * scaleFactor,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = textAlpha),

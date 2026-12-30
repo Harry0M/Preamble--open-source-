@@ -26,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theblankstate.preamble.collab.Leaderboard
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * The Friends_Leaderboard surface (social-engagement Requirements 9.1, 9.2, 9.6).
@@ -61,7 +63,7 @@ fun LeaderboardSection(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "This Week's Leaderboard",
+                text = stringResource(R.string.social_leaderboard_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -70,7 +72,7 @@ fun LeaderboardSection(
         // No-friends empty-state: only the signed-in user is present (Requirement 9.6).
         if (entries.size <= 1) {
             Text(
-                text = "Add friends to see how you stack up this week.",
+                text = stringResource(R.string.social_leaderboard_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -133,14 +135,14 @@ fun LeaderboardEntryRow(
                     )
                 }
                 Text(
-                    text = if (isMe) "${entry.name} (You)" else entry.name,
+                    text = if (isMe) stringResource(R.string.social_name_you, entry.name) else entry.name,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isMe) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1
                 )
             }
             Text(
-                text = "${entry.weeklyPoints} pts",
+                text = stringResource(R.string.social_points, entry.weeklyPoints),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,

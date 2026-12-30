@@ -33,6 +33,10 @@ import com.theblankstate.preamble.collab.RequestsListOrganizer
 import com.theblankstate.preamble.data.Task
 import com.theblankstate.preamble.repository.WorkspaceInvite
 import com.theblankstate.preamble.ui.viewmodels.WorkspaceViewModel
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import androidx.compose.ui.text.AnnotatedString
+import com.theblankstate.preamble.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +72,7 @@ fun NotificationCenterScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        "Activity",
+                        stringResource(R.string.social_activity_title),
                         fontWeight = FontWeight.Black,
                         fontSize = 20.sp,
                         color = MaterialTheme.colorScheme.onBackground
@@ -76,7 +80,7 @@ fun NotificationCenterScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -103,7 +107,7 @@ fun NotificationCenterScreen(
                     FilterChip(
                         selected = isSelected,
                         onClick = { selectedFilter = filter },
-                        label = { Text(filter) },
+                        label = { Text(stringResource(socialFilterLabel(filter))) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
@@ -129,23 +133,21 @@ fun NotificationCenterScreen(
                 if (selectedFilter == "All" || selectedFilter == "Incoming") {
                     if (incomingRequests.isNotEmpty()) {
                         item(key = "hdr_incoming_req") {
-                            NotificationSubHeader("Friend Requests")
+                            NotificationSubHeader(stringResource(R.string.social_hdr_friend_requests))
                         }
                         items(incomingRequests, key = { "in_req_${it.id}" }) { invite ->
                             ActivityNotificationRow(
                                 avatarSeed = invite.senderPreambleId,
-                                text = buildAnnotatedString {
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                                        append(invite.senderName)
-                                    }
-                                    append(" sent you a friend request.")
-                                },
+                                text = styledSentence(
+                                    stringResource(R.string.social_activity_sent_request, invite.senderName),
+                                    invite.senderName to SpanStyle(fontWeight = FontWeight.Bold)
+                                ),
                                 actions = {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Button(
                                             onClick = {
                                                 viewModel.acceptInvite(invite)
-                                                Toast.makeText(context, "Request accepted ✓", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, context.getString(R.string.social_toast_request_accepted), Toast.LENGTH_SHORT).show()
                                             },
                                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -158,12 +160,12 @@ fun NotificationCenterScreen(
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Confirm", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.social_confirm), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
                                         OutlinedButton(
                                             onClick = {
                                                 viewModel.declineInvite(invite.id)
-                                                Toast.makeText(context, "Request deleted", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, context.getString(R.string.social_toast_request_deleted), Toast.LENGTH_SHORT).show()
                                             },
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                             shape = RoundedCornerShape(8.dp),
@@ -176,7 +178,7 @@ fun NotificationCenterScreen(
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Delete", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(stringResource(R.string.common_delete), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
                                 }
@@ -189,17 +191,15 @@ fun NotificationCenterScreen(
                 if (selectedFilter == "All" || selectedFilter == "Incoming") {
                     if (recentlyAddedFriends.isNotEmpty()) {
                         item(key = "hdr_accepted_req") {
-                            NotificationSubHeader("Updates")
+                            NotificationSubHeader(stringResource(R.string.social_hdr_updates))
                         }
                         items(recentlyAddedFriends, key = { "accepted_req_${it.uid}" }) { friend ->
                             ActivityNotificationRow(
                                 avatarSeed = friend.preambleId,
-                                text = buildAnnotatedString {
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                                        append(friend.name)
-                                    }
-                                    append(" accepted your friend request.")
-                                },
+                                text = styledSentence(
+                                    stringResource(R.string.social_activity_accepted_request, friend.name),
+                                    friend.name to SpanStyle(fontWeight = FontWeight.Bold)
+                                ),
                                 actions = {}
                             )
                         }
@@ -209,29 +209,26 @@ fun NotificationCenterScreen(
                 if (selectedFilter == "All" || selectedFilter == "Outgoing") {
                     if (outgoingRequests.isNotEmpty()) {
                         item(key = "hdr_outgoing_req") {
-                            NotificationSubHeader("Sent Requests")
+                            NotificationSubHeader(stringResource(R.string.social_hdr_sent_requests))
                         }
                         items(outgoingRequests, key = { "out_req_${it.targetUid}" }) { invite ->
                             ActivityNotificationRow(
                                 avatarSeed = invite.targetPreambleId,
-                                text = buildAnnotatedString {
-                                    append("You requested to follow ")
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                                        append(invite.targetPreambleId)
-                                    }
-                                    append(".")
-                                },
+                                text = styledSentence(
+                                    stringResource(R.string.social_activity_requested_follow, invite.targetPreambleId),
+                                    invite.targetPreambleId to SpanStyle(fontWeight = FontWeight.Bold)
+                                ),
                                 actions = {
                                     OutlinedButton(
                                         onClick = {
                                             viewModel.withdrawInvite(invite.targetUid)
-                                            Toast.makeText(context, "Request recalled", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.social_toast_request_recalled), Toast.LENGTH_SHORT).show()
                                         },
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier.height(32.dp)
                                     ) {
-                                        Text("Withdraw", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                                        Text(stringResource(R.string.social_withdraw), fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             )
@@ -243,21 +240,19 @@ fun NotificationCenterScreen(
                 if (selectedFilter == "All" || selectedFilter == "Incoming") {
                     if (incomingTasks.isNotEmpty()) {
                         item(key = "hdr_incoming_tasks") {
-                            NotificationSubHeader("Incoming Tasks")
+                            NotificationSubHeader(stringResource(R.string.social_hdr_incoming_tasks))
                         }
                         items(incomingTasks, key = { "in_task_${it.id}" }) { task ->
                             val status = task.assignmentStatus ?: "pending"
                             ActivityNotificationRow(
                                 avatarSeed = task.assignedByName ?: "Friend",
-                                text = buildAnnotatedString {
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                                        append(task.assignedByName ?: "A friend")
-                                    }
-                                    append(" assigned you a task: ")
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) {
-                                        append(task.title)
-                                    }
-                                    append(".")
+                                text = run {
+                                    val sender = task.assignedByName ?: stringResource(R.string.social_a_friend)
+                                    styledSentence(
+                                        stringResource(R.string.social_activity_assigned_you, sender, task.title),
+                                        sender to SpanStyle(fontWeight = FontWeight.Bold),
+                                        task.title to SpanStyle(fontWeight = FontWeight.Bold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                                    )
                                 },
                                 actions = {
                                     if (status == "pending") {
@@ -265,30 +260,30 @@ fun NotificationCenterScreen(
                                             Button(
                                                 onClick = {
                                                     viewModel.acceptAssignment(task)
-                                                    Toast.makeText(context, "Task accepted", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, context.getString(R.string.social_toast_task_accepted), Toast.LENGTH_SHORT).show()
                                                 },
                                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                                 shape = RoundedCornerShape(8.dp),
                                                 modifier = Modifier.height(32.dp)
                                             ) {
-                                                Text("Accept", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                Text(stringResource(R.string.social_accept), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                             OutlinedButton(
                                                 onClick = {
                                                     viewModel.declineAssignment(task)
-                                                    Toast.makeText(context, "Task declined", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, context.getString(R.string.social_toast_task_declined), Toast.LENGTH_SHORT).show()
                                                 },
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                                 shape = RoundedCornerShape(8.dp),
                                                 modifier = Modifier.height(32.dp)
                                             ) {
-                                                Text("Decline", fontSize = 12.sp)
+                                                Text(stringResource(R.string.social_decline), fontSize = 12.sp)
                                             }
                                         }
                                     } else {
                                         Text(
-                                            text = if (task.isCompleted) "Completed ✓" else "Active",
+                                            text = if (task.isCompleted) stringResource(R.string.social_status_completed_check) else stringResource(R.string.social_status_active),
                                             color = if (task.isCompleted) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp,
@@ -304,27 +299,24 @@ fun NotificationCenterScreen(
                 if (selectedFilter == "All" || selectedFilter == "Outgoing") {
                     if (outgoingTasks.isNotEmpty()) {
                         item(key = "hdr_outgoing_tasks") {
-                            NotificationSubHeader("Assigned Tasks")
+                            NotificationSubHeader(stringResource(R.string.social_hdr_assigned_tasks))
                         }
                         items(outgoingTasks, key = { "out_task_${it.id}" }) { task ->
                             val status = task.assignmentStatus ?: "pending"
                             ActivityNotificationRow(
                                 avatarSeed = task.assignedToName ?: "Friend",
-                                text = buildAnnotatedString {
-                                    append("You assigned ")
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) {
-                                        append(task.title)
-                                    }
-                                    append(" to ")
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                                        append(task.assignedToName ?: "Friend")
-                                    }
-                                    append(".")
+                                text = run {
+                                    val assignee = task.assignedToName ?: stringResource(R.string.social_friend)
+                                    styledSentence(
+                                        stringResource(R.string.social_activity_you_assigned, task.title, assignee),
+                                        task.title to SpanStyle(fontWeight = FontWeight.Bold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
+                                        assignee to SpanStyle(fontWeight = FontWeight.Bold)
+                                    )
                                 },
                                 actions = {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text(
-                                            text = status.replaceFirstChar { it.uppercase() },
+                                            text = assignmentStatusLabel(status),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = if (task.isCompleted) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                             fontWeight = FontWeight.Bold
@@ -333,13 +325,13 @@ fun NotificationCenterScreen(
                                             OutlinedButton(
                                                 onClick = {
                                                     viewModel.recallAssignment(task)
-                                                    Toast.makeText(context, "Assignment recalled", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, context.getString(R.string.social_toast_assignment_recalled), Toast.LENGTH_SHORT).show()
                                                 },
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                                 shape = RoundedCornerShape(8.dp),
                                                 modifier = Modifier.height(32.dp)
                                             ) {
-                                                Text("Cancel", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                                                Text(stringResource(R.string.common_cancel), fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                                             }
                                         }
                                     }
@@ -376,7 +368,7 @@ fun NotificationCenterScreen(
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    "No activity yet",
+                                    stringResource(R.string.social_no_activity),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                                 )
@@ -388,6 +380,37 @@ fun NotificationCenterScreen(
         }
     }
 }
+
+/** Display label for a filter key ("All", "Incoming", "Outgoing"); the keys stay English. */
+@StringRes
+internal fun socialFilterLabel(filter: String): Int = when (filter) {
+    "Incoming" -> R.string.social_filter_incoming
+    "Outgoing" -> R.string.social_filter_outgoing
+    else -> R.string.social_filter_all
+}
+
+/** Display label for a stored assignment status ("pending", "accepted", ...). */
+@Composable
+internal fun assignmentStatusLabel(status: String): String = when (status.lowercase()) {
+    "pending" -> stringResource(R.string.social_status_pending)
+    "accepted" -> stringResource(R.string.social_status_accepted)
+    "declined" -> stringResource(R.string.social_status_declined)
+    "completed" -> stringResource(R.string.social_status_completed)
+    else -> status.replaceFirstChar { it.uppercase() }
+}
+
+/**
+ * Styles each argument where it occurs in an already formatted sentence, so a
+ * translation can put the names in any order.
+ */
+internal fun styledSentence(text: String, vararg spans: Pair<String, SpanStyle>): AnnotatedString =
+    buildAnnotatedString {
+        append(text)
+        spans.forEach { (arg, style) ->
+            val start = if (arg.isEmpty()) -1 else text.indexOf(arg)
+            if (start >= 0) addStyle(style, start, start + arg.length)
+        }
+    }
 
 @Composable
 fun NotificationSubHeader(text: String) {
@@ -416,7 +439,7 @@ fun ActivityNotificationRow(
         // Circular Avatar
         AsyncImage(
             model = "https://api.dicebear.com/9.x/micah/png?seed=$avatarSeed",
-            contentDescription = "Avatar",
+            contentDescription = stringResource(R.string.social_avatar),
             modifier = Modifier
                 .size(44.dp)
                 .clip(CircleShape)

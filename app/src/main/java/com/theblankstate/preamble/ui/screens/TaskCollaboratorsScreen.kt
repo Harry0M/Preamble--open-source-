@@ -98,6 +98,10 @@ import com.theblankstate.preamble.ui.components.AvatarStatusStyle
 import com.theblankstate.preamble.ui.components.MemberAvatar
 import com.theblankstate.preamble.ui.components.avatarStatusStyle
 import com.theblankstate.preamble.ui.safety.SharedTaskSafetySection
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 // Preamble Soft Pastel Color Palette
 private val PreambleCardColors = listOf(
@@ -149,7 +153,7 @@ fun TaskCollaboratorsScreen(
     var showLeaveTaskConfirm by remember { mutableStateOf(false) }
 
     val adminUid = task.collabAdminUid
-    val adminName = task.collabAdminName ?: "Admin"
+    val adminName = task.collabAdminName ?: stringResource(R.string.social_admin)
     val assignees = task.collabAssignees
     val reactions = task.collabReactions
     val isCurrentUserAdmin = currentUserUid != null && currentUserUid == adminUid
@@ -240,7 +244,7 @@ fun TaskCollaboratorsScreen(
                             Box(modifier = Modifier.size(42.dp * scaleFactor), contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back",
+                                    contentDescription = stringResource(R.string.common_back),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp * scaleFactor)
                                 )
@@ -267,7 +271,7 @@ fun TaskCollaboratorsScreen(
                                     modifier = Modifier.size(16.dp * scaleFactor)
                                 )
                                 Text(
-                                    text = "Collaborators",
+                                    text = stringResource(R.string.social_collaborators),
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontSize = (15 * scaleFactor).sp,
                                         fontWeight = FontWeight.Bold
@@ -298,7 +302,7 @@ fun TaskCollaboratorsScreen(
                             Box(modifier = Modifier.size(42.dp * scaleFactor), contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
-                                    contentDescription = "Search",
+                                    contentDescription = stringResource(R.string.common_search),
                                     tint = if (isSearchExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(18.dp * scaleFactor)
                                 )
@@ -316,12 +320,12 @@ fun TaskCollaboratorsScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search collaborator by name or ID...", fontSize = 12.sp * scaleFactor) },
+                        placeholder = { Text(stringResource(R.string.social_collab_search_hint), fontSize = 12.sp * scaleFactor) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp * scaleFactor)) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Clear", modifier = Modifier.size(18.dp * scaleFactor))
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_clear), modifier = Modifier.size(18.dp * scaleFactor))
                                 }
                             }
                         },
@@ -457,7 +461,7 @@ fun TaskCollaboratorsScreen(
                                             )
                                             Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                                             Text(
-                                                text = "Leave This Task",
+                                                text = stringResource(R.string.social_leave_this_task),
                                                 fontSize = 13.sp * scaleFactor,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.error
@@ -499,18 +503,18 @@ fun TaskCollaboratorsScreen(
     memberPendingRemoval?.let { (uid, name) ->
         AlertDialog(
             onDismissRequest = { memberPendingRemoval = null },
-            title = { Text("Remove Member", fontSize = 16.sp) },
-            text = { Text("Remove $name from this task?", fontSize = 13.sp) },
+            title = { Text(stringResource(R.string.social_remove_member), fontSize = 16.sp) },
+            text = { Text(stringResource(R.string.social_remove_member_confirm, name), fontSize = 13.sp) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onRemoveMember?.invoke(uid)
                         memberPendingRemoval = null
                     }
-                ) { Text("Remove", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                ) { Text(stringResource(R.string.common_remove), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
             },
             dismissButton = {
-                TextButton(onClick = { memberPendingRemoval = null }) { Text("Cancel", fontSize = 13.sp) }
+                TextButton(onClick = { memberPendingRemoval = null }) { Text(stringResource(R.string.common_cancel), fontSize = 13.sp) }
             }
         )
     }
@@ -518,18 +522,18 @@ fun TaskCollaboratorsScreen(
     memberPendingTransfer?.let { (uid, name) ->
         AlertDialog(
             onDismissRequest = { memberPendingTransfer = null },
-            title = { Text("Transfer Ownership", fontSize = 16.sp) },
-            text = { Text("Make $name the primary owner of this task?", fontSize = 13.sp) },
+            title = { Text(stringResource(R.string.social_transfer_ownership), fontSize = 16.sp) },
+            text = { Text(stringResource(R.string.social_transfer_confirm, name), fontSize = 13.sp) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onTransferOwnership?.invoke(uid)
                         memberPendingTransfer = null
                     }
-                ) { Text("Transfer", fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                ) { Text(stringResource(R.string.social_transfer), fontWeight = FontWeight.Bold, fontSize = 13.sp) }
             },
             dismissButton = {
-                TextButton(onClick = { memberPendingTransfer = null }) { Text("Cancel", fontSize = 13.sp) }
+                TextButton(onClick = { memberPendingTransfer = null }) { Text(stringResource(R.string.common_cancel), fontSize = 13.sp) }
             }
         )
     }
@@ -537,8 +541,8 @@ fun TaskCollaboratorsScreen(
     if (showLeaveTaskConfirm) {
         AlertDialog(
             onDismissRequest = { showLeaveTaskConfirm = false },
-            title = { Text("Leave Task", fontSize = 16.sp) },
-            text = { Text("You will no longer receive updates or notifications for this task.", fontSize = 13.sp) },
+            title = { Text(stringResource(R.string.social_leave_task), fontSize = 16.sp) },
+            text = { Text(stringResource(R.string.social_leave_task_body), fontSize = 13.sp) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -546,10 +550,10 @@ fun TaskCollaboratorsScreen(
                         showLeaveTaskConfirm = false
                         onBack()
                     }
-                ) { Text("Leave", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                ) { Text(stringResource(R.string.social_leave), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
             },
             dismissButton = {
-                TextButton(onClick = { showLeaveTaskConfirm = false }) { Text("Cancel", fontSize = 13.sp) }
+                TextButton(onClick = { showLeaveTaskConfirm = false }) { Text(stringResource(R.string.common_cancel), fontSize = 13.sp) }
             }
         )
     }
@@ -586,14 +590,14 @@ private fun PreambleHeroTeamStatusCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "$animatedTotal Team Members",
+                    text = pluralStringResource(R.plurals.social_team_members, animatedTotal, animatedTotal),
                     fontWeight = FontWeight.Black,
                     fontSize = 15.sp * scaleFactor,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp * scaleFactor))
                 Text(
-                    text = "Owner: $adminName • $animatedActive active • $animatedPending pending",
+                    text = stringResource(R.string.social_collab_summary, adminName, animatedActive, animatedPending),
                     fontSize = 11.sp * scaleFactor,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                 )
@@ -700,7 +704,7 @@ private fun PreambleMinimalFilterTabs(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = filter,
+                        text = stringResource(collabFilterLabel(filter)),
                         fontSize = 12.sp * scaleFactor,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -769,14 +773,14 @@ private fun PreambleAdminMemberListRow(
         // Metadata in Middle
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = if (isCurrentUser) "$name (You)" else name,
+                text = if (isCurrentUser) stringResource(R.string.social_name_you, name) else name,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp * scaleFactor,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(1.dp * scaleFactor))
             Text(
-                text = "Task Owner • Admin",
+                text = stringResource(R.string.social_task_owner_admin),
                 fontSize = 11.5.sp * scaleFactor,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
             )
@@ -788,7 +792,7 @@ private fun PreambleAdminMemberListRow(
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
         ) {
             Text(
-                text = "Admin",
+                text = stringResource(R.string.social_admin),
                 modifier = Modifier.padding(horizontal = 8.dp * scaleFactor, vertical = 3.dp * scaleFactor),
                 fontSize = 10.sp * scaleFactor,
                 fontWeight = FontWeight.Bold,
@@ -863,7 +867,7 @@ private fun PreambleAssigneeMemberListRow(
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = if (isCurrentUser) "${assignee.name} (You)" else assignee.name,
+                    text = if (isCurrentUser) stringResource(R.string.social_name_you, assignee.name) else assignee.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp * scaleFactor,
                     color = MaterialTheme.colorScheme.onBackground
@@ -872,7 +876,7 @@ private fun PreambleAssigneeMemberListRow(
                     Spacer(modifier = Modifier.width(4.dp * scaleFactor))
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
-                        contentDescription = "Completed",
+                        contentDescription = stringResource(R.string.social_status_completed),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp * scaleFactor)
                     )
@@ -881,9 +885,9 @@ private fun PreambleAssigneeMemberListRow(
             Spacer(modifier = Modifier.height(1.dp * scaleFactor))
             Text(
                 text = when {
-                    assignee.isCompleted -> "Completed task"
-                    isAccepted -> "Accepted invite"
-                    else -> "Pending response"
+                    assignee.isCompleted -> stringResource(R.string.social_completed_task)
+                    isAccepted -> stringResource(R.string.social_accepted_invite)
+                    else -> stringResource(R.string.social_pending_response)
                 },
                 fontSize = 11.5.sp * scaleFactor,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
@@ -915,7 +919,7 @@ private fun PreambleAssigneeMemberListRow(
                     )
                     Spacer(modifier = Modifier.width(3.dp * scaleFactor))
                     Text(
-                        text = if (isNudgeAllowed) "Nudge" else "${cooldown}s",
+                        text = if (isNudgeAllowed) stringResource(R.string.social_nudge) else "${cooldown}s",
                         fontSize = 11.sp * scaleFactor,
                         fontWeight = FontWeight.Bold
                     )
@@ -934,7 +938,7 @@ private fun PreambleAssigneeMemberListRow(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Options",
+                            contentDescription = stringResource(R.string.social_options),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp * scaleFactor)
                         )
@@ -944,7 +948,7 @@ private fun PreambleAssigneeMemberListRow(
                         onDismissRequest = { showMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Transfer Ownership", fontSize = 13.sp) },
+                            text = { Text(stringResource(R.string.social_transfer_ownership), fontSize = 13.sp) },
                             onClick = {
                                 showMenu = false
                                 onTransferOwnership()
@@ -952,7 +956,7 @@ private fun PreambleAssigneeMemberListRow(
                             leadingIcon = { Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(16.dp)) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Remove Member", color = MaterialTheme.colorScheme.error, fontSize = 13.sp) },
+                            text = { Text(stringResource(R.string.social_remove_member), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) },
                             onClick = {
                                 showMenu = false
                                 onRemoveMember()
@@ -1008,7 +1012,7 @@ private fun PreambleCollaboratorEmptyState(
                 Spacer(modifier = Modifier.height(14.dp * scaleFactor))
 
                 Text(
-                    text = if (searchQuery.isNotEmpty()) "No matching collaborators" else "No collaborators found",
+                    text = if (searchQuery.isNotEmpty()) stringResource(R.string.social_no_matching_collaborators) else stringResource(R.string.social_no_collaborators),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontSize = (15 * scaleFactor).sp,
                         fontWeight = FontWeight.Bold
@@ -1020,7 +1024,7 @@ private fun PreambleCollaboratorEmptyState(
                 Spacer(modifier = Modifier.height(4.dp * scaleFactor))
 
                 Text(
-                    text = if (searchQuery.isNotEmpty()) "Try adjusting your search query or switching filter tabs." else "Invite friends to this task to start collaborating together.",
+                    text = if (searchQuery.isNotEmpty()) stringResource(R.string.social_collab_empty_search) else stringResource(R.string.social_collab_empty_invite),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = (12 * scaleFactor).sp
                     ),
@@ -1053,7 +1057,7 @@ private fun PreambleCollaboratorEmptyState(
                             )
                             Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                             Text(
-                                text = "Clear Search",
+                                text = stringResource(R.string.social_clear_search),
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontSize = (12 * scaleFactor).sp,
                                     fontWeight = FontWeight.Bold
@@ -1084,13 +1088,13 @@ private fun PreambleReactionBottomSheetContent(
             .navigationBarsPadding()
     ) {
         Text(
-            text = "React to Task",
+            text = stringResource(R.string.social_react_to_task),
             fontWeight = FontWeight.Black,
             fontSize = 16.sp * scaleFactor,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = "Express yourself to your team members",
+            text = stringResource(R.string.social_react_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
             fontSize = 11.sp * scaleFactor
@@ -1137,7 +1141,7 @@ private fun PreambleReactionBottomSheetContent(
         // Current reactions list in bottom sheet
         if (reactions.isNotEmpty()) {
             Text(
-                text = "Current Reactions (${reactions.size})",
+                text = stringResource(R.string.social_current_reactions, reactions.size),
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp * scaleFactor,
                 color = MaterialTheme.colorScheme.onSurface
@@ -1189,4 +1193,13 @@ private fun Modifier.expressivePressScale(
         label = "expressivePressScale"
     )
     return this.scale(scale)
+}
+
+/** Display label for a filter key ("All", "Accepted", "Pending", "Completed"); the keys stay English. */
+@StringRes
+private fun collabFilterLabel(filter: String): Int = when (filter) {
+    "Accepted" -> R.string.social_status_accepted
+    "Pending" -> R.string.social_status_pending
+    "Completed" -> R.string.social_status_completed
+    else -> R.string.social_filter_all
 }

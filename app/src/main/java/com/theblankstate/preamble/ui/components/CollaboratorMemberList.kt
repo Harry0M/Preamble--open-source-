@@ -47,6 +47,9 @@ import com.theblankstate.preamble.collab.CollaboratorView
 import com.theblankstate.preamble.collab.Reactions
 import com.theblankstate.preamble.collab.TaskReaction
 import com.theblankstate.preamble.data.CollabAssigneeStatus
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * Shared collaborator-list composable for the collaborative-tasks feature (Requirements 20, 21).
@@ -89,10 +92,11 @@ fun CollaboratorMemberList(
 ) {
     // Build the displayed list: admin row first, then the non-terminal members
     // (Requirement 20.1, reusing the Property 16 filter).
-    val rows: List<CollabRow> = remember(adminUid, adminName, assignees) {
+    val adminFallbackName = stringResource(R.string.social_admin)
+    val rows: List<CollabRow> = remember(adminUid, adminName, assignees, adminFallbackName) {
         buildList {
             if (adminUid != null) {
-                add(CollabRow.Admin(adminUid, adminName ?: "Admin"))
+                add(CollabRow.Admin(adminUid, adminName ?: adminFallbackName))
             }
             CollaboratorView.visibleMembers(assignees) { it.status }
                 .forEach { add(CollabRow.Member(it)) }
@@ -146,7 +150,7 @@ fun CollaboratorMemberList(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (expanded) "Show less" else "Show ${preview.overflow} more",
+                    text = if (expanded) stringResource(R.string.social_show_less) else pluralStringResource(R.plurals.social_show_more, preview.overflow, preview.overflow),
                     fontSize = 13.sp
                 )
             }
@@ -165,7 +169,7 @@ fun CollaboratorMemberList(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "View Full Collaborators Screen",
+                    text = stringResource(R.string.social_view_all_collaborators),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp
                 )
@@ -197,7 +201,7 @@ fun CollaboratorMemberList(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    "Leave this shared task",
+                    stringResource(R.string.social_leave_shared_task),
                     color = MaterialTheme.colorScheme.error
                 )
             }
@@ -238,7 +242,7 @@ private fun AdminRow(name: String) {
                 )
             }
             Text(
-                text = "$name (Admin)",
+                text = stringResource(R.string.social_name_admin, name),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -246,7 +250,7 @@ private fun AdminRow(name: String) {
         // Admin badge (Requirement 20.2).
         Icon(
             imageVector = Icons.Default.Star,
-            contentDescription = "Admin",
+            contentDescription = stringResource(R.string.social_admin),
             tint = Color(0xFFFFB300),
             modifier = Modifier.size(16.dp)
         )
@@ -265,16 +269,17 @@ private fun MemberRow(
     canNudge: ((String) -> Boolean)? = null,
     nudgeCooldownRemaining: ((String) -> Long)? = null,
 ) {
-    val elapsedDaysStr = remember(assignee.assignedTimestamp, assignee.completedTimestamp, assignee.isCompleted) {
+    val elapsedDays = remember(assignee.assignedTimestamp, assignee.completedTimestamp, assignee.isCompleted) {
         val endMs = assignee.completedTimestamp ?: System.currentTimeMillis()
         val startMs = assignee.assignedTimestamp
         val diffMs = endMs - startMs
-        val days = (diffMs / (1000 * 60 * 60 * 24)).coerceAtLeast(0)
-        if (assignee.isCompleted) {
-            if (days <= 0) "Completed today" else "Completed in $days day${if (days > 1) "s" else ""}"
-        } else {
-            if (days <= 0) "Pending from today" else "Pending for $days day${if (days > 1) "s" else ""}"
-        }
+        (diffMs / (1000 * 60 * 60 * 24)).coerceAtLeast(0).toInt()
+    }
+    val elapsedDaysStr = when {
+        assignee.isCompleted && elapsedDays <= 0 -> stringResource(R.string.social_completed_today)
+        assignee.isCompleted -> pluralStringResource(R.plurals.social_completed_in_days, elapsedDays, elapsedDays)
+        elapsedDays <= 0 -> stringResource(R.string.social_pending_from_today)
+        else -> pluralStringResource(R.plurals.social_pending_for_days, elapsedDays, elapsedDays)
     }
 
     Row(
@@ -321,7 +326,7 @@ private fun MemberRow(
             // Acceptance status (pending vs accepted), shown separately from the
             // completion flag (Requirement 20.4).
             val hasAccepted = assignee.status == "accepted" || assignee.status == "completed"
-            val acceptanceLabel = if (hasAccepted) "Accepted" else "Pending"
+            val acceptanceLabel = if (hasAccepted) stringResource(R.string.social_status_accepted) else stringResource(R.string.social_status_pending)
             val acceptanceColor = if (hasAccepted) Color(0xFF4CAF50) else Color(0xFFFF9800)
             Surface(
                 shape = RoundedCornerShape(6.dp),
@@ -337,7 +342,7 @@ private fun MemberRow(
             // Completion indicator (completed vs not completed) per Requirement 20.3.
             Icon(
                 imageVector = if (assignee.isCompleted) Icons.Default.CheckCircle else Icons.Default.Schedule,
-                contentDescription = if (assignee.isCompleted) "Completed" else "Not completed",
+                contentDescription = if (assignee.isCompleted) stringResource(R.string.social_status_completed) else stringResource(R.string.social_not_completed),
                 tint = if (assignee.isCompleted) Color(0xFF4CAF50) else Color(0xFFFF9800),
                 modifier = Modifier.size(18.dp)
             )
@@ -349,9 +354,9 @@ private fun MemberRow(
                 val cooldownLabel = if (!allowed) {
                     val remainingMs = nudgeCooldownRemaining?.invoke(assignee.uid) ?: 0L
                     val mins = ((remainingMs + 59_999L) / 60_000L).coerceAtLeast(1)
-                    "Wait ${mins}m"
+                    stringResource(R.string.social_nudge_wait, mins)
                 } else {
-                    "Nudge"
+                    stringResource(R.string.social_nudge)
                 }
                 TextButton(
                     onClick = { onNudge(assignee.uid) },
@@ -359,7 +364,7 @@ private fun MemberRow(
                 ) {
                     Icon(
                         Icons.Default.NotificationsActive,
-                        contentDescription = "Nudge ${assignee.name}",
+                        contentDescription = stringResource(R.string.social_nudge_name, assignee.name),
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -372,7 +377,7 @@ private fun MemberRow(
                     onClick = { onTransferOwnership?.invoke(assignee.uid) },
                     enabled = onTransferOwnership != null
                 ) {
-                    Text("Make admin", fontSize = 12.sp)
+                    Text(stringResource(R.string.social_make_admin), fontSize = 12.sp)
                 }
                 IconButton(
                     onClick = { onRemoveMember?.invoke(assignee.uid) },
@@ -381,7 +386,7 @@ private fun MemberRow(
                 ) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Remove member",
+                        contentDescription = stringResource(R.string.social_remove_member),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(16.dp)
                     )
@@ -444,7 +449,7 @@ private fun ReactionSummaryRow(
 ) {
     if (reactions.isEmpty()) {
         Text(
-            text = "No reactions yet",
+            text = stringResource(R.string.social_no_reactions),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
