@@ -199,7 +199,7 @@ fun CustomDurationBottomSheet(
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Text(
-                            text = "${preset}m",
+                            text = stringResource(R.string.focus_duration_minutes_short, preset),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 fontSize = 14.sp

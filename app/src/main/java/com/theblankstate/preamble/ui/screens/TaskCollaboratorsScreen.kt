@@ -919,7 +919,7 @@ private fun PreambleAssigneeMemberListRow(
                     )
                     Spacer(modifier = Modifier.width(3.dp * scaleFactor))
                     Text(
-                        text = if (isNudgeAllowed) stringResource(R.string.social_nudge) else "${cooldown}s",
+                        text = if (isNudgeAllowed) stringResource(R.string.social_nudge) else stringResource(R.string.focus_duration_seconds, cooldown),
                         fontSize = 11.sp * scaleFactor,
                         fontWeight = FontWeight.Bold
                     )

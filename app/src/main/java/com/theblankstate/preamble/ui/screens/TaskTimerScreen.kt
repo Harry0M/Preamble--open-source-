@@ -368,7 +368,7 @@ fun TaskTimerScreen(
                                     .expressivePressScale(interactionSource)
                             ) {
                                 Text(
-                                    text = "${preset}m",
+                                    text = stringResource(R.string.focus_duration_minutes_short, preset),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         fontSize = 13.sp * scaleFactor
