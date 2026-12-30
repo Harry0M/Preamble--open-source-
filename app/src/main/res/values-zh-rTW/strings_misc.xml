@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">已刪除任務</string>
+  <string name="misc_undo">復原</string>
+  <string name="misc_recurrences_deleted">已刪除所有重複項目</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">每天</string>
+  <string name="misc_recur_weekly">每週</string>
+  <string name="misc_recur_monthly">每月</string>
+  <string name="misc_recur_yearly">每年</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="other">每 %1$d 天</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="other">每 %1$d 週</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="other">每 %1$d 個月</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="other">每 %1$d 年</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s（%2$s）</string>
+  <string name="misc_recur_until">%1$s，直到 %2$s</string>
+  <string name="misc_conference_pin">PIN：%1$s</string>
+  <string name="misc_conference_code">代碼：%1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Google 帳戶權限或驗證失敗（%1$d）。</string>
+  <string name="misc_sync_stopped">同步已停止：%1$s 請檢查你的 Google 帳戶連結。</string>
+  <string name="misc_sync_delete_restored">無法在遠端刪除任務。已還原任務「%1$s」。</string>
+  <string name="misc_sync_task_failed">無法同步任務：「%1$s」。</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">只能附加圖片和影片檔案。</string>
+  <string name="misc_report_file_too_large">%1$s 超過 50 MB。</string>
+  <string name="misc_report_selected_file">所選檔案</string>
+  <string name="misc_report_sign_in">請先登入再回報問題。</string>
+  <string name="misc_report_two_open">你已有 2 份回報正在審核中，請等待其中一份處理完畢。</string>
+  <string name="misc_report_one_open">你目前的回報仍在審核中。處理完畢後才能再送出。</string>
+  <string name="misc_report_session">無法驗證你的登入狀態。</string>
+  <string name="misc_report_send_failed">無法送出回報。</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">更新已下載！正在重新啟動以安裝…</string>
+  <string name="misc_review_debug_done">偵錯：模擬評論流程已完成！</string>
+</resources>

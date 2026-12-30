@@ -20,6 +20,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import com.theblankstate.preamble.R
 
 object ProblemReportRepository {
     const val MAX_ATTACHMENT_BYTES: Long = 50L * 1024L * 1024L
@@ -67,12 +68,12 @@ object ProblemReportRepository {
         uris.map { uri ->
             val contentType = context.contentResolver.getType(uri).orEmpty()
             if (!contentType.startsWith("image/") && !contentType.startsWith("video/")) {
-                throw IllegalArgumentException("Only image and video files can be attached.")
+                throw IllegalArgumentException(context.getString(R.string.misc_report_media_type))
             }
 
             val (name, sizeBytes) = readDisplayNameAndSize(context, uri)
             if (sizeBytes > MAX_ATTACHMENT_BYTES) {
-                throw IllegalArgumentException("${name.ifBlank { "Selected file" }} is larger than 50 MB.")
+                throw IllegalArgumentException(context.getString(R.string.misc_report_file_too_large, name.ifBlank { context.getString(R.string.misc_report_selected_file) }))
             }
 
             DraftMedia(
@@ -91,7 +92,7 @@ object ProblemReportRepository {
         media: List<DraftMedia>,
     ): ProblemReport = withContext(Dispatchers.IO) {
         val user = FirebaseAuth.getInstance().currentUser
-            ?: throw IllegalStateException("Please sign in before reporting a problem.")
+            ?: throw IllegalStateException(context.getString(R.string.misc_report_sign_in))
 
         val userReportsSnapshot = firestore.collection(COLLECTION)
             .whereEqualTo("uid", user.uid)
@@ -103,10 +104,10 @@ object ProblemReportRepository {
         }
 
         if (activeReportCount >= MAX_UNRESOLVED_REPORTS) {
-            throw IllegalStateException("You already have 2 reports in review. Please wait until one is resolved.")
+            throw IllegalStateException(context.getString(R.string.misc_report_two_open))
         }
         if (activeReportCount > 0) {
-            throw IllegalStateException("Your current report is still in review. You can send another once it is resolved.")
+            throw IllegalStateException(context.getString(R.string.misc_report_one_open))
         }
 
         val reportRef = firestore.collection(COLLECTION).document()
@@ -114,7 +115,7 @@ object ProblemReportRepository {
 
         val attachments = media.mapIndexed { index, item ->
             if (item.sizeBytes > MAX_ATTACHMENT_BYTES) {
-                throw IllegalArgumentException("${item.name} is larger than 50 MB.")
+                throw IllegalArgumentException(context.getString(R.string.misc_report_file_too_large, item.name))
             }
             val storagePath = "users/${user.uid}/problem_reports/$reportId/media/${index}_${sanitizeFileName(item.name)}"
             val metadata = StorageMetadata.Builder()
@@ -133,7 +134,7 @@ object ProblemReportRepository {
             )
         }
 
-        createReportOnServer(
+        createReportOnServer(context,
             reportId = reportId,
             title = title,
             description = description,
@@ -149,15 +150,15 @@ object ProblemReportRepository {
     )
 
     private suspend fun createReportOnServer(
-        reportId: String,
+        context: Context, reportId: String,
         title: String,
         description: String,
         attachments: List<AttachmentPayload>,
     ): ProblemReport {
         val user = FirebaseAuth.getInstance().currentUser
-            ?: throw IllegalStateException("Please sign in before reporting a problem.")
+            ?: throw IllegalStateException(context.getString(R.string.misc_report_sign_in))
         val token = user.getIdToken(false).await().token
-            ?: throw IllegalStateException("Could not verify your sign-in session.")
+            ?: throw IllegalStateException(context.getString(R.string.misc_report_session))
 
         val body = JSONObject().apply {
             put("reportId", reportId)
@@ -189,7 +190,7 @@ object ProblemReportRepository {
             val text = response.body?.string().orEmpty()
             val json = runCatching { JSONObject(text) }.getOrNull()
             if (!response.isSuccessful) {
-                throw IllegalStateException(json?.optString("error")?.takeIf { it.isNotBlank() } ?: "Could not send report.")
+                throw IllegalStateException(json?.optString("error")?.takeIf { it.isNotBlank() } ?: context.getString(R.string.misc_report_send_failed))
             }
 
             val reportJson = json?.optJSONObject("report")

@@ -35,6 +35,8 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import java.util.TimeZone
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
 /**
  * Manages Google Calendar integration:
@@ -511,7 +513,7 @@ object GoogleCalendarManager {
                         ParsedRecurrence(null, null, null, null)
                     }
 
-                    val task = eventToTask(event, cal.id, sdf, utcSdf, timeSdf, recurrence, calendarName = cal.summary)
+                    val task = eventToTask(context, event, cal.id, sdf, utcSdf, timeSdf, recurrence, calendarName = cal.summary)
                     if (task != null) {
                         events.add(task)
                         pageEvents.add(task)
@@ -557,6 +559,7 @@ object GoogleCalendarManager {
      * Convert a Google Calendar Event to our Task model.
      */
     private fun eventToTask(
+        context: Context,
         event: Event,
         calendarId: String,
         sdf: SimpleDateFormat,
@@ -597,7 +600,7 @@ object GoogleCalendarManager {
         // recurrence template fields — Google already expanded them. Only store
         // display-only recurrence info. For master events with RRULE, set recurrence fields.
         val isExpandedInstance = event.recurringEventId != null
-        val humanRecurrence = buildHumanReadableRecurrence(recurrence)
+        val humanRecurrence = buildHumanReadableRecurrence(context, recurrence)
 
         // ── Map eventType ──
         // Google's eventType: "default","birthday","focusTime","fromGmail","outOfOffice","workingLocation"
@@ -675,8 +678,8 @@ object GoogleCalendarManager {
             ?.let { entry ->
                 buildString {
                     append(entry.label ?: entry.uri ?: "")
-                    entry.pin?.let { pin -> append(" PIN: $pin") }
-                    entry.accessCode?.let { code -> append(" Code: $code") }
+                    entry.pin?.let { pin -> append(" ").append(context.getString(R.string.misc_conference_pin, pin)) }
+                    entry.accessCode?.let { code -> append(" ").append(context.getString(R.string.misc_conference_code, code)) }
                 }
             }?.takeIf { it.isNotBlank() }
 
@@ -750,52 +753,49 @@ object GoogleCalendarManager {
     }
 
     /**
-     * Build a human-readable recurrence description from parsed recurrence.
+     * Build a human-readable recurrence description from parsed recurrence, in the
+     * app's language at import time (the text is stored on the task).
      * Examples: "Every day", "Every 2 weeks on Mon, Wed, Fri", "Every month", "Every year"
      */
-    fun buildHumanReadableRecurrence(parsed: ParsedRecurrence): String? {
+    fun buildHumanReadableRecurrence(context: Context, parsed: ParsedRecurrence): String? {
         if (parsed.type == null) return null
 
-        val sb = StringBuilder("Every ")
+        val res = context.resources
         val interval = parsed.interval ?: 1
 
-        when (parsed.type) {
-            "daily" -> {
-                if (interval == 1) sb.append("day") else sb.append("$interval days")
-            }
+        val rule = when (parsed.type) {
+            "daily" -> if (interval == 1) context.getString(R.string.misc_recur_daily) else res.getQuantityString(R.plurals.misc_recur_every_days, interval, interval)
             "weekly" -> {
-                if (interval == 1) sb.append("week") else sb.append("$interval weeks")
-                if (!parsed.days.isNullOrEmpty()) {
-                    val dayNames = parsed.days.split(",").mapNotNull { dayNum ->
-                        when (dayNum.trim().toIntOrNull()) {
-                            1 -> "Sun"
-                            2 -> "Mon"
-                            3 -> "Tue"
-                            4 -> "Wed"
-                            5 -> "Thu"
-                            6 -> "Fri"
-                            7 -> "Sat"
-                            else -> null
-                        }
-                    }
-                    if (dayNames.isNotEmpty()) {
-                        sb.append(" on ").append(dayNames.joinToString(", "))
-                    }
+                val every = if (interval == 1) context.getString(R.string.misc_recur_weekly) else res.getQuantityString(R.plurals.misc_recur_every_weeks, interval, interval)
+                val dayNames = parsed.days.orEmpty().split(",").mapNotNull { dayNum ->
+                    when (dayNum.trim().toIntOrNull()) {
+                        1 -> java.time.DayOfWeek.SUNDAY
+                        2 -> java.time.DayOfWeek.MONDAY
+                        3 -> java.time.DayOfWeek.TUESDAY
+                        4 -> java.time.DayOfWeek.WEDNESDAY
+                        5 -> java.time.DayOfWeek.THURSDAY
+                        6 -> java.time.DayOfWeek.FRIDAY
+                        7 -> java.time.DayOfWeek.SATURDAY
+                        else -> null
+                    }?.let { LocaleFormats.weekdayShort(it) }
+                }
+                if (dayNames.isNotEmpty()) {
+                    context.getString(R.string.misc_recur_on_days, every, dayNames.joinToString(", "))
+                } else {
+                    every
                 }
             }
-            "monthly" -> {
-                if (interval == 1) sb.append("month") else sb.append("$interval months")
-            }
-            "yearly" -> {
-                if (interval == 1) sb.append("year") else sb.append("$interval years")
-            }
+            "monthly" -> if (interval == 1) context.getString(R.string.misc_recur_monthly) else res.getQuantityString(R.plurals.misc_recur_every_months, interval, interval)
+            "yearly" -> if (interval == 1) context.getString(R.string.misc_recur_yearly) else res.getQuantityString(R.plurals.misc_recur_every_years, interval, interval)
+            else -> return null
         }
 
-        if (!parsed.endDate.isNullOrEmpty()) {
-            sb.append(" until ").append(parsed.endDate)
-        }
-
-        return sb.toString()
+        val endDate = parsed.endDate
+        if (endDate.isNullOrEmpty()) return rule
+        val shownEnd = runCatching {
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(endDate)?.let { LocaleFormats.format(it, LocaleFormats.DATE) }
+        }.getOrNull() ?: endDate
+        return context.getString(R.string.misc_recur_until, rule, shownEnd)
     }
 
     // ── RRULE Helpers ──

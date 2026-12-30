@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">Attività eliminata</string>
+  <string name="misc_undo">Annulla</string>
+  <string name="misc_recurrences_deleted">Tutte le ricorrenze eliminate</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">Ogni giorno</string>
+  <string name="misc_recur_weekly">Ogni settimana</string>
+  <string name="misc_recur_monthly">Ogni mese</string>
+  <string name="misc_recur_yearly">Ogni anno</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="one">Ogni %1$d giorni</item>
+    <item quantity="many">Ogni %1$d giorni</item>
+    <item quantity="other">Ogni %1$d giorni</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="one">Ogni %1$d settimane</item>
+    <item quantity="many">Ogni %1$d settimane</item>
+    <item quantity="other">Ogni %1$d settimane</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="one">Ogni %1$d mesi</item>
+    <item quantity="many">Ogni %1$d mesi</item>
+    <item quantity="other">Ogni %1$d mesi</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="one">Ogni %1$d anni</item>
+    <item quantity="many">Ogni %1$d anni</item>
+    <item quantity="other">Ogni %1$d anni</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s il %2$s</string>
+  <string name="misc_recur_until">%1$s fino al %2$s</string>
+  <string name="misc_conference_pin">PIN: %1$s</string>
+  <string name="misc_conference_code">Codice: %1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Autorizzazione o autenticazione dell\'account Google non riuscita (%1$d).</string>
+  <string name="misc_sync_stopped">Sincronizzazione interrotta: %1$s Controlla il collegamento con il tuo account Google.</string>
+  <string name="misc_sync_delete_restored">Impossibile eliminare l\'attività da remoto. L\'attività «%1$s» è stata ripristinata.</string>
+  <string name="misc_sync_task_failed">Impossibile sincronizzare l\'attività: «%1$s».</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">Puoi allegare solo file di immagini e video.</string>
+  <string name="misc_report_file_too_large">%1$s supera i 50 MB.</string>
+  <string name="misc_report_selected_file">Il file selezionato</string>
+  <string name="misc_report_sign_in">Accedi prima di segnalare un problema.</string>
+  <string name="misc_report_two_open">Hai già 2 segnalazioni in revisione. Attendi che una venga risolta.</string>
+  <string name="misc_report_one_open">La tua segnalazione è ancora in revisione. Potrai inviarne un\'altra quando sarà risolta.</string>
+  <string name="misc_report_session">Impossibile verificare la sessione di accesso.</string>
+  <string name="misc_report_send_failed">Impossibile inviare la segnalazione.</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">Aggiornamento scaricato! Riavvio per l\'installazione...</string>
+  <string name="misc_review_debug_done">Debug: flusso di recensione di prova completato!</string>
+</resources>

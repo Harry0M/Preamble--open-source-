@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">टास्क हटा दिया गया</string>
+  <string name="misc_undo">वापस लें</string>
+  <string name="misc_recurrences_deleted">सभी दोहराव हटा दिए गए</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">हर दिन</string>
+  <string name="misc_recur_weekly">हर हफ़्ते</string>
+  <string name="misc_recur_monthly">हर महीने</string>
+  <string name="misc_recur_yearly">हर साल</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="one">हर %1$d दिन</item>
+    <item quantity="other">हर %1$d दिन</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="one">हर %1$d हफ़्ते</item>
+    <item quantity="other">हर %1$d हफ़्ते</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="one">हर %1$d महीने</item>
+    <item quantity="other">हर %1$d महीने</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="one">हर %1$d साल</item>
+    <item quantity="other">हर %1$d साल</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s, %2$s को</string>
+  <string name="misc_recur_until">%1$s, %2$s तक</string>
+  <string name="misc_conference_pin">PIN: %1$s</string>
+  <string name="misc_conference_code">कोड: %1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Google खाते की अनुमति / ऑथेंटिकेशन नहीं हो सका (%1$d)।</string>
+  <string name="misc_sync_stopped">सिंक रुक गया: %1$s कृपया अपने Google खाते का लिंक जांचें।</string>
+  <string name="misc_sync_delete_restored">टास्क ऑनलाइन हटाया नहीं जा सका। \'%1$s\' टास्क वापस लाया गया।</string>
+  <string name="misc_sync_task_failed">टास्क सिंक नहीं हो सका: \'%1$s\'।</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">सिर्फ़ इमेज और वीडियो फ़ाइलें अटैच की जा सकती हैं।</string>
+  <string name="misc_report_file_too_large">%1$s 50 MB से बड़ी है।</string>
+  <string name="misc_report_selected_file">चुनी गई फ़ाइल</string>
+  <string name="misc_report_sign_in">समस्या रिपोर्ट करने से पहले कृपया साइन इन करें।</string>
+  <string name="misc_report_two_open">आपकी 2 रिपोर्ट पहले से रिव्यू में हैं। किसी एक के हल होने तक इंतज़ार करें।</string>
+  <string name="misc_report_one_open">आपकी मौजूदा रिपोर्ट अभी रिव्यू में है। उसके हल होने के बाद आप दूसरी भेज सकते हैं।</string>
+  <string name="misc_report_session">आपका साइन-इन सेशन सत्यापित नहीं हो सका।</string>
+  <string name="misc_report_send_failed">रिपोर्ट नहीं भेजी जा सकी।</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">अपडेट डाउनलोड हो गया! इंस्टॉल करने के लिए रीस्टार्ट हो रहा है...</string>
+  <string name="misc_review_debug_done">डीबग: टेस्ट रिव्यू फ़्लो पूरा हुआ!</string>
+</resources>

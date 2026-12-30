@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">Task deleted</string>
+  <string name="misc_undo">Undo</string>
+  <string name="misc_recurrences_deleted">All recurrences deleted</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">Every day</string>
+  <string name="misc_recur_weekly">Every week</string>
+  <string name="misc_recur_monthly">Every month</string>
+  <string name="misc_recur_yearly">Every year</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="one">Every %1$d day</item>
+    <item quantity="other">Every %1$d days</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="one">Every %1$d week</item>
+    <item quantity="other">Every %1$d weeks</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="one">Every %1$d month</item>
+    <item quantity="other">Every %1$d months</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="one">Every %1$d year</item>
+    <item quantity="other">Every %1$d years</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s on %2$s</string>
+  <string name="misc_recur_until">%1$s until %2$s</string>
+  <string name="misc_conference_pin">PIN: %1$s</string>
+  <string name="misc_conference_code">Code: %1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Google Account permission / authentication failed (%1$d).</string>
+  <string name="misc_sync_stopped">Sync stopped: %1$s Please check your Google account link.</string>
+  <string name="misc_sync_delete_restored">Failed to delete task remotely. Task \'%1$s\' restored.</string>
+  <string name="misc_sync_task_failed">Failed to sync task: \'%1$s\'.</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">Only image and video files can be attached.</string>
+  <string name="misc_report_file_too_large">%1$s is larger than 50 MB.</string>
+  <string name="misc_report_selected_file">Selected file</string>
+  <string name="misc_report_sign_in">Please sign in before reporting a problem.</string>
+  <string name="misc_report_two_open">You already have 2 reports in review. Please wait until one is resolved.</string>
+  <string name="misc_report_one_open">Your current report is still in review. You can send another once it is resolved.</string>
+  <string name="misc_report_session">Could not verify your sign-in session.</string>
+  <string name="misc_report_send_failed">Could not send report.</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">Update downloaded! Restarting to install...</string>
+  <string name="misc_review_debug_done">Debug: Fake Review Flow Completed successfully!</string>
+</resources>

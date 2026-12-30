@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">할 일을 삭제했습니다</string>
+  <string name="misc_undo">실행취소</string>
+  <string name="misc_recurrences_deleted">모든 반복 일정을 삭제했습니다</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">매일</string>
+  <string name="misc_recur_weekly">매주</string>
+  <string name="misc_recur_monthly">매월</string>
+  <string name="misc_recur_yearly">매년</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="other">%1$d일마다</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="other">%1$d주마다</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="other">%1$d개월마다</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="other">%1$d년마다</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s(%2$s)</string>
+  <string name="misc_recur_until">%1$s(%2$s까지)</string>
+  <string name="misc_conference_pin">PIN: %1$s</string>
+  <string name="misc_conference_code">코드: %1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Google 계정 권한 또는 인증에 실패했습니다(%1$d).</string>
+  <string name="misc_sync_stopped">동기화가 중지되었습니다: %1$s Google 계정 연결을 확인하세요.</string>
+  <string name="misc_sync_delete_restored">원격에서 할 일을 삭제하지 못했습니다. \'%1$s\' 할 일을 복원했습니다.</string>
+  <string name="misc_sync_task_failed">할 일을 동기화하지 못했습니다: \'%1$s\'</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">이미지와 동영상 파일만 첨부할 수 있습니다.</string>
+  <string name="misc_report_file_too_large">%1$s의 크기가 50MB를 넘습니다.</string>
+  <string name="misc_report_selected_file">선택한 파일</string>
+  <string name="misc_report_sign_in">문제를 신고하기 전에 로그인하세요.</string>
+  <string name="misc_report_two_open">이미 검토 중인 신고가 2건 있습니다. 하나가 해결될 때까지 기다려 주세요.</string>
+  <string name="misc_report_one_open">현재 신고를 아직 검토하고 있습니다. 해결된 후 다른 신고를 보낼 수 있습니다.</string>
+  <string name="misc_report_session">로그인 세션을 확인하지 못했습니다.</string>
+  <string name="misc_report_send_failed">신고를 보내지 못했습니다.</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">업데이트를 다운로드했습니다! 설치를 위해 다시 시작합니다…</string>
+  <string name="misc_review_debug_done">디버그: 테스트 리뷰 흐름이 완료되었습니다!</string>
+</resources>

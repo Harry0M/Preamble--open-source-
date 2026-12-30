@@ -7,6 +7,7 @@ import com.google.android.play.core.review.ReviewManager
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.review.testing.FakeReviewManager
 import com.theblankstate.preamble.BuildConfig
+import com.theblankstate.preamble.R
 
 class InAppReviewManager(private val activity: Activity) {
 
@@ -27,7 +28,7 @@ class InAppReviewManager(private val activity: Activity) {
                 flow.addOnCompleteListener { _ ->
                     Log.d("InAppReview", "Review flow completed.")
                     if (activeManager is FakeReviewManager) {
-                        Toast.makeText(activity, "Debug: Fake Review Flow Completed successfully!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, activity.getString(R.string.misc_review_debug_done), Toast.LENGTH_SHORT).show()
                     }
                     onComplete?.invoke()
                 }

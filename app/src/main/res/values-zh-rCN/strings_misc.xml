@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">已删除任务</string>
+  <string name="misc_undo">撤销</string>
+  <string name="misc_recurrences_deleted">已删除所有重复项</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">每天</string>
+  <string name="misc_recur_weekly">每周</string>
+  <string name="misc_recur_monthly">每月</string>
+  <string name="misc_recur_yearly">每年</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="other">每 %1$d 天</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="other">每 %1$d 周</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="other">每 %1$d 个月</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="other">每 %1$d 年</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s（%2$s）</string>
+  <string name="misc_recur_until">%1$s，直到 %2$s</string>
+  <string name="misc_conference_pin">PIN：%1$s</string>
+  <string name="misc_conference_code">代码：%1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Google 账号权限或身份验证失败（%1$d）。</string>
+  <string name="misc_sync_stopped">同步已停止：%1$s 请检查你的 Google 账号关联。</string>
+  <string name="misc_sync_delete_restored">无法在远程删除任务。已恢复任务“%1$s”。</string>
+  <string name="misc_sync_task_failed">无法同步任务：“%1$s”。</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">只能附加图片和视频文件。</string>
+  <string name="misc_report_file_too_large">%1$s 超过 50 MB。</string>
+  <string name="misc_report_selected_file">所选文件</string>
+  <string name="misc_report_sign_in">请先登录再报告问题。</string>
+  <string name="misc_report_two_open">你已有 2 份报告正在审核中，请等待其中一份处理完毕。</string>
+  <string name="misc_report_one_open">你当前的报告仍在审核中。处理完毕后才能再发送。</string>
+  <string name="misc_report_session">无法验证你的登录状态。</string>
+  <string name="misc_report_send_failed">无法发送报告。</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">更新已下载！正在重启以安装…</string>
+  <string name="misc_review_debug_done">调试：模拟评价流程已完成！</string>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">Tarea eliminada</string>
+  <string name="misc_undo">Deshacer</string>
+  <string name="misc_recurrences_deleted">Se eliminaron todas las repeticiones</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">Cada día</string>
+  <string name="misc_recur_weekly">Cada semana</string>
+  <string name="misc_recur_monthly">Cada mes</string>
+  <string name="misc_recur_yearly">Cada año</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="one">Cada %1$d días</item>
+    <item quantity="many">Cada %1$d días</item>
+    <item quantity="other">Cada %1$d días</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="one">Cada %1$d semanas</item>
+    <item quantity="many">Cada %1$d semanas</item>
+    <item quantity="other">Cada %1$d semanas</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="one">Cada %1$d meses</item>
+    <item quantity="many">Cada %1$d meses</item>
+    <item quantity="other">Cada %1$d meses</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="one">Cada %1$d años</item>
+    <item quantity="many">Cada %1$d años</item>
+    <item quantity="other">Cada %1$d años</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s el %2$s</string>
+  <string name="misc_recur_until">%1$s hasta el %2$s</string>
+  <string name="misc_conference_pin">PIN: %1$s</string>
+  <string name="misc_conference_code">Código: %1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Falló el permiso o la autenticación de la cuenta de Google (%1$d).</string>
+  <string name="misc_sync_stopped">Sincronización detenida: %1$s Revisa la vinculación con tu cuenta de Google.</string>
+  <string name="misc_sync_delete_restored">No se pudo eliminar la tarea en remoto. Se restauró la tarea «%1$s».</string>
+  <string name="misc_sync_task_failed">No se pudo sincronizar la tarea: «%1$s».</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">Solo se pueden adjuntar imágenes y vídeos.</string>
+  <string name="misc_report_file_too_large">%1$s pesa más de 50 MB.</string>
+  <string name="misc_report_selected_file">El archivo seleccionado</string>
+  <string name="misc_report_sign_in">Inicia sesión antes de informar de un problema.</string>
+  <string name="misc_report_two_open">Ya tienes 2 informes en revisión. Espera a que se resuelva uno.</string>
+  <string name="misc_report_one_open">Tu informe actual sigue en revisión. Podrás enviar otro cuando se resuelva.</string>
+  <string name="misc_report_session">No se pudo verificar tu sesión.</string>
+  <string name="misc_report_send_failed">No se pudo enviar el informe.</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">¡Actualización descargada! Reiniciando para instalarla...</string>
+  <string name="misc_review_debug_done">Depuración: ¡flujo de reseña de prueba completado!</string>
+</resources>

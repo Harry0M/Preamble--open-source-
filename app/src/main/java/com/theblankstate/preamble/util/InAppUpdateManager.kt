@@ -10,6 +10,7 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.theblankstate.preamble.R
 
 /**
  * Handles checking for updates via Google Play and triggering Flexible updates.
@@ -24,7 +25,7 @@ class InAppUpdateManager(private val activity: Activity) {
         if (state.installStatus() == InstallStatus.DOWNLOADED) {
             Log.d("InAppUpdate", "An update has been downloaded. Completing update...")
             activity.runOnUiThread {
-                Toast.makeText(activity, "Update downloaded! Restarting to install...", Toast.LENGTH_LONG).show()
+                Toast.makeText(activity, activity.getString(R.string.misc_update_downloaded), Toast.LENGTH_LONG).show()
             }
             appUpdateManager.completeUpdate()
         }

@@ -1,5 +1,8 @@
 package com.theblankstate.preamble.data
 
+import androidx.annotation.StringRes
+import com.theblankstate.preamble.R
+
 data class ProblemReportAttachment(
     val name: String,
     val contentType: String,
@@ -24,12 +27,13 @@ data class ProblemReport(
     val isResolved: Boolean
         get() = status == STATUS_RESOLVED
 
-    val statusLabel: String
+    /** Display label for [status]; the stored status keys stay English. */
+    @get:StringRes
+    val statusLabelRes: Int
         get() = when (status) {
-            STATUS_OPEN -> "Open"
-            STATUS_IN_PROGRESS -> "In review"
-            STATUS_RESOLVED -> "Resolved"
-            else -> status.replaceFirstChar { it.uppercase() }
+            STATUS_IN_PROGRESS -> R.string.settings_report_status_in_review
+            STATUS_RESOLVED -> R.string.settings_report_status_resolved
+            else -> R.string.settings_report_status_open
         }
 
     companion object {

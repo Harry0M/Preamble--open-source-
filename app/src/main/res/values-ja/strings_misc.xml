@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">タスクを削除しました</string>
+  <string name="misc_undo">元に戻す</string>
+  <string name="misc_recurrences_deleted">すべての繰り返しを削除しました</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">毎日</string>
+  <string name="misc_recur_weekly">毎週</string>
+  <string name="misc_recur_monthly">毎月</string>
+  <string name="misc_recur_yearly">毎年</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="other">%1$d 日ごと</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="other">%1$d 週間ごと</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="other">%1$d か月ごと</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="other">%1$d 年ごと</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s（%2$s）</string>
+  <string name="misc_recur_until">%1$s（%2$s まで）</string>
+  <string name="misc_conference_pin">PIN：%1$s</string>
+  <string name="misc_conference_code">コード：%1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Google アカウントの権限または認証に失敗しました（%1$d）。</string>
+  <string name="misc_sync_stopped">同期を停止しました：%1$s Google アカウントの連携を確認してください。</string>
+  <string name="misc_sync_delete_restored">サーバー上でタスクを削除できませんでした。タスク「%1$s」を元に戻しました。</string>
+  <string name="misc_sync_task_failed">タスクを同期できませんでした：「%1$s」</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">添付できるのは画像と動画ファイルだけです。</string>
+  <string name="misc_report_file_too_large">%1$s は 50 MB を超えています。</string>
+  <string name="misc_report_selected_file">選択したファイル</string>
+  <string name="misc_report_sign_in">問題を報告する前にログインしてください。</string>
+  <string name="misc_report_two_open">確認中の報告がすでに2件あります。どちらかが解決するまでお待ちください。</string>
+  <string name="misc_report_one_open">現在の報告はまだ確認中です。解決したら、別の報告を送れます。</string>
+  <string name="misc_report_session">ログイン状態を確認できませんでした。</string>
+  <string name="misc_report_send_failed">報告を送信できませんでした。</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">アップデートをダウンロードしました。再起動してインストールします…</string>
+  <string name="misc_review_debug_done">デバッグ：テスト用レビューフローが完了しました！</string>
+</resources>

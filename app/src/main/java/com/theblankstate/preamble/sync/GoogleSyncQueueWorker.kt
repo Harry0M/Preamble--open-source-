@@ -18,6 +18,7 @@ import com.theblankstate.preamble.data.Task
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import com.theblankstate.preamble.R
 
 class GoogleSyncQueueWorker(
     appContext: Context,
@@ -279,7 +280,7 @@ class GoogleSyncQueueWorker(
                         Log.i(TAG, "Resource not found (status $status). Treating as soft success.")
                     } else if (status == 401 || status == 403) {
                         isTransient = false
-                        errorMsg = "Google Account permission / authentication failed ($status)."
+                        errorMsg = app.getString(R.string.misc_google_auth_failed, status)
                     } else {
                         // Other HTTP status codes (e.g. 400 Bad Request) are typically permanent bugs
                         isTransient = false
@@ -319,7 +320,7 @@ class GoogleSyncQueueWorker(
                     // Stop executing subsequent mutations since auth/link is broken
                     if (e is GoogleJsonResponseException && (e.statusCode == 401 || e.statusCode == 403)) {
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(app, "Sync stopped: $errorMsg Please check your Google account link.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(app, app.getString(R.string.misc_sync_stopped, errorMsg), Toast.LENGTH_LONG).show()
                         }
                         return Result.failure()
                     }
@@ -348,7 +349,7 @@ class GoogleSyncQueueWorker(
                 Log.i(TAG, "Rollback: Restored deleted task '${task.title}' locally with syncFailed flag.")
                 
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(app, "Failed to delete task remotely. Task '${task.title}' restored.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, app.getString(R.string.misc_sync_delete_restored, task.title), Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to parse rollback task JSON", e)
@@ -359,7 +360,7 @@ class GoogleSyncQueueWorker(
             if (task != null) {
                 taskDao.updateTask(task.copy(isSyncing = false, syncFailed = true))
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(app, "Failed to sync task: '${task.title}'.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(app, app.getString(R.string.misc_sync_task_failed, task.title), Toast.LENGTH_SHORT).show()
                 }
             }
         }

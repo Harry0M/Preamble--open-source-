@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Task list messages -->
+  <string name="misc_task_deleted">Aufgabe gelöscht</string>
+  <string name="misc_undo">Rückgängig</string>
+  <string name="misc_recurrences_deleted">Alle Wiederholungen gelöscht</string>
+  <!-- Google Calendar import (stored on the imported task when it is created) -->
+  <string name="misc_recur_daily">Jeden Tag</string>
+  <string name="misc_recur_weekly">Jede Woche</string>
+  <string name="misc_recur_monthly">Jeden Monat</string>
+  <string name="misc_recur_yearly">Jedes Jahr</string>
+  <plurals name="misc_recur_every_days">
+    <item quantity="one">Alle %1$d Tage</item>
+    <item quantity="other">Alle %1$d Tage</item>
+  </plurals>
+  <plurals name="misc_recur_every_weeks">
+    <item quantity="one">Alle %1$d Wochen</item>
+    <item quantity="other">Alle %1$d Wochen</item>
+  </plurals>
+  <plurals name="misc_recur_every_months">
+    <item quantity="one">Alle %1$d Monate</item>
+    <item quantity="other">Alle %1$d Monate</item>
+  </plurals>
+  <plurals name="misc_recur_every_years">
+    <item quantity="one">Alle %1$d Jahre</item>
+    <item quantity="other">Alle %1$d Jahre</item>
+  </plurals>
+  <string name="misc_recur_on_days">%1$s am %2$s</string>
+  <string name="misc_recur_until">%1$s bis %2$s</string>
+  <string name="misc_conference_pin">PIN: %1$s</string>
+  <string name="misc_conference_code">Code: %1$s</string>
+  <!-- Google sync -->
+  <string name="misc_google_auth_failed">Berechtigung oder Anmeldung beim Google-Konto fehlgeschlagen (%1$d).</string>
+  <string name="misc_sync_stopped">Synchronisierung gestoppt: %1$s Bitte prüfe die Verknüpfung mit deinem Google-Konto.</string>
+  <string name="misc_sync_delete_restored">Die Aufgabe konnte nicht online gelöscht werden. „%1$s“ wurde wiederhergestellt.</string>
+  <string name="misc_sync_task_failed">Aufgabe konnte nicht synchronisiert werden: „%1$s“.</string>
+  <!-- Problem reports -->
+  <string name="misc_report_media_type">Nur Bild- und Videodateien können angehängt werden.</string>
+  <string name="misc_report_file_too_large">%1$s ist größer als 50 MB.</string>
+  <string name="misc_report_selected_file">Ausgewählte Datei</string>
+  <string name="misc_report_sign_in">Bitte melde dich an, bevor du ein Problem meldest.</string>
+  <string name="misc_report_two_open">Du hast bereits 2 Meldungen in Prüfung. Bitte warte, bis eine erledigt ist.</string>
+  <string name="misc_report_one_open">Deine aktuelle Meldung wird noch geprüft. Du kannst eine weitere senden, sobald sie erledigt ist.</string>
+  <string name="misc_report_session">Deine Anmeldung konnte nicht bestätigt werden.</string>
+  <string name="misc_report_send_failed">Meldung konnte nicht gesendet werden.</string>
+  <!-- App updates and reviews -->
+  <string name="misc_update_downloaded">Update heruntergeladen! Neustart zur Installation …</string>
+  <string name="misc_review_debug_done">Debug: Test-Bewertungsablauf erfolgreich abgeschlossen!</string>
+</resources>

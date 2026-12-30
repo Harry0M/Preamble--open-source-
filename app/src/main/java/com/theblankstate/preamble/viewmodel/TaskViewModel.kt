@@ -38,6 +38,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.theblankstate.preamble.R
 
 class TaskViewModel(
     private val repository: TaskRepository,
@@ -525,7 +526,7 @@ class TaskViewModel(
                                 result.exceptionOrNull()
                             )
                             _snackbarEvent.tryEmit(
-                                SnackbarEvent(message = "Couldn't share task with collaborators. Your copy was saved.")
+                                SnackbarEvent(message = appContext.getString(R.string.social_err_share_task_saved))
                             )
                         }
                     }
@@ -966,8 +967,8 @@ class TaskViewModel(
 
             // Show snackbar with undo
             _snackbarEvent.tryEmit(SnackbarEvent(
-                message = "Task deleted",
-                actionLabel = "Undo",
+                message = appContext.getString(R.string.misc_task_deleted),
+                actionLabel = appContext.getString(R.string.misc_undo),
                 onAction = { undoDelete() }
             ))
 
@@ -1059,7 +1060,7 @@ class TaskViewModel(
             invalidateCalendarForDate(dateToInvalidate)
 
             _snackbarEvent.tryEmit(SnackbarEvent(
-                message = "All recurrences deleted",
+                message = appContext.getString(R.string.misc_recurrences_deleted),
                 actionLabel = null,
                 onAction = {}
             ))
