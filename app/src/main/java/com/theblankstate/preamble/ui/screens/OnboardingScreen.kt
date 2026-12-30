@@ -2484,11 +2484,12 @@ private fun LanguagePillChip(
 
     Row(
         modifier = modifier
-            .height(46.dp)
+            // Grows past 46dp only when a long translated label needs a second line.
+            .heightIn(min = 46.dp)
             .clip(CircleShape)
             .background(bg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -2501,8 +2502,8 @@ private fun LanguagePillChip(
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             color = fg,
-            maxLines = 1,
-            softWrap = false,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }

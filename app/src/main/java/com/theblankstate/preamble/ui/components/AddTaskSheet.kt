@@ -2157,9 +2157,15 @@ private fun PremiumSyncLockedRow(title: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // weight(fill = false) lets a long translated title wrap instead of
+        // pushing the switch off the edge; short titles keep today's layout.
+        Row(
+            modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
                 title,
+                modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
