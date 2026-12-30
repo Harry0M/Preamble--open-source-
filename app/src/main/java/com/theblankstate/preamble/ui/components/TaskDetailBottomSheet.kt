@@ -110,12 +110,16 @@ import com.google.gson.reflect.TypeToken
 import com.theblankstate.preamble.PreambleApplication
 import com.theblankstate.preamble.auth.AuthManager
 import com.theblankstate.preamble.focus.focusCounts
-import com.theblankstate.preamble.focus.focusDuration
+import com.theblankstate.preamble.focus.focusDurationText
 import com.theblankstate.preamble.data.PredefinedTags
 import com.theblankstate.preamble.data.Task
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
 // === DESIGN TOKENS === //
 private val SpaceXS = 4.dp
@@ -265,7 +269,7 @@ fun TaskDetailBottomSheet(
                         IconButton(onClick = onStartFocus) {
                             Icon(
                                 Icons.Default.Timer,
-                                contentDescription = "Start Focus Timer",
+                                contentDescription = stringResource(R.string.task_start_focus_timer),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -279,7 +283,7 @@ fun TaskDetailBottomSheet(
                         }) {
                             Icon(
                                 Icons.Default.ContentCopy,
-                                contentDescription = "Copy to Today",
+                                contentDescription = stringResource(R.string.task_copy_to_today),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -319,7 +323,7 @@ fun TaskDetailBottomSheet(
 
                     // Tags
                     task.tagList.forEach { tag ->
-                        DetailTag(text = tag, color = PredefinedTags.colorForTag(tag))
+                        DetailTag(text = PredefinedTags.displayName(tag), color = PredefinedTags.colorForTag(tag))
                     }
                 }
 
@@ -372,7 +376,7 @@ fun TaskDetailBottomSheet(
             // ═══════════════════════════════════════════════════════════════
             if (!task.description.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                DetailSection(title = "Description") {
+                DetailSection(title = stringResource(R.string.task_description)) {
                     Text(
                         text = task.description!!,
                         style = MaterialTheme.typography.bodyMedium,
@@ -399,7 +403,7 @@ fun TaskDetailBottomSheet(
             // ═══════════════════════════════════════════════════════════════
             if (!task.isInfoOnly) {
                 Spacer(modifier = Modifier.height(16.dp))
-                DetailSection(title = "Focus time") {
+                DetailSection(title = stringResource(R.string.task_focus_time)) {
                     val user by AuthManager.currentUser.collectAsState()
                     val uid = user?.takeUnless { it.isAnonymous }?.uid
                     key(task.id, uid) {
@@ -409,7 +413,7 @@ fun TaskDetailBottomSheet(
                         }.collectAsState(initial = null)
                         summary?.let { tracked ->
                             Text(
-                                text = focusDuration(tracked.totalSeconds),
+                                text = focusDurationText(tracked.totalSeconds),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -449,7 +453,7 @@ fun TaskDetailBottomSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Start Timer",
+                                        text = stringResource(R.string.task_start_timer),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimary
@@ -473,7 +477,7 @@ fun TaskDetailBottomSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Focus history",
+                                        text = stringResource(R.string.task_focus_history),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -491,7 +495,7 @@ fun TaskDetailBottomSheet(
             // ═══════════════════════════════════════════════════════════════
             if (task.collabAdminUid != null || task.collabAssignees.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                DetailSection(title = "Collaborators") {
+                DetailSection(title = stringResource(R.string.task_collaborators)) {
                     CollaboratorMemberList(
                         adminUid = task.collabAdminUid,
                         adminName = task.collabAdminName,
@@ -534,7 +538,7 @@ fun TaskDetailBottomSheet(
             // ═══════════════════════════════════════════════════════════════
             if (!task.location.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                DetailSection(title = "Location") {
+                DetailSection(title = stringResource(R.string.task_location)) {
                     LocationMapPreview(
                         location = task.location!!,
                         onClick = {
@@ -560,7 +564,7 @@ fun TaskDetailBottomSheet(
             // ═══════════════════════════════════════════════════════════════
             if (!task.meetingLink.isNullOrBlank() || !task.conferencePhone.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                DetailSection(title = "Meeting") {
+                DetailSection(title = stringResource(R.string.task_meeting)) {
                     // Video meeting link
                     if (!task.meetingLink.isNullOrBlank()) {
                         Surface(
@@ -584,7 +588,7 @@ fun TaskDetailBottomSheet(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Join Video Meeting",
+                                        text = stringResource(R.string.task_join_video_meeting),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = GoogleBlue
@@ -632,7 +636,7 @@ fun TaskDetailBottomSheet(
             if (task.hasAttendees) {
                 Spacer(modifier = Modifier.height(16.dp))
                 val attendees = parseAttendees(task.attendeesJson)
-                DetailSection(title = "Attendees (${attendees.size})") {
+                DetailSection(title = stringResource(R.string.task_attendees_count, attendees.size)) {
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -653,7 +657,7 @@ fun TaskDetailBottomSheet(
                 var showAddReminderMenu by remember { mutableStateOf(false) }
                 var showCustomTimePicker by remember { mutableStateOf(false) }
 
-                DetailSection(title = "Reminders") {
+                DetailSection(title = stringResource(R.string.task_reminders)) {
                     // Existing reminders with delete button
                     reminders.forEachIndexed { index, reminder ->
                         Row(
@@ -670,7 +674,7 @@ fun TaskDetailBottomSheet(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                text = reminder.displayText(),
+                                text = reminder.displayText(context),
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f)
                             )
@@ -681,7 +685,7 @@ fun TaskDetailBottomSheet(
                                 ) {
                                     Icon(
                                         Icons.Default.Delete,
-                                        contentDescription = "Remove reminder",
+                                        contentDescription = stringResource(R.string.task_remove_reminder),
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                                     )
@@ -703,7 +707,7 @@ fun TaskDetailBottomSheet(
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Text(
-                                        "Add Reminder",
+                                        stringResource(R.string.task_add_reminder),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier.padding(bottom = 8.dp)
@@ -723,14 +727,9 @@ fun TaskDetailBottomSheet(
 
                                         if (!allBeforePresetsExpired) {
                                             // Normal mode: show "X min before" presets, filtering out expired ones
-                                            val beforePresets = listOf(
-                                                "5 min before" to 5,
-                                                "10 min before" to 10,
-                                                "15 min before" to 15,
-                                                "30 min before" to 30,
-                                                "1 hour before" to 60,
-                                                "1 day before" to 1440
-                                            ).filter { (_, minutes) ->
+                                            val beforePresets = listOf(5, 10, 15, 30, 60, 1440).map { minutes ->
+                                                com.theblankstate.preamble.data.Reminder(minutesBefore = minutes, type = "before").displayText(context) to minutes
+                                            }.filter { (_, minutes) ->
                                                 deadlineEpoch == null || (deadlineEpoch - minutes * 60 * 1000L) > now
                                             }
                                             for (row in beforePresets.chunked(2)) {
@@ -756,7 +755,7 @@ fun TaskDetailBottomSheet(
                                                                 }
                                                         ) {
                                                             Text(
-                                                                text = if (alreadyExists) "✓ $label" else label,
+                                                                text = if (alreadyExists) stringResource(R.string.task_reminder_already_set, label) else label,
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                                                 color = if (alreadyExists)
@@ -774,16 +773,16 @@ fun TaskDetailBottomSheet(
                                         } else {
                                             // Overdue mode: deadline has passed, show "from now" alternatives
                                             Text(
-                                                "Deadline passed — remind from now",
+                                                stringResource(R.string.task_reminder_deadline_passed),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(bottom = 6.dp)
                                             )
                                             val fromNowPresets = listOf(
-                                                "In 5 min" to 5L,
-                                                "In 15 min" to 15L,
-                                                "In 30 min" to 30L,
-                                                "In 1 hour" to 60L
+                                                pluralStringResource(R.plurals.task_reminder_in_minutes, 5, 5) to 5L,
+                                                pluralStringResource(R.plurals.task_reminder_in_minutes, 15, 15) to 15L,
+                                                pluralStringResource(R.plurals.task_reminder_in_minutes, 30, 30) to 30L,
+                                                pluralStringResource(R.plurals.task_reminder_in_hours, 1, 1) to 60L
                                             )
                                             for (row in fromNowPresets.chunked(2)) {
                                                 Row(
@@ -828,7 +827,7 @@ fun TaskDetailBottomSheet(
                                         // ── ALL-DAY TASKS (no deadline) ──
                                         // Show absolute time presets like industry apps (Todoist, Microsoft To Do, TickTick)
                                         Text(
-                                            "All-day task — pick a reminder time",
+                                            stringResource(R.string.task_reminder_all_day_hint),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(bottom = 6.dp)
@@ -841,10 +840,10 @@ fun TaskDetailBottomSheet(
                                             val c = java.util.Calendar.getInstance()
 
                                             // "In 1 hour" — always useful
-                                            presets.add("In 1 hour" to (System.currentTimeMillis() + 60 * 60 * 1000L))
+                                            presets.add(context.resources.getQuantityString(R.plurals.task_reminder_in_hours, 1, 1) to (System.currentTimeMillis() + 60 * 60 * 1000L))
 
                                             // "In 3 hours" — always useful
-                                            presets.add("In 3 hours" to (System.currentTimeMillis() + 3 * 60 * 60 * 1000L))
+                                            presets.add(context.resources.getQuantityString(R.plurals.task_reminder_in_hours, 3, 3) to (System.currentTimeMillis() + 3 * 60 * 60 * 1000L))
 
                                             // "Today 6 PM" — only if before 6 PM
                                             if (currentHour < 18) {
@@ -854,7 +853,7 @@ fun TaskDetailBottomSheet(
                                                 c.set(java.util.Calendar.SECOND, 0)
                                                 c.set(java.util.Calendar.MILLISECOND, 0)
                                                 if (c.timeInMillis > System.currentTimeMillis()) {
-                                                    presets.add("Today 6 PM" to c.timeInMillis)
+                                                    presets.add(context.getString(R.string.task_reminder_today_at, LocaleFormats.format(c.timeInMillis, LocaleFormats.HOUR)) to c.timeInMillis)
                                                 }
                                             }
 
@@ -865,7 +864,7 @@ fun TaskDetailBottomSheet(
                                             c.set(java.util.Calendar.MINUTE, 0)
                                             c.set(java.util.Calendar.SECOND, 0)
                                             c.set(java.util.Calendar.MILLISECOND, 0)
-                                            presets.add("Tomorrow 9 AM" to c.timeInMillis)
+                                            presets.add(context.getString(R.string.task_reminder_tomorrow_at, LocaleFormats.format(c.timeInMillis, LocaleFormats.HOUR)) to c.timeInMillis)
 
                                             presets.toList()
                                         }
@@ -924,7 +923,7 @@ fun TaskDetailBottomSheet(
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
-                                                "Custom date & time",
+                                                stringResource(R.string.task_reminder_custom),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.tertiary
                                             )
@@ -953,7 +952,7 @@ fun TaskDetailBottomSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        "+ Add Reminder",
+                                        stringResource(R.string.task_add_reminder_chip),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary
@@ -1027,8 +1026,8 @@ fun TaskDetailBottomSheet(
                         onClick = { onToggleRollover?.invoke() },
                         label = {
                             Text(
-                                if (isRollover) "Rolling over — tap to make one-time"
-                                else "One-time — tap to roll over daily",
+                                if (isRollover) stringResource(R.string.task_rollover_on_hint)
+                                else stringResource(R.string.task_rollover_off_hint),
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
@@ -1075,7 +1074,7 @@ fun TaskDetailBottomSheet(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    "Habit Tracker",
+                                    stringResource(R.string.task_habit_tracker),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                                     color = streakColor
@@ -1118,13 +1117,13 @@ fun TaskDetailBottomSheet(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                    contentDescription = "Previous Month",
+                                    contentDescription = stringResource(R.string.common_previous_month),
                                     tint = streakColor
                                 )
                             }
 
                             val monthYearLabel = remember(currentMonthCal) {
-                                java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.US).format(currentMonthCal.time)
+                                LocaleFormats.format(currentMonthCal.time, LocaleFormats.MONTH_YEAR)
                             }
                             Text(
                                 text = monthYearLabel,
@@ -1143,7 +1142,7 @@ fun TaskDetailBottomSheet(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = "Next Month",
+                                    contentDescription = stringResource(R.string.common_next_month),
                                     tint = streakColor
                                 )
                             }
@@ -1152,7 +1151,7 @@ fun TaskDetailBottomSheet(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         // Week Days Header
-                        val dayLabels = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
+                        val dayLabels = remember { java.time.DayOfWeek.values().map { LocaleFormats.weekdayShort(it) } }
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly
@@ -1295,13 +1294,13 @@ fun TaskDetailBottomSheet(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                "Current streak: ${habitStreakData.currentStreak} days",
+                                pluralStringResource(R.plurals.task_habit_current_streak, habitStreakData.currentStreak, habitStreakData.currentStreak),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (habitStreakData.superStreakCount > 0) {
                                 Text(
-                                    "Super streaks: ${"\uD83D\uDD25".repeat(habitStreakData.superStreakCount.coerceAtMost(5))} (${habitStreakData.superStreakCount})",
+                                    stringResource(R.string.task_habit_super_streaks, "\uD83D\uDD25".repeat(habitStreakData.superStreakCount.coerceAtMost(5)), habitStreakData.superStreakCount),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = streakColor
                                 )
@@ -1347,8 +1346,7 @@ fun TaskDetailBottomSheet(
                     Spacer(modifier = Modifier.height(8.dp))
                     if (isSnoozed && onUnsnooze != null) {
                         val snoozedUntilText = remember(task.snoozedUntil) {
-                            val sdf = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
-                            sdf.format(java.util.Date(task.snoozedUntil!!))
+                            LocaleFormats.format(task.snoozedUntil!!, LocaleFormats.TIME)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1359,7 +1357,7 @@ fun TaskDetailBottomSheet(
                                     onUnsnooze()
                                     onDismiss()
                                 },
-                                label = { Text("Snoozed until $snoozedUntilText") },
+                                label = { Text(stringResource(R.string.task_snoozed_until, snoozedUntilText)) },
                                 icon = {
                                     Icon(
                                         imageVector = Icons.Default.Schedule,
@@ -1384,14 +1382,14 @@ fun TaskDetailBottomSheet(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Snooze:",
+                                text = stringResource(R.string.task_snooze_label),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             listOf(
-                                "1 Hour" to 1 * 60 * 60 * 1000L,
-                                "4 Hours" to 4 * 60 * 60 * 1000L,
-                                "Tomorrow" to 24 * 60 * 60 * 1000L
+                                pluralStringResource(R.plurals.task_snooze_hours, 1, 1) to 1 * 60 * 60 * 1000L,
+                                pluralStringResource(R.plurals.task_snooze_hours, 4, 4) to 4 * 60 * 60 * 1000L,
+                                stringResource(R.string.common_tomorrow) to 24 * 60 * 60 * 1000L
                             ).forEach { (label, duration) ->
                                 SuggestionChip(
                                     onClick = {
@@ -1419,7 +1417,7 @@ fun TaskDetailBottomSheet(
             if (task.hasAttachments) {
                 Spacer(modifier = Modifier.height(16.dp))
                 val attachments = parseAttachments(task.attachmentsJson)
-                DetailSection(title = "Attachments (${attachments.size})") {
+                DetailSection(title = stringResource(R.string.task_attachments_count, attachments.size)) {
                     attachments.forEach { attachment ->
                         Surface(
                             onClick = {
@@ -1445,7 +1443,7 @@ fun TaskDetailBottomSheet(
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = attachment["title"] ?: "Attachment",
+                                    text = attachment["title"] ?: stringResource(R.string.task_attachment),
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f),
                                     maxLines = 1,
@@ -1462,7 +1460,7 @@ fun TaskDetailBottomSheet(
             // ═══════════════════════════════════════════════════════════════
             if (!task.htmlLink.isNullOrBlank() || !task.webViewLink.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                DetailSection(title = "Open In") {
+                DetailSection(title = stringResource(R.string.task_open_in)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         // Google Calendar link
                         if (!task.htmlLink.isNullOrBlank()) {
@@ -1539,7 +1537,7 @@ fun TaskDetailBottomSheet(
                 if (task.isCompleted && task.completedTimestamp != null) {
                     MetadataText(
                         icon = Icons.Default.TaskAlt,
-                        text = "Completed ${formatTimestamp(task.completedTimestamp)}"
+                        text = stringResource(R.string.task_completed_at, formatTimestamp(context, task.completedTimestamp))
                     )
                 }
 
@@ -1550,7 +1548,7 @@ fun TaskDetailBottomSheet(
                         if (!name.isNullOrBlank()) {
                             MetadataText(
                                 icon = Icons.Default.Person,
-                                text = "Organized by $name"
+                                text = stringResource(R.string.task_organized_by, name)
                             )
                         }
                     }
@@ -1563,7 +1561,12 @@ fun TaskDetailBottomSheet(
                             "private", "confidential" -> Icons.Default.Lock
                             else -> Icons.Default.Public
                         },
-                        text = task.visibility!!.replaceFirstChar { it.uppercase() }
+                        text = when (task.visibility) {
+                            "public" -> stringResource(R.string.task_visibility_public)
+                            "private" -> stringResource(R.string.task_visibility_private)
+                            "confidential" -> stringResource(R.string.task_visibility_confidential)
+                            else -> task.visibility!!.replaceFirstChar { it.uppercase() }
+                        }
                     )
                 }
 
@@ -1571,7 +1574,7 @@ fun TaskDetailBottomSheet(
                 if (!task.calendarName.isNullOrBlank()) {
                     MetadataText(
                         icon = Icons.Default.Event,
-                        text = "From: ${task.calendarName}"
+                        text = stringResource(R.string.task_from_calendar, task.calendarName.orEmpty())
                     )
                 }
             }
@@ -1596,7 +1599,7 @@ fun TaskDetailBottomSheet(
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(SpaceSM))
-                        Text("Edit", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.common_edit), fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -1611,7 +1614,7 @@ fun TaskDetailBottomSheet(
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(SpaceSM))
-                    Text("Delete", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.common_delete), fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -1797,7 +1800,7 @@ private fun LocationMapPreview(
                     )
                     Icon(
                         Icons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = "Open in Maps",
+                        contentDescription = stringResource(R.string.task_open_in_maps),
                         tint = GoogleBlue,
                         modifier = Modifier.size(18.dp)
                     )
@@ -1810,9 +1813,9 @@ private fun LocationMapPreview(
 @Composable
 private fun PriorityChip(priority: Int) {
     val (text, color) = when (priority) {
-        3 -> "High Priority" to MaterialTheme.colorScheme.error
-        2 -> "Medium Priority" to MaterialTheme.colorScheme.secondary
-        1 -> "Low Priority" to MaterialTheme.colorScheme.tertiary
+        3 -> stringResource(R.string.task_priority_high_label) to MaterialTheme.colorScheme.error
+        2 -> stringResource(R.string.task_priority_medium_label) to MaterialTheme.colorScheme.secondary
+        1 -> stringResource(R.string.task_priority_low_label) to MaterialTheme.colorScheme.tertiary
         else -> return
     }
 
@@ -1844,10 +1847,10 @@ private fun PriorityChip(priority: Int) {
 @Composable
 private fun EventTypeChip(eventType: String) {
     val (text, icon, color) = when (eventType) {
-        "holiday" -> Triple("Holiday", Icons.Default.WbSunny, MaterialTheme.colorScheme.secondary)
-        "birthday" -> Triple("Birthday", Icons.Default.Cake, MaterialTheme.colorScheme.tertiary)
-        "focusTime" -> Triple("Focus Time", Icons.Default.Timer, MaterialTheme.colorScheme.primary)
-        "outOfOffice" -> Triple("Out of Office", Icons.Default.Event, MaterialTheme.colorScheme.error)
+        "holiday" -> Triple(stringResource(R.string.task_event_holiday), Icons.Default.WbSunny, MaterialTheme.colorScheme.secondary)
+        "birthday" -> Triple(stringResource(R.string.task_event_birthday), Icons.Default.Cake, MaterialTheme.colorScheme.tertiary)
+        "focusTime" -> Triple(stringResource(R.string.task_event_focus_time), Icons.Default.Timer, MaterialTheme.colorScheme.primary)
+        "outOfOffice" -> Triple(stringResource(R.string.task_event_out_of_office), Icons.Default.Event, MaterialTheme.colorScheme.error)
         else -> return
     }
 
@@ -1974,7 +1977,7 @@ private fun AttendeeChip(attendee: Map<String, Any>) {
                 )
                 if (isOrganizer) {
                     Text(
-                        text = "Organizer",
+                        text = stringResource(R.string.task_organizer),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp
@@ -2010,34 +2013,23 @@ private fun MetadataText(icon: ImageVector, text: String) {
 private fun formatDisplayDate(dateStr: String): String {
     return try {
         val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val outputFormat = SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault())
         val date = inputFormat.parse(dateStr)
-        date?.let { outputFormat.format(it) } ?: dateStr
+        date?.let { LocaleFormats.format(it, LocaleFormats.FULL_DATE) } ?: dateStr
     } catch (e: Exception) {
         dateStr
     }
 }
 
-private fun formatTimestamp(timestamp: Long): String {
+private fun formatTimestamp(context: android.content.Context, timestamp: Long): String {
     return try {
-        val format = SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault())
-        format.format(Date(timestamp))
+        context.getString(
+            R.string.task_date_at_time,
+            LocaleFormats.format(timestamp, LocaleFormats.DATE),
+            LocaleFormats.format(timestamp, LocaleFormats.TIME)
+        )
     } catch (e: Exception) {
         ""
     }
-}
-
-private fun formatReminderTime(reminder: Map<String, Any>): String {
-    val minutes = (reminder["minutes"] as? Number)?.toInt() ?: 10
-    val method = reminder["method"] as? String ?: "notification"
-
-    val timeText = when {
-        minutes < 60 -> "$minutes minutes before"
-        minutes < 24 * 60 -> "${minutes / 60} hour${if (minutes / 60 > 1) "s" else ""} before"
-        else -> "${minutes / (24 * 60)} day${if (minutes / (24 * 60) > 1) "s" else ""} before"
-    }
-
-    return "$timeText (${method.replaceFirstChar { it.uppercase() }})"
 }
 
 private fun parseAttendees(json: String?): List<Map<String, Any>> {
@@ -2135,19 +2127,19 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
         }
 
         val rolloverHeadline = when {
-            task.isCompleted -> "Finally done!"
-            daysRolledOver >= 7 -> "On fire — $daysRolledOver days!"
-            daysRolledOver >= 3 -> "Getting overdue"
-            daysRolledOver >= 1 -> "Moved from yesterday"
-            else -> "Active task"
+            task.isCompleted -> stringResource(R.string.task_rollover_finally_done)
+            daysRolledOver >= 7 -> pluralStringResource(R.plurals.task_rollover_on_fire, daysRolledOver, daysRolledOver)
+            daysRolledOver >= 3 -> stringResource(R.string.task_rollover_getting_overdue)
+            daysRolledOver >= 1 -> stringResource(R.string.task_rollover_moved_from_yesterday)
+            else -> stringResource(R.string.task_rollover_active)
         }
 
         val baseSubline = when {
-            task.isCompleted -> if (daysRolledOver > 0) "Completed after $daysRolledOver days" else "Completed today"
-            daysRolledOver >= 7 -> "Waiting since ${formatDaysAgoDate(task.createdDate)}"
-            daysRolledOver >= 3 -> "Carrying over for $daysRolledOver days now"
-            daysRolledOver >= 1 -> "Rolled over $daysRolledOver days ago"
-            else -> "Created today — keep going!"
+            task.isCompleted -> if (daysRolledOver > 0) pluralStringResource(R.plurals.task_rollover_completed_after, daysRolledOver, daysRolledOver) else stringResource(R.string.task_rollover_completed_today)
+            daysRolledOver >= 7 -> stringResource(R.string.task_rollover_waiting_since, formatDaysAgoDate(task.createdDate))
+            daysRolledOver >= 3 -> pluralStringResource(R.plurals.task_rollover_carrying_over, daysRolledOver, daysRolledOver)
+            daysRolledOver >= 1 -> pluralStringResource(R.plurals.task_rollover_rolled_over_ago, daysRolledOver, daysRolledOver)
+            else -> stringResource(R.string.task_rollover_created_today)
         }
 
         accentColor = rolloverColor
@@ -2167,12 +2159,12 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
         }
         bgColor = accentColor.copy(alpha = 0.08f)
         icon = Icons.Default.EventRepeat
-        headline = "Recurring Task"
-        subline = formatRecurrencePattern(task.recurrenceType, task.recurrenceInterval, task.recurrenceDays)
+        headline = stringResource(R.string.task_recurring_task)
+        subline = formatRecurrencePattern(LocalContext.current, task.recurrenceType, task.recurrenceInterval, task.recurrenceDays)
     }
 
     val sdf = remember { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()) }
-    val displaySdf = remember { SimpleDateFormat("d MMM yyyy", Locale.getDefault()) }
+    val displaySdf = remember { SimpleDateFormat(LocaleFormats.pattern(LocaleFormats.DATE), Locale.getDefault()) }
 
     // Progress for recurring end dates
     val progressData = remember(task.createdDate, task.recurrenceEndDate) {
@@ -2265,7 +2257,7 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                     ) {
                         Icon(
                             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Toggle Expand",
+                            contentDescription = stringResource(R.string.task_toggle_expand),
                             tint = accentColor
                         )
                     }
@@ -2289,13 +2281,13 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Pending duration",
+                            text = stringResource(R.string.task_pending_duration),
                             style = MaterialTheme.typography.labelSmall,
                             color = accentColor.copy(alpha = 0.7f)
                         )
                     }
                     Text(
-                        text = "$daysRolledOver day${if (daysRolledOver > 1) "s" else ""}",
+                        text = pluralStringResource(R.plurals.task_days_count, daysRolledOver, daysRolledOver),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = accentColor
@@ -2322,12 +2314,12 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Day 1",
+                        text = stringResource(R.string.task_day_number, 1),
                         style = MaterialTheme.typography.labelSmall,
                         color = accentColor.copy(alpha = 0.45f)
                     )
                     Text(
-                        text = if (task.isCompleted) "Completed" else "Today",
+                        text = if (task.isCompleted) stringResource(R.string.task_status_completed) else stringResource(R.string.common_today),
                         style = MaterialTheme.typography.labelSmall,
                         color = accentColor,
                         fontWeight = FontWeight.SemiBold
@@ -2346,7 +2338,7 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                         // Recurrence pattern description
                         if (isRollover) {
                             Text(
-                                text = "Schedule: ${formatRecurrencePattern(task.recurrenceType, task.recurrenceInterval, task.recurrenceDays)}",
+                                text = stringResource(R.string.task_schedule, formatRecurrencePattern(LocalContext.current, task.recurrenceType, task.recurrenceInterval, task.recurrenceDays)),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Medium,
                                 color = accentColor
@@ -2376,7 +2368,7 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column {
                                         Text(
-                                            text = "Started",
+                                            text = stringResource(R.string.task_started),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = accentColor.copy(alpha = 0.7f)
                                         )
@@ -2409,13 +2401,13 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column {
                                         Text(
-                                            text = if (endText != null) "Ends" else "Status",
+                                            text = if (endText != null) stringResource(R.string.task_ends) else stringResource(R.string.task_status),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = if (endText != null) accentColor.copy(alpha = 0.7f)
                                                     else Color(0xFF10B981).copy(alpha = 0.7f)
                                         )
                                         Text(
-                                            text = endText ?: "Ongoing",
+                                            text = endText ?: stringResource(R.string.task_ongoing),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (endText != null) accentColor else Color(0xFF10B981)
@@ -2434,12 +2426,12 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Progress",
+                                    text = stringResource(R.string.task_progress),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = accentColor.copy(alpha = 0.7f)
                                 )
                                 Text(
-                                    text = "${(animatedProgressRecurrence * 100).toInt()}%  ·  ${progressData.first}/${progressData.second} days",
+                                    text = pluralStringResource(R.plurals.task_recurrence_progress, progressData.second, (animatedProgressRecurrence * 100).toInt(), progressData.first, progressData.second),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = accentColor
@@ -2475,8 +2467,8 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = if (progressData.first == 0) "Started today"
-                                           else "Running for ${progressData.first} day${if (progressData.first > 1) "s" else ""}",
+                                    text = if (progressData.first == 0) stringResource(R.string.task_started_today)
+                                           else pluralStringResource(R.plurals.task_running_for_days, progressData.first, progressData.first),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = accentColor,
                                     fontWeight = FontWeight.Medium
@@ -2493,8 +2485,7 @@ private fun TaskStatusAndRecurrenceCard(task: Task, startCollapsed: Boolean = fa
 private fun formatDaysAgoDate(dateStr: String): String {
     return try {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        val display = SimpleDateFormat("d MMM", Locale.getDefault())
-        display.format(sdf.parse(dateStr)!!)
+        LocaleFormats.format(sdf.parse(dateStr)!!, LocaleFormats.MONTH_DAY)
     } catch (_: Exception) { dateStr }
 }
 
@@ -2509,27 +2500,33 @@ private fun parseOrganizer(json: String?): Map<String, String>? {
 }
 
 private fun formatRecurrencePattern(
+    context: android.content.Context,
     recurrenceType: String?,
     interval: Int?,
     days: String?
 ): String {
     val n = interval ?: 1
+    val res = context.resources
     return when (recurrenceType) {
-        "daily" -> if (n == 1) "Every day" else "Every $n days"
+        "daily" -> if (n == 1) context.getString(R.string.task_repeat_daily) else res.getQuantityString(R.plurals.task_repeat_every_days, n, n)
         "weekly" -> {
             val dayNames = days?.split(",")?.mapNotNull { d ->
                 when (d.trim()) {
-                    "2" -> "Mon"; "3" -> "Tue"; "4" -> "Wed"
-                    "5" -> "Thu"; "6" -> "Fri"; "7" -> "Sat"; "1" -> "Sun"
+                    "2" -> java.time.DayOfWeek.MONDAY; "3" -> java.time.DayOfWeek.TUESDAY; "4" -> java.time.DayOfWeek.WEDNESDAY
+                    "5" -> java.time.DayOfWeek.THURSDAY; "6" -> java.time.DayOfWeek.FRIDAY; "7" -> java.time.DayOfWeek.SATURDAY; "1" -> java.time.DayOfWeek.SUNDAY
                     else -> null
-                }
+                }?.let { LocaleFormats.weekdayShort(it) }
             }
-            val dayStr = if (!dayNames.isNullOrEmpty()) " on ${dayNames.joinToString(", ")}" else ""
-            if (n == 1) "Every week$dayStr" else "Every $n weeks$dayStr"
+            if (dayNames.isNullOrEmpty()) {
+                if (n == 1) context.getString(R.string.task_repeat_weekly) else res.getQuantityString(R.plurals.task_repeat_every_weeks, n, n)
+            } else {
+                val dayStr = dayNames.joinToString(", ")
+                if (n == 1) context.getString(R.string.task_repeat_weekly_on, dayStr) else res.getQuantityString(R.plurals.task_repeat_every_weeks_on, n, n, dayStr)
+            }
         }
-        "monthly" -> if (n == 1) "Every month" else "Every $n months"
-        "yearly" -> if (n == 1) "Every year" else "Every $n years"
-        "custom" -> if (n == 1) "Custom repeat" else "Every $n days (custom)"
-        else -> "Repeating"
+        "monthly" -> if (n == 1) context.getString(R.string.task_repeat_monthly) else res.getQuantityString(R.plurals.task_repeat_every_months, n, n)
+        "yearly" -> if (n == 1) context.getString(R.string.task_repeat_yearly) else res.getQuantityString(R.plurals.task_repeat_every_years, n, n)
+        "custom" -> if (n == 1) context.getString(R.string.task_repeat_custom) else res.getQuantityString(R.plurals.task_repeat_every_days_custom, n, n)
+        else -> context.getString(R.string.task_repeat_generic)
     }
 }

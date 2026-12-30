@@ -64,6 +64,7 @@ class TaskListWidget : GlanceAppWidget() {
     @Composable
     private fun TaskWidgetContent(tasksFlow: Flow<List<Task>>) {
         val tasks by tasksFlow.collectAsState(initial = emptyList())
+        val context = LocalContext.current
 
         Column(
             modifier = GlanceModifier
@@ -78,7 +79,7 @@ class TaskListWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Today's Tasks",
+                    text = context.getString(R.string.widget_todays_tasks),
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
@@ -88,7 +89,7 @@ class TaskListWidget : GlanceAppWidget() {
                 )
                 Image(
                     provider = ImageProvider(R.drawable.ic_add_widget),
-                    contentDescription = "Add Task",
+                    contentDescription = context.getString(R.string.home_add_task),
                     modifier = GlanceModifier
                         .size(24.dp)
                         .clickable(
@@ -105,7 +106,7 @@ class TaskListWidget : GlanceAppWidget() {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "You're all caught up",
+                        text = context.getString(R.string.widget_all_caught_up),
                         style = TextStyle(
                             color = GlanceTheme.colors.onSurface,
                             fontSize = 14.sp

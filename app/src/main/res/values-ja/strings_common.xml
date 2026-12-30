@@ -22,4 +22,9 @@
   <string name="common_clear">クリア</string>
   <string name="common_dismiss">閉じる</string>
   <string name="common_sign_in_with_google">Google でログイン</string>
+  <!-- Shared words added in FEAT-002 -->
+  <string name="common_today">今日</string>
+  <string name="common_tomorrow">明日</string>
+  <string name="common_previous_month">前の月</string>
+  <string name="common_next_month">次の月</string>
 </resources>

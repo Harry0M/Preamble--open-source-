@@ -7,6 +7,8 @@ import androidx.room.PrimaryKey
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.UUID
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
 // Nested data classes for advanced fields
 @Stable
@@ -88,20 +90,19 @@ data class Reminder(
         }
     }
 
-    /** Display text for the UI */
-    fun displayText(): String {
+    /** Display text for the UI, in the user's language. */
+    fun displayText(context: android.content.Context): String {
         val safeType = type ?: "before"
+        val res = context.resources
         return when {
-            safeType == "exact" && epochMs != null -> {
-                val sdf = java.text.SimpleDateFormat("MMM dd, hh:mm a", java.util.Locale.getDefault())
-                sdf.format(java.util.Date(epochMs))
-            }
+            safeType == "exact" && epochMs != null ->
+                LocaleFormats.format(epochMs, LocaleFormats.MONTH_DAY_2DIGIT + LocaleFormats.TIME_2DIGIT)
             minutesBefore != null -> when {
-                minutesBefore < 60 -> "$minutesBefore min before"
-                minutesBefore < 1440 -> "${minutesBefore / 60} hour${if (minutesBefore / 60 > 1) "s" else ""} before"
-                else -> "${minutesBefore / 1440} day${if (minutesBefore / 1440 > 1) "s" else ""} before"
+                minutesBefore < 60 -> res.getQuantityString(R.plurals.task_reminder_minutes_before, minutesBefore, minutesBefore)
+                minutesBefore < 1440 -> (minutesBefore / 60).let { res.getQuantityString(R.plurals.task_reminder_hours_before, it, it) }
+                else -> (minutesBefore / 1440).let { res.getQuantityString(R.plurals.task_reminder_days_before, it, it) }
             }
-            else -> "Reminder"
+            else -> context.getString(R.string.task_reminder_generic)
         }
     }
 }

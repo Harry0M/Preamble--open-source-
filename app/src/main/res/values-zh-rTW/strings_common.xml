@@ -22,4 +22,9 @@
   <string name="common_clear">清除</string>
   <string name="common_dismiss">關閉</string>
   <string name="common_sign_in_with_google">使用 Google 登入</string>
+  <!-- Shared words added in FEAT-002 -->
+  <string name="common_today">今天</string>
+  <string name="common_tomorrow">明天</string>
+  <string name="common_previous_month">上個月</string>
+  <string name="common_next_month">下個月</string>
 </resources>

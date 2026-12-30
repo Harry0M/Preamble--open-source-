@@ -55,12 +55,13 @@ import com.theblankstate.preamble.billing.PremiumState
 import com.theblankstate.preamble.data.FocusHistoryItem
 import com.theblankstate.preamble.data.FocusSession
 import com.theblankstate.preamble.focus.focusCounts
-import com.theblankstate.preamble.focus.focusDuration
+import com.theblankstate.preamble.focus.focusDurationText
 import com.theblankstate.preamble.focus.focusWindow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.ui.res.pluralStringResource
 
 @Composable
 fun FocusHistoryScreen(
@@ -143,7 +144,7 @@ fun FocusHistoryScreen(
                                 EmptyHistory(scale, onBack)
                             } else {
                                 FocusTotal(
-                                    "Focus time", groups.sumOf { it.totalSeconds },
+                                    stringResource(R.string.task_focus_time), groups.sumOf { it.totalSeconds },
                                     groups.sumOf { it.completedCount }, groups.sumOf { it.stoppedCount }
                                 )
                             }
@@ -163,7 +164,7 @@ fun FocusHistoryScreen(
                         }
                     }
                     if (!rows.isNullOrEmpty()) {
-                        item { SectionTitle("Time by task") }
+                        item { SectionTitle(stringResource(R.string.focus_time_by_task)) }
                         items(rows.orEmpty(), key = { it.taskId?.let { id -> "task:$id" } ?: "standalone" }) { row ->
                             HistoryRow(row, scale) {
                                 taskId = row.taskId
@@ -174,7 +175,7 @@ fun FocusHistoryScreen(
                 } else {
                     item {
                         FocusTotal(selected.label(), selected.totalSeconds, selected.completedCount, selected.stoppedCount)
-                        SectionTitle(if (days == 1) "Today’s sessions" else "Sessions in the last $days days")
+                        SectionTitle(if (days == 1) stringResource(R.string.focus_todays_sessions) else pluralStringResource(R.plurals.focus_sessions_last_days, days, days))
                     }
                     if (sessions == null) {
                         item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 20.dp)) }
@@ -199,7 +200,7 @@ fun FocusHistoryScreen(
                             Modifier.size(48.dp * scale).clip(CircleShape).background(Color(0xFFA1C6FF)).historyTap(goBack),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF18263B))
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = Color(0xFF18263B))
                         }
                     }
                     Surface(
@@ -207,7 +208,7 @@ fun FocusHistoryScreen(
                         shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Text(
-                            if (showingSessions) "Sessions" else if (embeddedInTab) "Focus stats" else "Focus history",
+                            if (showingSessions) stringResource(R.string.focus_sessions) else if (embeddedInTab) stringResource(R.string.focus_stats) else stringResource(R.string.task_focus_history),
                             Modifier.padding(horizontal = 16.dp * scale, vertical = 9.dp * scale),
                             fontSize = 16.sp * scale, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
@@ -287,7 +288,7 @@ private fun HistoryRanges(days: Int, onSelect: (Int) -> Unit) {
         for (length in listOf(1, 7, 30)) {
             val active = days == length
             Text(
-                if (length == 1) "Today" else "Last $length days",
+                if (length == 1) stringResource(R.string.common_today) else pluralStringResource(R.plurals.focus_last_days, length, length),
                 modifier = Modifier.clip(CircleShape)
                     .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
                     .semantics { selected = active }
@@ -305,7 +306,7 @@ private fun FocusTotal(label: String, seconds: Long, completed: Int, stopped: In
     Column(Modifier.fillMaxWidth().padding(vertical = 22.dp)) {
         Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            focusDuration(seconds), style = MaterialTheme.typography.displaySmall,
+            focusDurationText(seconds), style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp)
         )
         Text(focusCounts(completed, stopped), style = MaterialTheme.typography.bodyMedium,
@@ -319,8 +320,9 @@ private fun SectionTitle(label: String) {
         modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
 }
 
+@Composable
 private fun FocusHistoryItem.label() =
-    if (taskId == null) "Without a task" else taskTitle?.takeIf { it.isNotBlank() } ?: "Untitled task"
+    if (taskId == null) stringResource(R.string.focus_without_task) else taskTitle?.takeIf { it.isNotBlank() } ?: stringResource(R.string.focus_untitled_task)
 
 @Composable
 private fun HistoryRow(group: FocusHistoryItem, scale: Float, onOpen: () -> Unit) {
@@ -342,7 +344,7 @@ private fun HistoryRow(group: FocusHistoryItem, scale: Float, onOpen: () -> Unit
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Text(focusDuration(group.totalSeconds), fontWeight = FontWeight.SemiBold)
+        Text(focusDurationText(group.totalSeconds), fontWeight = FontWeight.SemiBold)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
     }
 }
@@ -359,11 +361,11 @@ private fun SessionRow(session: FocusSession) {
         Column(Modifier.weight(1f)) {
             Text(formatter.format(Date(session.startTimestamp)), fontWeight = FontWeight.SemiBold)
             Text(
-                if (session.completionStatus == "COMPLETED") "Completed" else "Stopped",
+                if (session.completionStatus == "COMPLETED") stringResource(R.string.task_status_completed) else stringResource(R.string.focus_stopped),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Text(focusDuration(session.actualDurationCompletedSeconds.toLong()), fontWeight = FontWeight.Bold)
+        Text(focusDurationText(session.actualDurationCompletedSeconds.toLong()), fontWeight = FontWeight.Bold)
     }
 }
 
@@ -378,10 +380,10 @@ private fun EmptyHistory(scale: Float, onBack: (() -> Unit)?) {
         Box(Modifier.size(54.dp * scale).background(Color(0xFFA1C6FF), CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Default.Timer, contentDescription = null, tint = Color(0xFF18263B))
         }
-        Text("No focus time yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text("Finished and stopped sessions appear here.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.focus_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.focus_empty_body), style = MaterialTheme.typography.bodySmall)
         if (onBack != null) {
-            TextButton(onClick = onBack) { Text("Back") }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) }
         }
     }
 }

@@ -95,6 +95,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.theblankstate.preamble.repository.TaskRepository
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
 // Haptic config provided once at the screen level, read by every TaskItem without extra lookups
 data class HapticConfig(val enabled: Boolean, val vibrator: android.os.Vibrator?)
@@ -136,8 +140,7 @@ fun TaskItem(
     }
     val snoozeTimeText = remember(task.snoozedUntil, isSnoozed) {
         if (isSnoozed && task.snoozedUntil != null) {
-            val sdf = SimpleDateFormat("h:mm a", Locale.getDefault())
-            sdf.format(Date(task.snoozedUntil))
+            LocaleFormats.format(task.snoozedUntil, LocaleFormats.TIME)
         } else null
     }
     val cardAlpha by animateFloatAsState(
@@ -251,7 +254,7 @@ fun TaskItem(
                     ) {
                         Icon(
                             imageVector = icon,
-                            contentDescription = "Event",
+                            contentDescription = stringResource(R.string.task_event),
                             tint = parsedColor,
                             modifier = Modifier.size(18.dp)
                         )
@@ -286,7 +289,13 @@ fun TaskItem(
                     ) {
                         Icon(
                             imageVector = icon,
-                            contentDescription = task.eventType ?: "Event",
+                            contentDescription = when (task.eventType) {
+                                "holiday" -> stringResource(R.string.task_event_holiday)
+                                "birthday" -> stringResource(R.string.task_event_birthday)
+                                "focusTime" -> stringResource(R.string.task_event_focus_time)
+                                "outOfOffice" -> stringResource(R.string.task_event_out_of_office)
+                                else -> stringResource(R.string.task_event)
+                            },
                             tint = tintColor,
                             modifier = Modifier.size(18.dp)
                         )
@@ -344,7 +353,7 @@ fun TaskItem(
                         // TaskAlt = circle with tick inside — matches task detail sheet exactly
                         Icon(
                             imageVector = Icons.Default.TaskAlt,
-                            contentDescription = "Completed",
+                            contentDescription = stringResource(R.string.task_status_completed),
                             tint = circleColor,
                             modifier = Modifier.size(20.dp)
                         )
@@ -356,10 +365,10 @@ fun TaskItem(
                     Canvas(
                         modifier = Modifier.size(20.dp),
                         contentDescription = when {
-                            isPastDayUncompleted -> "Missed"
-                            isRollover -> "Keep active until complete"
-                            isRecurring -> "Recurring"
-                            else -> "Uncompleted"
+                            isPastDayUncompleted -> stringResource(R.string.task_status_missed)
+                            isRollover -> stringResource(R.string.task_keep_active_until_completed)
+                            isRecurring -> stringResource(R.string.task_status_recurring)
+                            else -> stringResource(R.string.task_status_uncompleted)
                         }
                     ) {
                         val strokeWidthPx = 2.2f * density
@@ -499,7 +508,7 @@ fun TaskItem(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Google Meet",
+                        text = stringResource(R.string.task_google_meet),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xFF1A73E8)
                     )
@@ -515,13 +524,13 @@ fun TaskItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Repeat,
-                        contentDescription = "Recurring",
+                        contentDescription = stringResource(R.string.task_status_recurring),
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (task.isRecurrenceTemplate) "Repeating" else "Recurring",
+                        text = if (task.isRecurrenceTemplate) stringResource(R.string.task_repeat_generic) else stringResource(R.string.task_status_recurring),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -546,14 +555,14 @@ fun TaskItem(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "${subtaskCount.first}/${subtaskCount.second} steps",
+                            text = pluralStringResource(R.plurals.task_subtask_steps, subtaskCount.second, subtaskCount.first, subtaskCount.second),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = "Expand subtasks",
+                            contentDescription = stringResource(R.string.task_expand_subtasks),
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -580,7 +589,7 @@ fun TaskItem(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Snoozed until $snoozeTimeText",
+                            text = stringResource(R.string.task_snoozed_until, snoozeTimeText),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -611,7 +620,7 @@ fun TaskItem(
                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(12.dp), tint = chipTextColor)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (task.isCompleted) "Completed $daysRolledOver days late" else "${daysRolledOver}d pending",
+                            text = if (task.isCompleted) pluralStringResource(R.plurals.task_completed_days_late, daysRolledOver, daysRolledOver) else stringResource(R.string.task_days_pending_short, daysRolledOver),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color = chipTextColor
                         )
@@ -631,7 +640,7 @@ fun TaskItem(
                             color = PredefinedTags.colorForTag(tag).copy(alpha = 0.15f)
                         ) {
                             Text(
-                                text = tag,
+                                text = PredefinedTags.displayName(tag),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                 color = PredefinedTags.colorForTag(tag),
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -730,21 +739,21 @@ fun TaskItem(
                     if (task.isCalendarEvent) {
                         Icon(
                             imageVector = if (task.syncFailed) Icons.Default.CloudOff else if (task.isSyncing) Icons.Default.Sync else Icons.Default.Event,
-                            contentDescription = "Google Calendar Event",
+                            contentDescription = stringResource(R.string.task_google_calendar_event),
                             modifier = Modifier.size(14.dp),
                             tint = iconTint
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         // Show calendar name or event type label
                         val calLabel = when {
-                            task.syncFailed -> "Tap to retry"
-                            task.isSyncing -> "Syncing..."
+                            task.syncFailed -> stringResource(R.string.task_tap_to_retry)
+                            task.isSyncing -> stringResource(R.string.task_syncing)
                             else -> when (task.eventType) {
-                                "holiday" -> task.calendarName ?: "Holiday"
-                                "birthday" -> "Birthdays"
-                                "focusTime" -> "Focus Time"
-                                "outOfOffice" -> "Out of Office"
-                                else -> task.calendarName ?: "Calendar"
+                                "holiday" -> task.calendarName ?: stringResource(R.string.task_event_holiday)
+                                "birthday" -> stringResource(R.string.task_event_birthdays)
+                                "focusTime" -> stringResource(R.string.task_event_focus_time)
+                                "outOfOffice" -> stringResource(R.string.task_event_out_of_office)
+                                else -> task.calendarName ?: stringResource(R.string.task_calendar)
                             }
                         }
                         Text(
@@ -758,7 +767,7 @@ fun TaskItem(
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Retry sync",
+                                contentDescription = stringResource(R.string.task_retry_sync),
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.error
                             )
@@ -766,13 +775,13 @@ fun TaskItem(
                     } else if (task.isGoogleTask) {
                         Icon(
                             imageVector = if (task.syncFailed) Icons.Default.CloudOff else if (task.isSyncing) Icons.Default.Sync else Icons.AutoMirrored.Filled.Assignment,
-                            contentDescription = "Google Task",
+                            contentDescription = stringResource(R.string.task_google_task),
                             modifier = Modifier.size(14.dp),
                             tint = iconTint
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (task.syncFailed) "Tap to retry" else if (task.isSyncing) "Syncing..." else "Google Tasks",
+                            text = if (task.syncFailed) stringResource(R.string.task_tap_to_retry) else if (task.isSyncing) stringResource(R.string.task_syncing) else stringResource(R.string.task_google_tasks_brand),
                             style = MaterialTheme.typography.labelSmall,
                             color = iconTint
                         )
@@ -780,7 +789,7 @@ fun TaskItem(
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Retry sync",
+                                contentDescription = stringResource(R.string.task_retry_sync),
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.error
                             )
@@ -798,7 +807,7 @@ fun TaskItem(
                         .padding(horizontal = 6.dp, vertical = 1.dp)
                 ) {
                     Text(
-                        text = "Deleted from Google Tasks",
+                        text = stringResource(R.string.task_deleted_from_google_tasks),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium
@@ -816,10 +825,10 @@ fun TaskItem(
             if (sendStatus == "parsing" || sendStatus == "queued" || sendStatus == "sending" || sendStatus == "send_failed") {
                 val isSendError = sendStatus == "send_failed"
                 val sendLabel = when (sendStatus) {
-                    "parsing" -> "Parsing…"
-                    "queued" -> "Queued"
-                    "sending" -> "Sending…"
-                    else -> "Send failed"
+                    "parsing" -> stringResource(R.string.task_send_parsing)
+                    "queued" -> stringResource(R.string.task_send_queued)
+                    "sending" -> stringResource(R.string.task_send_sending)
+                    else -> stringResource(R.string.task_send_failed)
                 }
                 val sendIcon = when (sendStatus) {
                     "queued" -> Icons.Default.Schedule
@@ -900,7 +909,7 @@ fun TaskItem(
                 ) {
                     Icon(
                         Icons.Default.MoreVert,
-                        contentDescription = "Options",
+                        contentDescription = stringResource(R.string.task_options),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -911,7 +920,7 @@ fun TaskItem(
                 ) {
                     if (onDetail != null) {
                         DropdownMenuItem(
-                            text = { Text("Details") },
+                            text = { Text(stringResource(R.string.task_details)) },
                             onClick = {
                                 showMenu = false
                                 onDetail()
@@ -920,7 +929,7 @@ fun TaskItem(
                     }
                     if (onEdit != null) {
                         DropdownMenuItem(
-                            text = { Text("Edit") },
+                            text = { Text(stringResource(R.string.common_edit)) },
                             onClick = {
                                 showMenu = false
                                 onEdit()
@@ -937,7 +946,7 @@ fun TaskItem(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Focus Timer")
+                                    Text(stringResource(R.string.home_focus_timer))
                                 }
                             },
                             onClick = {
@@ -948,7 +957,7 @@ fun TaskItem(
                     }
                     if (!task.isInfoOnly) {
                         DropdownMenuItem(
-                            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                            text = { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 onDelete()
@@ -1043,7 +1052,7 @@ fun SwipeableTaskItem(
                     val scale = 0.85f + (progress * 0.15f).coerceIn(0f, 0.15f)
                     
                     Text(
-                        text = "Delete",
+                        text = stringResource(R.string.common_delete),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleSmall,
@@ -1113,7 +1122,7 @@ fun SubtaskList(
                 ) {
                     Icon(
                         imageVector = if (subtask.isCompleted) Icons.Default.CheckCircle else Icons.Outlined.Circle,
-                        contentDescription = if (subtask.isCompleted) "Completed" else "Uncompleted",
+                        contentDescription = if (subtask.isCompleted) stringResource(R.string.task_status_completed) else stringResource(R.string.task_status_uncompleted),
                         tint = if (subtask.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(20.dp)
                     )

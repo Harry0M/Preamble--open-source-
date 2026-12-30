@@ -22,4 +22,9 @@
   <string name="common_clear">Löschen</string>
   <string name="common_dismiss">Ausblenden</string>
   <string name="common_sign_in_with_google">Mit Google anmelden</string>
+  <!-- Shared words added in FEAT-002 -->
+  <string name="common_today">Heute</string>
+  <string name="common_tomorrow">Morgen</string>
+  <string name="common_previous_month">Vorheriger Monat</string>
+  <string name="common_next_month">Nächster Monat</string>
 </resources>

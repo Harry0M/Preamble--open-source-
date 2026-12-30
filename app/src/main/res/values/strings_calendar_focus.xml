@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Calendar screen -->
+  <string name="cal_view_month">Month</string>
+  <string name="cal_view_simple">Simple</string>
+  <string name="cal_view_week">Week</string>
+  <string name="cal_view_day">Day</string>
+  <string name="cal_previous">Previous</string>
+  <string name="cal_next">Next</string>
+  <string name="cal_filters">Filters</string>
+  <string name="cal_bullet_prefix">• %1$s</string>
+  <string name="cal_priority_med">Med</string>
+  <string name="cal_filter_timed">Timed</string>
+  <string name="cal_filter_google" translatable="false">Google</string>
+  <string name="cal_clear_filters">Clear ✕</string>
+  <string name="cal_monthly_streak">Monthly Streak</string>
+  <string name="cal_heat_less">Less</string>
+  <string name="cal_heat_more">More</string>
+  <string name="cal_no_tasks_day">No tasks planned for this day</string>
+  <string name="cal_select_date">Select a date to view tasks</string>
+  <string name="cal_toggle">Toggle</string>
+  <string name="cal_plus_more">+%1$d more</string>
+  <string name="cal_empty_hint">Tap below to add a new task or event to your schedule.</string>
+  <!-- Festivals and observances (fixed dates) -->
+  <string name="festival_new_year">New Year</string>
+  <string name="festival_lohri">Lohri</string>
+  <string name="festival_makar_sankranti">Makar Sankranti</string>
+  <string name="festival_pongal">Pongal</string>
+  <string name="festival_republic_day_in">Republic Day 🇮🇳</string>
+  <string name="festival_valentines_day">Valentine\'s Day</string>
+  <string name="festival_womens_day">Women\'s Day</string>
+  <string name="festival_ambedkar_jayanti">Ambedkar Jayanti</string>
+  <string name="festival_may_day">May Day</string>
+  <string name="festival_yoga_day">Yoga Day</string>
+  <string name="festival_independence_day_us">Independence Day 🇺🇸</string>
+  <string name="festival_independence_day_in">Independence Day 🇮🇳</string>
+  <string name="festival_national_sports_day">National Sports Day</string>
+  <string name="festival_teachers_day">Teachers\' Day</string>
+  <string name="festival_gandhi_jayanti">Gandhi Jayanti</string>
+  <string name="festival_halloween">Halloween</string>
+  <string name="festival_childrens_day">Children\'s Day</string>
+  <string name="festival_constitution_day">Constitution Day</string>
+  <string name="festival_christmas">Christmas 🎄</string>
+  <string name="festival_new_years_eve">New Year\'s Eve</string>
+  <!-- Focus timer and focus history -->
+  <string name="focus_duration_hours">%1$dh</string>
+  <string name="focus_duration_minutes">%1$dm</string>
+  <string name="focus_duration_seconds">%1$ds</string>
+  <string name="focus_duration_hm">%1$dh %2$dm</string>
+  <string name="focus_duration_minutes_short">%1$dm</string>
+  <plurals name="focus_minutes_count">
+    <item quantity="one">%1$d min</item>
+    <item quantity="other">%1$d mins</item>
+  </plurals>
+  <plurals name="focus_count_completed">
+    <item quantity="one">%1$d completed</item>
+    <item quantity="other">%1$d completed</item>
+  </plurals>
+  <plurals name="focus_count_stopped">
+    <item quantity="one">%1$d stopped</item>
+    <item quantity="other">%1$d stopped</item>
+  </plurals>
+  <string name="focus_counts_both">%1$s  ·  %2$s</string>
+  <string name="focus_custom_duration_title">Custom Timer Duration</string>
+  <string name="focus_custom_duration_hint">Drag slider or tap preset shortcuts to set focus time</string>
+  <string name="focus_quick_presets">Quick Presets</string>
+  <string name="focus_set_minute_timer">Set %1$d Min Timer</string>
+  <string name="focus_time_by_task">Time by task</string>
+  <string name="focus_todays_sessions">Today’s sessions</string>
+  <plurals name="focus_sessions_last_days">
+    <item quantity="one">Sessions in the last %1$d day</item>
+    <item quantity="other">Sessions in the last %1$d days</item>
+  </plurals>
+  <string name="focus_sessions">Sessions</string>
+  <string name="focus_stats">Focus stats</string>
+  <plurals name="focus_last_days">
+    <item quantity="one">Last %1$d day</item>
+    <item quantity="other">Last %1$d days</item>
+  </plurals>
+  <string name="focus_without_task">Without a task</string>
+  <string name="focus_untitled_task">Untitled task</string>
+  <string name="focus_stopped">Stopped</string>
+  <string name="focus_empty_title">No focus time yet</string>
+  <string name="focus_empty_body">Finished and stopped sessions appear here.</string>
+  <string name="focus_standalone_session">Standalone session</string>
+  <string name="focus_state_paused">Paused</string>
+  <string name="focus_state_focused">Focused</string>
+  <string name="focus_state_ready">Ready</string>
+  <string name="focus_add_time">Add time</string>
+  <string name="focus_session_length">Session length</string>
+  <string name="focus_custom_duration">Custom duration</string>
+  <string name="focus_stop_timer">Stop Timer</string>
+  <string name="focus_resume">Resume</string>
+  <string name="focus_pause">Pause</string>
+  <string name="focus_complete_session">Complete Session</string>
+  <string name="focus_back_to_home">Back to Home</string>
+  <string name="focus_task_timer">Task Timer</string>
+</resources>

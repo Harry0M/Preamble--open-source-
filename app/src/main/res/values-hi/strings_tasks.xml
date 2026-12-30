@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Tag display names (stored tag names stay English) -->
+  <string name="tag_personal">निजी</string>
+  <string name="tag_home">घर</string>
+  <string name="tag_family">परिवार</string>
+  <string name="tag_social">सोशल</string>
+  <string name="tag_work">काम</string>
+  <string name="tag_meeting">मीटिंग</string>
+  <string name="tag_project">प्रोजेक्ट</string>
+  <string name="tag_study">पढ़ाई</string>
+  <string name="tag_health">सेहत</string>
+  <string name="tag_fitness">फ़िटनेस</string>
+  <string name="tag_food">खाना</string>
+  <string name="tag_finance">पैसा</string>
+  <string name="tag_shopping">शॉपिंग</string>
+  <string name="tag_travel">यात्रा</string>
+  <string name="tag_errand">काम-काज</string>
+  <string name="tag_ideas">आइडिया</string>
+  <string name="tag_creative">क्रिएटिव</string>
+  <string name="tag_urgent">ज़रूरी</string>
+  <string name="tag_important">अहम</string>
+  <!-- Add task sheet -->
+  <string name="task_added_toast">टास्क जोड़ा गया ✓</string>
+  <string name="task_add_hint_1">आज़माएं: \'शाम 5 बजे राशन खरीदना !high\'</string>
+  <string name="task_add_hint_2">आज़माएं: \'कल John के साथ मीटिंग\'</string>
+  <string name="task_add_hint_3">आज़माएं: \'आज रात मम्मी को कॉल #personal\'</string>
+  <string name="task_add_hint_4">आज़माएं: \'रोज़ सुबह 7 बजे वर्कआउट\'</string>
+  <plurals name="task_tags_count">
+    <item quantity="one">%1$d टैग</item>
+    <item quantity="other">%1$d टैग</item>
+  </plurals>
+  <string name="task_ai_thinking">सोच रहा है…</string>
+  <plurals name="task_friends_count">
+    <item quantity="one">%1$d दोस्त</item>
+    <item quantity="other">%1$d दोस्त</item>
+  </plurals>
+  <plurals name="task_circles_count">
+    <item quantity="one">%1$d सर्कल</item>
+    <item quantity="other">%1$d सर्कल</item>
+  </plurals>
+  <plurals name="task_assignees_count_lower">
+    <item quantity="one">%1$d असाइनी</item>
+    <item quantity="other">%1$d असाइनी</item>
+  </plurals>
+  <plurals name="task_assignees_count">
+    <item quantity="one">%1$d असाइनी</item>
+    <item quantity="other">%1$d असाइनी</item>
+  </plurals>
+  <string name="task_type_one_day">एक दिन</string>
+  <string name="task_type_active">एक्टिव</string>
+  <string name="task_repeat">दोहराएं</string>
+  <string name="task_type_info">टास्क टाइप की जानकारी</string>
+  <string name="task_schedule_cd">शेड्यूल</string>
+  <string name="task_priority">प्राथमिकता</string>
+  <string name="task_priority_none">कोई नहीं</string>
+  <string name="task_priority_low">कम</string>
+  <string name="task_priority_medium">मध्यम</string>
+  <string name="task_priority_high">ऊंची</string>
+  <string name="task_priority_none_default">कोई नहीं (डिफ़ॉल्ट)</string>
+  <string name="task_priority_low_label">कम प्राथमिकता</string>
+  <string name="task_priority_medium_label">मध्यम प्राथमिकता</string>
+  <string name="task_priority_high_label">ऊंची प्राथमिकता</string>
+  <string name="task_selected">चुना गया</string>
+  <string name="task_tags">टैग</string>
+  <string name="task_tag">टैग</string>
+  <string name="task_track_as_habit">आदत की तरह ट्रैक करें</string>
+  <string name="task_habit">आदत</string>
+  <string name="task_details">विवरण</string>
+  <string name="task_notes">नोट्स</string>
+  <string name="task_assignees">असाइनी</string>
+  <string name="task_mark_as_event">कस्टम इवेंट बनाएं</string>
+  <string name="task_event">इवेंट</string>
+  <string name="task_options_info">टास्क विकल्पों की जानकारी</string>
+  <string name="task_collapse_options">विकल्प छिपाएं</string>
+  <string name="task_more_options">और विकल्प</string>
+  <string name="task_event_icon">इवेंट आइकन</string>
+  <string name="task_event_color">इवेंट का रंग</string>
+  <string name="task_add_details_hint">विवरण जोड़ें (वैकल्पिक)</string>
+  <string name="task_subtasks">सबटास्क</string>
+  <string name="task_add_subtask">सबटास्क जोड़ें</string>
+  <string name="task_sync_google_calendar">Google Calendar से सिंक करें</string>
+  <string name="task_sync_google_tasks">Google Tasks से सिंक करें</string>
+  <string name="task_info">जानकारी</string>
+  <string name="task_google_tasks_no_repeat">Google Tasks दोहराने वाले टास्क सपोर्ट नहीं करता। इसकी जगह कैलेंडर इस्तेमाल करें।</string>
+  <string name="task_set_time">समय सेट करें</string>
+  <string name="task_set_date">तारीख सेट करें</string>
+  <string name="task_got_it">समझ गया</string>
+  <string name="task_types_title">टास्क के प्रकार</string>
+  <string name="task_types_intro">चुनें कि आपका टास्क कैसे काम करे:</string>
+  <string name="task_types_one_day_title">एक दिन का टास्क</string>
+  <string name="task_types_one_day_body">सिर्फ़ तय दिन के लिए रहता है। पूरा न होने पर एक्टिव व्यू से हट जाता है।</string>
+  <string name="task_types_active_title">पूरा होने तक एक्टिव</string>
+  <string name="task_types_active_body">जब तक आप इसे पूरा न करें, यह अपने आप अगले दिन चला जाता है। उन टास्क के लिए बढ़िया जिन्हें भूलना नहीं चाहते।</string>
+  <string name="task_recurring_task">दोहराने वाला टास्क</string>
+  <string name="task_types_recurring_body">शेड्यूल पर दोहराता है — रोज़, हर हफ़्ते या कस्टम। हर बार अलग होता है।</string>
+  <string name="task_options_title">टास्क विकल्प</string>
+  <string name="task_options_intro">तय करें कि आप टास्क कैसे ट्रैक करें:</string>
+  <string name="task_options_habit_body">लगातार रोज़ पूरा करके अपनी स्ट्रीक बनाएं। सिर्फ़ दोहराने वाले टास्क के लिए।</string>
+  <string name="task_options_event_body">इस टास्क को कस्टम आइकन और रंग वाला खास इवेंट बनाएं ताकि लिस्ट में अलग दिखे।</string>
+  <string name="task_options_priority_title">प्राथमिकता फ़्लैग</string>
+  <string name="task_options_priority_body">प्राथमिकता (कम, मध्यम, ऊंची) तय करें ताकि टास्क रंग से पहचाने जाएं और ज़रूरी काम दिखें।</string>
+  <string name="task_options_tag_body">कैटेगरी टैग लगाकर मिलते-जुलते टास्क एक साथ रखें और लिस्ट आसानी से फ़िल्टर करें।</string>
+  <!-- Task detail sheet -->
+  <string name="task_start_focus_timer">फ़ोकस टाइमर शुरू करें</string>
+  <string name="task_copy_to_today">आज में कॉपी करें</string>
+  <string name="task_description">विवरण</string>
+  <string name="task_focus_time">फ़ोकस टाइम</string>
+  <string name="task_start_timer">टाइमर शुरू करें</string>
+  <string name="task_focus_history">फ़ोकस हिस्ट्री</string>
+  <string name="task_collaborators">सहयोगी</string>
+  <string name="task_location">जगह</string>
+  <string name="task_meeting">मीटिंग</string>
+  <string name="task_join_video_meeting">वीडियो मीटिंग में शामिल हों</string>
+  <string name="task_attendees_count">प्रतिभागी (%1$d)</string>
+  <string name="task_reminders">रिमाइंडर</string>
+  <string name="task_remove_reminder">रिमाइंडर हटाएं</string>
+  <string name="task_add_reminder">रिमाइंडर जोड़ें</string>
+  <string name="task_add_reminder_chip">+ रिमाइंडर जोड़ें</string>
+  <string name="task_reminder_already_set">✓ %1$s</string>
+  <string name="task_reminder_deadline_passed">डेडलाइन निकल गई — अभी से याद दिलाएं</string>
+  <string name="task_reminder_all_day_hint">पूरे दिन का टास्क — रिमाइंडर का समय चुनें</string>
+  <string name="task_reminder_today_at">आज %1$s</string>
+  <string name="task_reminder_tomorrow_at">कल %1$s</string>
+  <string name="task_reminder_custom">कस्टम तारीख और समय</string>
+  <string name="task_reminder_generic">रिमाइंडर</string>
+  <plurals name="task_reminder_minutes_before">
+    <item quantity="one">%1$d मिनट पहले</item>
+    <item quantity="other">%1$d मिनट पहले</item>
+  </plurals>
+  <plurals name="task_reminder_hours_before">
+    <item quantity="one">%1$d घंटा पहले</item>
+    <item quantity="other">%1$d घंटे पहले</item>
+  </plurals>
+  <plurals name="task_reminder_days_before">
+    <item quantity="one">%1$d दिन पहले</item>
+    <item quantity="other">%1$d दिन पहले</item>
+  </plurals>
+  <plurals name="task_reminder_in_minutes">
+    <item quantity="one">%1$d मिनट में</item>
+    <item quantity="other">%1$d मिनट में</item>
+  </plurals>
+  <plurals name="task_reminder_in_hours">
+    <item quantity="one">%1$d घंटे में</item>
+    <item quantity="other">%1$d घंटे में</item>
+  </plurals>
+  <string name="task_rollover_on_hint">आगे बढ़ रहा है — एक बार वाला बनाने के लिए टैप करें</string>
+  <string name="task_rollover_off_hint">एक बार वाला — रोज़ आगे बढ़ाने के लिए टैप करें</string>
+  <string name="task_habit_tracker">हैबिट ट्रैकर</string>
+  <plurals name="task_habit_current_streak">
+    <item quantity="one">मौजूदा स्ट्रीक: %1$d दिन</item>
+    <item quantity="other">मौजूदा स्ट्रीक: %1$d दिन</item>
+  </plurals>
+  <string name="task_habit_super_streaks">सुपर स्ट्रीक: %1$s (%2$d)</string>
+  <string name="task_snoozed_until">%1$s तक स्नूज़</string>
+  <string name="task_snooze_label">स्नूज़:</string>
+  <plurals name="task_snooze_hours">
+    <item quantity="one">%1$d घंटा</item>
+    <item quantity="other">%1$d घंटे</item>
+  </plurals>
+  <string name="task_attachments_count">अटैचमेंट (%1$d)</string>
+  <string name="task_attachment">अटैचमेंट</string>
+  <string name="task_open_in">इसमें खोलें</string>
+  <string name="task_completed_at">%1$s को पूरा हुआ</string>
+  <string name="task_date_at_time">%1$s, %2$s बजे</string>
+  <string name="task_organized_by">%1$s द्वारा आयोजित</string>
+  <string name="task_visibility_public">सार्वजनिक</string>
+  <string name="task_visibility_private">निजी</string>
+  <string name="task_visibility_confidential">गोपनीय</string>
+  <string name="task_from_calendar">यहां से: %1$s</string>
+  <string name="task_open_in_maps">मैप्स में खोलें</string>
+  <string name="task_event_holiday">छुट्टी</string>
+  <string name="task_event_birthday">जन्मदिन</string>
+  <string name="task_event_birthdays">जन्मदिन</string>
+  <string name="task_event_focus_time">फ़ोकस टाइम</string>
+  <string name="task_event_out_of_office">ऑफ़िस से बाहर</string>
+  <string name="task_organizer">आयोजक</string>
+  <!-- Rollover and recurrence card -->
+  <string name="task_rollover_finally_done">आखिरकार हो गया!</string>
+  <plurals name="task_rollover_on_fire">
+    <item quantity="one">आग लगी है — %1$d दिन!</item>
+    <item quantity="other">आग लगी है — %1$d दिन!</item>
+  </plurals>
+  <string name="task_rollover_getting_overdue">देर हो रही है</string>
+  <string name="task_rollover_moved_from_yesterday">कल से आगे बढ़ा</string>
+  <string name="task_rollover_active">एक्टिव टास्क</string>
+  <plurals name="task_rollover_completed_after">
+    <item quantity="one">%1$d दिन बाद पूरा</item>
+    <item quantity="other">%1$d दिन बाद पूरा</item>
+  </plurals>
+  <string name="task_rollover_completed_today">आज पूरा हुआ</string>
+  <string name="task_rollover_waiting_since">%1$s से इंतज़ार में</string>
+  <plurals name="task_rollover_carrying_over">
+    <item quantity="one">%1$d दिन से आगे बढ़ रहा है</item>
+    <item quantity="other">%1$d दिन से आगे बढ़ रहा है</item>
+  </plurals>
+  <plurals name="task_rollover_rolled_over_ago">
+    <item quantity="one">%1$d दिन पहले आगे बढ़ा</item>
+    <item quantity="other">%1$d दिन पहले आगे बढ़ा</item>
+  </plurals>
+  <string name="task_rollover_created_today">आज बनाया — लगे रहिए!</string>
+  <string name="task_toggle_expand">खोलें/बंद करें</string>
+  <string name="task_pending_duration">बाकी रहने की अवधि</string>
+  <plurals name="task_days_count">
+    <item quantity="one">%1$d दिन</item>
+    <item quantity="other">%1$d दिन</item>
+  </plurals>
+  <string name="task_day_number">दिन %1$d</string>
+  <string name="task_status_completed">पूरा हुआ</string>
+  <string name="task_schedule">शेड्यूल: %1$s</string>
+  <string name="task_started">शुरू</string>
+  <string name="task_ends">खत्म</string>
+  <string name="task_status">स्थिति</string>
+  <string name="task_ongoing">जारी</string>
+  <string name="task_progress">प्रगति</string>
+  <plurals name="task_recurrence_progress">
+    <item quantity="one">%1$d%%  ·  %2$d/%3$d दिन</item>
+    <item quantity="other">%1$d%%  ·  %2$d/%3$d दिन</item>
+  </plurals>
+  <string name="task_started_today">आज शुरू हुआ</string>
+  <plurals name="task_running_for_days">
+    <item quantity="one">%1$d दिन से चल रहा है</item>
+    <item quantity="other">%1$d दिन से चल रहा है</item>
+  </plurals>
+  <!-- Recurrence descriptions and picker -->
+  <string name="task_repeat_daily">हर दिन</string>
+  <plurals name="task_repeat_every_days">
+    <item quantity="one">हर %1$d दिन</item>
+    <item quantity="other">हर %1$d दिन</item>
+  </plurals>
+  <string name="task_repeat_weekly">हर हफ़्ते</string>
+  <string name="task_repeat_weekly_on">हर हफ़्ते %1$s को</string>
+  <plurals name="task_repeat_every_weeks">
+    <item quantity="one">हर %1$d हफ़्ते</item>
+    <item quantity="other">हर %1$d हफ़्ते</item>
+  </plurals>
+  <plurals name="task_repeat_every_weeks_on">
+    <item quantity="one">हर %1$d हफ़्ते %2$s को</item>
+    <item quantity="other">हर %1$d हफ़्ते %2$s को</item>
+  </plurals>
+  <string name="task_repeat_monthly">हर महीने</string>
+  <plurals name="task_repeat_every_months">
+    <item quantity="one">हर %1$d महीने</item>
+    <item quantity="other">हर %1$d महीने</item>
+  </plurals>
+  <string name="task_repeat_yearly">हर साल</string>
+  <plurals name="task_repeat_every_years">
+    <item quantity="one">हर %1$d साल</item>
+    <item quantity="other">हर %1$d साल</item>
+  </plurals>
+  <string name="task_repeat_custom">कस्टम दोहराव</string>
+  <plurals name="task_repeat_every_days_custom">
+    <item quantity="one">हर %1$d दिन (कस्टम)</item>
+    <item quantity="other">हर %1$d दिन (कस्टम)</item>
+  </plurals>
+  <string name="task_repeat_generic">दोहराने वाला</string>
+  <string name="task_recurrence_none">कोई नहीं</string>
+  <string name="task_recurrence_daily">रोज़</string>
+  <string name="task_recurrence_weekly">हर हफ़्ते</string>
+  <string name="task_recurrence_monthly">हर महीने</string>
+  <string name="task_recurrence_yearly">हर साल</string>
+  <string name="task_recurrence_custom">कस्टम</string>
+  <string name="task_repeat_on_days">इन दिनों</string>
+  <string name="task_repeat_every_prefix">हर</string>
+  <plurals name="task_repeat_unit_days">
+    <item quantity="one">दिन</item>
+    <item quantity="other">दिन</item>
+  </plurals>
+  <plurals name="task_repeat_unit_weeks">
+    <item quantity="one">हफ़्ते</item>
+    <item quantity="other">हफ़्ते</item>
+  </plurals>
+  <plurals name="task_repeat_unit_months">
+    <item quantity="one">महीने</item>
+    <item quantity="other">महीने</item>
+  </plurals>
+  <plurals name="task_repeat_unit_years">
+    <item quantity="one">साल</item>
+    <item quantity="other">साल</item>
+  </plurals>
+  <string name="task_decrease">घटाएं</string>
+  <string name="task_increase">बढ़ाएं</string>
+  <string name="task_repeat_ends_on">खत्म: %1$s</string>
+  <string name="task_repeat_no_end_date">कोई अंतिम तारीख नहीं</string>
+  <!-- Edit task sheets -->
+  <string name="task_edit_title">टास्क बदलें</string>
+  <plurals name="task_completed_days_late">
+    <item quantity="one">%1$d दिन देर से पूरा</item>
+    <item quantity="other">%1$d दिन देर से पूरा</item>
+  </plurals>
+  <plurals name="task_pending_for_days">
+    <item quantity="one">%1$d दिन से बाकी</item>
+    <item quantity="other">%1$d दिन से बाकी</item>
+  </plurals>
+  <string name="task_saved_locally">डिवाइस पर सेव किया गया। ऑनलाइन होने पर सिंक होगा।</string>
+  <string name="task_title_label">शीर्षक</string>
+  <string name="task_title_hint">क्या करना है?</string>
+  <string name="task_title_placeholder">टास्क का नाम</string>
+  <string name="task_assigned_members_status">असाइन किए गए सदस्य और स्थिति</string>
+  <string name="task_date">तारीख</string>
+  <string name="task_not_set">सेट नहीं</string>
+  <string name="task_time">समय</string>
+  <string name="task_all_day">पूरा दिन</string>
+  <string name="task_all_day_title">पूरा दिन</string>
+  <string name="task_clear_time">समय हटाएं</string>
+  <string name="task_description_hint">नोट्स या विवरण जोड़ें...</string>
+  <string name="task_rollover">आगे बढ़ाना</string>
+  <string name="task_keep_active_until_completed">पूरा होने तक एक्टिव रखें</string>
+  <string name="task_custom_event">कस्टम इवेंट</string>
+  <string name="task_event_mode_active">इवेंट मोड चालू</string>
+  <string name="task_designate_as_event">इवेंट बनाएं</string>
+  <string name="task_track_as_event">इवेंट की तरह ट्रैक करें</string>
+  <string name="task_habit_mode_active">🔥 आदत मोड चालू</string>
+  <string name="task_habit_mode_local">🔥 आदत मोड — आपकी स्ट्रीक का डेटा Preamble में ही रहता है</string>
+  <string name="task_habit_google_unsupported">इसे आदत की तरह ट्रैक करने के लिए लोकल टास्क बनाएं — आदतें अभी Google से सिंक नहीं होतीं 🔥</string>
+  <string name="task_update">अपडेट करें</string>
+  <string name="task_created">बनाया गया</string>
+  <string name="task_event_google_only">यह इवेंट सिर्फ़ Google Calendar में बदला जा सकता है।</string>
+  <string name="task_save_changes">बदलाव सेव करें</string>
+  <string name="task_remove_member_title">सदस्य हटाएं?</string>
+  <string name="task_remove_member_body">%1$s इस शेयर किए गए टास्क तक पहुंच खो देंगे। उनकी पूरी होने की स्थिति हिस्ट्री में रहेगी, पर सदस्य लिस्ट में नहीं दिखेगी।</string>
+  <string name="task_transfer_title">मालिकाना हक़ सौंपें?</string>
+  <string name="task_transfer_body">%1$s इस शेयर किए गए टास्क के एडमिन बनेंगे। जब तक आप न छोड़ें, आप सदस्य बने रहेंगे।</string>
+  <string name="task_transfer">सौंपें</string>
+  <string name="task_leave_title">शेयर किया गया टास्क छोड़ें?</string>
+  <string name="task_leave_body">यह टास्क आपकी लिस्ट से हट जाएगा। बाकी सदस्यों की कॉपी और प्रगति बनी रहेगी।</string>
+  <string name="task_leave">छोड़ें</string>
+  <string name="task_local_task">लोकल टास्क</string>
+  <!-- Task list rows -->
+  <string name="task_status_missed">छूट गया</string>
+  <string name="task_status_recurring">दोहराने वाला</string>
+  <string name="task_status_uncompleted">अधूरा</string>
+  <plurals name="task_subtask_steps">
+    <item quantity="one">%1$d/%2$d स्टेप</item>
+    <item quantity="other">%1$d/%2$d स्टेप</item>
+  </plurals>
+  <string name="task_expand_subtasks">सबटास्क दिखाएं</string>
+  <string name="task_days_pending_short">%1$d दिन बाकी</string>
+  <string name="task_google_calendar_event">Google Calendar इवेंट</string>
+  <string name="task_tap_to_retry">दोबारा कोशिश के लिए टैप करें</string>
+  <string name="task_syncing">सिंक हो रहा है...</string>
+  <string name="task_calendar">कैलेंडर</string>
+  <string name="task_retry_sync">सिंक फिर से करें</string>
+  <string name="task_google_task">Google Tasks टास्क</string>
+  <string name="task_deleted_from_google_tasks">Google Tasks से हटाया गया</string>
+  <string name="task_send_parsing">पढ़ा जा रहा है…</string>
+  <string name="task_send_queued">कतार में</string>
+  <string name="task_send_sending">भेजा जा रहा है…</string>
+  <string name="task_send_failed">भेजना विफल</string>
+  <string name="task_options">विकल्प</string>
+  <!-- Subtasks -->
+  <string name="task_collapse_subtasks">सबटास्क छिपाएं</string>
+  <string name="task_complete_all">सभी पूरे करें</string>
+  <string name="task_see_more">%1$d और देखें</string>
+  <string name="task_no_subtasks">अभी कोई सबटास्क नहीं। जोड़ने के लिए + पर टैप करें।</string>
+  <string name="task_delete_subtask">सबटास्क हटाएं</string>
+  <string name="task_add_subtask_hint">सबटास्क जोड़ें...</string>
+  <!-- Task detail dialog -->
+  <string name="task_no_date">कोई तारीख नहीं</string>
+  <string name="task_meeting_link">मीटिंग लिंक</string>
+  <string name="task_event_google_api_rule">Google API के नियमों के अनुसार इस इवेंट टाइप (%1$s) को दूसरे ऐप से हटाया या बदला नहीं जा सकता। इसे सीधे Google Calendar में मैनेज करें।</string>
+  <!-- Procrastination and delayed tasks -->
+  <string name="task_procrastinating_title">टाले जा रहे टास्क</string>
+  <string name="task_procrastinating_busy">दूसरा टास्क चुनने से पहले अभी का सेशन पूरा करें।</string>
+  <string name="task_procrastinating_body">ड्यू डेट के बाद भी टाले गए। फ़ोकस शुरू करने के लिए टास्क पर टैप करें।</string>
+  <string name="task_set_timer_for">%1$s के लिए टाइमर सेट करें</string>
+  <string name="task_show_less">कम दिखाएं</string>
+  <string name="task_show_more">और दिखाएं</string>
+  <string name="task_procrastination_all_caught_up">सब पूरा — अभी कोई टास्क देर से बाकी नहीं है।</string>
+  <plurals name="task_delayed_tasks_count">
+    <item quantity="one">%1$d देर वाला टास्क</item>
+    <item quantity="other">%1$d देर वाले टास्क</item>
+  </plurals>
+  <string name="task_total_delay_days">कुल %1$d दिन की देरी</string>
+  <string name="task_chronic_count">%1$d ≥ %2$d दिन</string>
+  <string name="task_lower_is_better">जितना कम उतना अच्छा</string>
+  <string name="task_procrastination_score">टालमटोल स्कोर</string>
+  <string name="task_procrastination_level_clear">सब ठीक</string>
+  <string name="task_procrastination_level_light">थोड़ी देरी</string>
+  <string name="task_procrastination_level_moderate">बढ़ रहा है</string>
+  <string name="task_procrastination_level_high">ज़्यादा देरी</string>
+  <!-- Eisenhower matrix -->
+  <string name="task_eisenhower_do_first">पहले करें</string>
+  <string name="task_eisenhower_do_first_sub">ज़रूरी और अहम</string>
+  <string name="task_eisenhower_schedule">शेड्यूल करें</string>
+  <string name="task_eisenhower_schedule_sub">अहम, पर ज़रूरी नहीं</string>
+  <string name="task_eisenhower_delegate">दूसरों को दें</string>
+  <string name="task_eisenhower_delegate_sub">ज़रूरी, पर अहम नहीं</string>
+  <string name="task_eisenhower_eliminate">हटा दें</string>
+  <string name="task_eisenhower_eliminate_sub">दोनों नहीं</string>
+  <string name="task_no_tasks">कोई टास्क नहीं</string>
+  <!-- Theme colour picker -->
+  <string name="color_theme_color">थीम का रंग</string>
+  <string name="color_choose_theme_color">थीम का रंग चुनें</string>
+  <string name="color_wallpaper_colors">वॉलपेपर के रंग</string>
+  <string name="color_wallpaper_colors_hint">अपने वॉलपेपर से रंग लें</string>
+  <string name="color_custom_color">कस्टम रंग</string>
+  <string name="color_apply_custom_color">कस्टम रंग लगाएं</string>
+  <string name="color_pale">हल्के रंग</string>
+  <string name="color_presets">प्रीसेट</string>
+  <string name="color_reset_monochrome">रीसेट (मोनोक्रोम)</string>
+</resources>

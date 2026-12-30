@@ -34,6 +34,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
 
 @Composable
 internal fun DelayedTasks(
@@ -83,13 +86,13 @@ internal fun DelayedTasks(
 
         Spacer(Modifier.height(14.dp * scale))
         Text(
-            "Procrastinating tasks",
+            stringResource(R.string.task_procrastinating_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            if (timerBusy) "Finish your current session before picking another task."
-            else "Put off past their due date. Tap a task to start focusing.",
+            if (timerBusy) stringResource(R.string.task_procrastinating_busy)
+            else stringResource(R.string.task_procrastinating_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 3.dp, bottom = 8.dp)
@@ -101,7 +104,7 @@ internal fun DelayedTasks(
                 val badgeTint = if (isChronic) Color(0xFF5C1E17) else Color(0xFF483214)
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clickable(enabled = !timerBusy, onClickLabel = "Set timer for " + task.title) { onSelect(task) }
+                        .clickable(enabled = !timerBusy, onClickLabel = stringResource(R.string.task_set_timer_for, task.title)) { onSelect(task) }
                         .padding(vertical = 7.dp * scale),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp * scale)
@@ -121,7 +124,7 @@ internal fun DelayedTasks(
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        if (task.pendingDays == 1) "1 day" else "${task.pendingDays} days",
+                        pluralStringResource(R.plurals.task_days_count, task.pendingDays, task.pendingDays),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (isChronic) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (isChronic) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
@@ -131,7 +134,7 @@ internal fun DelayedTasks(
         }
         if (tasks.size > 4 || expanded) {
             TextButton(onClick = { expanded = !expanded }) {
-                Text(if (expanded) "Show less" else "Show more")
+                Text(if (expanded) stringResource(R.string.task_show_less) else stringResource(R.string.task_show_more))
             }
         }
     }
@@ -155,11 +158,14 @@ private fun ProcrastinationScoreCard(
     }
     val snap = summary.snapshot
     val details = if (snap.delayedCount == 0) {
-        "All caught up — no tasks are waiting overdue right now."
+        stringResource(R.string.task_procrastination_all_caught_up)
     } else {
-        val countLabel = if (snap.delayedCount == 1) "1 delayed task" else "${snap.delayedCount} delayed tasks"
-        val chronicPart = if (snap.chronicCount > 0) " · ${snap.chronicCount} ≥ ${DELAYED_TASK_DAYS}d" else ""
-        "$countLabel · ${snap.totalDelayDays}d total delay$chronicPart · Lower is better"
+        listOfNotNull(
+            pluralStringResource(R.plurals.task_delayed_tasks_count, snap.delayedCount, snap.delayedCount),
+            stringResource(R.string.task_total_delay_days, snap.totalDelayDays),
+            if (snap.chronicCount > 0) stringResource(R.string.task_chronic_count, snap.chronicCount, DELAYED_TASK_DAYS) else null,
+            stringResource(R.string.task_lower_is_better)
+        ).joinToString(" · ")
     }
 
     Column(
@@ -192,12 +198,12 @@ private fun ProcrastinationScoreCard(
                 }
                 Column {
                     Text(
-                        "Procrastination score",
+                        stringResource(R.string.task_procrastination_score),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        summary.level.label,
+                        stringResource(summary.level.labelRes),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

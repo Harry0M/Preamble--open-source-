@@ -39,7 +39,7 @@ fun TagPicker(
                         onTagsChanged(newTags)
                     }
                 },
-                label = { Text(tag.name) },
+                label = { Text(PredefinedTags.displayName(tag.name)) },
                 enabled = !isLocked,
                 leadingIcon = {
                     Box(
@@ -66,7 +66,7 @@ fun TagPickerInline(
                 else selectedTags + tag.name
                 onTagsChanged(newTags)
             },
-            label = { Text(tag.name, style = MaterialTheme.typography.labelSmall) },
+            label = { Text(PredefinedTags.displayName(tag.name), style = MaterialTheme.typography.labelSmall) },
             leadingIcon = {
                 Box(
                     modifier = Modifier

@@ -82,7 +82,7 @@ class ShareableViewModel(
                 return@launch
             }
 
-            val caption = ShareCaption.build(kind, normalizedPreambleId)  // Req 11
+            val caption = ShareCaption.build(content.captionBody, normalizedPreambleId)  // Req 11
             val shared = share(bitmap, caption)
             if (shared.isSuccess) {
                 trackShared(kind)  // Req 10.5
@@ -95,11 +95,12 @@ class ShareableViewModel(
 
     /** Maps a perfect day via [ShareableContentMapper] and shares it (Requirements 9.x, 10.x). */
     fun sharePerfectDay(
+        context: android.content.Context,
         tasksCompleted: Int,
         normalizedPreambleId: String?,
         render: suspend (ShareableContent) -> Result<Bitmap>,
         share: suspend (Bitmap, String) -> Result<Unit>,
-    ) = requestShare(ShareKind.PERFECT_DAY, ShareableContentMapper.fromPerfectDay(tasksCompleted), normalizedPreambleId, render, share)
+    ) = requestShare(ShareKind.PERFECT_DAY, ShareableContentMapper.fromPerfectDay(context, tasksCompleted), normalizedPreambleId, render, share)
 
     /** Clears a previously shown error back to [ShareUiState.Idle]. */
     fun dismissError() {

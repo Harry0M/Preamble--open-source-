@@ -73,6 +73,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import com.theblankstate.preamble.ui.components.CustomDurationBottomSheet
 import com.theblankstate.preamble.ui.viewmodels.TaskTimerViewModel
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
 
 @Composable
 private fun Modifier.expressivePressScale(
@@ -176,7 +179,7 @@ fun TaskTimerScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp * scaleFactor))
                         Text(
-                            text = currentTaskTitle?.takeIf { it.isNotBlank() } ?: if (currentTaskId != null) "Untitled task" else "Standalone session",
+                            text = currentTaskTitle?.takeIf { it.isNotBlank() } ?: if (currentTaskId != null) stringResource(R.string.focus_untitled_task) else stringResource(R.string.focus_standalone_session),
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp * scaleFactor
@@ -243,8 +246,8 @@ fun TaskTimerScreen(
                         Spacer(modifier = Modifier.height(4.dp * scaleFactor))
                         Text(
                             text = if (timerState.isRunning) {
-                                if (timerState.isPaused) "Paused" else "Focused"
-                            } else "Ready",
+                                if (timerState.isPaused) stringResource(R.string.focus_state_paused) else stringResource(R.string.focus_state_focused)
+                            } else stringResource(R.string.focus_state_ready),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 14.sp * scaleFactor
@@ -262,7 +265,7 @@ fun TaskTimerScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Add time",
+                            text = stringResource(R.string.focus_add_time),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 11.sp * scaleFactor
@@ -329,7 +332,7 @@ fun TaskTimerScreen(
                     }
                 } else {
                     Text(
-                        text = "Session length",
+                        text = stringResource(R.string.focus_session_length),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 12.sp * scaleFactor
@@ -382,7 +385,7 @@ fun TaskTimerScreen(
                         // Auto-scaling Custom preset pill
                         val isCustomSelected = !presets.contains(selectedPresetMinutes)
                         val customInteractionSource = remember { MutableInteractionSource() }
-                        val customLabel = if (isCustomSelected) "${selectedPresetMinutes}m" else "Custom"
+                        val customLabel = if (isCustomSelected) stringResource(R.string.focus_duration_minutes_short, selectedPresetMinutes) else stringResource(R.string.task_recurrence_custom)
 
                         Surface(
                             shape = RoundedCornerShape(50),
@@ -421,7 +424,7 @@ fun TaskTimerScreen(
                                 Spacer(modifier = Modifier.width(3.dp * scaleFactor))
                                 Icon(
                                     imageVector = Icons.Default.Edit,
-                                    contentDescription = "Custom duration",
+                                    contentDescription = stringResource(R.string.focus_custom_duration),
                                     tint = if (isCustomSelected)
                                         MaterialTheme.colorScheme.onPrimary
                                     else
@@ -462,7 +465,7 @@ fun TaskTimerScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = "Start Timer",
+                                    contentDescription = stringResource(R.string.task_start_timer),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(36.dp * scaleFactor)
                                 )
@@ -488,7 +491,7 @@ fun TaskTimerScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Stop,
-                                    contentDescription = "Stop Timer",
+                                    contentDescription = stringResource(R.string.focus_stop_timer),
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(26.dp * scaleFactor)
                                 )
@@ -518,7 +521,7 @@ fun TaskTimerScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = if (timerState.isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                                    contentDescription = if (timerState.isPaused) "Resume" else "Pause",
+                                    contentDescription = if (timerState.isPaused) stringResource(R.string.focus_resume) else stringResource(R.string.focus_pause),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(36.dp * scaleFactor)
                                 )
@@ -544,7 +547,7 @@ fun TaskTimerScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = "Complete Session",
+                                    contentDescription = stringResource(R.string.focus_complete_session),
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(26.dp * scaleFactor)
                                 )
@@ -584,7 +587,7 @@ fun TaskTimerScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to Home",
+                            contentDescription = stringResource(R.string.focus_back_to_home),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp * scaleFactor)
                         )
@@ -598,7 +601,7 @@ fun TaskTimerScreen(
                     modifier = Modifier.padding(horizontal = 4.dp * scaleFactor)
                 ) {
                     Text(
-                        text = "Task Timer",
+                        text = stringResource(R.string.focus_task_timer),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp * scaleFactor
@@ -625,7 +628,7 @@ fun TaskTimerScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.History,
-                            contentDescription = "Focus History",
+                            contentDescription = stringResource(R.string.task_focus_history),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp * scaleFactor)
                         )

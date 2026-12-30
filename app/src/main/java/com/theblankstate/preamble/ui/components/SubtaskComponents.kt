@@ -73,6 +73,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theblankstate.preamble.data.Task
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SUBTASK LIST COMPONENT
@@ -113,13 +116,13 @@ fun SubtaskSection(
                 // Expand/collapse arrow
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = if (isExpanded) "Collapse subtasks" else "Expand subtasks",
+                    contentDescription = if (isExpanded) stringResource(R.string.task_collapse_subtasks) else stringResource(R.string.task_expand_subtasks),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
                 
                 Text(
-                    text = "Subtasks",
+                    text = stringResource(R.string.task_subtasks),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp
@@ -135,7 +138,7 @@ fun SubtaskSection(
                         modifier = Modifier.padding(horizontal = 4.dp)
                     ) {
                         Text(
-                            text = "${subtasks.count { it.isCompleted }}/${subtasks.size}",
+                            text = stringResource(R.string.task_subtasks_progress, subtasks.count { it.isCompleted }, subtasks.size),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 11.sp
@@ -158,7 +161,7 @@ fun SubtaskSection(
                         ) {
                             Icon(
                                 Icons.Default.CheckCircle,
-                                contentDescription = "Complete all",
+                                contentDescription = stringResource(R.string.task_complete_all),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -175,7 +178,7 @@ fun SubtaskSection(
                     ) {
                         Icon(
                             Icons.Default.Add,
-                            contentDescription = "Add subtask",
+                            contentDescription = stringResource(R.string.task_add_subtask),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -236,7 +239,7 @@ fun SubtaskSection(
                                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                             ) {
                                 Text(
-                                    "See ${subtasks.size - 5} more",
+                                    stringResource(R.string.task_see_more, subtasks.size - 5),
                                     color = MaterialTheme.colorScheme.primary,
                                     style = MaterialTheme.typography.labelLarge
                                 )
@@ -252,7 +255,7 @@ fun SubtaskSection(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No subtasks yet. Tap + to add one.",
+                            text = stringResource(R.string.task_no_subtasks),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
@@ -316,7 +319,7 @@ fun SubtaskItem(
             ) {
                 Icon(
                     imageVector = if (subtask.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                    contentDescription = if (subtask.isCompleted) "Completed" else "Uncompleted",
+                    contentDescription = if (subtask.isCompleted) stringResource(R.string.task_status_completed) else stringResource(R.string.task_status_uncompleted),
                     tint = if (subtask.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(20.dp)
                 )
@@ -348,7 +351,7 @@ fun SubtaskItem(
             ) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = "Delete subtask",
+                    contentDescription = stringResource(R.string.task_delete_subtask),
                     tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
                     modifier = Modifier.size(18.dp)
                 )
@@ -397,7 +400,7 @@ fun AddSubtaskInline(
             onValueChange = onTitleChange,
             placeholder = {
                 Text(
-                    text = "Add subtask...",
+                    text = stringResource(R.string.task_add_subtask_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -440,7 +443,7 @@ fun AddSubtaskInline(
             ) {
                 Icon(
                     Icons.Default.Close,
-                    contentDescription = "Cancel",
+                    contentDescription = stringResource(R.string.common_cancel),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.size(16.dp)
                 )
@@ -454,7 +457,7 @@ fun AddSubtaskInline(
             ) {
                 Icon(
                     Icons.Default.Check,
-                    contentDescription = "Add",
+                    contentDescription = stringResource(R.string.common_add),
                     tint = if (title.isNotBlank()) 
                         MaterialTheme.colorScheme.primary 
                     else 
@@ -493,7 +496,7 @@ fun SubtaskItemCompact(
         // Checkbox
         Icon(
             imageVector = if (subtask.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-            contentDescription = if (subtask.isCompleted) "Completed" else "Uncompleted",
+            contentDescription = if (subtask.isCompleted) stringResource(R.string.task_status_completed) else stringResource(R.string.task_status_uncompleted),
             tint = if (subtask.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(20.dp)
         )
@@ -523,7 +526,7 @@ fun SubtaskItemCompact(
         ) {
             Icon(
                 Icons.Default.Delete,
-                contentDescription = "Delete subtask",
+                contentDescription = stringResource(R.string.task_delete_subtask),
                 tint = MaterialTheme.colorScheme.error.copy(alpha = 0.6f),
                 modifier = Modifier.size(16.dp)
             )

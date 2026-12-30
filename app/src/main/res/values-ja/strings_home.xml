@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Home screen: greetings and header -->
+  <string name="home_greeting_morning">おはようございます</string>
+  <string name="home_greeting_late_morning">さあ、片付けましょう</string>
+  <string name="home_greeting_afternoon">午後も集中</string>
+  <string name="home_greeting_evening">夕方のひと息</string>
+  <string name="home_greeting_late_evening">もうすぐ終わり</string>
+  <string name="home_greeting_night">夜ふかしモード</string>
+  <string name="home_greeting_named">%2$sさん、%1$s</string>
+  <string name="home_cheer_great_job">よくできました！</string>
+  <string name="home_cheer_keep_it_up">その調子です！</string>
+  <string name="home_cheer_nice">いいですね！</string>
+  <string name="home_cheer_doing_great">順調です！</string>
+  <string name="home_cheer_awesome">すばらしい！</string>
+  <string name="home_voice_listening">聞き取り中...</string>
+  <string name="home_voice_saved">保存しました：%1$s</string>
+  <string name="home_friends">フレンド</string>
+  <string name="home_friend_avatar">フレンドのアバター</string>
+  <string name="home_more_friends">ほかのフレンド</string>
+  <string name="home_alarms">アラーム</string>
+  <string name="home_toggle_views_filters">表示とフィルタを切り替え</string>
+  <string name="home_add_task_cd">タスクを追加</string>
+  <string name="home_add_task">タスクを追加</string>
+  <string name="home_signed_out_banner">AI とタスク共有を使うにはログインしてください</string>
+  <string name="home_signed_out_dismiss">閉じる</string>
+  <string name="home_late_night">もう遅い時間です。休むのを忘れずに。タスクは逃げません。</string>
+  <!-- Home screen: search and filters -->
+  <string name="home_search_tasks">タスクを検索...</string>
+  <string name="home_eisenhower_matrix">アイゼンハワー・マトリクス</string>
+  <string name="home_timeline_view">タイムライン表示</string>
+  <string name="home_filter_all">すべて</string>
+  <plurals name="home_search_results">
+    <item quantity="other">%1$d 件の結果</item>
+  </plurals>
+  <!-- Home screen: progress and empty states -->
+  <string name="home_progress_0">新しいスタートが待っています</string>
+  <string name="home_progress_25">ウォームアップ中です</string>
+  <string name="home_progress_50">勢いが出てきました！</string>
+  <string name="home_progress_75">半分を超えました</string>
+  <string name="home_progress_almost">あと少し、その調子！</string>
+  <string name="home_progress_done">すべて完了！すばらしいです</string>
+  <string name="home_progress_title">今日の進み具合</string>
+  <string name="home_last_task">あと 1 つで完璧な一日です</string>
+  <string name="home_empty_morning">今日はまっさらなキャンバスです</string>
+  <string name="home_empty_morning_named">%1$sさん、今日はまっさらなキャンバスです</string>
+  <string name="home_empty_morning_sub">今日は何をつくりますか？</string>
+  <string name="home_empty_afternoon">未完了のタスクはありません</string>
+  <string name="home_empty_afternoon_named">%1$sさん、未完了のタスクはありません</string>
+  <string name="home_empty_afternoon_sub">先のことを考えて、明日の計画を立てましょう</string>
+  <string name="home_empty_evening">すべて片付きました</string>
+  <string name="home_empty_evening_named">%1$sさん、すべて片付きました</string>
+  <string name="home_empty_evening_sub">夜をゆっくり楽しんでください。がんばりましたね</string>
+  <string name="home_no_tasks_today">今日のタスクはありません</string>
+  <string name="home_no_tasks_today_named">%1$sさん、今日のタスクはありません</string>
+  <string name="home_no_tasks_today_sub">＋ をタップして最初のタスクを追加しましょう</string>
+  <plurals name="home_more_tasks">
+    <item quantity="other">ほか %1$d 件のタスク</item>
+  </plurals>
+  <string name="home_paywall_ai_out">今日の AI メッセージを使い切りました。</string>
+  <!-- Home screen: delete dialog and easter egg -->
+  <string name="home_delete_recurring_title">繰り返しタスクを削除しますか？</string>
+  <string name="home_delete_task_title">タスクを削除しますか？</string>
+  <string name="home_delete_this_instance">この回だけ削除</string>
+  <string name="home_delete_all_recurrences">すべての繰り返しを削除</string>
+  <string name="home_easter_egg_title">見つけましたね</string>
+  <string name="home_easter_egg_body">静かな時間につくりました。走り続けるあなたのために。</string>
+  <!-- Home screen: alarms sheet -->
+  <string name="home_alarm_snoozed">スヌーズ → %1$s</string>
+  <string name="home_alarm_sheet_title">予定されているアラーム</string>
+  <string name="home_alarm_next_system">次のシステムアラーム：%1$s</string>
+  <string name="home_alarm_none">予定されているリマインダーはありません</string>
+  <string name="home_alarm_edited">• 編集済み</string>
+  <string name="home_alarm_edit_time">時刻を編集</string>
+  <string name="home_alarm_minus_minutes">-%1$d分</string>
+  <string name="home_alarm_plus_minutes">+%1$d分</string>
+  <!-- Home screen: incoming tasks and tools -->
+  <string name="home_incoming">受信したタスク</string>
+  <string name="home_assigned_by">%1$s さんからの割り当て</string>
+  <string name="home_accept">承認</string>
+  <string name="home_decline">辞退</string>
+  <string name="home_plan_my_day">一日を計画</string>
+  <string name="home_focus_timer">集中タイマー</string>
+  <string name="home_voice_stop">停止</string>
+  <string name="home_voice_input">音声入力</string>
+  <string name="home_close_tools">ツールを閉じる</string>
+  <string name="home_tools_menu">ツールメニュー</string>
+  <!-- Home screen widget -->
+  <string name="widget_todays_tasks">今日のタスク</string>
+  <string name="widget_all_caught_up">すべて完了しました</string>
+  <string name="widget_loading_tasks">タスクを読み込み中...</string>
+  <!-- Sharing and celebrations -->
+  <string name="share_perfect_day_headline">完璧な一日</string>
+  <string name="share_perfect_day_metric">%1$d/%2$d 完了</string>
+  <plurals name="share_perfect_day_subtitle">
+    <item quantity="other">今日のタスク %1$d 件をすべて完了しました</item>
+  </plurals>
+  <string name="share_perfect_day_caption">Preamble で完璧な一日を過ごしました ✅</string>
+  <string name="share_image_failed">画像を作成できませんでした。もう一度お試しください。</string>
+  <string name="share_try_again">もう一度</string>
+  <plurals name="celebration_tasks_crushed">
+    <item quantity="other">%1$d 件のタスクを達成！</item>
+  </plurals>
+  <string name="celebration_perfect_day">完璧な一日。%1$d/%2$d 完了。</string>
+  <!-- Feature discovery cards (generated on each fetch, never stored) -->
+  <string name="admin_theme_title">アプリをカスタマイズ</string>
+  <string name="admin_theme_body">カスタムカラーテーマで Preamble を自分らしく。好みに合う色を選びましょう。</string>
+  <string name="admin_try_now">試してみる</string>
+  <string name="admin_tag_new_feature">新機能</string>
+  <string name="admin_calendar_title">Google Calendar を連携</string>
+  <string name="admin_calendar_body">カレンダーの予定をタスクと一緒に表示。会議や締め切りを見逃しません。</string>
+  <string name="admin_link_now">今すぐ連携</string>
+  <string name="admin_tag_integration">連携</string>
+  <string name="admin_voice_sync_title">音声タスクを Google と同期</string>
+  <string name="admin_voice_sync_body">音声で作成したタスクは Google Tasks に自動で同期され、どのデバイスからでも確認できます。</string>
+  <string name="admin_enable">有効にする</string>
+  <string name="admin_tag_productivity">生産性</string>
+  <string name="admin_breakdown_title">スマートなタスク分解を試す</string>
+  <string name="admin_breakdown_body">AI が複雑なタスクを実行しやすいサブタスクに自動で分解します。タスクを追加して AI ボタンをタップするだけです。</string>
+  <string name="admin_try_it">試す</string>
+  <string name="admin_notification_title">予定どおりに進める</string>
+  <string name="admin_notification_body">常駐通知を有効にすると、アプリを開かずにタスクを追加したり今日の進み具合を確認したりできます。</string>
+  <string name="admin_tag_tip">ヒント</string>
+  <string name="admin_open_now">今すぐ開く</string>
+</resources>

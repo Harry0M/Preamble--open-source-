@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Home screen: greetings and header -->
+  <string name="home_greeting_morning">सुप्रभात</string>
+  <string name="home_greeting_late_morning">चलिए कर दिखाएं</string>
+  <string name="home_greeting_afternoon">दोपहर का फ़ोकस</string>
+  <string name="home_greeting_evening">शाम का आराम</string>
+  <string name="home_greeting_late_evening">लगभग हो गया</string>
+  <string name="home_greeting_night">रात का उल्लू मोड</string>
+  <string name="home_greeting_named">%1$s, %2$s</string>
+  <string name="home_cheer_great_job">बहुत बढ़िया!</string>
+  <string name="home_cheer_keep_it_up">ऐसे ही करते रहिए!</string>
+  <string name="home_cheer_nice">शानदार!</string>
+  <string name="home_cheer_doing_great">आप बहुत अच्छा कर रहे हैं!</string>
+  <string name="home_cheer_awesome">कमाल है!</string>
+  <string name="home_voice_listening">सुन रहे हैं...</string>
+  <string name="home_voice_saved">सेव किया गया: %1$s</string>
+  <string name="home_friends">दोस्त</string>
+  <string name="home_friend_avatar">दोस्त का अवतार</string>
+  <string name="home_more_friends">और दोस्त</string>
+  <string name="home_alarms">अलार्म</string>
+  <string name="home_toggle_views_filters">व्यू और फ़िल्टर दिखाएं/छिपाएं</string>
+  <string name="home_add_task_cd">टास्क जोड़ें</string>
+  <string name="home_add_task">टास्क जोड़ें</string>
+  <string name="home_signed_out_banner">AI और टास्क शेयरिंग के लिए साइन इन करें</string>
+  <string name="home_signed_out_dismiss">हटाएं</string>
+  <string name="home_late_night">देर हो गई है, आराम करना न भूलें। आपके टास्क आपका इंतज़ार करेंगे।</string>
+  <!-- Home screen: search and filters -->
+  <string name="home_search_tasks">टास्क खोजें...</string>
+  <string name="home_eisenhower_matrix">आइज़नहावर मैट्रिक्स</string>
+  <string name="home_timeline_view">टाइमलाइन व्यू</string>
+  <string name="home_filter_all">सभी</string>
+  <plurals name="home_search_results">
+    <item quantity="one">%1$d नतीजा</item>
+    <item quantity="other">%1$d नतीजे</item>
+  </plurals>
+  <!-- Home screen: progress and empty states -->
+  <string name="home_progress_0">एक नई शुरुआत आपका इंतज़ार कर रही है</string>
+  <string name="home_progress_25">आप रफ़्तार पकड़ रहे हैं</string>
+  <string name="home_progress_50">रफ़्तार बढ़ रही है!</string>
+  <string name="home_progress_75">आधे से ज़्यादा हो गया</string>
+  <string name="home_progress_almost">बस थोड़ा और, लगे रहिए!</string>
+  <string name="home_progress_done">सब हो गया! आप कमाल हैं</string>
+  <string name="home_progress_title">आज की प्रगति</string>
+  <string name="home_last_task">परफ़ेक्ट दिन से बस एक टास्क दूर</string>
+  <string name="home_empty_morning">आपका दिन एक खाली कैनवास है</string>
+  <string name="home_empty_morning_named">%1$s, आपका दिन एक खाली कैनवास है</string>
+  <string name="home_empty_morning_sub">आज आप क्या बनाएंगे?</string>
+  <string name="home_empty_afternoon">कुछ भी बाकी नहीं</string>
+  <string name="home_empty_afternoon_named">%1$s, कुछ भी बाकी नहीं</string>
+  <string name="home_empty_afternoon_sub">आगे की सोचें और कल की योजना बनाएं</string>
+  <string name="home_empty_evening">सब साफ़</string>
+  <string name="home_empty_evening_named">%1$s, सब साफ़</string>
+  <string name="home_empty_evening_sub">अपनी शाम का आनंद लें, आपने इसे कमाया है</string>
+  <string name="home_no_tasks_today">आज के लिए कोई टास्क नहीं</string>
+  <string name="home_no_tasks_today_named">%1$s, आज के लिए कोई टास्क नहीं</string>
+  <string name="home_no_tasks_today_sub">अपना पहला टास्क जोड़ने के लिए + पर टैप करें</string>
+  <plurals name="home_more_tasks">
+    <item quantity="one">+ %1$d और टास्क</item>
+    <item quantity="other">+ %1$d और टास्क</item>
+  </plurals>
+  <string name="home_paywall_ai_out">आज के लिए आपके AI संदेश खत्म हो गए हैं।</string>
+  <!-- Home screen: delete dialog and easter egg -->
+  <string name="home_delete_recurring_title">दोहराने वाला टास्क हटाएं?</string>
+  <string name="home_delete_task_title">टास्क हटाएं?</string>
+  <string name="home_delete_this_instance">सिर्फ़ यह वाला हटाएं</string>
+  <string name="home_delete_all_recurrences">सभी दोहराव हटाएं</string>
+  <string name="home_easter_egg_title">आपने इसे ढूंढ लिया</string>
+  <string name="home_easter_egg_body">शांत घंटों में बनाया गया, उनके लिए जो चलते रहते हैं।</string>
+  <!-- Home screen: alarms sheet -->
+  <string name="home_alarm_snoozed">स्नूज़ → %1$s</string>
+  <string name="home_alarm_sheet_title">शेड्यूल किए गए अलार्म</string>
+  <string name="home_alarm_next_system">अगला सिस्टम अलार्म: %1$s</string>
+  <string name="home_alarm_none">कोई आने वाला रिमाइंडर नहीं</string>
+  <string name="home_alarm_edited">• बदला गया</string>
+  <string name="home_alarm_edit_time">समय बदलें</string>
+  <string name="home_alarm_minus_minutes">-%1$d मि.</string>
+  <string name="home_alarm_plus_minutes">+%1$d मि.</string>
+  <!-- Home screen: incoming tasks and tools -->
+  <string name="home_incoming">आने वाले</string>
+  <string name="home_assigned_by">%1$s द्वारा सौंपा गया</string>
+  <string name="home_accept">स्वीकार करें</string>
+  <string name="home_decline">अस्वीकार करें</string>
+  <string name="home_plan_my_day">मेरा दिन प्लान करें</string>
+  <string name="home_focus_timer">फ़ोकस टाइमर</string>
+  <string name="home_voice_stop">रोकें</string>
+  <string name="home_voice_input">वॉइस इनपुट</string>
+  <string name="home_close_tools">टूल बंद करें</string>
+  <string name="home_tools_menu">टूल मेनू</string>
+  <!-- Home screen widget -->
+  <string name="widget_todays_tasks">आज के टास्क</string>
+  <string name="widget_all_caught_up">आपने सब कर लिया</string>
+  <string name="widget_loading_tasks">टास्क लोड हो रहे हैं...</string>
+  <!-- Sharing and celebrations -->
+  <string name="share_perfect_day_headline">परफ़ेक्ट दिन</string>
+  <string name="share_perfect_day_metric">%1$d/%2$d पूरे</string>
+  <plurals name="share_perfect_day_subtitle">
+    <item quantity="one">आज %1$d टास्क पूरा किया</item>
+    <item quantity="other">आज के सभी %1$d टास्क पूरे किए</item>
+  </plurals>
+  <string name="share_perfect_day_caption">Preamble पर मेरा दिन परफ़ेक्ट रहा ✅</string>
+  <string name="share_image_failed">इमेज नहीं बन सकी। फिर से कोशिश करें।</string>
+  <string name="share_try_again">फिर से कोशिश करें</string>
+  <plurals name="celebration_tasks_crushed">
+    <item quantity="one">%1$d टास्क पूरा।</item>
+    <item quantity="other">%1$d टास्क पूरे।</item>
+  </plurals>
+  <string name="celebration_perfect_day">परफ़ेक्ट दिन। %1$d/%2$d पूरे।</string>
+  <!-- Feature discovery cards (generated on each fetch, never stored) -->
+  <string name="admin_theme_title">अपना ऐप पर्सनलाइज़ करें</string>
+  <string name="admin_theme_body">Preamble को अपना बनाएं — कस्टम कलर थीम अनलॉक करें और अपनी पसंद का रंग चुनें।</string>
+  <string name="admin_try_now">अभी आज़माएं</string>
+  <string name="admin_tag_new_feature">नया फ़ीचर</string>
+  <string name="admin_calendar_title">Google Calendar लिंक करें</string>
+  <string name="admin_calendar_body">अपने कैलेंडर इवेंट टास्क के साथ देखें — कोई मीटिंग या डेडलाइन न छूटे।</string>
+  <string name="admin_link_now">अभी लिंक करें</string>
+  <string name="admin_tag_integration">इंटीग्रेशन</string>
+  <string name="admin_voice_sync_title">वॉइस टास्क Google से सिंक करें</string>
+  <string name="admin_voice_sync_body">आपके बनाए वॉइस टास्क अपने आप Google Tasks से सिंक होते हैं — किसी भी डिवाइस पर देखें।</string>
+  <string name="admin_enable">चालू करें</string>
+  <string name="admin_tag_productivity">प्रोडक्टिविटी</string>
+  <string name="admin_breakdown_title">स्मार्ट टास्क ब्रेकडाउन आज़माएं</string>
+  <string name="admin_breakdown_body">AI को मुश्किल टास्क अपने आप छोटे सबटास्क में बांटने दें। बस टास्क जोड़ें और AI बटन पर टैप करें।</string>
+  <string name="admin_try_it">आज़माएं</string>
+  <string name="admin_notification_title">ट्रैक पर रहें</string>
+  <string name="admin_notification_body">स्थायी नोटिफ़िकेशन चालू करें ताकि ऐप खोले बिना टास्क जोड़ सकें और आज की प्रगति देख सकें।</string>
+  <string name="admin_tag_tip">टिप</string>
+  <string name="admin_open_now">अभी खोलें</string>
+</resources>

@@ -22,4 +22,9 @@
   <string name="common_clear">지우기</string>
   <string name="common_dismiss">닫기</string>
   <string name="common_sign_in_with_google">Google로 로그인</string>
+  <!-- Shared words added in FEAT-002 -->
+  <string name="common_today">오늘</string>
+  <string name="common_tomorrow">내일</string>
+  <string name="common_previous_month">이전 달</string>
+  <string name="common_next_month">다음 달</string>
 </resources>

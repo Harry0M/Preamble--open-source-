@@ -50,6 +50,8 @@ import com.theblankstate.preamble.share.ShareableViewModel
 import com.theblankstate.preamble.share.ShareSheetLauncher
 import com.theblankstate.preamble.ui.theme.LocalAccentColor
 import com.theblankstate.preamble.ui.theme.PreambleTheme
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 /**
  * [PerfectDayShareable] renders a branded completion card that is captured
@@ -228,11 +230,11 @@ private fun ShareControl(
                     modifier = Modifier.size(18.dp),
                 )
             }
-            Text("Share", color = Color.White, modifier = Modifier.padding(start = 8.dp))
+            Text(stringResource(R.string.common_share), color = Color.White, modifier = Modifier.padding(start = 8.dp))
         }
         if (state == ShareUiState.Error) {
             Text(
-                text = "Couldn't create the image. Try again.",
+                text = stringResource(R.string.share_image_failed),
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp),
@@ -281,7 +283,7 @@ fun PerfectDayShareable(
     viewModel: ShareableViewModel = viewModel(),
 ) {
     ShareableMomentSurface(
-        content = ShareableContentMapper.fromPerfectDay(tasksCompleted),
+        content = ShareableContentMapper.fromPerfectDay(LocalContext.current, tasksCompleted),
         normalizedPreambleId = normalizedPreambleId,
         viewModel = viewModel,
         modifier = modifier,
@@ -324,13 +326,13 @@ fun ShareMomentChip(
         } else {
             Icon(
                 Icons.Default.Share,
-                contentDescription = "Share",
+                contentDescription = stringResource(R.string.common_share),
                 tint = Color.White,
                 modifier = Modifier.size(16.dp),
             )
         }
         Text(
-            text = if (state == ShareUiState.Error) "Try again" else "Share",
+            text = if (state == ShareUiState.Error) stringResource(R.string.share_try_again) else stringResource(R.string.common_share),
             color = Color.White,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,

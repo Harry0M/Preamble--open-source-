@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import com.theblankstate.preamble.R
 
 /**
  * Fetches admin-pushed broadcast tasks from Firestore and manages
@@ -157,22 +158,24 @@ class AdminTaskRepository(private val appContext: Context) {
 
     private fun generateFeatureDiscoveryTasks(): List<AdminTask> {
         val tasks = mutableListOf<AdminTask>()
+        // Generated on every fetch and never stored, so the text follows the app language.
+        val res = appContext
 
         // 1. Custom theme
         if (!isThemeUnlocked()) {
             tasks.add(
                 AdminTask(
                     id = "feature_${AdminTask.FEATURE_THEME_CUSTOM}",
-                    title = "Personalize Your App",
-                    description = "Make Preamble truly yours — unlock custom color themes and pick a color that matches your style.",
+                    title = res.getString(R.string.admin_theme_title),
+                    description = res.getString(R.string.admin_theme_body),
                     type = "feature",
-                    actionLabel = "Try Now",
+                    actionLabel = res.getString(R.string.admin_try_now),
                     deepLink = "preamble://settings/theme",
                     featureKey = AdminTask.FEATURE_THEME_CUSTOM,
                     priority = 50,
                     createdAt = System.currentTimeMillis(),
                     tags = listOf(
-                        com.theblankstate.preamble.data.AdminTaskTag("New Feature", "#6366F1")
+                        com.theblankstate.preamble.data.AdminTaskTag(res.getString(R.string.admin_tag_new_feature), "#6366F1")
                     )
                 )
             )
@@ -183,16 +186,16 @@ class AdminTaskRepository(private val appContext: Context) {
             tasks.add(
                 AdminTask(
                     id = "feature_${AdminTask.FEATURE_CALENDAR_LINK}",
-                    title = "Link Google Calendar",
-                    description = "See your calendar events alongside tasks — never miss a meeting or deadline again.",
+                    title = res.getString(R.string.admin_calendar_title),
+                    description = res.getString(R.string.admin_calendar_body),
                     type = "feature",
-                    actionLabel = "Link Now",
+                    actionLabel = res.getString(R.string.admin_link_now),
                     deepLink = "preamble://settings/calendar",
                     featureKey = AdminTask.FEATURE_CALENDAR_LINK,
                     priority = 80,
                     createdAt = System.currentTimeMillis(),
                     tags = listOf(
-                        com.theblankstate.preamble.data.AdminTaskTag("Integration", "#4285F4")
+                        com.theblankstate.preamble.data.AdminTaskTag(res.getString(R.string.admin_tag_integration), "#4285F4")
                     )
                 )
             )
@@ -203,16 +206,16 @@ class AdminTaskRepository(private val appContext: Context) {
             tasks.add(
                 AdminTask(
                     id = "feature_${AdminTask.FEATURE_VOICE_SYNC}",
-                    title = "Sync Voice Tasks to Google",
-                    description = "Voice tasks you create are automatically synced to Google Tasks — access them from any device.",
+                    title = res.getString(R.string.admin_voice_sync_title),
+                    description = res.getString(R.string.admin_voice_sync_body),
                     type = "feature",
-                    actionLabel = "Enable",
+                    actionLabel = res.getString(R.string.admin_enable),
                     deepLink = "preamble://settings/calendar",
                     featureKey = AdminTask.FEATURE_VOICE_SYNC,
                     priority = 40,
                     createdAt = System.currentTimeMillis(),
                     tags = listOf(
-                        com.theblankstate.preamble.data.AdminTaskTag("Productivity", "#34A853")
+                        com.theblankstate.preamble.data.AdminTaskTag(res.getString(R.string.admin_tag_productivity), "#34A853")
                     )
                 )
             )
@@ -222,10 +225,10 @@ class AdminTaskRepository(private val appContext: Context) {
         tasks.add(
             AdminTask(
                 id = "feature_${AdminTask.FEATURE_SMART_BREAKDOWN}",
-                title = "Try Smart Task Breakdown",
-                description = "Let AI break down complex tasks into actionable subtasks automatically. Just add a task and tap the AI button.",
+                title = res.getString(R.string.admin_breakdown_title),
+                description = res.getString(R.string.admin_breakdown_body),
                 type = "feature",
-                actionLabel = "Try It",
+                actionLabel = res.getString(R.string.admin_try_it),
                 deepLink = "preamble://home",
                 featureKey = AdminTask.FEATURE_SMART_BREAKDOWN,
                 priority = 60,
@@ -241,16 +244,16 @@ class AdminTaskRepository(private val appContext: Context) {
             tasks.add(
                 AdminTask(
                     id = "feature_${AdminTask.FEATURE_PERMANENT_NOTIFICATION}",
-                    title = "Stay on Track",
-                    description = "Enable the persistent notification to quickly add tasks and see today's progress without opening the app.",
+                    title = res.getString(R.string.admin_notification_title),
+                    description = res.getString(R.string.admin_notification_body),
                     type = "feature",
-                    actionLabel = "Enable",
+                    actionLabel = res.getString(R.string.admin_enable),
                     deepLink = "preamble://settings/notifications",
                     featureKey = AdminTask.FEATURE_PERMANENT_NOTIFICATION,
                     priority = 30,
                     createdAt = System.currentTimeMillis(),
                     tags = listOf(
-                        com.theblankstate.preamble.data.AdminTaskTag("Tip", "#00BCD4")
+                        com.theblankstate.preamble.data.AdminTaskTag(res.getString(R.string.admin_tag_tip), "#00BCD4")
                     )
                 )
             )

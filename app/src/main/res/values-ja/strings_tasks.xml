@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Tag display names (stored tag names stay English) -->
+  <string name="tag_personal">個人</string>
+  <string name="tag_home">家庭</string>
+  <string name="tag_family">家族</string>
+  <string name="tag_social">交流</string>
+  <string name="tag_work">仕事</string>
+  <string name="tag_meeting">会議</string>
+  <string name="tag_project">プロジェクト</string>
+  <string name="tag_study">勉強</string>
+  <string name="tag_health">健康</string>
+  <string name="tag_fitness">フィットネス</string>
+  <string name="tag_food">食事</string>
+  <string name="tag_finance">お金</string>
+  <string name="tag_shopping">買い物</string>
+  <string name="tag_travel">旅行</string>
+  <string name="tag_errand">用事</string>
+  <string name="tag_ideas">アイデア</string>
+  <string name="tag_creative">クリエイティブ</string>
+  <string name="tag_urgent">緊急</string>
+  <string name="tag_important">重要</string>
+  <!-- Add task sheet -->
+  <string name="task_added_toast">タスクを追加しました ✓</string>
+  <string name="task_add_hint_1">例：「17時に食料品を買う !high」</string>
+  <string name="task_add_hint_2">例：「明日ジョンと打ち合わせ」</string>
+  <string name="task_add_hint_3">例：「今夜お母さんに電話 #personal」</string>
+  <string name="task_add_hint_4">例：「毎日7時に運動」</string>
+  <plurals name="task_tags_count">
+    <item quantity="other">タグ %1$d 件</item>
+  </plurals>
+  <string name="task_ai_thinking">考え中…</string>
+  <plurals name="task_friends_count">
+    <item quantity="other">フレンド %1$d 人</item>
+  </plurals>
+  <plurals name="task_circles_count">
+    <item quantity="other">サークル %1$d 件</item>
+  </plurals>
+  <plurals name="task_assignees_count_lower">
+    <item quantity="other">担当者 %1$d 人</item>
+  </plurals>
+  <plurals name="task_assignees_count">
+    <item quantity="other">担当者 %1$d 人</item>
+  </plurals>
+  <string name="task_type_one_day">1日のみ</string>
+  <string name="task_type_active">アクティブ</string>
+  <string name="task_repeat">繰り返し</string>
+  <string name="task_type_info">タスクの種類について</string>
+  <string name="task_schedule_cd">日時</string>
+  <string name="task_priority">優先度</string>
+  <string name="task_priority_none">なし</string>
+  <string name="task_priority_low">低</string>
+  <string name="task_priority_medium">中</string>
+  <string name="task_priority_high">高</string>
+  <string name="task_priority_none_default">なし（デフォルト）</string>
+  <string name="task_priority_low_label">優先度：低</string>
+  <string name="task_priority_medium_label">優先度：中</string>
+  <string name="task_priority_high_label">優先度：高</string>
+  <string name="task_selected">選択済み</string>
+  <string name="task_tags">タグ</string>
+  <string name="task_tag">タグ</string>
+  <string name="task_track_as_habit">習慣として記録</string>
+  <string name="task_habit">習慣</string>
+  <string name="task_details">詳細</string>
+  <string name="task_notes">メモ</string>
+  <string name="task_assignees">担当者</string>
+  <string name="task_mark_as_event">カスタムイベントにする</string>
+  <string name="task_event">イベント</string>
+  <string name="task_options_info">タスクオプションについて</string>
+  <string name="task_collapse_options">オプションを閉じる</string>
+  <string name="task_more_options">その他のオプション</string>
+  <string name="task_event_icon">イベントのアイコン</string>
+  <string name="task_event_color">イベントの色</string>
+  <string name="task_add_details_hint">詳細を追加（任意）</string>
+  <string name="task_subtasks">サブタスク</string>
+  <string name="task_add_subtask">サブタスクを追加</string>
+  <string name="task_sync_google_calendar">Google Calendar と同期</string>
+  <string name="task_sync_google_tasks">Google Tasks と同期</string>
+  <string name="task_info">情報</string>
+  <string name="task_google_tasks_no_repeat">Google Tasks は繰り返しタスクに対応していません。代わりにカレンダーを使ってください。</string>
+  <string name="task_set_time">時刻を設定</string>
+  <string name="task_set_date">日付を設定</string>
+  <string name="task_got_it">わかりました</string>
+  <string name="task_types_title">タスクの種類</string>
+  <string name="task_types_intro">タスクの動作を選びます：</string>
+  <string name="task_types_one_day_title">1日だけのタスク</string>
+  <string name="task_types_one_day_body">予定した日だけ表示されます。完了しなかった場合はアクティブな一覧から消えます。</string>
+  <string name="task_types_active_title">完了するまで継続</string>
+  <string name="task_types_active_body">完了にするまで自動で翌日に持ち越されます。忘れたくないタスクに最適です。</string>
+  <string name="task_recurring_task">繰り返しタスク</string>
+  <string name="task_types_recurring_body">毎日・毎週・カスタムのスケジュールで繰り返します。各回は独立しています。</string>
+  <string name="task_options_title">タスクのオプション</string>
+  <string name="task_options_intro">タスクの記録方法をカスタマイズします：</string>
+  <string name="task_options_habit_body">毎日続けて完了すると連続記録が伸びます。繰り返しタスクでのみ使えます。</string>
+  <string name="task_options_event_body">カスタムのアイコンと色で特別なイベントにして、一覧で目立たせます。</string>
+  <string name="task_options_priority_title">優先度フラグ</string>
+  <string name="task_options_priority_body">優先度（低・中・高）を設定して色分けし、急ぎのタスクを目立たせます。</string>
+  <string name="task_options_tag_body">カテゴリのタグで似たタスクをまとめ、一覧を簡単に絞り込めます。</string>
+  <!-- Task detail sheet -->
+  <string name="task_start_focus_timer">集中タイマーを開始</string>
+  <string name="task_copy_to_today">今日にコピー</string>
+  <string name="task_description">説明</string>
+  <string name="task_focus_time">集中時間</string>
+  <string name="task_start_timer">タイマーを開始</string>
+  <string name="task_focus_history">集中履歴</string>
+  <string name="task_collaborators">メンバー</string>
+  <string name="task_location">場所</string>
+  <string name="task_meeting">会議</string>
+  <string name="task_join_video_meeting">ビデオ会議に参加</string>
+  <string name="task_attendees_count">参加者（%1$d）</string>
+  <string name="task_reminders">リマインダー</string>
+  <string name="task_remove_reminder">リマインダーを削除</string>
+  <string name="task_add_reminder">リマインダーを追加</string>
+  <string name="task_add_reminder_chip">＋ リマインダーを追加</string>
+  <string name="task_reminder_already_set">✓ %1$s</string>
+  <string name="task_reminder_deadline_passed">締め切りを過ぎました。今から通知します</string>
+  <string name="task_reminder_all_day_hint">終日のタスクです。通知時刻を選んでください</string>
+  <string name="task_reminder_today_at">今日 %1$s</string>
+  <string name="task_reminder_tomorrow_at">明日 %1$s</string>
+  <string name="task_reminder_custom">日時を指定</string>
+  <string name="task_reminder_generic">リマインダー</string>
+  <plurals name="task_reminder_minutes_before">
+    <item quantity="other">%1$d分前</item>
+  </plurals>
+  <plurals name="task_reminder_hours_before">
+    <item quantity="other">%1$d時間前</item>
+  </plurals>
+  <plurals name="task_reminder_days_before">
+    <item quantity="other">%1$d日前</item>
+  </plurals>
+  <plurals name="task_reminder_in_minutes">
+    <item quantity="other">%1$d分後</item>
+  </plurals>
+  <plurals name="task_reminder_in_hours">
+    <item quantity="other">%1$d時間後</item>
+  </plurals>
+  <string name="task_rollover_on_hint">持ち越し中。タップで1日のみに変更</string>
+  <string name="task_rollover_off_hint">1日のみ。タップで毎日持ち越し</string>
+  <string name="task_habit_tracker">習慣トラッカー</string>
+  <plurals name="task_habit_current_streak">
+    <item quantity="other">現在の連続記録：%1$d日</item>
+  </plurals>
+  <string name="task_habit_super_streaks">スーパー連続記録：%1$s（%2$d）</string>
+  <string name="task_snoozed_until">%1$s までスヌーズ</string>
+  <string name="task_snooze_label">スヌーズ：</string>
+  <plurals name="task_snooze_hours">
+    <item quantity="other">%1$d時間</item>
+  </plurals>
+  <string name="task_attachments_count">添付ファイル（%1$d）</string>
+  <string name="task_attachment">添付ファイル</string>
+  <string name="task_open_in">開く</string>
+  <string name="task_completed_at">%1$s に完了</string>
+  <string name="task_date_at_time">%1$s %2$s</string>
+  <string name="task_organized_by">主催者：%1$s</string>
+  <string name="task_visibility_public">公開</string>
+  <string name="task_visibility_private">非公開</string>
+  <string name="task_visibility_confidential">機密</string>
+  <string name="task_from_calendar">予定元：%1$s</string>
+  <string name="task_open_in_maps">マップで開く</string>
+  <string name="task_event_holiday">祝日</string>
+  <string name="task_event_birthday">誕生日</string>
+  <string name="task_event_birthdays">誕生日</string>
+  <string name="task_event_focus_time">集中時間</string>
+  <string name="task_event_out_of_office">不在</string>
+  <string name="task_organizer">主催者</string>
+  <!-- Rollover and recurrence card -->
+  <string name="task_rollover_finally_done">ついに完了！</string>
+  <plurals name="task_rollover_on_fire">
+    <item quantity="other">炎上中 — %1$d日！</item>
+  </plurals>
+  <string name="task_rollover_getting_overdue">期限切れが近づいています</string>
+  <string name="task_rollover_moved_from_yesterday">昨日から持ち越し</string>
+  <string name="task_rollover_active">アクティブなタスク</string>
+  <plurals name="task_rollover_completed_after">
+    <item quantity="other">%1$d日後に完了</item>
+  </plurals>
+  <string name="task_rollover_completed_today">今日完了</string>
+  <string name="task_rollover_waiting_since">%1$s から待機中</string>
+  <plurals name="task_rollover_carrying_over">
+    <item quantity="other">%1$d日間持ち越し中</item>
+  </plurals>
+  <plurals name="task_rollover_rolled_over_ago">
+    <item quantity="other">%1$d日前に持ち越し</item>
+  </plurals>
+  <string name="task_rollover_created_today">今日作成。この調子で！</string>
+  <string name="task_toggle_expand">展開を切り替え</string>
+  <string name="task_pending_duration">未完了の期間</string>
+  <plurals name="task_days_count">
+    <item quantity="other">%1$d日</item>
+  </plurals>
+  <string name="task_day_number">%1$d日目</string>
+  <string name="task_status_completed">完了</string>
+  <string name="task_schedule">スケジュール：%1$s</string>
+  <string name="task_started">開始</string>
+  <string name="task_ends">終了</string>
+  <string name="task_status">状態</string>
+  <string name="task_ongoing">継続中</string>
+  <string name="task_progress">進み具合</string>
+  <plurals name="task_recurrence_progress">
+    <item quantity="other">%1$d%%  ·  %2$d/%3$d日</item>
+  </plurals>
+  <string name="task_started_today">今日開始</string>
+  <plurals name="task_running_for_days">
+    <item quantity="other">%1$d日継続中</item>
+  </plurals>
+  <!-- Recurrence descriptions and picker -->
+  <string name="task_repeat_daily">毎日</string>
+  <plurals name="task_repeat_every_days">
+    <item quantity="other">%1$d日ごと</item>
+  </plurals>
+  <string name="task_repeat_weekly">毎週</string>
+  <string name="task_repeat_weekly_on">毎週 %1$s</string>
+  <plurals name="task_repeat_every_weeks">
+    <item quantity="other">%1$d週間ごと</item>
+  </plurals>
+  <plurals name="task_repeat_every_weeks_on">
+    <item quantity="other">%1$d週間ごと（%2$s）</item>
+  </plurals>
+  <string name="task_repeat_monthly">毎月</string>
+  <plurals name="task_repeat_every_months">
+    <item quantity="other">%1$dか月ごと</item>
+  </plurals>
+  <string name="task_repeat_yearly">毎年</string>
+  <plurals name="task_repeat_every_years">
+    <item quantity="other">%1$d年ごと</item>
+  </plurals>
+  <string name="task_repeat_custom">カスタムの繰り返し</string>
+  <plurals name="task_repeat_every_days_custom">
+    <item quantity="other">%1$d日ごと（カスタム）</item>
+  </plurals>
+  <string name="task_repeat_generic">繰り返し</string>
+  <string name="task_recurrence_none">なし</string>
+  <string name="task_recurrence_daily">毎日</string>
+  <string name="task_recurrence_weekly">毎週</string>
+  <string name="task_recurrence_monthly">毎月</string>
+  <string name="task_recurrence_yearly">毎年</string>
+  <string name="task_recurrence_custom">カスタム</string>
+  <string name="task_repeat_on_days">曜日</string>
+  <string name="task_repeat_every_prefix">間隔</string>
+  <plurals name="task_repeat_unit_days">
+    <item quantity="other">日ごと</item>
+  </plurals>
+  <plurals name="task_repeat_unit_weeks">
+    <item quantity="other">週間ごと</item>
+  </plurals>
+  <plurals name="task_repeat_unit_months">
+    <item quantity="other">か月ごと</item>
+  </plurals>
+  <plurals name="task_repeat_unit_years">
+    <item quantity="other">年ごと</item>
+  </plurals>
+  <string name="task_decrease">減らす</string>
+  <string name="task_increase">増やす</string>
+  <string name="task_repeat_ends_on">終了：%1$s</string>
+  <string name="task_repeat_no_end_date">終了日なし</string>
+  <!-- Edit task sheets -->
+  <string name="task_edit_title">タスクを編集</string>
+  <plurals name="task_completed_days_late">
+    <item quantity="other">%1$d日遅れで完了</item>
+  </plurals>
+  <plurals name="task_pending_for_days">
+    <item quantity="other">%1$d日間未完了</item>
+  </plurals>
+  <string name="task_saved_locally">端末に保存しました。オンラインになると同期します。</string>
+  <string name="task_title_label">タイトル</string>
+  <string name="task_title_hint">何をしますか？</string>
+  <string name="task_title_placeholder">タスク名</string>
+  <string name="task_assigned_members_status">担当メンバーと状態</string>
+  <string name="task_date">日付</string>
+  <string name="task_not_set">未設定</string>
+  <string name="task_time">時刻</string>
+  <string name="task_all_day">終日</string>
+  <string name="task_all_day_title">終日</string>
+  <string name="task_clear_time">時刻をクリア</string>
+  <string name="task_description_hint">メモや詳細を追加...</string>
+  <string name="task_rollover">持ち越し</string>
+  <string name="task_keep_active_until_completed">完了するまで表示し続ける</string>
+  <string name="task_custom_event">カスタムイベント</string>
+  <string name="task_event_mode_active">イベントモード中</string>
+  <string name="task_designate_as_event">イベントにする</string>
+  <string name="task_track_as_event">イベントとして記録</string>
+  <string name="task_habit_mode_active">🔥 習慣モード中</string>
+  <string name="task_habit_mode_local">🔥 習慣モード。連続記録のデータは Preamble 内に保存されます</string>
+  <string name="task_habit_google_unsupported">習慣として記録するには、端末内のタスクとして作成してください。習慣はまだ Google と同期されません 🔥</string>
+  <string name="task_update">更新</string>
+  <string name="task_created">作成日</string>
+  <string name="task_event_google_only">この予定は Google Calendar でのみ変更できます。</string>
+  <string name="task_save_changes">変更を保存</string>
+  <string name="task_remove_member_title">メンバーを削除しますか？</string>
+  <string name="task_remove_member_body">%1$s さんはこの共有タスクにアクセスできなくなります。完了状態は履歴に残りますが、メンバー一覧には表示されません。</string>
+  <string name="task_transfer_title">管理者を変更しますか？</string>
+  <string name="task_transfer_body">%1$s さんがこの共有タスクの管理者になります。あなたは退出しない限りメンバーとして残ります。</string>
+  <string name="task_transfer">変更する</string>
+  <string name="task_leave_title">共有タスクから退出しますか？</string>
+  <string name="task_leave_body">このタスクはあなたの一覧から削除されます。ほかのメンバーのタスクと進み具合はそのまま残ります。</string>
+  <string name="task_leave">退出</string>
+  <string name="task_local_task">端末内のタスク</string>
+  <!-- Task list rows -->
+  <string name="task_status_missed">未達成</string>
+  <string name="task_status_recurring">繰り返し</string>
+  <string name="task_status_uncompleted">未完了</string>
+  <plurals name="task_subtask_steps">
+    <item quantity="other">%1$d/%2$d ステップ</item>
+  </plurals>
+  <string name="task_expand_subtasks">サブタスクを展開</string>
+  <string name="task_days_pending_short">%1$d日未完了</string>
+  <string name="task_google_calendar_event">Google Calendar の予定</string>
+  <string name="task_tap_to_retry">タップして再試行</string>
+  <string name="task_syncing">同期中...</string>
+  <string name="task_calendar">カレンダー</string>
+  <string name="task_retry_sync">同期を再試行</string>
+  <string name="task_google_task">Google Tasks のタスク</string>
+  <string name="task_deleted_from_google_tasks">Google Tasks で削除済み</string>
+  <string name="task_send_parsing">解析中…</string>
+  <string name="task_send_queued">送信待ち</string>
+  <string name="task_send_sending">送信中…</string>
+  <string name="task_send_failed">送信に失敗</string>
+  <string name="task_options">オプション</string>
+  <!-- Subtasks -->
+  <string name="task_collapse_subtasks">サブタスクを折りたたむ</string>
+  <string name="task_complete_all">すべて完了</string>
+  <string name="task_see_more">さらに %1$d 件を表示</string>
+  <string name="task_no_subtasks">サブタスクはまだありません。＋ をタップして追加しましょう。</string>
+  <string name="task_delete_subtask">サブタスクを削除</string>
+  <string name="task_add_subtask_hint">サブタスクを追加...</string>
+  <!-- Task detail dialog -->
+  <string name="task_no_date">日付なし</string>
+  <string name="task_meeting_link">会議のリンク</string>
+  <string name="task_event_google_api_rule">この種類の予定（%1$s）は Google API の規則により、他社製アプリから削除・変更できません。Google Calendar で直接管理してください。</string>
+  <!-- Procrastination and delayed tasks -->
+  <string name="task_procrastinating_title">先延ばし中のタスク</string>
+  <string name="task_procrastinating_busy">別のタスクを選ぶ前に、今のセッションを終えてください。</string>
+  <string name="task_procrastinating_body">期限を過ぎても先延ばしになっているタスクです。タップして集中を始めましょう。</string>
+  <string name="task_set_timer_for">%1$s のタイマーを設定</string>
+  <string name="task_show_less">表示を減らす</string>
+  <string name="task_show_more">さらに表示</string>
+  <string name="task_procrastination_all_caught_up">すべて片付いています。期限切れで待っているタスクはありません。</string>
+  <plurals name="task_delayed_tasks_count">
+    <item quantity="other">遅れているタスク %1$d 件</item>
+  </plurals>
+  <string name="task_total_delay_days">合計 %1$d日の遅れ</string>
+  <string name="task_chronic_count">%1$d 件 ≥ %2$d日</string>
+  <string name="task_lower_is_better">低いほど良好</string>
+  <string name="task_procrastination_score">先延ばしスコア</string>
+  <string name="task_procrastination_level_clear">問題なし</string>
+  <string name="task_procrastination_level_light">少し遅れ気味</string>
+  <string name="task_procrastination_level_moderate">たまってきています</string>
+  <string name="task_procrastination_level_high">大きな遅れ</string>
+  <!-- Eisenhower matrix -->
+  <string name="task_eisenhower_do_first">すぐやる</string>
+  <string name="task_eisenhower_do_first_sub">緊急かつ重要</string>
+  <string name="task_eisenhower_schedule">予定に入れる</string>
+  <string name="task_eisenhower_schedule_sub">重要だが緊急でない</string>
+  <string name="task_eisenhower_delegate">任せる</string>
+  <string name="task_eisenhower_delegate_sub">緊急だが重要でない</string>
+  <string name="task_eisenhower_eliminate">やめる</string>
+  <string name="task_eisenhower_eliminate_sub">どちらでもない</string>
+  <string name="task_no_tasks">タスクなし</string>
+  <!-- Theme colour picker -->
+  <string name="color_theme_color">テーマカラー</string>
+  <string name="color_choose_theme_color">テーマカラーを選択</string>
+  <string name="color_wallpaper_colors">壁紙の色</string>
+  <string name="color_wallpaper_colors_hint">壁紙から配色を取り込みます</string>
+  <string name="color_custom_color">カスタムカラー</string>
+  <string name="color_apply_custom_color">カスタムカラーを適用</string>
+  <string name="color_pale">淡い色</string>
+  <string name="color_presets">プリセット</string>
+  <string name="color_reset_monochrome">リセット（モノクロ）</string>
+</resources>

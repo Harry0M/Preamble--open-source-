@@ -53,6 +53,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
 
 
 @Composable
@@ -80,7 +83,7 @@ fun ColorPickerComponent() {
     )
 
     IconButton(onClick = { showDialog = true }) {
-        Icon(Icons.Default.Edit, contentDescription = "Theme Color")
+        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.color_theme_color))
     }
 
     if (showDialog) {
@@ -89,7 +92,7 @@ fun ColorPickerComponent() {
 
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Choose Theme Color") },
+            title = { Text(stringResource(R.string.color_choose_theme_color)) },
             text = {
                 Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
 
@@ -120,13 +123,13 @@ fun ColorPickerComponent() {
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Wallpaper colors",
+                                    stringResource(R.string.color_wallpaper_colors),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp,
                                     color = if (materialYou) Color.White else Color.Black
                                 )
                                 Text(
-                                    "Pull palette from your wallpaper",
+                                    stringResource(R.string.color_wallpaper_colors_hint),
                                     fontSize = 12.sp,
                                     color = if (materialYou) Color.White.copy(alpha = 0.7f) else Color.Gray
                                 )
@@ -144,7 +147,7 @@ fun ColorPickerComponent() {
                     }
 
                     // ── Custom hue slider ──
-                    Text("Custom Color", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.color_custom_color), style = MaterialTheme.typography.labelLarge)
                     Spacer(modifier = Modifier.height(8.dp))
                     Box(
                         modifier = Modifier
@@ -196,12 +199,12 @@ fun ColorPickerComponent() {
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = selectedCustomColor)
                     ) {
-                        Text("Apply Custom Color", color = if (selectedCustomColor.luminance() > 0.5f) Color.Black else Color.White)
+                        Text(stringResource(R.string.color_apply_custom_color), color = if (selectedCustomColor.luminance() > 0.5f) Color.Black else Color.White)
                     }
 
                     // ── Pale presets ──
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Pale", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.color_pale), style = MaterialTheme.typography.labelLarge)
                     Spacer(modifier = Modifier.height(8.dp))
                     palePresets.chunked(5).forEach { rowColors ->
                         Row(
@@ -227,7 +230,7 @@ fun ColorPickerComponent() {
 
                     // ── Normal presets ──
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Presets", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.color_presets), style = MaterialTheme.typography.labelLarge)
                     Spacer(modifier = Modifier.height(8.dp))
                     
                     normalPresets.chunked(5).forEach { rowColors ->
@@ -258,7 +261,7 @@ fun ColorPickerComponent() {
             },
             confirmButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             },
             dismissButton = {
@@ -267,7 +270,7 @@ fun ColorPickerComponent() {
                     ThemePreferences.setColor(context, null)
                     showDialog = false 
                 }) {
-                    Text("Reset (Monochrome)")
+                    Text(stringResource(R.string.color_reset_monochrome))
                 }
             }
         )

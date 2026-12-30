@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Calendar screen -->
+  <string name="cal_view_month">월</string>
+  <string name="cal_view_simple">간단히</string>
+  <string name="cal_view_week">주</string>
+  <string name="cal_view_day">일</string>
+  <string name="cal_previous">이전</string>
+  <string name="cal_next">다음</string>
+  <string name="cal_filters">필터</string>
+  <string name="cal_bullet_prefix">• %1$s</string>
+  <string name="cal_priority_med">보통</string>
+  <string name="cal_filter_timed">시간 지정</string>
+  <string name="cal_clear_filters">지우기 ✕</string>
+  <string name="cal_monthly_streak">이번 달 연속 기록</string>
+  <string name="cal_heat_less">적음</string>
+  <string name="cal_heat_more">많음</string>
+  <string name="cal_no_tasks_day">이날 계획된 할 일이 없습니다</string>
+  <string name="cal_select_date">날짜를 선택하면 할 일이 표시됩니다</string>
+  <string name="cal_toggle">전환</string>
+  <string name="cal_plus_more">%1$d개 더</string>
+  <string name="cal_empty_hint">아래를 눌러 새 할 일이나 일정을 추가하세요.</string>
+  <!-- Festivals and observances (fixed dates) -->
+  <string name="festival_new_year">새해</string>
+  <string name="festival_lohri">로리 축제</string>
+  <string name="festival_makar_sankranti">마카르 상크란티</string>
+  <string name="festival_pongal">퐁갈</string>
+  <string name="festival_republic_day_in">인도 공화국의 날 🇮🇳</string>
+  <string name="festival_valentines_day">밸런타인데이</string>
+  <string name="festival_womens_day">세계 여성의 날</string>
+  <string name="festival_ambedkar_jayanti">암베드카르 탄신일</string>
+  <string name="festival_may_day">노동절</string>
+  <string name="festival_yoga_day">세계 요가의 날</string>
+  <string name="festival_independence_day_us">미국 독립기념일 🇺🇸</string>
+  <string name="festival_independence_day_in">인도 독립기념일 🇮🇳</string>
+  <string name="festival_national_sports_day">국민 스포츠의 날</string>
+  <string name="festival_teachers_day">스승의 날</string>
+  <string name="festival_gandhi_jayanti">간디 탄신일</string>
+  <string name="festival_halloween">핼러윈</string>
+  <string name="festival_childrens_day">어린이날</string>
+  <string name="festival_constitution_day">인도 헌법의 날</string>
+  <string name="festival_christmas">크리스마스 🎄</string>
+  <string name="festival_new_years_eve">새해 전날</string>
+  <!-- Focus timer and focus history -->
+  <string name="focus_duration_hours">%1$d시간</string>
+  <string name="focus_duration_minutes">%1$d분</string>
+  <string name="focus_duration_seconds">%1$d초</string>
+  <string name="focus_duration_hm">%1$d시간 %2$d분</string>
+  <string name="focus_duration_minutes_short">%1$d분</string>
+  <plurals name="focus_minutes_count">
+    <item quantity="other">%1$d분</item>
+  </plurals>
+  <plurals name="focus_count_completed">
+    <item quantity="other">완료 %1$d회</item>
+  </plurals>
+  <plurals name="focus_count_stopped">
+    <item quantity="other">중단 %1$d회</item>
+  </plurals>
+  <string name="focus_counts_both">%1$s  ·  %2$s</string>
+  <string name="focus_custom_duration_title">타이머 시간 직접 설정</string>
+  <string name="focus_custom_duration_hint">슬라이더를 움직이거나 프리셋을 눌러 집중 시간을 설정하세요</string>
+  <string name="focus_quick_presets">빠른 프리셋</string>
+  <string name="focus_set_minute_timer">%1$d분 타이머 설정</string>
+  <string name="focus_time_by_task">할 일별 시간</string>
+  <string name="focus_todays_sessions">오늘의 세션</string>
+  <plurals name="focus_sessions_last_days">
+    <item quantity="other">최근 %1$d일간의 세션</item>
+  </plurals>
+  <string name="focus_sessions">세션</string>
+  <string name="focus_stats">집중 통계</string>
+  <plurals name="focus_last_days">
+    <item quantity="other">최근 %1$d일</item>
+  </plurals>
+  <string name="focus_without_task">할 일 없음</string>
+  <string name="focus_untitled_task">제목 없는 할 일</string>
+  <string name="focus_stopped">중단됨</string>
+  <string name="focus_empty_title">아직 집중 시간이 없습니다</string>
+  <string name="focus_empty_body">완료하거나 중단한 세션이 여기에 표시됩니다.</string>
+  <string name="focus_standalone_session">단독 세션</string>
+  <string name="focus_state_paused">일시중지됨</string>
+  <string name="focus_state_focused">집중 중</string>
+  <string name="focus_state_ready">준비됨</string>
+  <string name="focus_add_time">시간 추가</string>
+  <string name="focus_session_length">세션 길이</string>
+  <string name="focus_custom_duration">시간 직접 설정</string>
+  <string name="focus_stop_timer">타이머 중지</string>
+  <string name="focus_resume">재개</string>
+  <string name="focus_pause">일시중지</string>
+  <string name="focus_complete_session">세션 완료</string>
+  <string name="focus_back_to_home">홈으로 돌아가기</string>
+  <string name="focus_task_timer">할 일 타이머</string>
+</resources>

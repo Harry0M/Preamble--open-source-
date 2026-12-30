@@ -64,6 +64,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,7 +107,7 @@ fun EditTaskSheet(
                 .padding(bottom = 32.dp)
         ) {
             Text(
-                text = "Edit Task",
+                text = stringResource(R.string.task_edit_title),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
@@ -120,7 +122,7 @@ fun EditTaskSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
-                placeholder = { Text("Task title") },
+                placeholder = { Text(stringResource(R.string.task_title_placeholder)) },
                 singleLine = true,
                 shape = CircleShape
             )
@@ -134,7 +136,7 @@ fun EditTaskSheet(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Default.Notifications, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                    Text(selectedTime ?: "Set Time")
+                    Text(selectedTime ?: stringResource(R.string.task_set_time))
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -145,7 +147,7 @@ fun EditTaskSheet(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                    Text(selectedDate ?: "Set Date")
+                    Text(selectedDate ?: stringResource(R.string.task_set_date))
                 }
             }
 
@@ -155,7 +157,7 @@ fun EditTaskSheet(
                     onClick = { selectedTime = null },
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("Clear time")
+                    Text(stringResource(R.string.task_clear_time))
                 }
             }
 
@@ -165,7 +167,12 @@ fun EditTaskSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                val priorities = listOf(0 to "None", 1 to "Low", 2 to "Medium", 3 to "High")
+                val priorities = listOf(
+                    0 to stringResource(R.string.task_priority_none),
+                    1 to stringResource(R.string.task_priority_low),
+                    2 to stringResource(R.string.task_priority_medium),
+                    3 to stringResource(R.string.task_priority_high)
+                )
                 priorities.forEach { (value, label) ->
                     FilterChip(
                         selected = selectedPriority == value,
@@ -186,7 +193,7 @@ fun EditTaskSheet(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Add details (optional)") },
+                placeholder = { Text(stringResource(R.string.task_add_details_hint)) },
                 minLines = 2,
                 maxLines = 4,
                 shape = MaterialTheme.shapes.medium
@@ -194,7 +201,7 @@ fun EditTaskSheet(
 
             // Tags picker
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Tags", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 4.dp))
+            Text(stringResource(R.string.task_tags), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 4.dp))
             TagPicker(
                 selectedTags = selectedTags,
                 onTagsChanged = { selectedTags = it }
@@ -257,7 +264,7 @@ fun EditTaskSheet(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.EventNote,
-                            contentDescription = "Mark as custom event",
+                            contentDescription = stringResource(R.string.task_mark_as_event),
                             tint = if (isEvent) {
                                 try { Color(android.graphics.Color.parseColor(eventColor ?: "#2979FF")) }
                                 catch (_: Exception) { MaterialTheme.colorScheme.primary }
@@ -269,7 +276,7 @@ fun EditTaskSheet(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = if (isEvent) "Event mode active" else "Track as an event",
+                                text = if (isEvent) stringResource(R.string.task_event_mode_active) else stringResource(R.string.task_track_as_event),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isEvent) {
                                     try { Color(android.graphics.Color.parseColor(eventColor ?: "#2979FF")) }
@@ -287,7 +294,7 @@ fun EditTaskSheet(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Event Icon",
+                                text = stringResource(R.string.task_event_icon),
                                 style = MaterialTheme.typography.titleSmall
                             )
                             val eventIconsList = listOf(
@@ -325,7 +332,7 @@ fun EditTaskSheet(
                             }
 
                             Text(
-                                text = "Event Color",
+                                text = stringResource(R.string.task_event_color),
                                 style = MaterialTheme.typography.titleSmall
                             )
                             val colors = listOf(
@@ -384,15 +391,15 @@ fun EditTaskSheet(
                             Icon(
                                 if (isHabit) Icons.Default.LocalFireDepartment
                                 else Icons.Outlined.LocalFireDepartment,
-                                contentDescription = "Track as habit",
+                                contentDescription = stringResource(R.string.task_track_as_habit),
                                 tint = if (isHabit) Color(0xFFFF6D00)
                                 else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isHabit) "\uD83D\uDD25 Habit mode \u2014 your streak data stays in Preamble"
-                            else "Track as a habit",
+                            text = if (isHabit) stringResource(R.string.task_habit_mode_local)
+                            else stringResource(R.string.task_track_as_habit),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isHabit) Color(0xFFFF6D00)
                             else MaterialTheme.colorScheme.onSurfaceVariant
@@ -421,7 +428,7 @@ fun EditTaskSheet(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "To track this as a habit, create it as a local task \u2014 habits aren\u2019t synced to Google yet \uD83D\uDD25",
+                            text = stringResource(R.string.task_habit_google_unsupported),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
@@ -452,7 +459,7 @@ fun EditTaskSheet(
                 enabled = taskTitle.trim().isNotBlank(),
                 shape = CircleShape
             ) {
-                Text("Update")
+                Text(stringResource(R.string.task_update))
             }
         }
     }
@@ -479,10 +486,10 @@ fun EditTaskSheet(
                 TextButton(onClick = {
                     selectedTime = String.format(Locale.US, "%02d:%02d", timePickerState.hour, timePickerState.minute)
                     showTimePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         ) {
             TimePicker(
@@ -507,10 +514,10 @@ fun EditTaskSheet(
                         selectedDate = sdf.format(Date(millis))
                     }
                     showDatePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = datePickerState)

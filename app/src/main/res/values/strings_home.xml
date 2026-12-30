@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Home screen: greetings and header -->
+  <string name="home_greeting_morning">Good Morning</string>
+  <string name="home_greeting_late_morning">Let\'s Crush It</string>
+  <string name="home_greeting_afternoon">Afternoon Focus</string>
+  <string name="home_greeting_evening">Evening Wind Down</string>
+  <string name="home_greeting_late_evening">Almost Done</string>
+  <string name="home_greeting_night">Night Owl Mode</string>
+  <string name="home_greeting_named">%1$s, %2$s</string>
+  <string name="home_cheer_great_job">Great job!</string>
+  <string name="home_cheer_keep_it_up">Keep it up!</string>
+  <string name="home_cheer_nice">Nice!</string>
+  <string name="home_cheer_doing_great">You\'re doing great!</string>
+  <string name="home_cheer_awesome">Awesome!</string>
+  <string name="home_voice_listening">Listening...</string>
+  <string name="home_voice_saved">Saved: %1$s</string>
+  <string name="home_friends">Friends</string>
+  <string name="home_friend_avatar">Friend Avatar</string>
+  <string name="home_more_friends">More friends</string>
+  <string name="home_alarms">Alarms</string>
+  <string name="home_toggle_views_filters">Toggle views and filters</string>
+  <string name="home_add_task_cd">Add task</string>
+  <string name="home_add_task">Add Task</string>
+  <string name="home_signed_out_banner">Sign in for AI and task sharing</string>
+  <string name="home_signed_out_dismiss">dismiss</string>
+  <string name="home_late_night">It\'s late — don\'t forget to rest. Your tasks will wait for you.</string>
+  <!-- Home screen: search and filters -->
+  <string name="home_search_tasks">Search tasks...</string>
+  <string name="home_eisenhower_matrix">Eisenhower Matrix</string>
+  <string name="home_timeline_view">Timeline View</string>
+  <string name="home_filter_all">All</string>
+  <plurals name="home_search_results">
+    <item quantity="one">%1$d result</item>
+    <item quantity="other">%1$d results</item>
+  </plurals>
+  <!-- Home screen: progress and empty states -->
+  <string name="home_progress_0">A fresh start awaits</string>
+  <string name="home_progress_25">You\'re warming up</string>
+  <string name="home_progress_50">Gaining momentum!</string>
+  <string name="home_progress_75">Past the halfway mark</string>
+  <string name="home_progress_almost">Almost there, keep going!</string>
+  <string name="home_progress_done">All done! You\'re amazing</string>
+  <string name="home_progress_title">Today\'s Progress</string>
+  <string name="home_last_task">One task away from a perfect day</string>
+  <string name="home_empty_morning">Your day is a blank canvas</string>
+  <string name="home_empty_morning_named">Your day is a blank canvas, %1$s</string>
+  <string name="home_empty_morning_sub">What will you create today?</string>
+  <string name="home_empty_afternoon">Nothing pending</string>
+  <string name="home_empty_afternoon_named">Nothing pending, %1$s</string>
+  <string name="home_empty_afternoon_sub">Time to think ahead and plan tomorrow</string>
+  <string name="home_empty_evening">All clear</string>
+  <string name="home_empty_evening_named">All clear, %1$s</string>
+  <string name="home_empty_evening_sub">Enjoy your evening — you\'ve earned it</string>
+  <string name="home_no_tasks_today">No tasks for today</string>
+  <string name="home_no_tasks_today_named">No tasks for today, %1$s</string>
+  <string name="home_no_tasks_today_sub">Tap + to add your first task</string>
+  <plurals name="home_more_tasks">
+    <item quantity="one">+ %1$d more task</item>
+    <item quantity="other">+ %1$d more tasks</item>
+  </plurals>
+  <string name="home_paywall_ai_out">You\'re out of AI messages for today.</string>
+  <!-- Home screen: delete dialog and easter egg -->
+  <string name="home_delete_recurring_title">Delete Recurring Task?</string>
+  <string name="home_delete_task_title">Delete Task?</string>
+  <string name="home_delete_this_instance">Delete Only This Instance</string>
+  <string name="home_delete_all_recurrences">Delete All Recurrences</string>
+  <string name="home_easter_egg_title">You found it</string>
+  <string name="home_easter_egg_body">Built in the quiet hours, for the ones who keep going.</string>
+  <!-- Home screen: alarms sheet -->
+  <string name="home_alarm_snoozed">Snoozed → %1$s</string>
+  <string name="home_alarm_sheet_title">Scheduled Alarms</string>
+  <string name="home_alarm_next_system">Next system alarm: %1$s</string>
+  <string name="home_alarm_none">No upcoming reminders</string>
+  <string name="home_alarm_edited">• Edited</string>
+  <string name="home_alarm_edit_time">Edit Time</string>
+  <string name="home_alarm_minus_minutes">-%1$dm</string>
+  <string name="home_alarm_plus_minutes">+%1$dm</string>
+  <!-- Home screen: incoming tasks and tools -->
+  <string name="home_incoming">Incoming</string>
+  <string name="home_assigned_by">Assigned by %1$s</string>
+  <string name="home_accept">Accept</string>
+  <string name="home_decline">Decline</string>
+  <string name="home_plan_my_day">Plan my day</string>
+  <string name="home_focus_timer">Focus timer</string>
+  <string name="home_voice_stop">Stop</string>
+  <string name="home_voice_input">Voice Input</string>
+  <string name="home_close_tools">Close tools</string>
+  <string name="home_tools_menu">Tools menu</string>
+  <!-- Home screen widget -->
+  <string name="widget_todays_tasks">Today\'s Tasks</string>
+  <string name="widget_all_caught_up">You\'re all caught up</string>
+  <string name="widget_loading_tasks">Loading tasks...</string>
+  <!-- Sharing and celebrations -->
+  <string name="share_perfect_day_headline">Perfect day</string>
+  <string name="share_perfect_day_metric">%1$d/%2$d done</string>
+  <plurals name="share_perfect_day_subtitle">
+    <item quantity="one">Completed %1$d task today</item>
+    <item quantity="other">Completed all %1$d tasks today</item>
+  </plurals>
+  <string name="share_perfect_day_caption">I had a perfect day on Preamble ✅</string>
+  <string name="share_image_failed">Couldn\'t create the image. Try again.</string>
+  <string name="share_try_again">Try again</string>
+  <plurals name="celebration_tasks_crushed">
+    <item quantity="one">%1$d task crushed.</item>
+    <item quantity="other">%1$d tasks crushed.</item>
+  </plurals>
+  <string name="celebration_perfect_day">Perfect day. %1$d/%2$d done.</string>
+  <!-- Feature discovery cards (generated on each fetch, never stored) -->
+  <string name="admin_theme_title">Personalize Your App</string>
+  <string name="admin_theme_body">Make Preamble truly yours — unlock custom color themes and pick a color that matches your style.</string>
+  <string name="admin_try_now">Try Now</string>
+  <string name="admin_tag_new_feature">New Feature</string>
+  <string name="admin_calendar_title">Link Google Calendar</string>
+  <string name="admin_calendar_body">See your calendar events alongside tasks — never miss a meeting or deadline again.</string>
+  <string name="admin_link_now">Link Now</string>
+  <string name="admin_tag_integration">Integration</string>
+  <string name="admin_voice_sync_title">Sync Voice Tasks to Google</string>
+  <string name="admin_voice_sync_body">Voice tasks you create are automatically synced to Google Tasks — access them from any device.</string>
+  <string name="admin_enable">Enable</string>
+  <string name="admin_tag_productivity">Productivity</string>
+  <string name="admin_breakdown_title">Try Smart Task Breakdown</string>
+  <string name="admin_breakdown_body">Let AI break down complex tasks into actionable subtasks automatically. Just add a task and tap the AI button.</string>
+  <string name="admin_try_it">Try It</string>
+  <string name="admin_notification_title">Stay on Track</string>
+  <string name="admin_notification_body">Enable the persistent notification to quickly add tasks and see today\'s progress without opening the app.</string>
+  <string name="admin_tag_tip">Tip</string>
+  <string name="admin_open_now">Open Now</string>
+</resources>

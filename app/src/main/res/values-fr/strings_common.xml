@@ -22,4 +22,9 @@
   <string name="common_clear">Effacer</string>
   <string name="common_dismiss">Ignorer</string>
   <string name="common_sign_in_with_google">Se connecter avec Google</string>
+  <!-- Shared words added in FEAT-002 -->
+  <string name="common_today">Aujourd\'hui</string>
+  <string name="common_tomorrow">Demain</string>
+  <string name="common_previous_month">Mois précédent</string>
+  <string name="common_next_month">Mois suivant</string>
 </resources>

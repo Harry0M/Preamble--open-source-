@@ -19,6 +19,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.theblankstate.preamble.data.Task
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
+
+/** Display label for a Google Calendar event type; unknown types are shown as they are, capitalized. */
+@Composable
+internal fun eventTypeLabel(eventType: String?): String = when (eventType) {
+    null -> stringResource(R.string.task_event)
+    "holiday" -> stringResource(R.string.task_event_holiday)
+    "birthday" -> stringResource(R.string.task_event_birthday)
+    "focusTime" -> stringResource(R.string.task_event_focus_time)
+    "outOfOffice" -> stringResource(R.string.task_event_out_of_office)
+    else -> eventType.replaceFirstChar { it.uppercase() }
+}
 
 @Composable
 fun TaskDetailDialog(
@@ -52,7 +66,7 @@ fun TaskDetailDialog(
                     val (icon, sourceLabel) = when (task.source) {
                         "google_calendar" -> Icons.Default.Event to (task.calendarName ?: "Google Calendar")
                         "google_tasks" -> Icons.Default.CheckCircle to "Google Tasks"
-                        else -> Icons.Default.TaskAlt to "Local Task"
+                        else -> Icons.Default.TaskAlt to stringResource(R.string.task_local_task)
                     }
                     
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -76,7 +90,7 @@ fun TaskDetailDialog(
                             color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Text(
-                                text = task.eventType?.replaceFirstChar { it.uppercase() } ?: "Event",
+                                text = eventTypeLabel(task.eventType),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -99,17 +113,18 @@ fun TaskDetailDialog(
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(
                         imageVector = Icons.Default.Event,
-                        contentDescription = "Date",
+                        contentDescription = stringResource(R.string.task_date),
                         modifier = Modifier.size(20.dp).padding(top = 2.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        val dateString = if (task.createdDate.isNotBlank()) task.createdDate else "No Date"
+                        val dateString = if (task.createdDate.isNotBlank()) task.createdDate else stringResource(R.string.task_no_date)
+                        val allDayLabel = stringResource(R.string.task_all_day_title)
                         val timeString = buildString {
                             if (!task.deadlineTime.isNullOrBlank()) append(task.deadlineTime)
                             if (!task.endTime.isNullOrBlank()) append(" - ${task.endTime}")
-                            if (isEmpty()) append("All Day")
+                            if (isEmpty()) append(allDayLabel)
                         }
                         Text(text = dateString, style = MaterialTheme.typography.bodyMedium)
                         Text(
@@ -125,7 +140,7 @@ fun TaskDetailDialog(
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(
                             imageVector = Icons.Default.Notes,
-                            contentDescription = "Description",
+                            contentDescription = stringResource(R.string.task_description),
                             modifier = Modifier.size(20.dp).padding(top = 2.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -159,7 +174,7 @@ fun TaskDetailDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Location",
+                            contentDescription = stringResource(R.string.task_location),
                             modifier = Modifier.size(20.dp).padding(top = 2.dp),
                             tint = Color(0xFFEA4335)
                         )
@@ -191,13 +206,13 @@ fun TaskDetailDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Videocam,
-                            contentDescription = "Meeting Link",
+                            contentDescription = stringResource(R.string.task_meeting_link),
                             modifier = Modifier.size(20.dp).padding(top = 2.dp),
                             tint = Color(0xFF1A73E8)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "Join Video Meeting",
+                            text = stringResource(R.string.task_join_video_meeting),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF1A73E8),
                             textDecoration = TextDecoration.Underline
@@ -217,13 +232,13 @@ fun TaskDetailDialog(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Info,
-                                contentDescription = "Info",
+                                contentDescription = stringResource(R.string.task_info),
                                 tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                text = "This event type (${task.eventType ?: "event"}) cannot be deleted or modified via third-party apps per Google API rules. Please consider managing it directly in Google Calendar.",
+                                text = stringResource(R.string.task_event_google_api_rule, eventTypeLabel(task.eventType)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -234,7 +249,7 @@ fun TaskDetailDialog(
                 // Done Button
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                     TextButton(onClick = onDismiss) {
-                        Text("Close")
+                        Text(stringResource(R.string.common_close))
                     }
                 }
             }

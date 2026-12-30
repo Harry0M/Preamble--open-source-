@@ -1,6 +1,11 @@
 package com.theblankstate.preamble.data
 
+import android.content.Context
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 
 data class TagDefinition(
     val name: String,
@@ -50,5 +55,41 @@ object PredefinedTags {
     fun colorForTag(name: String): Color {
         return tags.find { it.name.equals(name, ignoreCase = true) }?.color ?: Color.Gray
     }
+
+    /**
+     * Display label for a predefined tag in the user's language. Tag names stay English
+     * where they are stored and assigned (tasks, AI); user-created and system tags
+     * (Google Calendar, Google Tasks) have no resource and are shown as they are.
+     */
+    @StringRes
+    fun displayNameRes(name: String): Int? = when (name.trim().lowercase()) {
+        "personal" -> R.string.tag_personal
+        "home" -> R.string.tag_home
+        "family" -> R.string.tag_family
+        "social" -> R.string.tag_social
+        "work" -> R.string.tag_work
+        "meeting" -> R.string.tag_meeting
+        "project" -> R.string.tag_project
+        "study" -> R.string.tag_study
+        "health" -> R.string.tag_health
+        "fitness" -> R.string.tag_fitness
+        "food" -> R.string.tag_food
+        "finance" -> R.string.tag_finance
+        "shopping" -> R.string.tag_shopping
+        "travel" -> R.string.tag_travel
+        "errand" -> R.string.tag_errand
+        "ideas" -> R.string.tag_ideas
+        "creative" -> R.string.tag_creative
+        "urgent" -> R.string.tag_urgent
+        "important" -> R.string.tag_important
+        else -> null
+    }
+
+    fun displayName(context: Context, name: String): String =
+        displayNameRes(name)?.let { context.getString(it) } ?: name
+
+    @Composable
+    fun displayName(name: String): String =
+        displayNameRes(name)?.let { stringResource(it) } ?: name
 }
 

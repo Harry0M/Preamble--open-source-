@@ -44,6 +44,9 @@ import com.theblankstate.preamble.viewmodel.TaskViewModel
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
 
 private const val PREF_KEY_SOUND = "celebration_sound_enabled"
 
@@ -160,13 +163,13 @@ fun CelebrationOverlay(
 
         if (showBanner) {
             val label = when (e) {
-                is TaskViewModel.CelebrationEvent.Milestone -> "${e.count} tasks crushed."
-                is TaskViewModel.CelebrationEvent.PerfectDay -> "Perfect day. ${e.tasks}/${e.tasks} done."
+                is TaskViewModel.CelebrationEvent.Milestone -> pluralStringResource(R.plurals.celebration_tasks_crushed, e.count, e.count)
+                is TaskViewModel.CelebrationEvent.PerfectDay -> stringResource(R.string.celebration_perfect_day, e.tasks, e.tasks)
                 is TaskViewModel.CelebrationEvent.Standard -> ""
             }
             val shareContent = when (e) {
                 is TaskViewModel.CelebrationEvent.PerfectDay ->
-                    com.theblankstate.preamble.share.ShareableContentMapper.fromPerfectDay(e.tasks)
+                    com.theblankstate.preamble.share.ShareableContentMapper.fromPerfectDay(ctx, e.tasks)
                 else -> null
             }
             val normalizedPreambleId = remember {

@@ -22,4 +22,9 @@
   <string name="common_clear">साफ़ करें</string>
   <string name="common_dismiss">हटाएं</string>
   <string name="common_sign_in_with_google">Google से साइन इन करें</string>
+  <!-- Shared words added in FEAT-002 -->
+  <string name="common_today">आज</string>
+  <string name="common_tomorrow">कल</string>
+  <string name="common_previous_month">पिछला महीना</string>
+  <string name="common_next_month">अगला महीना</string>
 </resources>

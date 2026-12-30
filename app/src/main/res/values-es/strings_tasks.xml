@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Tag display names (stored tag names stay English) -->
+  <string name="tag_personal">Personal</string>
+  <string name="tag_home">Hogar</string>
+  <string name="tag_family">Familia</string>
+  <string name="tag_social">Social</string>
+  <string name="tag_work">Trabajo</string>
+  <string name="tag_meeting">Reunión</string>
+  <string name="tag_project">Proyecto</string>
+  <string name="tag_study">Estudio</string>
+  <string name="tag_health">Salud</string>
+  <string name="tag_fitness">Ejercicio</string>
+  <string name="tag_food">Comida</string>
+  <string name="tag_finance">Finanzas</string>
+  <string name="tag_shopping">Compras</string>
+  <string name="tag_travel">Viajes</string>
+  <string name="tag_errand">Recado</string>
+  <string name="tag_ideas">Ideas</string>
+  <string name="tag_creative">Creativo</string>
+  <string name="tag_urgent">Urgente</string>
+  <string name="tag_important">Importante</string>
+  <!-- Add task sheet -->
+  <string name="task_added_toast">Tarea añadida ✓</string>
+  <string name="task_add_hint_1">Prueba: «Hacer la compra a las 17:00 !high»</string>
+  <string name="task_add_hint_2">Prueba: «Reunión con John mañana»</string>
+  <string name="task_add_hint_3">Prueba: «Llamar a mamá esta noche #personal»</string>
+  <string name="task_add_hint_4">Prueba: «Entrenar cada día a las 7:00»</string>
+  <plurals name="task_tags_count">
+    <item quantity="one">%1$d etiqueta</item>
+    <item quantity="many">%1$d etiquetas</item>
+    <item quantity="other">%1$d etiquetas</item>
+  </plurals>
+  <string name="task_ai_thinking">pensando…</string>
+  <plurals name="task_friends_count">
+    <item quantity="one">%1$d amigo</item>
+    <item quantity="many">%1$d amigos</item>
+    <item quantity="other">%1$d amigos</item>
+  </plurals>
+  <plurals name="task_circles_count">
+    <item quantity="one">%1$d círculo</item>
+    <item quantity="many">%1$d círculos</item>
+    <item quantity="other">%1$d círculos</item>
+  </plurals>
+  <plurals name="task_assignees_count_lower">
+    <item quantity="one">%1$d asignado</item>
+    <item quantity="many">%1$d asignados</item>
+    <item quantity="other">%1$d asignados</item>
+  </plurals>
+  <plurals name="task_assignees_count">
+    <item quantity="one">%1$d asignado</item>
+    <item quantity="many">%1$d asignados</item>
+    <item quantity="other">%1$d asignados</item>
+  </plurals>
+  <string name="task_type_one_day">De un día</string>
+  <string name="task_type_active">Activa</string>
+  <string name="task_repeat">Repetir</string>
+  <string name="task_type_info">Información sobre tipos de tarea</string>
+  <string name="task_schedule_cd">Programar</string>
+  <string name="task_priority">Prioridad</string>
+  <string name="task_priority_none">Ninguna</string>
+  <string name="task_priority_low">Baja</string>
+  <string name="task_priority_medium">Media</string>
+  <string name="task_priority_high">Alta</string>
+  <string name="task_priority_none_default">Ninguna (predeterminada)</string>
+  <string name="task_priority_low_label">Prioridad baja</string>
+  <string name="task_priority_medium_label">Prioridad media</string>
+  <string name="task_priority_high_label">Prioridad alta</string>
+  <string name="task_selected">Seleccionado</string>
+  <string name="task_tags">Etiquetas</string>
+  <string name="task_tag">Etiqueta</string>
+  <string name="task_track_as_habit">Seguir como hábito</string>
+  <string name="task_habit">Hábito</string>
+  <string name="task_details">Detalles</string>
+  <string name="task_notes">Notas</string>
+  <string name="task_assignees">Asignados</string>
+  <string name="task_mark_as_event">Marcar como evento personalizado</string>
+  <string name="task_event">Evento</string>
+  <string name="task_options_info">Información sobre opciones de tarea</string>
+  <string name="task_collapse_options">Ocultar opciones</string>
+  <string name="task_more_options">Más opciones</string>
+  <string name="task_event_icon">Icono del evento</string>
+  <string name="task_event_color">Color del evento</string>
+  <string name="task_add_details_hint">Añadir detalles (opcional)</string>
+  <string name="task_subtasks">Subtareas</string>
+  <string name="task_add_subtask">Añadir subtarea</string>
+  <string name="task_sync_google_calendar">Sincronizar con Google Calendar</string>
+  <string name="task_sync_google_tasks">Sincronizar con Google Tasks</string>
+  <string name="task_info">Información</string>
+  <string name="task_google_tasks_no_repeat">Google Tasks no admite tareas que se repiten. Usa el calendario en su lugar.</string>
+  <string name="task_set_time">Fijar hora</string>
+  <string name="task_set_date">Fijar fecha</string>
+  <string name="task_got_it">Entendido</string>
+  <string name="task_types_title">Tipos de tarea</string>
+  <string name="task_types_intro">Elige cómo se comporta tu tarea:</string>
+  <string name="task_types_one_day_title">Tarea de un día</string>
+  <string name="task_types_one_day_body">Solo existe el día programado. Si no la completas, desaparece de tu vista activa.</string>
+  <string name="task_types_active_title">Activa hasta completarla</string>
+  <string name="task_types_active_body">Pasa automáticamente al día siguiente hasta que la marques como hecha. Ideal para tareas que no quieres olvidar.</string>
+  <string name="task_recurring_task">Tarea recurrente</string>
+  <string name="task_types_recurring_body">Se repite según un calendario: diario, semanal o personalizado. Cada repetición es independiente.</string>
+  <string name="task_options_title">Opciones de tarea</string>
+  <string name="task_options_intro">Personaliza cómo sigues tu tarea:</string>
+  <string name="task_options_habit_body">Sigue los días seguidos completados para crear tu racha. Solo para tareas que se repiten.</string>
+  <string name="task_options_event_body">Marca esta tarea como evento especial con un icono y un color propios para que destaque en tu lista.</string>
+  <string name="task_options_priority_title">Indicador de prioridad</string>
+  <string name="task_options_priority_body">Asigna una prioridad (baja, media, alta) para codificar la tarea por colores y destacar lo urgente.</string>
+  <string name="task_options_tag_body">Usa etiquetas de categoría para agrupar tareas parecidas y filtrar tu lista fácilmente.</string>
+  <!-- Task detail sheet -->
+  <string name="task_start_focus_timer">Iniciar temporizador de enfoque</string>
+  <string name="task_copy_to_today">Copiar a hoy</string>
+  <string name="task_description">Descripción</string>
+  <string name="task_focus_time">Tiempo de enfoque</string>
+  <string name="task_start_timer">Iniciar temporizador</string>
+  <string name="task_focus_history">Historial de enfoque</string>
+  <string name="task_collaborators">Colaboradores</string>
+  <string name="task_location">Ubicación</string>
+  <string name="task_meeting">Reunión</string>
+  <string name="task_join_video_meeting">Unirse a la videollamada</string>
+  <string name="task_attendees_count">Asistentes (%1$d)</string>
+  <string name="task_reminders">Recordatorios</string>
+  <string name="task_remove_reminder">Quitar recordatorio</string>
+  <string name="task_add_reminder">Añadir recordatorio</string>
+  <string name="task_add_reminder_chip">+ Añadir recordatorio</string>
+  <string name="task_reminder_already_set">✓ %1$s</string>
+  <string name="task_reminder_deadline_passed">La fecha límite ha pasado: recordar desde ahora</string>
+  <string name="task_reminder_all_day_hint">Tarea de todo el día: elige la hora del recordatorio</string>
+  <string name="task_reminder_today_at">Hoy %1$s</string>
+  <string name="task_reminder_tomorrow_at">Mañana %1$s</string>
+  <string name="task_reminder_custom">Fecha y hora personalizadas</string>
+  <string name="task_reminder_generic">Recordatorio</string>
+  <plurals name="task_reminder_minutes_before">
+    <item quantity="one">%1$d min antes</item>
+    <item quantity="many">%1$d min antes</item>
+    <item quantity="other">%1$d min antes</item>
+  </plurals>
+  <plurals name="task_reminder_hours_before">
+    <item quantity="one">%1$d hora antes</item>
+    <item quantity="many">%1$d horas antes</item>
+    <item quantity="other">%1$d horas antes</item>
+  </plurals>
+  <plurals name="task_reminder_days_before">
+    <item quantity="one">%1$d día antes</item>
+    <item quantity="many">%1$d días antes</item>
+    <item quantity="other">%1$d días antes</item>
+  </plurals>
+  <plurals name="task_reminder_in_minutes">
+    <item quantity="one">En %1$d min</item>
+    <item quantity="many">En %1$d min</item>
+    <item quantity="other">En %1$d min</item>
+  </plurals>
+  <plurals name="task_reminder_in_hours">
+    <item quantity="one">En %1$d hora</item>
+    <item quantity="many">En %1$d horas</item>
+    <item quantity="other">En %1$d horas</item>
+  </plurals>
+  <string name="task_rollover_on_hint">Se pasa al día siguiente: toca para hacerla puntual</string>
+  <string name="task_rollover_off_hint">Puntual: toca para pasarla al día siguiente cada día</string>
+  <string name="task_habit_tracker">Seguimiento de hábitos</string>
+  <plurals name="task_habit_current_streak">
+    <item quantity="one">Racha actual: %1$d día</item>
+    <item quantity="many">Racha actual: %1$d días</item>
+    <item quantity="other">Racha actual: %1$d días</item>
+  </plurals>
+  <string name="task_habit_super_streaks">Súper rachas: %1$s (%2$d)</string>
+  <string name="task_snoozed_until">Pospuesta hasta las %1$s</string>
+  <string name="task_snooze_label">Posponer:</string>
+  <plurals name="task_snooze_hours">
+    <item quantity="one">%1$d hora</item>
+    <item quantity="many">%1$d horas</item>
+    <item quantity="other">%1$d horas</item>
+  </plurals>
+  <string name="task_attachments_count">Adjuntos (%1$d)</string>
+  <string name="task_attachment">Adjunto</string>
+  <string name="task_open_in">Abrir en</string>
+  <string name="task_completed_at">Completada el %1$s</string>
+  <string name="task_date_at_time">%1$s a las %2$s</string>
+  <string name="task_organized_by">Organizado por %1$s</string>
+  <string name="task_visibility_public">Público</string>
+  <string name="task_visibility_private">Privado</string>
+  <string name="task_visibility_confidential">Confidencial</string>
+  <string name="task_from_calendar">De: %1$s</string>
+  <string name="task_open_in_maps">Abrir en Maps</string>
+  <string name="task_event_holiday">Festivo</string>
+  <string name="task_event_birthday">Cumpleaños</string>
+  <string name="task_event_birthdays">Cumpleaños</string>
+  <string name="task_event_focus_time">Tiempo de enfoque</string>
+  <string name="task_event_out_of_office">Fuera de la oficina</string>
+  <string name="task_organizer">Organizador</string>
+  <!-- Rollover and recurrence card -->
+  <string name="task_rollover_finally_done">¡Por fin hecha!</string>
+  <plurals name="task_rollover_on_fire">
+    <item quantity="one">¡Al rojo vivo: %1$d día!</item>
+    <item quantity="many">¡Al rojo vivo: %1$d días!</item>
+    <item quantity="other">¡Al rojo vivo: %1$d días!</item>
+  </plurals>
+  <string name="task_rollover_getting_overdue">Se está retrasando</string>
+  <string name="task_rollover_moved_from_yesterday">Viene de ayer</string>
+  <string name="task_rollover_active">Tarea activa</string>
+  <plurals name="task_rollover_completed_after">
+    <item quantity="one">Completada tras %1$d día</item>
+    <item quantity="many">Completada tras %1$d días</item>
+    <item quantity="other">Completada tras %1$d días</item>
+  </plurals>
+  <string name="task_rollover_completed_today">Completada hoy</string>
+  <string name="task_rollover_waiting_since">Esperando desde el %1$s</string>
+  <plurals name="task_rollover_carrying_over">
+    <item quantity="one">Aplazada desde hace %1$d día</item>
+    <item quantity="many">Aplazada desde hace %1$d días</item>
+    <item quantity="other">Aplazada desde hace %1$d días</item>
+  </plurals>
+  <plurals name="task_rollover_rolled_over_ago">
+    <item quantity="one">Aplazada hace %1$d día</item>
+    <item quantity="many">Aplazada hace %1$d días</item>
+    <item quantity="other">Aplazada hace %1$d días</item>
+  </plurals>
+  <string name="task_rollover_created_today">Creada hoy: ¡sigue así!</string>
+  <string name="task_toggle_expand">Expandir o contraer</string>
+  <string name="task_pending_duration">Tiempo pendiente</string>
+  <plurals name="task_days_count">
+    <item quantity="one">%1$d día</item>
+    <item quantity="many">%1$d días</item>
+    <item quantity="other">%1$d días</item>
+  </plurals>
+  <string name="task_day_number">Día %1$d</string>
+  <string name="task_status_completed">Completada</string>
+  <string name="task_schedule">Programación: %1$s</string>
+  <string name="task_started">Inicio</string>
+  <string name="task_ends">Termina</string>
+  <string name="task_status">Estado</string>
+  <string name="task_ongoing">En curso</string>
+  <string name="task_progress">Progreso</string>
+  <plurals name="task_recurrence_progress">
+    <item quantity="one">%1$d %%  ·  %2$d/%3$d día</item>
+    <item quantity="many">%1$d %%  ·  %2$d/%3$d días</item>
+    <item quantity="other">%1$d %%  ·  %2$d/%3$d días</item>
+  </plurals>
+  <string name="task_started_today">Empezó hoy</string>
+  <plurals name="task_running_for_days">
+    <item quantity="one">En marcha desde hace %1$d día</item>
+    <item quantity="many">En marcha desde hace %1$d días</item>
+    <item quantity="other">En marcha desde hace %1$d días</item>
+  </plurals>
+  <!-- Recurrence descriptions and picker -->
+  <string name="task_repeat_daily">Cada día</string>
+  <plurals name="task_repeat_every_days">
+    <item quantity="one">Cada %1$d días</item>
+    <item quantity="many">Cada %1$d días</item>
+    <item quantity="other">Cada %1$d días</item>
+  </plurals>
+  <string name="task_repeat_weekly">Cada semana</string>
+  <string name="task_repeat_weekly_on">Cada semana el %1$s</string>
+  <plurals name="task_repeat_every_weeks">
+    <item quantity="one">Cada %1$d semanas</item>
+    <item quantity="many">Cada %1$d semanas</item>
+    <item quantity="other">Cada %1$d semanas</item>
+  </plurals>
+  <plurals name="task_repeat_every_weeks_on">
+    <item quantity="one">Cada %1$d semanas el %2$s</item>
+    <item quantity="many">Cada %1$d semanas el %2$s</item>
+    <item quantity="other">Cada %1$d semanas el %2$s</item>
+  </plurals>
+  <string name="task_repeat_monthly">Cada mes</string>
+  <plurals name="task_repeat_every_months">
+    <item quantity="one">Cada %1$d meses</item>
+    <item quantity="many">Cada %1$d meses</item>
+    <item quantity="other">Cada %1$d meses</item>
+  </plurals>
+  <string name="task_repeat_yearly">Cada año</string>
+  <plurals name="task_repeat_every_years">
+    <item quantity="one">Cada %1$d años</item>
+    <item quantity="many">Cada %1$d años</item>
+    <item quantity="other">Cada %1$d años</item>
+  </plurals>
+  <string name="task_repeat_custom">Repetición personalizada</string>
+  <plurals name="task_repeat_every_days_custom">
+    <item quantity="one">Cada %1$d días (personalizado)</item>
+    <item quantity="many">Cada %1$d días (personalizado)</item>
+    <item quantity="other">Cada %1$d días (personalizado)</item>
+  </plurals>
+  <string name="task_repeat_generic">Se repite</string>
+  <string name="task_recurrence_none">Ninguna</string>
+  <string name="task_recurrence_daily">Diaria</string>
+  <string name="task_recurrence_weekly">Semanal</string>
+  <string name="task_recurrence_monthly">Mensual</string>
+  <string name="task_recurrence_yearly">Anual</string>
+  <string name="task_recurrence_custom">Personalizada</string>
+  <string name="task_repeat_on_days">Los días</string>
+  <string name="task_repeat_every_prefix">Cada</string>
+  <plurals name="task_repeat_unit_days">
+    <item quantity="one">día</item>
+    <item quantity="many">días</item>
+    <item quantity="other">días</item>
+  </plurals>
+  <plurals name="task_repeat_unit_weeks">
+    <item quantity="one">semana</item>
+    <item quantity="many">semanas</item>
+    <item quantity="other">semanas</item>
+  </plurals>
+  <plurals name="task_repeat_unit_months">
+    <item quantity="one">mes</item>
+    <item quantity="many">meses</item>
+    <item quantity="other">meses</item>
+  </plurals>
+  <plurals name="task_repeat_unit_years">
+    <item quantity="one">año</item>
+    <item quantity="many">años</item>
+    <item quantity="other">años</item>
+  </plurals>
+  <string name="task_decrease">Disminuir</string>
+  <string name="task_increase">Aumentar</string>
+  <string name="task_repeat_ends_on">Termina: %1$s</string>
+  <string name="task_repeat_no_end_date">Sin fecha de fin</string>
+  <!-- Edit task sheets -->
+  <string name="task_edit_title">Editar tarea</string>
+  <plurals name="task_completed_days_late">
+    <item quantity="one">Completada con %1$d día de retraso</item>
+    <item quantity="many">Completada con %1$d días de retraso</item>
+    <item quantity="other">Completada con %1$d días de retraso</item>
+  </plurals>
+  <plurals name="task_pending_for_days">
+    <item quantity="one">Pendiente desde hace %1$d día</item>
+    <item quantity="many">Pendiente desde hace %1$d días</item>
+    <item quantity="other">Pendiente desde hace %1$d días</item>
+  </plurals>
+  <string name="task_saved_locally">Guardada en el dispositivo. Se sincronizará cuando tengas conexión.</string>
+  <string name="task_title_label">Título</string>
+  <string name="task_title_hint">¿Qué hay que hacer?</string>
+  <string name="task_title_placeholder">Título de la tarea</string>
+  <string name="task_assigned_members_status">Miembros asignados y estado</string>
+  <string name="task_date">Fecha</string>
+  <string name="task_not_set">Sin definir</string>
+  <string name="task_time">Hora</string>
+  <string name="task_all_day">Todo el día</string>
+  <string name="task_all_day_title">Todo el día</string>
+  <string name="task_clear_time">Borrar hora</string>
+  <string name="task_description_hint">Añade notas o detalles...</string>
+  <string name="task_rollover">Aplazar</string>
+  <string name="task_keep_active_until_completed">Mantener activa hasta completarla</string>
+  <string name="task_custom_event">Evento personalizado</string>
+  <string name="task_event_mode_active">Modo evento activado</string>
+  <string name="task_designate_as_event">Convertir en evento</string>
+  <string name="task_track_as_event">Seguir como evento</string>
+  <string name="task_habit_mode_active">🔥 Modo hábito activado</string>
+  <string name="task_habit_mode_local">🔥 Modo hábito: los datos de tu racha se quedan en Preamble</string>
+  <string name="task_habit_google_unsupported">Para seguirla como hábito, créala como tarea local: los hábitos aún no se sincronizan con Google 🔥</string>
+  <string name="task_update">Actualizar</string>
+  <string name="task_created">Creada</string>
+  <string name="task_event_google_only">Este evento solo se puede modificar en Google Calendar.</string>
+  <string name="task_save_changes">Guardar cambios</string>
+  <string name="task_remove_member_title">¿Quitar miembro?</string>
+  <string name="task_remove_member_body">%1$s perderá el acceso a esta tarea compartida. Su estado se conservará en el historial, pero no aparecerá en la lista de miembros.</string>
+  <string name="task_transfer_title">¿Transferir la propiedad?</string>
+  <string name="task_transfer_body">%1$s pasará a administrar esta tarea compartida. Seguirás como miembro a menos que la abandones.</string>
+  <string name="task_transfer">Transferir</string>
+  <string name="task_leave_title">¿Abandonar la tarea compartida?</string>
+  <string name="task_leave_body">Esta tarea se quitará de tu lista. Los demás miembros conservarán su copia y su progreso.</string>
+  <string name="task_leave">Abandonar</string>
+  <string name="task_local_task">Tarea local</string>
+  <!-- Task list rows -->
+  <string name="task_status_missed">Perdida</string>
+  <string name="task_status_recurring">Recurrente</string>
+  <string name="task_status_uncompleted">Sin completar</string>
+  <plurals name="task_subtask_steps">
+    <item quantity="one">%1$d/%2$d paso</item>
+    <item quantity="many">%1$d/%2$d pasos</item>
+    <item quantity="other">%1$d/%2$d pasos</item>
+  </plurals>
+  <string name="task_expand_subtasks">Mostrar subtareas</string>
+  <string name="task_days_pending_short">%1$d d pendiente</string>
+  <string name="task_google_calendar_event">Evento de Google Calendar</string>
+  <string name="task_tap_to_retry">Toca para reintentar</string>
+  <string name="task_syncing">Sincronizando...</string>
+  <string name="task_calendar">Calendario</string>
+  <string name="task_retry_sync">Reintentar sincronización</string>
+  <string name="task_google_task">Tarea de Google Tasks</string>
+  <string name="task_deleted_from_google_tasks">Eliminada de Google Tasks</string>
+  <string name="task_send_parsing">Analizando…</string>
+  <string name="task_send_queued">En cola</string>
+  <string name="task_send_sending">Enviando…</string>
+  <string name="task_send_failed">Error al enviar</string>
+  <string name="task_options">Opciones</string>
+  <!-- Subtasks -->
+  <string name="task_collapse_subtasks">Ocultar subtareas</string>
+  <string name="task_complete_all">Completar todas</string>
+  <string name="task_see_more">Ver %1$d más</string>
+  <string name="task_no_subtasks">Aún no hay subtareas. Toca + para añadir una.</string>
+  <string name="task_delete_subtask">Eliminar subtarea</string>
+  <string name="task_add_subtask_hint">Añadir subtarea...</string>
+  <!-- Task detail dialog -->
+  <string name="task_no_date">Sin fecha</string>
+  <string name="task_meeting_link">Enlace de la reunión</string>
+  <string name="task_event_google_api_rule">Este tipo de evento (%1$s) no se puede eliminar ni modificar desde apps de terceros según las reglas de la API de Google. Gestiónalo directamente en Google Calendar.</string>
+  <!-- Procrastination and delayed tasks -->
+  <string name="task_procrastinating_title">Tareas aplazadas</string>
+  <string name="task_procrastinating_busy">Termina tu sesión actual antes de elegir otra tarea.</string>
+  <string name="task_procrastinating_body">Aplazadas más allá de su fecha. Toca una tarea para empezar a concentrarte.</string>
+  <string name="task_set_timer_for">Poner temporizador para %1$s</string>
+  <string name="task_show_less">Ver menos</string>
+  <string name="task_show_more">Ver más</string>
+  <string name="task_procrastination_all_caught_up">Todo al día: ahora mismo no hay tareas atrasadas.</string>
+  <plurals name="task_delayed_tasks_count">
+    <item quantity="one">%1$d tarea retrasada</item>
+    <item quantity="many">%1$d tareas retrasadas</item>
+    <item quantity="other">%1$d tareas retrasadas</item>
+  </plurals>
+  <string name="task_total_delay_days">%1$d d de retraso en total</string>
+  <string name="task_chronic_count">%1$d ≥ %2$d d</string>
+  <string name="task_lower_is_better">Cuanto más bajo, mejor</string>
+  <string name="task_procrastination_score">Puntuación de procrastinación</string>
+  <string name="task_procrastination_level_clear">Todo en orden</string>
+  <string name="task_procrastination_level_light">Ligero retraso</string>
+  <string name="task_procrastination_level_moderate">Se está acumulando</string>
+  <string name="task_procrastination_level_high">Gran retraso</string>
+  <!-- Eisenhower matrix -->
+  <string name="task_eisenhower_do_first">Hacer primero</string>
+  <string name="task_eisenhower_do_first_sub">Urgente e importante</string>
+  <string name="task_eisenhower_schedule">Programar</string>
+  <string name="task_eisenhower_schedule_sub">Importante, no urgente</string>
+  <string name="task_eisenhower_delegate">Delegar</string>
+  <string name="task_eisenhower_delegate_sub">Urgente, no importante</string>
+  <string name="task_eisenhower_eliminate">Eliminar</string>
+  <string name="task_eisenhower_eliminate_sub">Ninguno</string>
+  <string name="task_no_tasks">Sin tareas</string>
+  <!-- Theme colour picker -->
+  <string name="color_theme_color">Color del tema</string>
+  <string name="color_choose_theme_color">Elegir color del tema</string>
+  <string name="color_wallpaper_colors">Colores del fondo de pantalla</string>
+  <string name="color_wallpaper_colors_hint">Usar la paleta de tu fondo de pantalla</string>
+  <string name="color_custom_color">Color personalizado</string>
+  <string name="color_apply_custom_color">Aplicar color personalizado</string>
+  <string name="color_pale">Pastel</string>
+  <string name="color_presets">Predefinidos</string>
+  <string name="color_reset_monochrome">Restablecer (monocromo)</string>
+</resources>

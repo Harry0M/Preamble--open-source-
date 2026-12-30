@@ -169,6 +169,10 @@ import com.theblankstate.preamble.viewmodel.TaskViewModel
 import com.theblankstate.preamble.viewmodel.DayPlanState
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -330,21 +334,21 @@ fun HomeScreen(
         }
         // Check Firestore override first, fallback to hardcoded
         val override = com.theblankstate.preamble.repository.PmMessageRepository.getMessage(context, "greeting", condition)
-        override?.headline ?: when (currentHour) {
-            in 5..8   -> "Good Morning"
-            in 9..11  -> "Let's Crush It"
-            in 12..16 -> "Afternoon Focus"
-            in 17..19 -> "Evening Wind Down"
-            in 20..22 -> "Almost Done"
-            else      -> "Night Owl Mode"
-        }
+        override?.headline ?: context.getString(when (currentHour) {
+            in 5..8   -> R.string.home_greeting_morning
+            in 9..11  -> R.string.home_greeting_late_morning
+            in 12..16 -> R.string.home_greeting_afternoon
+            in 17..19 -> R.string.home_greeting_evening
+            in 20..22 -> R.string.home_greeting_late_evening
+            else      -> R.string.home_greeting_night
+        })
     }
     val userName = remember {
         com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.displayName
             ?.split(" ")?.firstOrNull()
     }
     val greetingText = remember(userName, timeGreeting) {
-        if (userName != null) "$timeGreeting, $userName" else timeGreeting
+        if (userName != null) context.getString(R.string.home_greeting_named, timeGreeting, userName) else timeGreeting
     }
 
     val handleToggleTask: (com.theblankstate.preamble.data.Task) -> Unit = remember(personalMode, pmVariableRewards, onToggleTask, context, haptics) {
@@ -353,8 +357,8 @@ fun HomeScreen(
             if (personalMode && pmVariableRewards && !task.isCompleted) {
                 val rand = Math.random()
                 if (rand < 0.3) {
-                    val cheers = listOf("Great job!", "Keep it up!", "Nice!", "You're doing great!", "Awesome!")
-                    android.widget.Toast.makeText(context, cheers.random(), android.widget.Toast.LENGTH_SHORT).show()
+                    val cheers = listOf(R.string.home_cheer_great_job, R.string.home_cheer_keep_it_up, R.string.home_cheer_nice, R.string.home_cheer_doing_great, R.string.home_cheer_awesome)
+                    android.widget.Toast.makeText(context, context.getString(cheers.random()), android.widget.Toast.LENGTH_SHORT).show()
                 }
                 if (rand < 0.5) {
                     haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
@@ -395,7 +399,7 @@ fun HomeScreen(
         val listener = object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 isVoiceListening = true
-                voiceText = "Listening..."
+                voiceText = context.getString(R.string.home_voice_listening)
             }
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(rmsdB: Float) {}
@@ -416,7 +420,7 @@ fun HomeScreen(
                         }
                     } else {
                         onAddTask(spoken, null, null, false, false, 0, null, null, emptyList(), false, false, null, null, emptyList())
-                        voiceText = "Saved: $spoken"
+                        voiceText = context.getString(R.string.home_voice_saved, spoken)
                     }
                 }
                 isVoiceListening = false
@@ -444,7 +448,7 @@ fun HomeScreen(
         object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 isVoiceListening = true
-                voiceText = "Listening..."
+                voiceText = context.getString(R.string.home_voice_listening)
             }
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(rmsdB: Float) {}
@@ -465,7 +469,7 @@ fun HomeScreen(
                         }
                     } else {
                         onAddTask(spoken, null, null, false, false, 0, null, null, emptyList(), false, false, null, null, emptyList())
-                        voiceText = "Saved: $spoken"
+                        voiceText = context.getString(R.string.home_voice_saved, spoken)
                     }
                 }
                 isVoiceListening = false
@@ -519,7 +523,7 @@ fun HomeScreen(
                         Box(
                             modifier = Modifier
                                 .padding(start = 12.dp * scaleFactor)
-                                .clickable(onClickLabel = "Friends", onClick = onOpenFriends)
+                                .clickable(onClickLabel = stringResource(R.string.home_friends), onClick = onOpenFriends)
                         ) {
                             val circleSize = 32.dp * scaleFactor
                             val overlapStep = 18.dp * scaleFactor
@@ -534,7 +538,7 @@ fun HomeScreen(
                                 displaySlots.forEachIndexed { index, avatarModel ->
                                     coil.compose.AsyncImage(
                                         model = avatarModel,
-                                        contentDescription = "Friend Avatar",
+                                        contentDescription = stringResource(R.string.home_friend_avatar),
                                         modifier = Modifier
                                             .padding(start = overlapStep * index)
                                             .size(circleSize)
@@ -554,7 +558,7 @@ fun HomeScreen(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             Icons.Default.MoreHoriz,
-                                            contentDescription = "More friends",
+                                            contentDescription = stringResource(R.string.home_more_friends),
                                             modifier = Modifier.size(16.dp * scaleFactor),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -636,7 +640,7 @@ fun HomeScreen(
                                             )
                                         }
                                         Text(
-                                            text = "Preamble",
+                                            text = stringResource(R.string.app_name),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
                                         )
@@ -649,7 +653,7 @@ fun HomeScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "Preamble",
+                                        stringResource(R.string.app_name),
                                         style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp * scaleFactor),
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
@@ -672,7 +676,7 @@ fun HomeScreen(
                             onClick = { showAlarmSheet = true },
                             modifier = Modifier.size(36.dp),
                         ) {
-                            Icon(Icons.Filled.Alarm, contentDescription = "Alarms")
+                            Icon(Icons.Filled.Alarm, contentDescription = stringResource(R.string.home_alarms))
                         }
 
                         // Filter/Views menu (Arrow down)
@@ -686,7 +690,7 @@ fun HomeScreen(
                             },
                             modifier = Modifier.size(36.dp),
                         ) {
-                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Toggle views and filters")
+                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.home_toggle_views_filters))
                         }
                     },
                     scrollBehavior = scrollBehavior
@@ -733,8 +737,8 @@ fun HomeScreen(
                     // Add task FAB
                     ExtendedFloatingActionButton(
                         onClick = { showAddSheet = true },
-                        icon = { Icon(Icons.Default.Add, contentDescription = "Add task") },
-                        text = { Text("Add Task") },
+                        icon = { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.home_add_task_cd)) },
+                        text = { Text(stringResource(R.string.home_add_task)) },
                         shape = CircleShape
                     )
                 }
@@ -789,13 +793,13 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                "Sign in for AI and task sharing",
+                                stringResource(R.string.home_signed_out_banner),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
-                                "dismiss",
+                                stringResource(R.string.home_signed_out_dismiss),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.6f)
                             )
@@ -822,7 +826,7 @@ fun HomeScreen(
                                 text = run {
                                     val lateOverride = com.theblankstate.preamble.repository.PmMessageRepository.getMessage(context, "late_night", "default")
                                     lateOverride?.headline?.let { h -> if (lateOverride.subtitle != null) "$h ${lateOverride.subtitle}" else h }
-                                        ?: "It's late \u2014 don't forget to rest. Your tasks will wait for you."
+                                        ?: context.getString(R.string.home_late_night)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -834,7 +838,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
-                                    contentDescription = "Dismiss",
+                                    contentDescription = stringResource(R.string.common_dismiss),
                                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -851,18 +855,18 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
-                        placeholder = { Text("Search tasks...") },
+                        placeholder = { Text(stringResource(R.string.home_search_tasks)) },
                         singleLine = true,
                         shape = MaterialTheme.shapes.extraLarge,
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { onSearchQueryChanged("") }) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Clear")
+                                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_clear))
                                 }
                             }
                         },
                         leadingIcon = {
-                            Icon(Icons.Filled.Search, contentDescription = "Search")
+                            Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.common_search))
                         }
                     )
                 }
@@ -890,7 +894,7 @@ fun HomeScreen(
                                     isSearchActive = !isSearchActive
                                     if (!isSearchActive) onSearchQueryChanged("")
                                 },
-                                label = { Text("Search", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(stringResource(R.string.common_search), style = MaterialTheme.typography.labelSmall) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (isSearchActive) Icons.Filled.Close else Icons.Filled.Search,
@@ -905,7 +909,7 @@ fun HomeScreen(
                             FilterChip(
                                 selected = showEisenhowerView,
                                 onClick = { showEisenhowerView = !showEisenhowerView },
-                                label = { Text("Eisenhower Matrix", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(stringResource(R.string.home_eisenhower_matrix), style = MaterialTheme.typography.labelSmall) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Filled.GridView,
@@ -920,7 +924,7 @@ fun HomeScreen(
                             FilterChip(
                                 selected = isTimelineEnabled,
                                 onClick = { ThemePreferences.setTimelineUi(context, !isTimelineEnabled) },
-                                label = { Text("Timeline View", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(stringResource(R.string.home_timeline_view), style = MaterialTheme.typography.labelSmall) },
                                 leadingIcon = {
                                     Icon(
                                         if (isTimelineEnabled) Icons.Filled.ViewHeadline else Icons.Filled.ViewAgenda,
@@ -939,7 +943,7 @@ fun HomeScreen(
                                     isSearchActive = false
                                     onSearchQueryChanged("")
                                 },
-                                label = { Text("All", style = MaterialTheme.typography.labelSmall) }
+                                label = { Text(stringResource(R.string.home_filter_all), style = MaterialTheme.typography.labelSmall) }
                             )
                         }
                         // Tag chips
@@ -951,7 +955,7 @@ fun HomeScreen(
                                     isSearchActive = false
                                     onSearchQueryChanged("")
                                 },
-                                label = { Text(tagName, style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(PredefinedTags.displayName(tagName), style = MaterialTheme.typography.labelSmall) },
                                 leadingIcon = {
                                     Box(
                                         modifier = Modifier
@@ -976,7 +980,7 @@ fun HomeScreen(
                 ) {
                     item {
                         Text(
-                            "${searchResults.size} result${if (searchResults.size != 1) "s" else ""}",
+                            pluralStringResource(R.plurals.home_search_results, searchResults.size, searchResults.size),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 4.dp)
@@ -1081,15 +1085,15 @@ fun HomeScreen(
                                 else             -> "progress_done"
                             }
                             val pmOverride = com.theblankstate.preamble.repository.PmMessageRepository.getMessage(context, "smart_progress", progressCondition)
-                            pmOverride?.headline ?: when {
-                                completed == 0              -> "A fresh start awaits"
-                                progress < 0.25f            -> "You're warming up"
-                                progress < 0.50f            -> "Gaining momentum!"
-                                progress < 0.75f            -> "Past the halfway mark"
-                                progress < 1f               -> "Almost there, keep going!"
-                                else                        -> "All done! You're amazing"
-                            }
-                        } else "Today's Progress"
+                            pmOverride?.headline ?: stringResource(when {
+                                completed == 0              -> R.string.home_progress_0
+                                progress < 0.25f            -> R.string.home_progress_25
+                                progress < 0.50f            -> R.string.home_progress_50
+                                progress < 0.75f            -> R.string.home_progress_75
+                                progress < 1f               -> R.string.home_progress_almost
+                                else                        -> R.string.home_progress_done
+                            })
+                        } else stringResource(R.string.home_progress_title)
 
                         Column(
                             modifier = Modifier
@@ -1173,7 +1177,7 @@ fun HomeScreen(
                                 val lastTaskOverride = com.theblankstate.preamble.repository.PmMessageRepository.getMessage(context, "last_task", "default")
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = lastTaskOverride?.headline ?: "One task away from a perfect day",
+                                    text = lastTaskOverride?.headline ?: stringResource(R.string.home_last_task),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = primaryColor,
                                     fontWeight = FontWeight.SemiBold
@@ -1346,25 +1350,24 @@ fun HomeScreen(
                                 emptyHeadline = emptyOverride.headline
                                 emptySub = emptyOverride.subtitle ?: ""
                             } else {
-                                val nameTag = userName?.let { ", $it" } ?: ""
                                 when {
                                     currentHour in 5..11 -> {
-                                        emptyHeadline = "Your day is a blank canvas$nameTag"
-                                        emptySub = "What will you create today?"
+                                        emptyHeadline = userName?.let { stringResource(R.string.home_empty_morning_named, it) } ?: stringResource(R.string.home_empty_morning)
+                                        emptySub = stringResource(R.string.home_empty_morning_sub)
                                     }
                                     currentHour in 12..16 -> {
-                                        emptyHeadline = "Nothing pending$nameTag"
-                                        emptySub = "Time to think ahead and plan tomorrow"
+                                        emptyHeadline = userName?.let { stringResource(R.string.home_empty_afternoon_named, it) } ?: stringResource(R.string.home_empty_afternoon)
+                                        emptySub = stringResource(R.string.home_empty_afternoon_sub)
                                     }
                                     else -> {
-                                        emptyHeadline = "All clear$nameTag"
-                                        emptySub = "Enjoy your evening \u2014 you've earned it"
+                                        emptyHeadline = userName?.let { stringResource(R.string.home_empty_evening_named, it) } ?: stringResource(R.string.home_empty_evening)
+                                        emptySub = stringResource(R.string.home_empty_evening_sub)
                                     }
                                 }
                             }
                         } else {
-                            emptyHeadline = userName?.let { "No tasks for today, $it" } ?: "No tasks for today"
-                            emptySub = "Tap + to add your first task"
+                            emptyHeadline = userName?.let { stringResource(R.string.home_no_tasks_today_named, it) } ?: stringResource(R.string.home_no_tasks_today)
+                            emptySub = stringResource(R.string.home_no_tasks_today_sub)
                         }
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1469,7 +1472,7 @@ fun HomeScreen(
                                             // "Show more" button when collapsed
                                             if (!isExpanded && hiddenCount > 0) {
                                                 Text(
-                                                    text = "+ $hiddenCount more tasks",
+                                                    text = pluralStringResource(R.plurals.home_more_tasks, hiddenCount, hiddenCount),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     color = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier
@@ -1531,7 +1534,7 @@ fun HomeScreen(
                     .padding(bottom = 100.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (voiceText.isNotBlank() && voiceText != "Listening...") {
+                if (voiceText.isNotBlank() && voiceText != stringResource(R.string.home_voice_listening)) {
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.85f),
@@ -1596,7 +1599,7 @@ fun HomeScreen(
             showInternalHeader = true,
             onClose = closePlanning,
             onOpenPremium = {
-                paywallReason = "You're out of AI messages for today."
+                paywallReason = context.getString(R.string.home_paywall_ai_out)
                 showPaywall = true
                 com.theblankstate.preamble.analytics.AnalyticsManager.trackUpsellShown("AI_LIMIT_REACHED")
             },
@@ -1649,7 +1652,7 @@ fun HomeScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = if (isRecurring) "Delete Recurring Task?" else "Delete Task?",
+                    text = if (isRecurring) stringResource(R.string.home_delete_recurring_title) else stringResource(R.string.home_delete_task_title),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -1679,7 +1682,7 @@ fun HomeScreen(
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Delete Only This Instance")
+                            Text(stringResource(R.string.home_delete_this_instance))
                         }
                         Button(
                             onClick = {
@@ -1692,14 +1695,14 @@ fun HomeScreen(
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Delete All Recurrences")
+                            Text(stringResource(R.string.home_delete_all_recurrences))
                         }
                         OutlinedButton(
                             onClick = { taskToDelete = null },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.common_cancel))
                         }
                     }
                 } else {
@@ -1713,7 +1716,7 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f),
                             shape = CircleShape
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.common_cancel))
                         }
                         Button(
                             onClick = {
@@ -1726,7 +1729,7 @@ fun HomeScreen(
                             ),
                             shape = CircleShape
                         ) {
-                            Text("Delete")
+                            Text(stringResource(R.string.common_delete))
                         }
                     }
                 }
@@ -1738,17 +1741,17 @@ fun HomeScreen(
     if (showEasterEgg) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showEasterEgg = false },
-            title = { Text("You found it", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.home_easter_egg_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "Built in the quiet hours, for the ones who keep going.",
+                    stringResource(R.string.home_easter_egg_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { showEasterEgg = false }) {
-                    Text("Close")
+                    Text(stringResource(R.string.common_close))
                 }
             }
         )
@@ -1772,7 +1775,7 @@ fun HomeScreen(
             allTasks.addAll(tasks)
             pastTasks.values.forEach { allTasks.addAll(it) }
             val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-            val timeFmt = SimpleDateFormat("hh:mm a", Locale.getDefault())
+            val timeFmt = SimpleDateFormat(LocaleFormats.pattern(LocaleFormats.TIME_2DIGIT), Locale.getDefault())
             val now = System.currentTimeMillis()
             val entries = mutableListOf<AlarmEntry>()
 
@@ -1784,7 +1787,7 @@ fun HomeScreen(
                     val reminders = task.localReminders
                     for ((index, triggerMs) in task.computeReminderTriggerMs()) {
                         if (triggerMs > now) {
-                            val desc = reminders.getOrNull(index)?.displayText()
+                            val desc = reminders.getOrNull(index)?.displayText(context)
                                 ?: timeFmt.format(Date(triggerMs))
                             entries.add(AlarmEntry(task, triggerMs, isLegacy = false, desc))
                         }
@@ -1792,7 +1795,7 @@ fun HomeScreen(
                     // Also show snoozed alarm if present (set via alarm snooze button)
                     val snoozeMs = task.customAlarmTimeMs
                     if (snoozeMs != null && snoozeMs > now) {
-                        entries.add(AlarmEntry(task, snoozeMs, isLegacy = true, "Snoozed → ${timeFmt.format(Date(snoozeMs))}"))
+                        entries.add(AlarmEntry(task, snoozeMs, isLegacy = true, context.getString(R.string.home_alarm_snoozed, timeFmt.format(Date(snoozeMs)))))
                     }
                 } else {
                     // Legacy single-alarm system
@@ -1856,16 +1859,15 @@ fun HomeScreen(
                     .navigationBarsPadding()
             ) {
                 Text(
-                    "Scheduled Alarms",
+                    stringResource(R.string.home_alarm_sheet_title),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
                 if (nextAlarm != null) {
-                    val nextTime = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
-                        .format(Date(nextAlarm.triggerTime))
+                    val nextTime = LocaleFormats.format(nextAlarm.triggerTime, LocaleFormats.MONTH_DAY_2DIGIT + LocaleFormats.TIME_2DIGIT)
                     Text(
-                        "Next system alarm: $nextTime",
+                        stringResource(R.string.home_alarm_next_system, nextTime),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(bottom = 12.dp)
@@ -1874,12 +1876,12 @@ fun HomeScreen(
 
                 if (allAlarmEntries.isEmpty()) {
                     Text(
-                        "No upcoming reminders",
+                        stringResource(R.string.home_alarm_none),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    val dateFmt = SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault())
+                    val dateFmt = SimpleDateFormat(LocaleFormats.pattern(LocaleFormats.MONTH_DAY_2DIGIT + LocaleFormats.TIME_2DIGIT), Locale.getDefault())
                     allAlarmEntries.forEach { entry ->
                         val task = entry.task
                         val triggerMs = entry.triggerMs
@@ -1923,7 +1925,7 @@ fun HomeScreen(
                                         )
                                         if (task.customAlarmTimeMs != null) {
                                             Text(
-                                                " • Edited",
+                                                stringResource(R.string.home_alarm_edited),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.padding(start = 4.dp)
@@ -1931,7 +1933,7 @@ fun HomeScreen(
                                         }
                                         Icon(
                                             Icons.Filled.Edit,
-                                            contentDescription = "Edit Time",
+                                            contentDescription = stringResource(R.string.home_alarm_edit_time),
                                             modifier = Modifier.size(16.dp).padding(start = 4.dp),
                                             tint = MaterialTheme.colorScheme.primary
                                         )
@@ -1952,13 +1954,13 @@ fun HomeScreen(
                                         onClick = { onUpdateAlarmStatus(task, triggerMs - (10 * 60 * 1000L), task.isAlarmPaused) },
                                         modifier = Modifier.size(32.dp)
                                     ) {
-                                        Text("-10m", style = MaterialTheme.typography.labelSmall)
+                                        Text(stringResource(R.string.home_alarm_minus_minutes, 10), style = MaterialTheme.typography.labelSmall)
                                     }
                                     IconButton(
                                         onClick = { onUpdateAlarmStatus(task, triggerMs + (10 * 60 * 1000L), task.isAlarmPaused) },
                                         modifier = Modifier.size(32.dp)
                                     ) {
-                                        Text("+10m", style = MaterialTheme.typography.labelSmall)
+                                        Text(stringResource(R.string.home_alarm_plus_minutes, 10), style = MaterialTheme.typography.labelSmall)
                                     }
                                     androidx.compose.material3.Switch(
                                         checked = !task.isAlarmPaused,
@@ -2240,7 +2242,7 @@ private fun IncomingSection(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Incoming",
+            text = stringResource(R.string.home_incoming),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -2309,7 +2311,7 @@ private fun IncomingTaskCard(
             // Attribution preserved from the prior minimal Incoming_Section row.
             if (!task.assignedByName.isNullOrBlank()) {
                 Text(
-                    text = "Assigned by ${task.assignedByName}",
+                    text = stringResource(R.string.home_assigned_by, task.assignedByName.orEmpty()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 8.dp)
@@ -2344,7 +2346,7 @@ private fun IncomingTaskCard(
                         .scale(acceptScale)
                 ) {
                     Text(
-                        text = "Accept",
+                        text = stringResource(R.string.home_accept),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -2372,7 +2374,7 @@ private fun IncomingTaskCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Decline"
+                        contentDescription = stringResource(R.string.home_decline)
                     )
                 }
             }
@@ -2427,7 +2429,7 @@ private fun PlanMyDayFab(onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = Icons.Filled.AutoAwesome,
-            contentDescription = "Plan my day",
+            contentDescription = stringResource(R.string.home_plan_my_day),
             tint = Color.Black,
             modifier = Modifier.size(26.dp),
         )
@@ -2503,7 +2505,7 @@ private fun ToolsSpeedDialFab(
                     } else {
                         Icon(
                             imageVector = Icons.Default.Timer,
-                            contentDescription = "Focus timer",
+                            contentDescription = stringResource(R.string.home_focus_timer),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp * scaleFactor)
                         )
@@ -2534,7 +2536,7 @@ private fun ToolsSpeedDialFab(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = if (isVoiceListening) Icons.Filled.Stop else Icons.Filled.Mic,
-                        contentDescription = if (isVoiceListening) "Stop" else "Voice Input",
+                        contentDescription = if (isVoiceListening) stringResource(R.string.home_voice_stop) else stringResource(R.string.home_voice_input),
                         tint = if (isVoiceListening) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(20.dp * scaleFactor)
                     )
@@ -2562,7 +2564,7 @@ private fun ToolsSpeedDialFab(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = if (isExpanded) Icons.Filled.Close else Icons.Default.Widgets,
-                    contentDescription = if (isExpanded) "Close tools" else "Tools menu",
+                    contentDescription = if (isExpanded) stringResource(R.string.home_close_tools) else stringResource(R.string.home_tools_menu),
                     tint = if (isExpanded)
                         MaterialTheme.colorScheme.onErrorContainer
                     else

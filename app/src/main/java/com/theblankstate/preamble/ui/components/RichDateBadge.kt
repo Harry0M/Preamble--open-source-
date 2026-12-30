@@ -34,7 +34,7 @@ fun RichDateBadge(
     isCompact: Boolean = false,
     externalFestival: String? = null
 ) {
-    val richDate = FestivalHelper.formatDateRich(dateStr, externalFestival) ?: return
+    val richDate = FestivalHelper.formatDateRich(androidx.compose.ui.platform.LocalContext.current, dateStr, externalFestival) ?: return
 
     Row(
         modifier = modifier,
@@ -58,7 +58,7 @@ fun RichDateBadge(
 
         // Day, Month
         Text(
-            text = "${richDate.day} ${richDate.month}",
+            text = richDate.dayMonth,
             style = if (isCompact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )

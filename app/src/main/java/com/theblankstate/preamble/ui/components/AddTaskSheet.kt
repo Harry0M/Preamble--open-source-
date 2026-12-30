@@ -148,6 +148,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.sin
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.pluralStringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -534,7 +535,7 @@ fun AddTaskSheet(
                     }
                 } catch (_: Exception) {}
             }
-            android.widget.Toast.makeText(context, "Task added ✓", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, context.getString(R.string.task_added_toast), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -550,14 +551,12 @@ fun AddTaskSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp)
         ) {
-            val placeholders = remember {
-                listOf(
-                    "Try: 'Buy groceries at 5pm !high'",
-                    "Try: 'Meeting with John tomorrow'",
-                    "Try: 'Call mom tonight #personal'",
-                    "Try: 'Workout daily at 7am'"
-                )
-            }
+            val placeholders = listOf(
+                stringResource(R.string.task_add_hint_1),
+                stringResource(R.string.task_add_hint_2),
+                stringResource(R.string.task_add_hint_3),
+                stringResource(R.string.task_add_hint_4)
+            )
             var currentPlaceholderIndex by remember { mutableStateOf(0) }
             
             LaunchedEffect(Unit) {
@@ -589,13 +588,13 @@ fun AddTaskSheet(
                         if (recurrenceType != null && recurrenceType != "rollover") {
                             SuggestionChip(
                                 onClick = { showRepeatSheet = true },
-                                label = { Text(recurrenceType!!, style = MaterialTheme.typography.labelSmall) }
+                                label = { Text(recurrenceTypeLabel(recurrenceType), style = MaterialTheme.typography.labelSmall) }
                             )
                         }
                         if (selectedTags.isNotEmpty()) {
                             SuggestionChip(
                                 onClick = { showTagsDialog = true },
-                                label = { Text(if (selectedTags.size == 1) selectedTags.first() else "${selectedTags.size} Tags", style = MaterialTheme.typography.labelSmall) }
+                                label = { Text(if (selectedTags.size == 1) PredefinedTags.displayName(selectedTags.first()) else pluralStringResource(R.plurals.task_tags_count, selectedTags.size, selectedTags.size), style = MaterialTheme.typography.labelSmall) }
                             )
                         }
                     }
@@ -621,7 +620,7 @@ fun AddTaskSheet(
                             spinning = true
                         )
                         Text(
-                            "thinking…",
+                            stringResource(R.string.task_ai_thinking),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -720,7 +719,7 @@ fun AddTaskSheet(
                 ) {
                     Icon(
                         imageVector = if (isListening) Icons.Filled.Stop else Icons.Filled.Mic,
-                        contentDescription = if (isListening) "Stop" else "Voice Input"
+                        contentDescription = if (isListening) stringResource(R.string.home_voice_stop) else stringResource(R.string.home_voice_input)
                     )
                 }
             }
@@ -758,7 +757,7 @@ fun AddTaskSheet(
                                 Text(
                                     if (selectedFriendRecipients.size == 1)
                                         selectedFriendRecipients.first().friend.name
-                                    else "${selectedFriendRecipients.size} friends",
+                                    else pluralStringResource(R.plurals.task_friends_count, selectedFriendRecipients.size, selectedFriendRecipients.size),
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             },
@@ -778,7 +777,7 @@ fun AddTaskSheet(
                                 Text(
                                     if (selectedCircleRecipients.size == 1)
                                         selectedCircleRecipients.first().circle.name
-                                    else "${selectedCircleRecipients.size} Circles",
+                                    else pluralStringResource(R.plurals.task_circles_count, selectedCircleRecipients.size, selectedCircleRecipients.size),
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             },
@@ -793,7 +792,7 @@ fun AddTaskSheet(
                     }
                     val resolvedCount = resolvedAssignment.size
                     Text(
-                        text = "$resolvedCount assignee${if (resolvedCount == 1) "" else "s"}",
+                        text = pluralStringResource(R.plurals.task_assignees_count_lower, resolvedCount, resolvedCount),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (resolvedAssignment.withinLimit)
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -866,7 +865,7 @@ fun AddTaskSheet(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         NotationIcon(type = "solid", size = 14.dp, color = if (isNormal) primaryCol else mutedCol)
                         Text(
-                            "One-Day",
+                            stringResource(R.string.task_type_one_day),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (isNormal) primaryCol else mutedCol
                         )
@@ -894,7 +893,7 @@ fun AddTaskSheet(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             NotationIcon(type = "half_dotted", size = 14.dp, color = if (isRollover) primaryCol else mutedCol)
                             Text(
-                                "Active",
+                                stringResource(R.string.task_type_active),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (isRollover) primaryCol else mutedCol
                             )
@@ -931,7 +930,7 @@ fun AddTaskSheet(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             NotationIcon(type = "fully_dotted", size = 14.dp, color = if (isRecurring) primaryCol else mutedCol)
                             Text(
-                                "Repeat",
+                                stringResource(R.string.task_repeat),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (isRecurring) primaryCol else mutedCol
                             )
@@ -945,7 +944,7 @@ fun AddTaskSheet(
                 IconButton(onClick = { showTaskTypeInfo = true }, modifier = Modifier.size(32.dp)) {
                     Icon(
                         Icons.Default.Info,
-                        contentDescription = "Task type info",
+                        contentDescription = stringResource(R.string.task_type_info),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         modifier = Modifier.size(18.dp)
                     )
@@ -1004,7 +1003,7 @@ fun AddTaskSheet(
                     ) {
                         Icon(
                             Icons.Default.AccessTime,
-                            contentDescription = "Schedule",
+                            contentDescription = stringResource(R.string.task_schedule_cd),
                             tint = if (hasSchedule)
                                 MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1052,16 +1051,16 @@ fun AddTaskSheet(
                         ) {
                             Icon(
                                 if (hasPriority) Icons.Default.Flag else Icons.Outlined.Flag,
-                                contentDescription = "Priority",
+                                contentDescription = stringResource(R.string.task_priority),
                                 tint = if (hasPriority) priorityColorsCache[selectedPriority] else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(24.dp)
                             )
                             if (hasPriority) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 val priorityLabel = when (selectedPriority) {
-                                    1 -> "Low"
-                                    2 -> "Medium"
-                                    3 -> "High"
+                                    1 -> stringResource(R.string.task_priority_low)
+                                    2 -> stringResource(R.string.task_priority_medium)
+                                    3 -> stringResource(R.string.task_priority_high)
                                     else -> ""
                                 }
                                 Text(
@@ -1080,7 +1079,12 @@ fun AddTaskSheet(
                             modifier = Modifier.widthIn(max = 240.dp),
                             properties = PopupProperties(focusable = false)
                         ) {
-                            val priorities = listOf(0 to "None (Default)", 1 to "Low Priority", 2 to "Medium Priority", 3 to "High Priority")
+                            val priorities = listOf(
+                                0 to stringResource(R.string.task_priority_none_default),
+                                1 to stringResource(R.string.task_priority_low_label),
+                                2 to stringResource(R.string.task_priority_medium_label),
+                                3 to stringResource(R.string.task_priority_high_label)
+                            )
                             priorities.forEach { (value, label) ->
                                 val isSelected = selectedPriority == value
                                 DropdownMenuItem(
@@ -1102,7 +1106,7 @@ fun AddTaskSheet(
                                         if (isSelected) {
                                             Icon(
                                                 Icons.Default.Check, 
-                                                contentDescription = "Selected", 
+                                                contentDescription = stringResource(R.string.task_selected), 
                                                 tint = if (value != 0) priorityColorsCache[value] else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
@@ -1138,7 +1142,7 @@ fun AddTaskSheet(
                         ) {
                             Icon(
                                 Icons.Default.Label,
-                                contentDescription = "Tags",
+                                contentDescription = stringResource(R.string.task_tags),
                                 tint = if (hasTags)
                                     MaterialTheme.colorScheme.onSecondaryContainer
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1147,7 +1151,7 @@ fun AddTaskSheet(
                             if (hasTags) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = if (selectedTags.size == 1) selectedTags.first() else "${selectedTags.size} Tags",
+                                    text = if (selectedTags.size == 1) PredefinedTags.displayName(selectedTags.first()) else pluralStringResource(R.plurals.task_tags_count, selectedTags.size, selectedTags.size),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     maxLines = 1,
@@ -1165,7 +1169,7 @@ fun AddTaskSheet(
                             PredefinedTags.tags.forEach { tag ->
                                 val isSelected = tag.name in selectedTags
                                 DropdownMenuItem(
-                                    text = { Text(tag.name, style = MaterialTheme.typography.bodyMedium) },
+                                    text = { Text(PredefinedTags.displayName(tag.name), style = MaterialTheme.typography.bodyMedium) },
                                     leadingIcon = {
                                         Box(
                                             modifier = Modifier
@@ -1175,7 +1179,7 @@ fun AddTaskSheet(
                                     },
                                     trailingIcon = {
                                         if (isSelected) {
-                                            Icon(Icons.Default.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+                                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.task_selected), tint = MaterialTheme.colorScheme.primary)
                                         }
                                     },
                                     onClick = {
@@ -1218,7 +1222,7 @@ fun AddTaskSheet(
                             Icon(
                                 imageVector = if (isHabit) Icons.Default.LocalFireDepartment
                                 else Icons.Outlined.LocalFireDepartment,
-                                contentDescription = "Track as habit",
+                                contentDescription = stringResource(R.string.task_track_as_habit),
                                 tint = if (isHabit) Color(0xFFFF6D00)
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(24.dp)
@@ -1226,7 +1230,7 @@ fun AddTaskSheet(
                             if (isHabit) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Habit",
+                                    text = stringResource(R.string.task_habit),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color(0xFFFF6D00),
                                     maxLines = 1,
@@ -1267,7 +1271,7 @@ fun AddTaskSheet(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.Notes,
-                                    contentDescription = "Details",
+                                    contentDescription = stringResource(R.string.task_details),
                                     tint = if (hasDesc || showDescription)
                                         MaterialTheme.colorScheme.onPrimaryContainer
                                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1276,7 +1280,7 @@ fun AddTaskSheet(
                                 if (hasDesc) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Notes",
+                                        text = stringResource(R.string.task_notes),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         maxLines = 1,
@@ -1308,7 +1312,7 @@ fun AddTaskSheet(
                                 ) {
                                     Icon(
                                         Icons.Default.Group,
-                                        contentDescription = "Assignees",
+                                        contentDescription = stringResource(R.string.task_assignees),
                                         tint = if (hasRecipients)
                                             MaterialTheme.colorScheme.onSecondaryContainer
                                         else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1317,7 +1321,7 @@ fun AddTaskSheet(
                                     if (hasRecipients) {
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = "${selectedRecipients.size} Assignees",
+                                            text = pluralStringResource(R.plurals.task_assignees_count, selectedRecipients.size, selectedRecipients.size),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                                             maxLines = 1,
@@ -1363,14 +1367,14 @@ fun AddTaskSheet(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.EventNote,
-                                    contentDescription = "Mark as custom event",
+                                    contentDescription = stringResource(R.string.task_mark_as_event),
                                     tint = if (isEvent) eventColorParsed else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 if (isEvent) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Event",
+                                        text = stringResource(R.string.task_event),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = eventColorParsed,
                                         maxLines = 1,
@@ -1386,7 +1390,7 @@ fun AddTaskSheet(
                             ) {
                                 Icon(
                                     Icons.Default.Info,
-                                    contentDescription = "Task options info",
+                                    contentDescription = stringResource(R.string.task_options_info),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -1416,7 +1420,7 @@ fun AddTaskSheet(
                             imageVector = if (isActionListExpanded)
                                 Icons.AutoMirrored.Filled.KeyboardArrowLeft
                             else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = if (isActionListExpanded) "Collapse options" else "More options",
+                            contentDescription = if (isActionListExpanded) stringResource(R.string.task_collapse_options) else stringResource(R.string.task_more_options),
                             tint = if (isActionListExpanded)
                                 MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1435,7 +1439,7 @@ fun AddTaskSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Event Icon",
+                        text = stringResource(R.string.task_event_icon),
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
@@ -1474,7 +1478,7 @@ fun AddTaskSheet(
                     }
 
                     Text(
-                        text = "Event Color",
+                        text = stringResource(R.string.task_event_color),
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
@@ -1517,7 +1521,7 @@ fun AddTaskSheet(
                         }
                     },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    placeholder = { Text("Add details (optional)") },
+                    placeholder = { Text(stringResource(R.string.task_add_details_hint)) },
                     minLines = 2,
                     maxLines = 4,
                     colors = TextFieldDefaults.colors(
@@ -1537,7 +1541,7 @@ fun AddTaskSheet(
                 Spacer(modifier = Modifier.height(8.dp))
                 var showAddSubtask by remember { mutableStateOf(false) }
                 Text(
-                    "Subtasks",
+                    stringResource(R.string.task_subtasks),
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
@@ -1573,7 +1577,7 @@ fun AddTaskSheet(
                             ) {
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "Remove",
+                                    contentDescription = stringResource(R.string.common_remove),
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -1611,7 +1615,7 @@ fun AddTaskSheet(
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Add Subtask")
+                                Text(stringResource(R.string.task_add_subtask))
                             }
                         }
                     }
@@ -1629,7 +1633,7 @@ fun AddTaskSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "Sync to Google Calendar",
+                        stringResource(R.string.task_sync_google_calendar),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     androidx.compose.material3.Switch(
@@ -1642,7 +1646,7 @@ fun AddTaskSheet(
                 }
             } else if (syncLockedByPlan) {
                 PremiumSyncLockedRow(
-                    title = "Sync to Google Calendar",
+                    title = stringResource(R.string.task_sync_google_calendar),
                     onClick = {
                         syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(context,
                             com.theblankstate.preamble.billing.PremiumGate.Capability.CALENDAR_SYNC
@@ -1663,7 +1667,7 @@ fun AddTaskSheet(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Sync to Google Tasks",
+                            stringResource(R.string.task_sync_google_tasks),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         androidx.compose.material3.Switch(
@@ -1683,12 +1687,12 @@ fun AddTaskSheet(
                     ) {
                         androidx.compose.material3.Icon(
                             imageVector = Icons.Default.Info,
-                            contentDescription = "Info",
+                            contentDescription = stringResource(R.string.task_info),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp).padding(end = 6.dp)
                         )
                         Text(
-                            "Google Tasks doesn't support repeating tasks. Use Calendar instead.",
+                            stringResource(R.string.task_google_tasks_no_repeat),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1696,7 +1700,7 @@ fun AddTaskSheet(
                 }
             } else if (syncLockedByPlan && recurrenceType == null) {
                 PremiumSyncLockedRow(
-                    title = "Sync to Google Tasks",
+                    title = stringResource(R.string.task_sync_google_tasks),
                     onClick = {
                         syncPaywallReason = com.theblankstate.preamble.billing.PremiumGate.explain(context,
                             com.theblankstate.preamble.billing.PremiumGate.Capability.GOOGLE_TASKS_SYNC
@@ -1715,7 +1719,7 @@ fun AddTaskSheet(
                 enabled = taskTitle.trim().isNotBlank(),
                 shape = CircleShape
             ) {
-                Text("Add")
+                Text(stringResource(R.string.common_add))
             }
         }
     }
@@ -1770,16 +1774,16 @@ fun AddTaskSheet(
                         selectedDate = sdf.format(Date(millis))
                     }
                     showScheduleSheet = false
-                }) { Text("Done") }
+                }) { Text(stringResource(R.string.common_done)) }
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { showScheduleSheet = false }) { Text("Cancel") }
+                    TextButton(onClick = { showScheduleSheet = false }) { Text(stringResource(R.string.common_cancel)) }
                     Spacer(modifier = Modifier.width(8.dp))
                     TextButton(onClick = { showTimeDialog = true }) {
                         Icon(Icons.Default.AccessTime, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (selectedTime != null) selectedTime!! else "Set Time")
+                        Text(if (selectedTime != null) selectedTime!! else stringResource(R.string.task_set_time))
                     }
                 }
             }
@@ -1800,10 +1804,10 @@ fun AddTaskSheet(
                     TextButton(onClick = {
                         selectedTime = String.format(Locale.US, "%02d:%02d", timePickerState.hour, timePickerState.minute)
                         showTimeDialog = false
-                    }) { Text("OK") }
+                    }) { Text(stringResource(R.string.common_ok)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showTimeDialog = false }) { Text("Cancel") }
+                    TextButton(onClick = { showTimeDialog = false }) { Text(stringResource(R.string.common_cancel)) }
                 }
             ) {
                 TimePicker(
@@ -1827,7 +1831,7 @@ fun AddTaskSheet(
                     .padding(bottom = 32.dp)
             ) {
                 Text(
-                    text = "Repeat",
+                    text = stringResource(R.string.task_repeat),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
@@ -1903,7 +1907,12 @@ fun PriorityAnimatedSlider(
     onPrioritySelected: (Int) -> Unit
 ) {
     Spacer(modifier = Modifier.height(16.dp))
-    val priorities = remember { listOf(0 to "None", 1 to "Low", 2 to "Medium", 3 to "High") }
+    val priorities = listOf(
+        0 to stringResource(R.string.task_priority_none),
+        1 to stringResource(R.string.task_priority_low),
+        2 to stringResource(R.string.task_priority_medium),
+        3 to stringResource(R.string.task_priority_high)
+    )
     
     val fallbackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
     val priorityColors = remember {
@@ -1929,7 +1938,7 @@ fun PriorityAnimatedSlider(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Priority", 
+                stringResource(R.string.task_priority), 
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2022,35 +2031,35 @@ fun TaskTypeInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Got it") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.task_got_it)) }
         },
-        title = { Text("Task Types", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(stringResource(R.string.task_types_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text(
-                    "Choose how your task behaves:",
+                    stringResource(R.string.task_types_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     NotationIcon(type = "solid", size = 22.dp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 2.dp))
                     Column {
-                        Text("One-Day Task", style = MaterialTheme.typography.titleSmall)
-                        Text("Lives only for its scheduled day. If not completed, it disappears from your active view.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.task_types_one_day_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.task_types_one_day_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     NotationIcon(type = "half_dotted", size = 22.dp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 2.dp))
                     Column {
-                        Text("Active Until Complete", style = MaterialTheme.typography.titleSmall)
-                        Text("Rolls over to the next day automatically until you mark it done. Great for tasks you don\u2019t want to forget.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.task_types_active_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.task_types_active_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     NotationIcon(type = "fully_dotted", size = 22.dp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 2.dp))
                     Column {
-                        Text("Recurring Task", style = MaterialTheme.typography.titleSmall)
-                        Text("Repeats on a schedule \u2014 daily, weekly, or custom. Each occurrence is independent.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.task_recurring_task), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.task_types_recurring_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -2063,13 +2072,13 @@ fun TaskOptionsInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Got it") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.task_got_it)) }
         },
-        title = { Text("Task Options", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(stringResource(R.string.task_options_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text(
-                    "Customize how you track your task:",
+                    stringResource(R.string.task_options_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2077,52 +2086,52 @@ fun TaskOptionsInfoDialog(onDismiss: () -> Unit) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Icon(
                         imageVector = Icons.Default.LocalFireDepartment,
-                        contentDescription = "Habit",
+                        contentDescription = stringResource(R.string.task_habit),
                         tint = Color(0xFFFF6D00),
                         modifier = Modifier.size(22.dp).padding(top = 2.dp)
                     )
                     Column {
-                        Text("Habit", style = MaterialTheme.typography.titleSmall)
-                        Text("Track consecutive daily completions to build your streak. Only available for repeating tasks.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.task_habit), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.task_options_habit_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 // 2. Event (event note icon)
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.EventNote,
-                        contentDescription = "Event",
+                        contentDescription = stringResource(R.string.task_event),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp).padding(top = 2.dp)
                     )
                     Column {
-                        Text("Event", style = MaterialTheme.typography.titleSmall)
-                        Text("Mark this task as a special event with a custom icon and color to stand out on your list.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.task_event), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.task_options_event_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 // 3. Flag (priority flag icon)
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Icon(
                         imageVector = Icons.Default.Flag,
-                        contentDescription = "Priority",
+                        contentDescription = stringResource(R.string.task_priority),
                         tint = Color(0xFFF44336),
                         modifier = Modifier.size(22.dp).padding(top = 2.dp)
                     )
                     Column {
-                        Text("Priority Flag", style = MaterialTheme.typography.titleSmall)
-                        Text("Assign a priority level (Low, Medium, High) to color-code your task and highlight urgent to-dos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.task_options_priority_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.task_options_priority_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 // 4. Tag (label icon)
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Icon(
                         imageVector = Icons.Default.Label,
-                        contentDescription = "Tag",
+                        contentDescription = stringResource(R.string.task_tag),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp).padding(top = 2.dp)
                     )
                     Column {
-                        Text("Tag", style = MaterialTheme.typography.titleSmall)
-                        Text("Apply category tags to group similar tasks together and filter your list easily.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.task_tag), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.task_options_tag_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

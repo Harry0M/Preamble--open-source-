@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Home screen: greetings and header -->
+  <string name="home_greeting_morning">Guten Morgen</string>
+  <string name="home_greeting_late_morning">Packen wir\'s an</string>
+  <string name="home_greeting_afternoon">Fokus am Nachmittag</string>
+  <string name="home_greeting_evening">Abendlich runterfahren</string>
+  <string name="home_greeting_late_evening">Fast geschafft</string>
+  <string name="home_greeting_night">Nachteulen-Modus</string>
+  <string name="home_greeting_named">%1$s, %2$s</string>
+  <string name="home_cheer_great_job">Super gemacht!</string>
+  <string name="home_cheer_keep_it_up">Weiter so!</string>
+  <string name="home_cheer_nice">Klasse!</string>
+  <string name="home_cheer_doing_great">Du machst das großartig!</string>
+  <string name="home_cheer_awesome">Großartig!</string>
+  <string name="home_voice_listening">Ich höre zu...</string>
+  <string name="home_voice_saved">Gespeichert: %1$s</string>
+  <string name="home_friends">Freunde</string>
+  <string name="home_friend_avatar">Avatar eines Freundes</string>
+  <string name="home_more_friends">Weitere Freunde</string>
+  <string name="home_alarms">Wecker</string>
+  <string name="home_toggle_views_filters">Ansichten und Filter ein-/ausblenden</string>
+  <string name="home_add_task_cd">Aufgabe hinzufügen</string>
+  <string name="home_add_task">Aufgabe hinzufügen</string>
+  <string name="home_signed_out_banner">Melde dich an, um KI und das Teilen von Aufgaben zu nutzen</string>
+  <string name="home_signed_out_dismiss">ausblenden</string>
+  <string name="home_late_night">Es ist spät – vergiss nicht, dich auszuruhen. Deine Aufgaben warten auf dich.</string>
+  <!-- Home screen: search and filters -->
+  <string name="home_search_tasks">Aufgaben suchen...</string>
+  <string name="home_eisenhower_matrix">Eisenhower-Matrix</string>
+  <string name="home_timeline_view">Zeitachse</string>
+  <string name="home_filter_all">Alle</string>
+  <plurals name="home_search_results">
+    <item quantity="one">%1$d Ergebnis</item>
+    <item quantity="other">%1$d Ergebnisse</item>
+  </plurals>
+  <!-- Home screen: progress and empty states -->
+  <string name="home_progress_0">Ein frischer Start wartet</string>
+  <string name="home_progress_25">Du kommst in Fahrt</string>
+  <string name="home_progress_50">Du gewinnst an Schwung!</string>
+  <string name="home_progress_75">Mehr als die Hälfte geschafft</string>
+  <string name="home_progress_almost">Fast geschafft, bleib dran!</string>
+  <string name="home_progress_done">Alles erledigt! Du bist großartig</string>
+  <string name="home_progress_title">Heutiger Fortschritt</string>
+  <string name="home_last_task">Nur noch eine Aufgabe bis zum perfekten Tag</string>
+  <string name="home_empty_morning">Dein Tag ist eine leere Leinwand</string>
+  <string name="home_empty_morning_named">Dein Tag ist eine leere Leinwand, %1$s</string>
+  <string name="home_empty_morning_sub">Was erschaffst du heute?</string>
+  <string name="home_empty_afternoon">Nichts offen</string>
+  <string name="home_empty_afternoon_named">Nichts offen, %1$s</string>
+  <string name="home_empty_afternoon_sub">Zeit, vorauszudenken und morgen zu planen</string>
+  <string name="home_empty_evening">Alles erledigt</string>
+  <string name="home_empty_evening_named">Alles erledigt, %1$s</string>
+  <string name="home_empty_evening_sub">Genieß deinen Abend – du hast ihn dir verdient</string>
+  <string name="home_no_tasks_today">Keine Aufgaben für heute</string>
+  <string name="home_no_tasks_today_named">Keine Aufgaben für heute, %1$s</string>
+  <string name="home_no_tasks_today_sub">Tippe auf +, um deine erste Aufgabe hinzuzufügen</string>
+  <plurals name="home_more_tasks">
+    <item quantity="one">+ %1$d weitere Aufgabe</item>
+    <item quantity="other">+ %1$d weitere Aufgaben</item>
+  </plurals>
+  <string name="home_paywall_ai_out">Deine KI-Nachrichten für heute sind aufgebraucht.</string>
+  <!-- Home screen: delete dialog and easter egg -->
+  <string name="home_delete_recurring_title">Wiederkehrende Aufgabe löschen?</string>
+  <string name="home_delete_task_title">Aufgabe löschen?</string>
+  <string name="home_delete_this_instance">Nur diesen Termin löschen</string>
+  <string name="home_delete_all_recurrences">Alle Wiederholungen löschen</string>
+  <string name="home_easter_egg_title">Du hast es gefunden</string>
+  <string name="home_easter_egg_body">In stillen Stunden gebaut, für alle, die weitermachen.</string>
+  <!-- Home screen: alarms sheet -->
+  <string name="home_alarm_snoozed">Schlummern → %1$s</string>
+  <string name="home_alarm_sheet_title">Geplante Wecker</string>
+  <string name="home_alarm_next_system">Nächster Systemwecker: %1$s</string>
+  <string name="home_alarm_none">Keine anstehenden Erinnerungen</string>
+  <string name="home_alarm_edited">• Bearbeitet</string>
+  <string name="home_alarm_edit_time">Uhrzeit bearbeiten</string>
+  <string name="home_alarm_minus_minutes">-%1$d Min.</string>
+  <string name="home_alarm_plus_minutes">+%1$d Min.</string>
+  <!-- Home screen: incoming tasks and tools -->
+  <string name="home_incoming">Eingang</string>
+  <string name="home_assigned_by">Zugewiesen von %1$s</string>
+  <string name="home_accept">Annehmen</string>
+  <string name="home_decline">Ablehnen</string>
+  <string name="home_plan_my_day">Meinen Tag planen</string>
+  <string name="home_focus_timer">Fokus-Timer</string>
+  <string name="home_voice_stop">Stopp</string>
+  <string name="home_voice_input">Spracheingabe</string>
+  <string name="home_close_tools">Werkzeuge schließen</string>
+  <string name="home_tools_menu">Werkzeugmenü</string>
+  <!-- Home screen widget -->
+  <string name="widget_todays_tasks">Heutige Aufgaben</string>
+  <string name="widget_all_caught_up">Du hast alles erledigt</string>
+  <string name="widget_loading_tasks">Aufgaben werden geladen...</string>
+  <!-- Sharing and celebrations -->
+  <string name="share_perfect_day_headline">Perfekter Tag</string>
+  <string name="share_perfect_day_metric">%1$d/%2$d erledigt</string>
+  <plurals name="share_perfect_day_subtitle">
+    <item quantity="one">Heute %1$d Aufgabe erledigt</item>
+    <item quantity="other">Heute alle %1$d Aufgaben erledigt</item>
+  </plurals>
+  <string name="share_perfect_day_caption">Ich hatte einen perfekten Tag mit Preamble ✅</string>
+  <string name="share_image_failed">Das Bild konnte nicht erstellt werden. Versuch es noch einmal.</string>
+  <string name="share_try_again">Erneut versuchen</string>
+  <plurals name="celebration_tasks_crushed">
+    <item quantity="one">%1$d Aufgabe geschafft.</item>
+    <item quantity="other">%1$d Aufgaben geschafft.</item>
+  </plurals>
+  <string name="celebration_perfect_day">Perfekter Tag. %1$d/%2$d erledigt.</string>
+  <!-- Feature discovery cards (generated on each fetch, never stored) -->
+  <string name="admin_theme_title">Personalisiere deine App</string>
+  <string name="admin_theme_body">Mach Preamble zu deiner App – schalte eigene Farbthemen frei und wähle eine Farbe, die zu dir passt.</string>
+  <string name="admin_try_now">Jetzt ausprobieren</string>
+  <string name="admin_tag_new_feature">Neue Funktion</string>
+  <string name="admin_calendar_title">Google Calendar verknüpfen</string>
+  <string name="admin_calendar_body">Sieh deine Kalendertermine neben deinen Aufgaben – verpasse nie wieder ein Meeting oder eine Frist.</string>
+  <string name="admin_link_now">Jetzt verknüpfen</string>
+  <string name="admin_tag_integration">Integration</string>
+  <string name="admin_voice_sync_title">Sprachaufgaben mit Google synchronisieren</string>
+  <string name="admin_voice_sync_body">Per Sprache erstellte Aufgaben werden automatisch mit Google Tasks synchronisiert – auf jedem Gerät verfügbar.</string>
+  <string name="admin_enable">Aktivieren</string>
+  <string name="admin_tag_productivity">Produktivität</string>
+  <string name="admin_breakdown_title">Probier die smarte Aufgabenzerlegung aus</string>
+  <string name="admin_breakdown_body">Lass die KI komplexe Aufgaben automatisch in umsetzbare Teilaufgaben zerlegen. Füge einfach eine Aufgabe hinzu und tippe auf die KI-Schaltfläche.</string>
+  <string name="admin_try_it">Ausprobieren</string>
+  <string name="admin_notification_title">Bleib am Ball</string>
+  <string name="admin_notification_body">Aktiviere die dauerhafte Benachrichtigung, um schnell Aufgaben hinzuzufügen und den heutigen Fortschritt zu sehen, ohne die App zu öffnen.</string>
+  <string name="admin_tag_tip">Tipp</string>
+  <string name="admin_open_now">Jetzt öffnen</string>
+</resources>

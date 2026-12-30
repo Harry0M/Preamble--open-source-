@@ -41,6 +41,23 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
+
+/** Display label for a stored recurrence type ("daily", "weekly", ...); unknown values are shown as they are. */
+@Composable
+fun recurrenceTypeLabel(type: String?): String = when (type) {
+    null -> stringResource(R.string.task_recurrence_none)
+    "daily" -> stringResource(R.string.task_recurrence_daily)
+    "weekly" -> stringResource(R.string.task_recurrence_weekly)
+    "monthly" -> stringResource(R.string.task_recurrence_monthly)
+    "yearly" -> stringResource(R.string.task_recurrence_yearly)
+    "custom" -> stringResource(R.string.task_recurrence_custom)
+    "rollover" -> stringResource(R.string.task_type_active)
+    else -> type
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -54,14 +71,14 @@ fun RecurrencePicker(
     onDaysChanged: (Set<Int>) -> Unit,
     onEndDateChanged: (String?) -> Unit
 ) {
-    val types = listOf(null to "None", "daily" to "Daily", "weekly" to "Weekly", "monthly" to "Monthly", "yearly" to "Yearly", "custom" to "Custom")
+    val types = listOf(null, "daily", "weekly", "monthly", "yearly", "custom").map { it to recurrenceTypeLabel(it) }
     val sdf = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
-    val displaySdf = remember { SimpleDateFormat("MMM dd, yyyy", Locale.US) }
+    val displaySdf = remember { SimpleDateFormat(LocaleFormats.pattern(LocaleFormats.DATE), Locale.getDefault()) }
     var showEndDatePicker by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "Repeat",
+            text = stringResource(R.string.task_repeat),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp)
@@ -84,20 +101,17 @@ fun RecurrencePicker(
         AnimatedVisibility(visible = recurrenceType == "weekly") {
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 Text(
-                    text = "On days",
+                    text = stringResource(R.string.task_repeat_on_days),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
-                val weekdays = listOf(
-                    Calendar.SUNDAY to "S",
-                    Calendar.MONDAY to "M",
-                    Calendar.TUESDAY to "T",
-                    Calendar.WEDNESDAY to "W",
-                    Calendar.THURSDAY to "T",
-                    Calendar.FRIDAY to "F",
-                    Calendar.SATURDAY to "S"
-                )
+                val weekdays = remember {
+                    listOf(
+                        Calendar.SUNDAY, Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY,
+                        Calendar.THURSDAY, Calendar.FRIDAY, Calendar.SATURDAY
+                    ).map { it to LocaleFormats.weekdayNarrow(java.time.DayOfWeek.of((it + 5) % 7 + 1)) }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     weekdays.forEach { (dayValue, label) ->
                         FilterChip(
@@ -121,13 +135,13 @@ fun RecurrencePicker(
                 modifier = Modifier.padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Every", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.task_repeat_every_prefix), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.width(8.dp))
                 IconButton(
                     onClick = { if (recurrenceInterval > 1) onIntervalChanged(recurrenceInterval - 1) },
                     modifier = Modifier.size(28.dp)
                 ) {
-                    Icon(Icons.Default.Remove, contentDescription = "Decrease", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.task_decrease), modifier = Modifier.size(16.dp))
                 }
                 Text(
                     text = "$recurrenceInterval",
@@ -138,33 +152,33 @@ fun RecurrencePicker(
                     onClick = { onIntervalChanged(recurrenceInterval + 1) },
                     modifier = Modifier.size(28.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Increase", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.task_increase), modifier = Modifier.size(16.dp))
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("days", style = MaterialTheme.typography.bodyMedium)
+                Text(pluralStringResource(R.plurals.task_repeat_unit_days, recurrenceInterval), style = MaterialTheme.typography.bodyMedium)
             }
         }
 
         // Interval picker for daily/weekly/monthly/yearly
         AnimatedVisibility(visible = recurrenceType != null && recurrenceType != "custom") {
             val periodLabel = when (recurrenceType) {
-                "daily" -> if (recurrenceInterval == 1) "day" else "days"
-                "weekly" -> if (recurrenceInterval == 1) "week" else "weeks"
-                "monthly" -> if (recurrenceInterval == 1) "month" else "months"
-                "yearly" -> if (recurrenceInterval == 1) "year" else "years"
+                "daily" -> pluralStringResource(R.plurals.task_repeat_unit_days, recurrenceInterval)
+                "weekly" -> pluralStringResource(R.plurals.task_repeat_unit_weeks, recurrenceInterval)
+                "monthly" -> pluralStringResource(R.plurals.task_repeat_unit_months, recurrenceInterval)
+                "yearly" -> pluralStringResource(R.plurals.task_repeat_unit_years, recurrenceInterval)
                 else -> ""
             }
             Row(
                 modifier = Modifier.padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Every", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.task_repeat_every_prefix), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.width(8.dp))
                 IconButton(
                     onClick = { if (recurrenceInterval > 1) onIntervalChanged(recurrenceInterval - 1) },
                     modifier = Modifier.size(28.dp)
                 ) {
-                    Icon(Icons.Default.Remove, contentDescription = "Decrease", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.task_decrease), modifier = Modifier.size(16.dp))
                 }
                 Text(
                     text = "$recurrenceInterval",
@@ -175,7 +189,7 @@ fun RecurrencePicker(
                     onClick = { onIntervalChanged(recurrenceInterval + 1) },
                     modifier = Modifier.size(28.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Increase", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.task_increase), modifier = Modifier.size(16.dp))
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(periodLabel, style = MaterialTheme.typography.bodyMedium)
@@ -197,14 +211,14 @@ fun RecurrencePicker(
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = if (recurrenceEndDate != null) {
-                            "Ends: ${try { displaySdf.format(sdf.parse(recurrenceEndDate)!!) } catch (_: Exception) { recurrenceEndDate }}"
-                        } else "No end date",
+                            stringResource(R.string.task_repeat_ends_on, try { displaySdf.format(sdf.parse(recurrenceEndDate)!!) } catch (_: Exception) { recurrenceEndDate })
+                        } else stringResource(R.string.task_repeat_no_end_date),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
                 if (recurrenceEndDate != null) {
                     TextButton(onClick = { onEndDateChanged(null) }) {
-                        Text("Clear", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.common_clear), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -225,10 +239,10 @@ fun RecurrencePicker(
                         onEndDateChanged(sdf.format(Date(millis)))
                     }
                     showEndDatePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showEndDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showEndDatePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = datePickerState)

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Home screen: greetings and header -->
+  <string name="home_greeting_morning">Buongiorno</string>
+  <string name="home_greeting_late_morning">Diamoci dentro</string>
+  <string name="home_greeting_afternoon">Focus del pomeriggio</string>
+  <string name="home_greeting_evening">Relax serale</string>
+  <string name="home_greeting_late_evening">Quasi finito</string>
+  <string name="home_greeting_night">Modalità nottambulo</string>
+  <string name="home_greeting_named">%1$s, %2$s</string>
+  <string name="home_cheer_great_job">Ottimo lavoro!</string>
+  <string name="home_cheer_keep_it_up">Continua così!</string>
+  <string name="home_cheer_nice">Bene!</string>
+  <string name="home_cheer_doing_great">Stai andando alla grande!</string>
+  <string name="home_cheer_awesome">Fantastico!</string>
+  <string name="home_voice_listening">In ascolto...</string>
+  <string name="home_voice_saved">Salvato: %1$s</string>
+  <string name="home_friends">Amici</string>
+  <string name="home_friend_avatar">Avatar di un amico</string>
+  <string name="home_more_friends">Altri amici</string>
+  <string name="home_alarms">Sveglie</string>
+  <string name="home_toggle_views_filters">Mostra o nascondi viste e filtri</string>
+  <string name="home_add_task_cd">Aggiungi attività</string>
+  <string name="home_add_task">Aggiungi attività</string>
+  <string name="home_signed_out_banner">Accedi per usare l\'IA e la condivisione delle attività</string>
+  <string name="home_signed_out_dismiss">ignora</string>
+  <string name="home_late_night">È tardi, non dimenticare di riposare. Le tue attività ti aspetteranno.</string>
+  <!-- Home screen: search and filters -->
+  <string name="home_search_tasks">Cerca attività...</string>
+  <string name="home_eisenhower_matrix">Matrice di Eisenhower</string>
+  <string name="home_timeline_view">Vista cronologica</string>
+  <string name="home_filter_all">Tutte</string>
+  <plurals name="home_search_results">
+    <item quantity="one">%1$d risultato</item>
+    <item quantity="many">%1$d risultati</item>
+    <item quantity="other">%1$d risultati</item>
+  </plurals>
+  <!-- Home screen: progress and empty states -->
+  <string name="home_progress_0">Ti aspetta un nuovo inizio</string>
+  <string name="home_progress_25">Ti stai scaldando</string>
+  <string name="home_progress_50">Stai prendendo slancio!</string>
+  <string name="home_progress_75">Oltre la metà</string>
+  <string name="home_progress_almost">Ci sei quasi, continua!</string>
+  <string name="home_progress_done">Tutto fatto! Sei fantastico</string>
+  <string name="home_progress_title">Progressi di oggi</string>
+  <string name="home_last_task">Manca un\'attività per una giornata perfetta</string>
+  <string name="home_empty_morning">La tua giornata è una tela bianca</string>
+  <string name="home_empty_morning_named">La tua giornata è una tela bianca, %1$s</string>
+  <string name="home_empty_morning_sub">Cosa creerai oggi?</string>
+  <string name="home_empty_afternoon">Niente in sospeso</string>
+  <string name="home_empty_afternoon_named">Niente in sospeso, %1$s</string>
+  <string name="home_empty_afternoon_sub">È il momento di guardare avanti e pianificare domani</string>
+  <string name="home_empty_evening">Tutto a posto</string>
+  <string name="home_empty_evening_named">Tutto a posto, %1$s</string>
+  <string name="home_empty_evening_sub">Goditi la serata, te la sei meritata</string>
+  <string name="home_no_tasks_today">Nessuna attività per oggi</string>
+  <string name="home_no_tasks_today_named">Nessuna attività per oggi, %1$s</string>
+  <string name="home_no_tasks_today_sub">Tocca + per aggiungere la tua prima attività</string>
+  <plurals name="home_more_tasks">
+    <item quantity="one">+ %1$d altra attività</item>
+    <item quantity="many">+ altre %1$d attività</item>
+    <item quantity="other">+ altre %1$d attività</item>
+  </plurals>
+  <string name="home_paywall_ai_out">Hai esaurito i messaggi IA di oggi.</string>
+  <!-- Home screen: delete dialog and easter egg -->
+  <string name="home_delete_recurring_title">Eliminare l\'attività ricorrente?</string>
+  <string name="home_delete_task_title">Eliminare l\'attività?</string>
+  <string name="home_delete_this_instance">Elimina solo questa occorrenza</string>
+  <string name="home_delete_all_recurrences">Elimina tutte le occorrenze</string>
+  <string name="home_easter_egg_title">L\'hai trovato</string>
+  <string name="home_easter_egg_body">Creato nelle ore silenziose, per chi non si ferma.</string>
+  <!-- Home screen: alarms sheet -->
+  <string name="home_alarm_snoozed">Posticipato → %1$s</string>
+  <string name="home_alarm_sheet_title">Sveglie programmate</string>
+  <string name="home_alarm_next_system">Prossima sveglia di sistema: %1$s</string>
+  <string name="home_alarm_none">Nessun promemoria in arrivo</string>
+  <string name="home_alarm_edited">• Modificato</string>
+  <string name="home_alarm_edit_time">Modifica orario</string>
+  <string name="home_alarm_minus_minutes">-%1$d min</string>
+  <string name="home_alarm_plus_minutes">+%1$d min</string>
+  <!-- Home screen: incoming tasks and tools -->
+  <string name="home_incoming">In arrivo</string>
+  <string name="home_assigned_by">Assegnata da %1$s</string>
+  <string name="home_accept">Accetta</string>
+  <string name="home_decline">Rifiuta</string>
+  <string name="home_plan_my_day">Pianifica la mia giornata</string>
+  <string name="home_focus_timer">Timer focus</string>
+  <string name="home_voice_stop">Interrompi</string>
+  <string name="home_voice_input">Input vocale</string>
+  <string name="home_close_tools">Chiudi strumenti</string>
+  <string name="home_tools_menu">Menu strumenti</string>
+  <!-- Home screen widget -->
+  <string name="widget_todays_tasks">Attività di oggi</string>
+  <string name="widget_all_caught_up">Sei in pari con tutto</string>
+  <string name="widget_loading_tasks">Caricamento attività...</string>
+  <!-- Sharing and celebrations -->
+  <string name="share_perfect_day_headline">Giornata perfetta</string>
+  <string name="share_perfect_day_metric">%1$d/%2$d fatte</string>
+  <plurals name="share_perfect_day_subtitle">
+    <item quantity="one">%1$d attività completata oggi</item>
+    <item quantity="many">Tutte le %1$d attività di oggi completate</item>
+    <item quantity="other">Tutte le %1$d attività di oggi completate</item>
+  </plurals>
+  <string name="share_perfect_day_caption">Ho avuto una giornata perfetta con Preamble ✅</string>
+  <string name="share_image_failed">Impossibile creare l\'immagine. Riprova.</string>
+  <string name="share_try_again">Riprova</string>
+  <plurals name="celebration_tasks_crushed">
+    <item quantity="one">%1$d attività completata.</item>
+    <item quantity="many">%1$d attività completate.</item>
+    <item quantity="other">%1$d attività completate.</item>
+  </plurals>
+  <string name="celebration_perfect_day">Giornata perfetta. %1$d/%2$d fatte.</string>
+  <!-- Feature discovery cards (generated on each fetch, never stored) -->
+  <string name="admin_theme_title">Personalizza la tua app</string>
+  <string name="admin_theme_body">Rendi Preamble davvero tuo: sblocca i temi colore e scegli quello più adatto al tuo stile.</string>
+  <string name="admin_try_now">Prova ora</string>
+  <string name="admin_tag_new_feature">Novità</string>
+  <string name="admin_calendar_title">Collega Google Calendar</string>
+  <string name="admin_calendar_body">Vedi gli eventi del calendario insieme alle attività e non perdere più riunioni o scadenze.</string>
+  <string name="admin_link_now">Collega ora</string>
+  <string name="admin_tag_integration">Integrazione</string>
+  <string name="admin_voice_sync_title">Sincronizza le attività vocali con Google</string>
+  <string name="admin_voice_sync_body">Le attività create a voce vengono sincronizzate automaticamente con Google Tasks e sono disponibili su ogni dispositivo.</string>
+  <string name="admin_enable">Attiva</string>
+  <string name="admin_tag_productivity">Produttività</string>
+  <string name="admin_breakdown_title">Prova la suddivisione intelligente delle attività</string>
+  <string name="admin_breakdown_body">Lascia che l\'IA suddivida automaticamente le attività complesse in sottoattività concrete. Aggiungi un\'attività e tocca il pulsante IA.</string>
+  <string name="admin_try_it">Prova</string>
+  <string name="admin_notification_title">Resta in carreggiata</string>
+  <string name="admin_notification_body">Attiva la notifica persistente per aggiungere attività e vedere i progressi di oggi senza aprire l\'app.</string>
+  <string name="admin_tag_tip">Suggerimento</string>
+  <string name="admin_open_now">Apri ora</string>
+</resources>

@@ -109,13 +109,32 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
-private enum class CalendarViewMode(val label: String, val icon: ImageVector) {
-    Month("Month", Icons.Default.CalendarMonth),
-    Simple("Simple", Icons.Default.Today),
-    Week("Week", Icons.Default.ViewWeek),
-    Day("Day", Icons.Default.ViewDay)
+private enum class CalendarViewMode(@androidx.annotation.StringRes val labelRes: Int, val icon: ImageVector) {
+    Month(R.string.cal_view_month, Icons.Default.CalendarMonth),
+    Simple(R.string.cal_view_simple, Icons.Default.Today),
+    Week(R.string.cal_view_week, Icons.Default.ViewWeek),
+    Day(R.string.cal_view_day, Icons.Default.ViewDay)
 }
+
+/** "12 AM", "0 Uhr", "0時": the hour in the user's locale. */
+private fun hourLabel(hour: Int): String {
+    val c = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, hour)
+        set(Calendar.MINUTE, 0)
+    }
+    return LocaleFormats.format(c.timeInMillis, LocaleFormats.HOUR)
+}
+
+/** Sunday-first weekday labels for the calendar grids (index 0 = Sunday). */
+private val sundayFirstWeek = listOf(
+    java.time.DayOfWeek.SUNDAY, java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.TUESDAY,
+    java.time.DayOfWeek.WEDNESDAY, java.time.DayOfWeek.THURSDAY, java.time.DayOfWeek.FRIDAY,
+    java.time.DayOfWeek.SATURDAY
+)
 
 private val PriorityHigh = Color(0xFFEF4444)
 private val PriorityMedium = Color(0xFFF97316)
@@ -183,7 +202,7 @@ fun CalendarScreen(
     val scope = rememberCoroutineScope()
 
     val sdfDate = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
-    val sdfMonth = remember { SimpleDateFormat("MMMM yyyy", Locale.US) }
+    val sdfMonth = remember { SimpleDateFormat(LocaleFormats.pattern(LocaleFormats.MONTH_YEAR), Locale.getDefault()) }
     val todayStr = remember { sdfDate.format(Date()) }
     val todayCal = remember { Calendar.getInstance() }
 
@@ -292,7 +311,7 @@ fun CalendarScreen(
                     Box(modifier = Modifier.size(42.dp * scaleFactor), contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Previous",
+                            contentDescription = stringResource(R.string.cal_previous),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp * scaleFactor)
                         )
@@ -324,7 +343,7 @@ fun CalendarScreen(
                         if (viewMode == CalendarViewMode.Day && selectedDay > 0) {
                             val c = (currentMonth.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, selectedDay) }
                             Text(
-                                text = "• " + SimpleDateFormat("EEE d", Locale.getDefault()).format(c.time),
+                                text = stringResource(R.string.cal_bullet_prefix, LocaleFormats.format(c.time, "EEEd")),
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontSize = (13 * scaleFactor).sp,
                                     fontWeight = FontWeight.Medium
@@ -362,7 +381,7 @@ fun CalendarScreen(
                             Box(modifier = Modifier.size(42.dp * scaleFactor), contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.Today,
-                                    contentDescription = "Today",
+                                    contentDescription = stringResource(R.string.common_today),
                                     tint = Color.Black,
                                     modifier = Modifier.size(18.dp * scaleFactor)
                                 )
@@ -382,7 +401,7 @@ fun CalendarScreen(
                         Box(modifier = Modifier.size(42.dp * scaleFactor), contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Default.FilterList,
-                                contentDescription = "Filters",
+                                contentDescription = stringResource(R.string.cal_filters),
                                 tint = if (activeFilters.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(18.dp * scaleFactor)
                             )
@@ -410,7 +429,7 @@ fun CalendarScreen(
                         Box(modifier = Modifier.size(42.dp * scaleFactor), contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Next",
+                                contentDescription = stringResource(R.string.cal_next),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp * scaleFactor)
                             )
@@ -475,13 +494,13 @@ fun CalendarScreen(
                             ) {
                                 Icon(
                                     imageVector = mode.icon,
-                                    contentDescription = mode.label,
+                                    contentDescription = stringResource(mode.labelRes),
                                     tint = textTint,
                                     modifier = Modifier.size(15.dp * scaleFactor)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp * scaleFactor))
                                 Text(
-                                    text = mode.label,
+                                    text = stringResource(mode.labelRes),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontSize = (12 * scaleFactor).sp,
                                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
@@ -509,16 +528,16 @@ fun CalendarScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilterPillChip(
-                        label = "All",
+                        label = stringResource(R.string.home_filter_all),
                         selected = activeFilters.isEmpty(),
                         onClick = { activeFilters = emptySet() },
                         scaleFactor = scaleFactor
                     )
 
                     listOf(
-                        "high" to "High" to PriorityHigh,
-                        "medium" to "Med" to PriorityMedium,
-                        "low" to "Low" to PriorityLow
+                        "high" to stringResource(R.string.task_priority_high) to PriorityHigh,
+                        "medium" to stringResource(R.string.cal_priority_med) to PriorityMedium,
+                        "low" to stringResource(R.string.task_priority_low) to PriorityLow
                     ).forEach { (pair, color) ->
                         val (key, label) = pair
                         FilterPillChip(
@@ -531,7 +550,7 @@ fun CalendarScreen(
                     }
 
                     FilterPillChip(
-                        label = "Timed",
+                        label = stringResource(R.string.cal_filter_timed),
                         selected = "timed" in activeFilters,
                         icon = Icons.Default.Schedule,
                         onClick = { activeFilters = if ("timed" in activeFilters) activeFilters - "timed" else activeFilters + "timed" },
@@ -539,7 +558,7 @@ fun CalendarScreen(
                     )
 
                     FilterPillChip(
-                        label = "Google",
+                        label = stringResource(R.string.cal_filter_google),
                         selected = "google" in activeFilters,
                         icon = Icons.Default.Event,
                         iconTint = GoogleBlue,
@@ -550,7 +569,7 @@ fun CalendarScreen(
                     activeTags.forEach { tag ->
                         val tc = PredefinedTags.colorForTag(tag)
                         FilterPillChip(
-                            label = tag,
+                            label = PredefinedTags.displayName(tag),
                             selected = tag in activeFilters,
                             colorDot = tc,
                             onClick = { activeFilters = if (tag in activeFilters) activeFilters - tag else activeFilters + tag },
@@ -561,7 +580,7 @@ fun CalendarScreen(
                     // Reset Filters Quick Clear Pill Chip
                     if (activeFilters.isNotEmpty()) {
                         FilterPillChip(
-                            label = "Clear ✕",
+                            label = stringResource(R.string.cal_clear_filters),
                             selected = false,
                             icon = Icons.Default.Close,
                             iconTint = MaterialTheme.colorScheme.error,
@@ -729,7 +748,7 @@ fun CalendarScreen(
         ) {
             Icon(
                 Icons.Default.Add,
-                contentDescription = "Add Task",
+                contentDescription = stringResource(R.string.home_add_task),
                 tint = onPrimary,
                 modifier = Modifier.size(24.dp * scaleFactor)
             )
@@ -814,7 +833,7 @@ private fun ReimaginedMonthGrid(
     scaleFactor: Float = 1f,
     onDayClick: (String) -> Unit
 ) {
-    val dayLabels = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+    val dayLabels = remember { sundayFirstWeek.map { LocaleFormats.weekdayShort(it) } }
     val surfaceHigh = MaterialTheme.colorScheme.surfaceContainerHigh
     val dimColor = onSurfaceVar.copy(alpha = 0.25f)
 
@@ -829,13 +848,14 @@ private fun ReimaginedMonthGrid(
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp * scaleFactor)) {
-            dayLabels.forEach { label ->
+            dayLabels.forEachIndexed { index, label ->
                 Text(
                     text = label,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = (11 * scaleFactor).sp, fontWeight = FontWeight.Bold),
-                    color = if (label == "Sun" || label == "Sat") primary.copy(alpha = 0.7f) else onSurfaceVar
+                    // Index 0 is Sunday and 6 is Saturday (the grid starts on Sunday).
+                    color = if (index == 0 || index == 6) primary.copy(alpha = 0.7f) else onSurfaceVar
                 )
             }
         }
@@ -1011,7 +1031,7 @@ private fun CollapsibleSimplePage(
             if (collapseProgress < 1f) {
                 Column(Modifier.fillMaxWidth().graphicsLayer { alpha = (1f - collapseProgress * 1.5f).coerceIn(0f, 1f) }) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                        listOf("S", "M", "T", "W", "T", "F", "S").forEach {
+                        remember { sundayFirstWeek.map { LocaleFormats.weekdayNarrow(it) } }.forEach {
                             Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = onSurfaceVar)
                         }
                     }
@@ -1068,16 +1088,16 @@ private fun CollapsibleSimplePage(
                             ) {
                                 Icon(Icons.Default.Star, contentDescription = null, tint = primary, modifier = Modifier.size(12.dp * scaleFactor))
                                 Spacer(modifier = Modifier.width(4.dp * scaleFactor))
-                                Text("Monthly Streak", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = (11 * scaleFactor).sp), color = primary)
+                                Text(stringResource(R.string.cal_monthly_streak), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = (11 * scaleFactor).sp), color = primary)
                             }
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Less", style = MaterialTheme.typography.labelSmall.copy(fontSize = (11 * scaleFactor).sp), color = onSurfaceVar)
+                            Text(stringResource(R.string.cal_heat_less), style = MaterialTheme.typography.labelSmall.copy(fontSize = (11 * scaleFactor).sp), color = onSurfaceVar)
                             Spacer(Modifier.width(6.dp))
                             listOf(0.12f, 0.3f, 0.5f, 0.7f).forEach { a -> Box(Modifier.size(10.dp * scaleFactor).padding(1.dp).clip(CircleShape).background(primary.copy(alpha = a))) }
                             Spacer(Modifier.width(6.dp))
-                            Text("More", style = MaterialTheme.typography.labelSmall.copy(fontSize = (11 * scaleFactor).sp), color = onSurfaceVar)
+                            Text(stringResource(R.string.cal_heat_more), style = MaterialTheme.typography.labelSmall.copy(fontSize = (11 * scaleFactor).sp), color = onSurfaceVar)
                         }
                     }
                 }
@@ -1129,18 +1149,18 @@ private fun CollapsibleSimplePage(
 
         if (selectedDay > 0) {
             val lbl = remember(cal, selectedDay) {
-                SimpleDateFormat("EEE, dd MMM", Locale.getDefault()).format(
-                    (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, selectedDay) }.time)
+                LocaleFormats.format(
+                    (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, selectedDay) }.time, "EEEMMMdd")
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(lbl, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = primary)
-                if (tasks.isNotEmpty()) Text("${tasks.count { it.isCompleted }}/${tasks.size}", style = MaterialTheme.typography.labelSmall, color = onSurfaceVar)
+                if (tasks.isNotEmpty()) Text(stringResource(R.string.task_subtasks_progress, tasks.count { it.isCompleted }, tasks.size), style = MaterialTheme.typography.labelSmall, color = onSurfaceVar)
             }
-            if (tasks.isEmpty()) ReimaginedEmptyState(message = "No tasks planned for this day", icon = Icons.Default.Event, onAddTask = onAddTask, scaleFactor = scaleFactor)
+            if (tasks.isEmpty()) ReimaginedEmptyState(message = stringResource(R.string.cal_no_tasks_day), icon = Icons.Default.Event, onAddTask = onAddTask, scaleFactor = scaleFactor)
             else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 8.dp)) {
                 items(tasks, key = { it.id }) { task -> val isPast = task.createdDate < todayStr; TaskItem(task = task, onToggle = { if (!isPast) onToggle(task) }, onDelete = { onDelete(task) }, onDetail = { onDetail(task) }, isEditable = !isPast) }
             }
-        } else ReimaginedEmptyState(message = "Select a date to view tasks", icon = Icons.Default.CalendarMonth, onAddTask = onAddTask, scaleFactor = scaleFactor)
+        } else ReimaginedEmptyState(message = stringResource(R.string.cal_select_date), icon = Icons.Default.CalendarMonth, onAddTask = onAddTask, scaleFactor = scaleFactor)
     }
 }
 
@@ -1158,7 +1178,7 @@ private fun ReimaginedWeekPage(
     onToggle: (Task) -> Unit, onDelete: (Task) -> Unit, onDetail: (Task) -> Unit,
     onAddTask: () -> Unit
 ) {
-    val dayLabels = listOf("S", "M", "T", "W", "T", "F", "S")
+    val dayLabels = remember { sundayFirstWeek.map { LocaleFormats.weekdayNarrow(it) } }
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp * scaleFactor, vertical = 4.dp * scaleFactor),
@@ -1297,14 +1317,14 @@ private fun CollapsibleDayPage(
                 Arrangement.SpaceBetween, Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("All day", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold), color = onSurfaceVar)
+                    Text(stringResource(R.string.task_all_day), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold), color = onSurfaceVar)
                     Surface(shape = RoundedCornerShape(50), color = primary.copy(alpha = 0.1f)) {
                         Text("${allDayTasks.size}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = primary, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
                     }
                 }
                 Icon(if (allDayExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    "Toggle", modifier = Modifier.size(20.dp), tint = onSurfaceVar)
+                    stringResource(R.string.cal_toggle), modifier = Modifier.size(20.dp), tint = onSurfaceVar)
             }
 
             if (!scrollCollapsed || allDayExpanded) {
@@ -1335,7 +1355,7 @@ private fun CollapsibleDayPage(
                                 TaskItem(task = task, onToggle = { if (task.createdDate >= todayStr) onToggle(task) }, onDelete = { onDelete(task) }, onDetail = { onDetail(task) }, isEditable = task.createdDate >= todayStr)
                             }
                             if (allDayTasks.size > maxPreview) {
-                                Text("+${allDayTasks.size - maxPreview} more",
+                                Text(stringResource(R.string.cal_plus_more, allDayTasks.size - maxPreview),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                     color = primary,
                                     modifier = Modifier.fillMaxWidth()
@@ -1351,7 +1371,7 @@ private fun CollapsibleDayPage(
         // Timeline — compact slots with Live Time Indicator Line
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(24) { hour ->
-                val label = when { hour == 0 -> "12 AM"; hour < 12 -> "$hour AM"; hour == 12 -> "12 PM"; else -> "${hour - 12} PM" }
+                val label = remember(hour) { hourLabel(hour) }
                 val tasksHere = hourTasks[hour]
                 val isCurrentHour = isPageToday && hour == currentHour
 
@@ -1424,14 +1444,14 @@ private fun TaskListSection(
     if (selectedDay > 0) {
         val cal = (currentMonth.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, selectedDay) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text(SimpleDateFormat("EEE, dd MMM", Locale.getDefault()).format(cal.time), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = primary)
-            if (tasks.isNotEmpty()) Text("${tasks.count { it.isCompleted }}/${tasks.size}", style = MaterialTheme.typography.labelSmall, color = onSurfaceVar)
+            Text(LocaleFormats.format(cal.time, "EEEMMMdd"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = primary)
+            if (tasks.isNotEmpty()) Text(stringResource(R.string.task_subtasks_progress, tasks.count { it.isCompleted }, tasks.size), style = MaterialTheme.typography.labelSmall, color = onSurfaceVar)
         }
-        if (tasks.isEmpty()) ReimaginedEmptyState(message = "No tasks planned for this day", icon = Icons.Default.Event, onAddTask = onAddTask, scaleFactor = scaleFactor)
+        if (tasks.isEmpty()) ReimaginedEmptyState(message = stringResource(R.string.cal_no_tasks_day), icon = Icons.Default.Event, onAddTask = onAddTask, scaleFactor = scaleFactor)
         else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 8.dp)) {
             items(tasks, key = { it.id }) { task -> val isPast = task.createdDate < todayStr; TaskItem(task = task, onToggle = { if (!isPast) onToggle(task) }, onDelete = { onDelete(task) }, onDetail = { onDetail(task) }, isEditable = !isPast) }
         }
-    } else ReimaginedEmptyState(message = "Select a date to view tasks", icon = Icons.Default.CalendarMonth, onAddTask = onAddTask, scaleFactor = scaleFactor)
+    } else ReimaginedEmptyState(message = stringResource(R.string.cal_select_date), icon = Icons.Default.CalendarMonth, onAddTask = onAddTask, scaleFactor = scaleFactor)
 }
 
 /**
@@ -1492,7 +1512,7 @@ private fun ReimaginedEmptyState(
                 Spacer(modifier = Modifier.height(4.dp * scaleFactor))
 
                 Text(
-                    text = "Tap below to add a new task or event to your schedule.",
+                    text = stringResource(R.string.cal_empty_hint),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = (12 * scaleFactor).sp
                     ),
@@ -1525,7 +1545,7 @@ private fun ReimaginedEmptyState(
                         )
                         Spacer(modifier = Modifier.width(6.dp * scaleFactor))
                         Text(
-                            text = "Add Task",
+                            text = stringResource(R.string.home_add_task),
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontSize = (13 * scaleFactor).sp,
                                 fontWeight = FontWeight.Bold

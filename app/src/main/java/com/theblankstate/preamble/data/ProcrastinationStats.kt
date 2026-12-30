@@ -1,5 +1,7 @@
 package com.theblankstate.preamble.data
 
+import androidx.annotation.StringRes
+import com.theblankstate.preamble.R
 import kotlin.math.roundToInt
 
 /** Aggregate counts for overdue or deferred actionable tasks computed in SQLite. */
@@ -11,11 +13,11 @@ data class ProcrastinationSnapshot(
     val maxDelayDays: Int = 0,
 )
 
-enum class ProcrastinationLevel(val label: String) {
-    CLEAR("All clear"),
-    LIGHT("Light drift"),
-    MODERATE("Building up"),
-    HIGH("High delay"),
+enum class ProcrastinationLevel(@StringRes val labelRes: Int) {
+    CLEAR(R.string.task_procrastination_level_clear),
+    LIGHT(R.string.task_procrastination_level_light),
+    MODERATE(R.string.task_procrastination_level_moderate),
+    HIGH(R.string.task_procrastination_level_high),
 }
 
 data class ProcrastinationSummary(

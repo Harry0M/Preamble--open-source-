@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Home screen: greetings and header -->
+  <string name="home_greeting_morning">좋은 아침입니다</string>
+  <string name="home_greeting_late_morning">오늘도 해냅시다</string>
+  <string name="home_greeting_afternoon">오후 집중 시간</string>
+  <string name="home_greeting_evening">저녁 마무리</string>
+  <string name="home_greeting_late_evening">거의 다 왔습니다</string>
+  <string name="home_greeting_night">올빼미 모드</string>
+  <string name="home_greeting_named">%2$s님, %1$s</string>
+  <string name="home_cheer_great_job">잘했습니다!</string>
+  <string name="home_cheer_keep_it_up">계속 그렇게 하세요!</string>
+  <string name="home_cheer_nice">좋습니다!</string>
+  <string name="home_cheer_doing_great">아주 잘하고 있습니다!</string>
+  <string name="home_cheer_awesome">멋집니다!</string>
+  <string name="home_voice_listening">듣는 중...</string>
+  <string name="home_voice_saved">저장됨: %1$s</string>
+  <string name="home_friends">친구</string>
+  <string name="home_friend_avatar">친구 아바타</string>
+  <string name="home_more_friends">친구 더 보기</string>
+  <string name="home_alarms">알람</string>
+  <string name="home_toggle_views_filters">보기 및 필터 전환</string>
+  <string name="home_add_task_cd">할 일 추가</string>
+  <string name="home_add_task">할 일 추가</string>
+  <string name="home_signed_out_banner">AI와 할 일 공유를 사용하려면 로그인하세요</string>
+  <string name="home_signed_out_dismiss">닫기</string>
+  <string name="home_late_night">늦은 시간입니다. 쉬는 것을 잊지 마세요. 할 일은 기다려 줍니다.</string>
+  <!-- Home screen: search and filters -->
+  <string name="home_search_tasks">할 일 검색...</string>
+  <string name="home_eisenhower_matrix">아이젠하워 매트릭스</string>
+  <string name="home_timeline_view">타임라인 보기</string>
+  <string name="home_filter_all">전체</string>
+  <plurals name="home_search_results">
+    <item quantity="other">결과 %1$d개</item>
+  </plurals>
+  <!-- Home screen: progress and empty states -->
+  <string name="home_progress_0">새로운 시작이 기다리고 있습니다</string>
+  <string name="home_progress_25">몸풀기 중입니다</string>
+  <string name="home_progress_50">탄력이 붙고 있습니다!</string>
+  <string name="home_progress_75">절반을 넘었습니다</string>
+  <string name="home_progress_almost">거의 다 왔습니다, 계속하세요!</string>
+  <string name="home_progress_done">모두 완료! 정말 대단합니다</string>
+  <string name="home_progress_title">오늘의 진행 상황</string>
+  <string name="home_last_task">완벽한 하루까지 할 일 하나 남았습니다</string>
+  <string name="home_empty_morning">오늘은 빈 캔버스입니다</string>
+  <string name="home_empty_morning_named">%1$s님, 오늘은 빈 캔버스입니다</string>
+  <string name="home_empty_morning_sub">오늘은 무엇을 만들어 볼까요?</string>
+  <string name="home_empty_afternoon">남은 할 일이 없습니다</string>
+  <string name="home_empty_afternoon_named">%1$s님, 남은 할 일이 없습니다</string>
+  <string name="home_empty_afternoon_sub">앞을 내다보고 내일을 계획할 시간입니다</string>
+  <string name="home_empty_evening">모두 끝났습니다</string>
+  <string name="home_empty_evening_named">%1$s님, 모두 끝났습니다</string>
+  <string name="home_empty_evening_sub">저녁을 즐기세요. 그럴 자격이 있습니다</string>
+  <string name="home_no_tasks_today">오늘 할 일이 없습니다</string>
+  <string name="home_no_tasks_today_named">%1$s님, 오늘 할 일이 없습니다</string>
+  <string name="home_no_tasks_today_sub">+를 눌러 첫 할 일을 추가하세요</string>
+  <plurals name="home_more_tasks">
+    <item quantity="other">할 일 %1$d개 더 보기</item>
+  </plurals>
+  <string name="home_paywall_ai_out">오늘의 AI 메시지를 모두 사용했습니다.</string>
+  <!-- Home screen: delete dialog and easter egg -->
+  <string name="home_delete_recurring_title">반복 할 일을 삭제할까요?</string>
+  <string name="home_delete_task_title">할 일을 삭제할까요?</string>
+  <string name="home_delete_this_instance">이번 항목만 삭제</string>
+  <string name="home_delete_all_recurrences">모든 반복 삭제</string>
+  <string name="home_easter_egg_title">찾아냈군요</string>
+  <string name="home_easter_egg_body">조용한 시간에 만들었습니다. 계속 나아가는 분들을 위해.</string>
+  <!-- Home screen: alarms sheet -->
+  <string name="home_alarm_snoozed">다시 알림 → %1$s</string>
+  <string name="home_alarm_sheet_title">예약된 알람</string>
+  <string name="home_alarm_next_system">다음 시스템 알람: %1$s</string>
+  <string name="home_alarm_none">예정된 알림이 없습니다</string>
+  <string name="home_alarm_edited">• 수정됨</string>
+  <string name="home_alarm_edit_time">시간 편집</string>
+  <string name="home_alarm_minus_minutes">-%1$d분</string>
+  <string name="home_alarm_plus_minutes">+%1$d분</string>
+  <!-- Home screen: incoming tasks and tools -->
+  <string name="home_incoming">받은 할 일</string>
+  <string name="home_assigned_by">%1$s님이 배정함</string>
+  <string name="home_accept">수락</string>
+  <string name="home_decline">거절</string>
+  <string name="home_plan_my_day">하루 계획하기</string>
+  <string name="home_focus_timer">집중 타이머</string>
+  <string name="home_voice_stop">중지</string>
+  <string name="home_voice_input">음성 입력</string>
+  <string name="home_close_tools">도구 닫기</string>
+  <string name="home_tools_menu">도구 메뉴</string>
+  <!-- Home screen widget -->
+  <string name="widget_todays_tasks">오늘 할 일</string>
+  <string name="widget_all_caught_up">모두 끝냈습니다</string>
+  <string name="widget_loading_tasks">할 일을 불러오는 중...</string>
+  <!-- Sharing and celebrations -->
+  <string name="share_perfect_day_headline">완벽한 하루</string>
+  <string name="share_perfect_day_metric">%1$d/%2$d 완료</string>
+  <plurals name="share_perfect_day_subtitle">
+    <item quantity="other">오늘 할 일 %1$d개를 모두 완료했습니다</item>
+  </plurals>
+  <string name="share_perfect_day_caption">Preamble에서 완벽한 하루를 보냈습니다 ✅</string>
+  <string name="share_image_failed">이미지를 만들지 못했습니다. 다시 시도하세요.</string>
+  <string name="share_try_again">다시 시도</string>
+  <plurals name="celebration_tasks_crushed">
+    <item quantity="other">할 일 %1$d개 달성!</item>
+  </plurals>
+  <string name="celebration_perfect_day">완벽한 하루. %1$d/%2$d 완료.</string>
+  <!-- Feature discovery cards (generated on each fetch, never stored) -->
+  <string name="admin_theme_title">앱을 나만의 스타일로</string>
+  <string name="admin_theme_body">맞춤 색상 테마로 Preamble을 나만의 앱으로 만들고 스타일에 맞는 색을 고르세요.</string>
+  <string name="admin_try_now">지금 사용해 보기</string>
+  <string name="admin_tag_new_feature">새 기능</string>
+  <string name="admin_calendar_title">Google Calendar 연결</string>
+  <string name="admin_calendar_body">캘린더 일정을 할 일과 함께 확인하고 회의나 마감을 놓치지 마세요.</string>
+  <string name="admin_link_now">지금 연결</string>
+  <string name="admin_tag_integration">연동</string>
+  <string name="admin_voice_sync_title">음성 할 일을 Google과 동기화</string>
+  <string name="admin_voice_sync_body">음성으로 만든 할 일이 Google Tasks에 자동 동기화되어 어느 기기에서나 볼 수 있습니다.</string>
+  <string name="admin_enable">사용</string>
+  <string name="admin_tag_productivity">생산성</string>
+  <string name="admin_breakdown_title">스마트 할 일 분해 사용해 보기</string>
+  <string name="admin_breakdown_body">AI가 복잡한 할 일을 실행 가능한 하위 할 일로 자동 분해합니다. 할 일을 추가하고 AI 버튼을 누르기만 하세요.</string>
+  <string name="admin_try_it">사용해 보기</string>
+  <string name="admin_notification_title">계획대로 진행하기</string>
+  <string name="admin_notification_body">상시 알림을 켜면 앱을 열지 않고도 할 일을 추가하고 오늘의 진행 상황을 볼 수 있습니다.</string>
+  <string name="admin_tag_tip">팁</string>
+  <string name="admin_open_now">지금 열기</string>
+</resources>

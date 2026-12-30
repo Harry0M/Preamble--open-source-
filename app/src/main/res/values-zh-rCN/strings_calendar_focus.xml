@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Calendar screen -->
+  <string name="cal_view_month">月</string>
+  <string name="cal_view_simple">简洁</string>
+  <string name="cal_view_week">周</string>
+  <string name="cal_view_day">日</string>
+  <string name="cal_previous">上一个</string>
+  <string name="cal_next">下一个</string>
+  <string name="cal_filters">筛选</string>
+  <string name="cal_bullet_prefix">• %1$s</string>
+  <string name="cal_priority_med">中</string>
+  <string name="cal_filter_timed">有时间</string>
+  <string name="cal_clear_filters">清除 ✕</string>
+  <string name="cal_monthly_streak">本月连续</string>
+  <string name="cal_heat_less">少</string>
+  <string name="cal_heat_more">多</string>
+  <string name="cal_no_tasks_day">这一天没有计划任务</string>
+  <string name="cal_select_date">选择日期以查看任务</string>
+  <string name="cal_toggle">切换</string>
+  <string name="cal_plus_more">另外 %1$d 项</string>
+  <string name="cal_empty_hint">点按下方，为日程添加新任务或活动。</string>
+  <!-- Festivals and observances (fixed dates) -->
+  <string name="festival_new_year">元旦</string>
+  <string name="festival_lohri">洛里节</string>
+  <string name="festival_makar_sankranti">摩羯节</string>
+  <string name="festival_pongal">丰收节</string>
+  <string name="festival_republic_day_in">共和国日 🇮🇳</string>
+  <string name="festival_valentines_day">情人节</string>
+  <string name="festival_womens_day">妇女节</string>
+  <string name="festival_ambedkar_jayanti">安贝德卡诞辰</string>
+  <string name="festival_may_day">劳动节</string>
+  <string name="festival_yoga_day">国际瑜伽日</string>
+  <string name="festival_independence_day_us">美国独立日 🇺🇸</string>
+  <string name="festival_independence_day_in">印度独立日 🇮🇳</string>
+  <string name="festival_national_sports_day">全国体育日</string>
+  <string name="festival_teachers_day">教师节</string>
+  <string name="festival_gandhi_jayanti">甘地诞辰</string>
+  <string name="festival_halloween">万圣节前夜</string>
+  <string name="festival_childrens_day">儿童节</string>
+  <string name="festival_constitution_day">宪法日</string>
+  <string name="festival_christmas">圣诞节 🎄</string>
+  <string name="festival_new_years_eve">跨年夜</string>
+  <!-- Focus timer and focus history -->
+  <string name="focus_duration_hours">%1$d小时</string>
+  <string name="focus_duration_minutes">%1$d分</string>
+  <string name="focus_duration_seconds">%1$d秒</string>
+  <string name="focus_duration_hm">%1$d小时%2$d分</string>
+  <string name="focus_duration_minutes_short">%1$d分</string>
+  <plurals name="focus_minutes_count">
+    <item quantity="other">%1$d 分钟</item>
+  </plurals>
+  <plurals name="focus_count_completed">
+    <item quantity="other">完成 %1$d 次</item>
+  </plurals>
+  <plurals name="focus_count_stopped">
+    <item quantity="other">中断 %1$d 次</item>
+  </plurals>
+  <string name="focus_counts_both">%1$s  ·  %2$s</string>
+  <string name="focus_custom_duration_title">自定义计时时长</string>
+  <string name="focus_custom_duration_hint">拖动滑块或点按预设来设置专注时长</string>
+  <string name="focus_quick_presets">快速预设</string>
+  <string name="focus_set_minute_timer">设置 %1$d 分钟计时</string>
+  <string name="focus_time_by_task">按任务统计时间</string>
+  <string name="focus_todays_sessions">今日会话</string>
+  <plurals name="focus_sessions_last_days">
+    <item quantity="other">过去 %1$d 天的会话</item>
+  </plurals>
+  <string name="focus_sessions">会话</string>
+  <string name="focus_stats">专注统计</string>
+  <plurals name="focus_last_days">
+    <item quantity="other">过去 %1$d 天</item>
+  </plurals>
+  <string name="focus_without_task">无任务</string>
+  <string name="focus_untitled_task">未命名任务</string>
+  <string name="focus_stopped">已中断</string>
+  <string name="focus_empty_title">还没有专注时长</string>
+  <string name="focus_empty_body">已完成和已中断的会话会显示在这里。</string>
+  <string name="focus_standalone_session">独立会话</string>
+  <string name="focus_state_paused">已暂停</string>
+  <string name="focus_state_focused">专注中</string>
+  <string name="focus_state_ready">准备就绪</string>
+  <string name="focus_add_time">增加时间</string>
+  <string name="focus_session_length">会话时长</string>
+  <string name="focus_custom_duration">自定义时长</string>
+  <string name="focus_stop_timer">停止计时</string>
+  <string name="focus_resume">继续</string>
+  <string name="focus_pause">暂停</string>
+  <string name="focus_complete_session">完成会话</string>
+  <string name="focus_back_to_home">返回首页</string>
+  <string name="focus_task_timer">任务计时</string>
+</resources>

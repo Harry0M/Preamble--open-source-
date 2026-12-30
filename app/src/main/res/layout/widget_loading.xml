@@ -8,6 +8,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="Loading tasks..."
+        android:text="@string/widget_loading_tasks"
         android:textSize="14sp" />
 </FrameLayout>

@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Tag display names (stored tag names stay English) -->
+  <string name="tag_personal">個人</string>
+  <string name="tag_home">居家</string>
+  <string name="tag_family">家庭</string>
+  <string name="tag_social">社交</string>
+  <string name="tag_work">工作</string>
+  <string name="tag_meeting">會議</string>
+  <string name="tag_project">專案</string>
+  <string name="tag_study">學習</string>
+  <string name="tag_health">健康</string>
+  <string name="tag_fitness">健身</string>
+  <string name="tag_food">飲食</string>
+  <string name="tag_finance">財務</string>
+  <string name="tag_shopping">購物</string>
+  <string name="tag_travel">旅行</string>
+  <string name="tag_errand">跑腿</string>
+  <string name="tag_ideas">點子</string>
+  <string name="tag_creative">創意</string>
+  <string name="tag_urgent">緊急</string>
+  <string name="tag_important">重要</string>
+  <!-- Add task sheet -->
+  <string name="task_added_toast">任務已新增 ✓</string>
+  <string name="task_add_hint_1">試試：「下午 5 點買菜 !high」</string>
+  <string name="task_add_hint_2">試試：「明天和 John 開會」</string>
+  <string name="task_add_hint_3">試試：「今晚打電話給媽媽 #personal」</string>
+  <string name="task_add_hint_4">試試：「每天早上 7 點運動」</string>
+  <plurals name="task_tags_count">
+    <item quantity="other">%1$d 個標籤</item>
+  </plurals>
+  <string name="task_ai_thinking">思考中…</string>
+  <plurals name="task_friends_count">
+    <item quantity="other">%1$d 位好友</item>
+  </plurals>
+  <plurals name="task_circles_count">
+    <item quantity="other">%1$d 個圈子</item>
+  </plurals>
+  <plurals name="task_assignees_count_lower">
+    <item quantity="other">%1$d 位負責人</item>
+  </plurals>
+  <plurals name="task_assignees_count">
+    <item quantity="other">%1$d 位負責人</item>
+  </plurals>
+  <string name="task_type_one_day">當日</string>
+  <string name="task_type_active">持續</string>
+  <string name="task_repeat">重複</string>
+  <string name="task_type_info">任務類型說明</string>
+  <string name="task_schedule_cd">時間安排</string>
+  <string name="task_priority">優先順序</string>
+  <string name="task_priority_none">無</string>
+  <string name="task_priority_low">低</string>
+  <string name="task_priority_medium">中</string>
+  <string name="task_priority_high">高</string>
+  <string name="task_priority_none_default">無（預設）</string>
+  <string name="task_priority_low_label">低優先順序</string>
+  <string name="task_priority_medium_label">中優先順序</string>
+  <string name="task_priority_high_label">高優先順序</string>
+  <string name="task_selected">已選取</string>
+  <string name="task_tags">標籤</string>
+  <string name="task_tag">標籤</string>
+  <string name="task_track_as_habit">當作習慣追蹤</string>
+  <string name="task_habit">習慣</string>
+  <string name="task_details">詳細資料</string>
+  <string name="task_notes">備註</string>
+  <string name="task_assignees">負責人</string>
+  <string name="task_mark_as_event">標記為自訂活動</string>
+  <string name="task_event">活動</string>
+  <string name="task_options_info">任務選項說明</string>
+  <string name="task_collapse_options">收合選項</string>
+  <string name="task_more_options">更多選項</string>
+  <string name="task_event_icon">活動圖示</string>
+  <string name="task_event_color">活動顏色</string>
+  <string name="task_add_details_hint">新增詳細資料（選填）</string>
+  <string name="task_subtasks">子任務</string>
+  <string name="task_add_subtask">新增子任務</string>
+  <string name="task_sync_google_calendar">同步到 Google Calendar</string>
+  <string name="task_sync_google_tasks">同步到 Google Tasks</string>
+  <string name="task_info">資訊</string>
+  <string name="task_google_tasks_no_repeat">Google Tasks 不支援重複任務，請改用日曆。</string>
+  <string name="task_set_time">設定時間</string>
+  <string name="task_set_date">設定日期</string>
+  <string name="task_got_it">知道了</string>
+  <string name="task_types_title">任務類型</string>
+  <string name="task_types_intro">選擇任務的運作方式：</string>
+  <string name="task_types_one_day_title">當日任務</string>
+  <string name="task_types_one_day_body">只在預定當天有效。若未完成，會從目前檢視中消失。</string>
+  <string name="task_types_active_title">完成前持續顯示</string>
+  <string name="task_types_active_body">在你標記完成前，會自動順延到隔天。適合不想忘記的任務。</string>
+  <string name="task_recurring_task">重複任務</string>
+  <string name="task_types_recurring_body">依排程重複：每天、每週或自訂。每次都是獨立的。</string>
+  <string name="task_options_title">任務選項</string>
+  <string name="task_options_intro">自訂任務的追蹤方式：</string>
+  <string name="task_options_habit_body">記錄每天連續完成的情況來累積連續天數。僅適用於重複任務。</string>
+  <string name="task_options_event_body">用自訂圖示和顏色把此任務標記為特別活動，在清單中更醒目。</string>
+  <string name="task_options_priority_title">優先順序標記</string>
+  <string name="task_options_priority_body">設定優先順序（低、中、高）為任務上色，突顯緊急事項。</string>
+  <string name="task_options_tag_body">使用分類標籤把相似任務歸在一起，輕鬆篩選清單。</string>
+  <!-- Task detail sheet -->
+  <string name="task_start_focus_timer">開始專注計時</string>
+  <string name="task_copy_to_today">複製到今天</string>
+  <string name="task_description">說明</string>
+  <string name="task_focus_time">專注時間</string>
+  <string name="task_start_timer">開始計時</string>
+  <string name="task_focus_history">專注記錄</string>
+  <string name="task_collaborators">協作者</string>
+  <string name="task_location">地點</string>
+  <string name="task_meeting">會議</string>
+  <string name="task_join_video_meeting">加入視訊會議</string>
+  <string name="task_attendees_count">參與者（%1$d）</string>
+  <string name="task_reminders">提醒</string>
+  <string name="task_remove_reminder">移除提醒</string>
+  <string name="task_add_reminder">新增提醒</string>
+  <string name="task_add_reminder_chip">+ 新增提醒</string>
+  <string name="task_reminder_already_set">✓ %1$s</string>
+  <string name="task_reminder_deadline_passed">已過截止時間，從現在起提醒</string>
+  <string name="task_reminder_all_day_hint">全天任務，請選擇提醒時間</string>
+  <string name="task_reminder_today_at">今天 %1$s</string>
+  <string name="task_reminder_tomorrow_at">明天 %1$s</string>
+  <string name="task_reminder_custom">自訂日期和時間</string>
+  <string name="task_reminder_generic">提醒</string>
+  <plurals name="task_reminder_minutes_before">
+    <item quantity="other">提前 %1$d 分鐘</item>
+  </plurals>
+  <plurals name="task_reminder_hours_before">
+    <item quantity="other">提前 %1$d 小時</item>
+  </plurals>
+  <plurals name="task_reminder_days_before">
+    <item quantity="other">提前 %1$d 天</item>
+  </plurals>
+  <plurals name="task_reminder_in_minutes">
+    <item quantity="other">%1$d 分鐘後</item>
+  </plurals>
+  <plurals name="task_reminder_in_hours">
+    <item quantity="other">%1$d 小時後</item>
+  </plurals>
+  <string name="task_rollover_on_hint">正在順延，輕觸改為一次性</string>
+  <string name="task_rollover_off_hint">一次性，輕觸改為每日順延</string>
+  <string name="task_habit_tracker">習慣追蹤</string>
+  <plurals name="task_habit_current_streak">
+    <item quantity="other">目前連續：%1$d 天</item>
+  </plurals>
+  <string name="task_habit_super_streaks">超級連續：%1$s（%2$d）</string>
+  <string name="task_snoozed_until">已延後至 %1$s</string>
+  <string name="task_snooze_label">延後提醒：</string>
+  <plurals name="task_snooze_hours">
+    <item quantity="other">%1$d 小時</item>
+  </plurals>
+  <string name="task_attachments_count">附件（%1$d）</string>
+  <string name="task_attachment">附件</string>
+  <string name="task_open_in">開啟方式</string>
+  <string name="task_completed_at">完成於 %1$s</string>
+  <string name="task_date_at_time">%1$s %2$s</string>
+  <string name="task_organized_by">主辦人：%1$s</string>
+  <string name="task_visibility_public">公開</string>
+  <string name="task_visibility_private">私人</string>
+  <string name="task_visibility_confidential">機密</string>
+  <string name="task_from_calendar">來自：%1$s</string>
+  <string name="task_open_in_maps">在地圖中開啟</string>
+  <string name="task_event_holiday">節日</string>
+  <string name="task_event_birthday">生日</string>
+  <string name="task_event_birthdays">生日</string>
+  <string name="task_event_focus_time">專注時間</string>
+  <string name="task_event_out_of_office">不在辦公室</string>
+  <string name="task_organizer">主辦人</string>
+  <!-- Rollover and recurrence card -->
+  <string name="task_rollover_finally_done">終於完成了！</string>
+  <plurals name="task_rollover_on_fire">
+    <item quantity="other">火燒眉毛 — %1$d 天！</item>
+  </plurals>
+  <string name="task_rollover_getting_overdue">快要逾期了</string>
+  <string name="task_rollover_moved_from_yesterday">從昨天順延</string>
+  <string name="task_rollover_active">進行中的任務</string>
+  <plurals name="task_rollover_completed_after">
+    <item quantity="other">%1$d 天後完成</item>
+  </plurals>
+  <string name="task_rollover_completed_today">今天完成</string>
+  <string name="task_rollover_waiting_since">自 %1$s 起等待中</string>
+  <plurals name="task_rollover_carrying_over">
+    <item quantity="other">已順延 %1$d 天</item>
+  </plurals>
+  <plurals name="task_rollover_rolled_over_ago">
+    <item quantity="other">%1$d 天前順延</item>
+  </plurals>
+  <string name="task_rollover_created_today">今天建立，繼續加油！</string>
+  <string name="task_toggle_expand">展開或收合</string>
+  <string name="task_pending_duration">擱置時間</string>
+  <plurals name="task_days_count">
+    <item quantity="other">%1$d 天</item>
+  </plurals>
+  <string name="task_day_number">第 %1$d 天</string>
+  <string name="task_status_completed">已完成</string>
+  <string name="task_schedule">排程：%1$s</string>
+  <string name="task_started">開始</string>
+  <string name="task_ends">結束</string>
+  <string name="task_status">狀態</string>
+  <string name="task_ongoing">進行中</string>
+  <string name="task_progress">進度</string>
+  <plurals name="task_recurrence_progress">
+    <item quantity="other">%1$d%%  ·  %2$d/%3$d 天</item>
+  </plurals>
+  <string name="task_started_today">今天開始</string>
+  <plurals name="task_running_for_days">
+    <item quantity="other">已持續 %1$d 天</item>
+  </plurals>
+  <!-- Recurrence descriptions and picker -->
+  <string name="task_repeat_daily">每天</string>
+  <plurals name="task_repeat_every_days">
+    <item quantity="other">每 %1$d 天</item>
+  </plurals>
+  <string name="task_repeat_weekly">每週</string>
+  <string name="task_repeat_weekly_on">每週%1$s</string>
+  <plurals name="task_repeat_every_weeks">
+    <item quantity="other">每 %1$d 週</item>
+  </plurals>
+  <plurals name="task_repeat_every_weeks_on">
+    <item quantity="other">每 %1$d 週的%2$s</item>
+  </plurals>
+  <string name="task_repeat_monthly">每月</string>
+  <plurals name="task_repeat_every_months">
+    <item quantity="other">每 %1$d 個月</item>
+  </plurals>
+  <string name="task_repeat_yearly">每年</string>
+  <plurals name="task_repeat_every_years">
+    <item quantity="other">每 %1$d 年</item>
+  </plurals>
+  <string name="task_repeat_custom">自訂重複</string>
+  <plurals name="task_repeat_every_days_custom">
+    <item quantity="other">每 %1$d 天（自訂）</item>
+  </plurals>
+  <string name="task_repeat_generic">重複中</string>
+  <string name="task_recurrence_none">不重複</string>
+  <string name="task_recurrence_daily">每天</string>
+  <string name="task_recurrence_weekly">每週</string>
+  <string name="task_recurrence_monthly">每月</string>
+  <string name="task_recurrence_yearly">每年</string>
+  <string name="task_recurrence_custom">自訂</string>
+  <string name="task_repeat_on_days">重複日</string>
+  <string name="task_repeat_every_prefix">每</string>
+  <plurals name="task_repeat_unit_days">
+    <item quantity="other">天</item>
+  </plurals>
+  <plurals name="task_repeat_unit_weeks">
+    <item quantity="other">週</item>
+  </plurals>
+  <plurals name="task_repeat_unit_months">
+    <item quantity="other">個月</item>
+  </plurals>
+  <plurals name="task_repeat_unit_years">
+    <item quantity="other">年</item>
+  </plurals>
+  <string name="task_decrease">減少</string>
+  <string name="task_increase">增加</string>
+  <string name="task_repeat_ends_on">結束：%1$s</string>
+  <string name="task_repeat_no_end_date">無結束日期</string>
+  <!-- Edit task sheets -->
+  <string name="task_edit_title">編輯任務</string>
+  <plurals name="task_completed_days_late">
+    <item quantity="other">晚了 %1$d 天完成</item>
+  </plurals>
+  <plurals name="task_pending_for_days">
+    <item quantity="other">已擱置 %1$d 天</item>
+  </plurals>
+  <string name="task_saved_locally">已儲存在本機，連線後會同步。</string>
+  <string name="task_title_label">標題</string>
+  <string name="task_title_hint">需要做什麼？</string>
+  <string name="task_title_placeholder">任務標題</string>
+  <string name="task_assigned_members_status">指派成員與狀態</string>
+  <string name="task_date">日期</string>
+  <string name="task_not_set">未設定</string>
+  <string name="task_time">時間</string>
+  <string name="task_all_day">全天</string>
+  <string name="task_all_day_title">全天</string>
+  <string name="task_clear_time">清除時間</string>
+  <string name="task_description_hint">新增備註或詳細資料...</string>
+  <string name="task_rollover">順延</string>
+  <string name="task_keep_active_until_completed">完成前持續顯示</string>
+  <string name="task_custom_event">自訂活動</string>
+  <string name="task_event_mode_active">活動模式已開啟</string>
+  <string name="task_designate_as_event">設為活動</string>
+  <string name="task_track_as_event">當作活動追蹤</string>
+  <string name="task_habit_mode_active">🔥 習慣模式已開啟</string>
+  <string name="task_habit_mode_local">🔥 習慣模式：你的連續資料保存在 Preamble 中</string>
+  <string name="task_habit_google_unsupported">如需當作習慣追蹤，請建立為本機任務；習慣暫不同步到 Google 🔥</string>
+  <string name="task_update">更新</string>
+  <string name="task_created">建立於</string>
+  <string name="task_event_google_only">此活動只能在 Google Calendar 中修改。</string>
+  <string name="task_save_changes">儲存變更</string>
+  <string name="task_remove_member_title">移除成員？</string>
+  <string name="task_remove_member_body">%1$s 將無法再存取此共享任務。其完成狀態會保留在記錄中，但不會顯示在成員清單裡。</string>
+  <string name="task_transfer_title">轉讓管理權？</string>
+  <string name="task_transfer_body">%1$s 將成為此共享任務的管理員。除非你之後退出，否則你仍是成員。</string>
+  <string name="task_transfer">轉讓</string>
+  <string name="task_leave_title">退出共享任務？</string>
+  <string name="task_leave_body">此任務將從你的清單中移除，其他成員的副本和進度會保留。</string>
+  <string name="task_leave">退出</string>
+  <string name="task_local_task">本機任務</string>
+  <!-- Task list rows -->
+  <string name="task_status_missed">已錯過</string>
+  <string name="task_status_recurring">重複</string>
+  <string name="task_status_uncompleted">未完成</string>
+  <plurals name="task_subtask_steps">
+    <item quantity="other">%1$d/%2$d 步</item>
+  </plurals>
+  <string name="task_expand_subtasks">展開子任務</string>
+  <string name="task_days_pending_short">擱置 %1$d 天</string>
+  <string name="task_google_calendar_event">Google Calendar 活動</string>
+  <string name="task_tap_to_retry">輕觸重試</string>
+  <string name="task_syncing">正在同步...</string>
+  <string name="task_calendar">日曆</string>
+  <string name="task_retry_sync">重試同步</string>
+  <string name="task_google_task">Google Tasks 任務</string>
+  <string name="task_deleted_from_google_tasks">已從 Google Tasks 刪除</string>
+  <string name="task_send_parsing">解析中…</string>
+  <string name="task_send_queued">排隊中</string>
+  <string name="task_send_sending">傳送中…</string>
+  <string name="task_send_failed">傳送失敗</string>
+  <string name="task_options">選項</string>
+  <!-- Subtasks -->
+  <string name="task_collapse_subtasks">收合子任務</string>
+  <string name="task_complete_all">全部完成</string>
+  <string name="task_see_more">再顯示 %1$d 項</string>
+  <string name="task_no_subtasks">還沒有子任務，輕觸 + 新增。</string>
+  <string name="task_delete_subtask">刪除子任務</string>
+  <string name="task_add_subtask_hint">新增子任務...</string>
+  <!-- Task detail dialog -->
+  <string name="task_no_date">無日期</string>
+  <string name="task_meeting_link">會議連結</string>
+  <string name="task_event_google_api_rule">依 Google API 規則，此類活動（%1$s）無法透過第三方 App 刪除或修改，請直接在 Google Calendar 中管理。</string>
+  <!-- Procrastination and delayed tasks -->
+  <string name="task_procrastinating_title">拖延中的任務</string>
+  <string name="task_procrastinating_busy">請先完成目前的工作階段，再選擇其他任務。</string>
+  <string name="task_procrastinating_body">這些任務已超過截止日期。輕觸任務開始專注。</string>
+  <string name="task_set_timer_for">為 %1$s 設定計時</string>
+  <string name="task_show_less">收合</string>
+  <string name="task_show_more">顯示更多</string>
+  <string name="task_procrastination_all_caught_up">全部處理完了，目前沒有逾期的任務。</string>
+  <plurals name="task_delayed_tasks_count">
+    <item quantity="other">%1$d 個拖延任務</item>
+  </plurals>
+  <string name="task_total_delay_days">共延誤 %1$d 天</string>
+  <string name="task_chronic_count">%1$d 個 ≥ %2$d 天</string>
+  <string name="task_lower_is_better">越低越好</string>
+  <string name="task_procrastination_score">拖延指數</string>
+  <string name="task_procrastination_level_clear">一切正常</string>
+  <string name="task_procrastination_level_light">略有拖延</string>
+  <string name="task_procrastination_level_moderate">正在累積</string>
+  <string name="task_procrastination_level_high">嚴重拖延</string>
+  <!-- Eisenhower matrix -->
+  <string name="task_eisenhower_do_first">立即做</string>
+  <string name="task_eisenhower_do_first_sub">緊急且重要</string>
+  <string name="task_eisenhower_schedule">排程做</string>
+  <string name="task_eisenhower_schedule_sub">重要不緊急</string>
+  <string name="task_eisenhower_delegate">委派他人</string>
+  <string name="task_eisenhower_delegate_sub">緊急不重要</string>
+  <string name="task_eisenhower_eliminate">捨棄</string>
+  <string name="task_eisenhower_eliminate_sub">都不是</string>
+  <string name="task_no_tasks">沒有任務</string>
+  <!-- Theme colour picker -->
+  <string name="color_theme_color">主題顏色</string>
+  <string name="color_choose_theme_color">選擇主題顏色</string>
+  <string name="color_wallpaper_colors">桌布顏色</string>
+  <string name="color_wallpaper_colors_hint">從桌布擷取配色</string>
+  <string name="color_custom_color">自訂顏色</string>
+  <string name="color_apply_custom_color">套用自訂顏色</string>
+  <string name="color_pale">淺色</string>
+  <string name="color_presets">預設</string>
+  <string name="color_reset_monochrome">重設（單色）</string>
+</resources>

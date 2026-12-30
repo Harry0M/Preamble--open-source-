@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theblankstate.preamble.data.Task
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
 
 @Composable
 fun EisenhowerGrid(
@@ -54,8 +57,8 @@ fun EisenhowerGrid(
         // Top row: Q1 + Q2
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
             EisenhowerQuadrant(
-                title = "Do First",
-                subtitle = "Urgent & Important",
+                title = stringResource(R.string.task_eisenhower_do_first),
+                subtitle = stringResource(R.string.task_eisenhower_do_first_sub),
                 tasks = q1,
                 color = MaterialTheme.colorScheme.errorContainer,
                 textColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -65,8 +68,8 @@ fun EisenhowerGrid(
                 modifier = Modifier.weight(1f).padding(end = 4.dp)
             )
             EisenhowerQuadrant(
-                title = "Schedule",
-                subtitle = "Important, Not Urgent",
+                title = stringResource(R.string.task_eisenhower_schedule),
+                subtitle = stringResource(R.string.task_eisenhower_schedule_sub),
                 tasks = q2,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 textColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -80,8 +83,8 @@ fun EisenhowerGrid(
         // Bottom row: Q3 + Q4
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
             EisenhowerQuadrant(
-                title = "Delegate",
-                subtitle = "Urgent, Not Important",
+                title = stringResource(R.string.task_eisenhower_delegate),
+                subtitle = stringResource(R.string.task_eisenhower_delegate_sub),
                 tasks = q3,
                 color = MaterialTheme.colorScheme.tertiaryContainer,
                 textColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -91,8 +94,8 @@ fun EisenhowerGrid(
                 modifier = Modifier.weight(1f).padding(end = 4.dp)
             )
             EisenhowerQuadrant(
-                title = "Eliminate",
-                subtitle = "Neither",
+                title = stringResource(R.string.task_eisenhower_eliminate),
+                subtitle = stringResource(R.string.task_eisenhower_eliminate_sub),
                 tasks = q4,
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -164,7 +167,7 @@ private fun EisenhowerQuadrant(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No tasks",
+                        text = stringResource(R.string.task_no_tasks),
                         style = MaterialTheme.typography.bodySmall,
                         color = textColor.copy(alpha = 0.5f)
                     )

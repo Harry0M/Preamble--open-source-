@@ -1,5 +1,9 @@
 package com.theblankstate.preamble.focus
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.theblankstate.preamble.R
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -22,18 +26,37 @@ internal fun focusWindow(days: Int, now: Calendar = Calendar.getInstance()): Foc
     return FocusWindow(fromDate, throughDate, calendar.timeInMillis)
 }
 
-internal fun focusDuration(seconds: Long): String = buildList {
+/** Compact duration such as "1h 3m 5s"; the unit formats default to the English abbreviations. */
+internal fun focusDuration(
+    seconds: Long,
+    hourFormat: String = "%dh",
+    minuteFormat: String = "%dm",
+    secondFormat: String = "%ds",
+): String = buildList {
     val hours = seconds / 3600
     val minutes = (seconds / 60) % 60
     val remainder = seconds % 60
-    if (hours > 0) add("${hours}h")
-    if (minutes > 0) add("${minutes}m")
-    if (remainder > 0 || isEmpty()) add("${remainder}s")
+    if (hours > 0) add(String.format(hourFormat, hours))
+    if (minutes > 0) add(String.format(minuteFormat, minutes))
+    if (remainder > 0 || isEmpty()) add(String.format(secondFormat, remainder))
 }.joinToString(" ")
 
-internal fun focusCounts(completed: Int, stopped: Int): String =
-    when {
-        stopped == 0 -> "$completed completed"
-        completed == 0 -> "$stopped stopped"
-        else -> "$completed completed  ·  $stopped stopped"
+/** [focusDuration] with the unit abbreviations of the user's language. */
+@Composable
+internal fun focusDurationText(seconds: Long): String = focusDuration(
+    seconds,
+    stringResource(R.string.focus_duration_hours),
+    stringResource(R.string.focus_duration_minutes),
+    stringResource(R.string.focus_duration_seconds),
+)
+
+@Composable
+internal fun focusCounts(completed: Int, stopped: Int): String {
+    val completedText = pluralStringResource(R.plurals.focus_count_completed, completed, completed)
+    val stoppedText = pluralStringResource(R.plurals.focus_count_stopped, stopped, stopped)
+    return when {
+        stopped == 0 -> completedText
+        completed == 0 -> stoppedText
+        else -> stringResource(R.string.focus_counts_both, completedText, stoppedText)
     }
+}

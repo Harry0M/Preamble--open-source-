@@ -34,6 +34,8 @@ import java.util.Locale
  */
 object LocaleFormats {
 
+    /** Hour only: "6 PM", "18 Uhr", "18時". */
+    const val HOUR = "j"
     const val TIME = "jmm"
     const val TIME_2DIGIT = "jjmm"
     const val MONTH_DAY = "MMMd"

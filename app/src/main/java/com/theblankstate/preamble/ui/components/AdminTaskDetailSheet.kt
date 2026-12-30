@@ -176,7 +176,9 @@ fun AdminTaskDetailSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = task.actionLabel,
+                    text = if (task.actionLabel == com.theblankstate.preamble.data.AdminTask.DEFAULT_ACTION_LABEL)
+                        androidx.compose.ui.res.stringResource(com.theblankstate.preamble.R.string.admin_open_now)
+                    else task.actionLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold
                 )

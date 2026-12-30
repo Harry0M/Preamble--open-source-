@@ -54,7 +54,7 @@ object ShareSheetLauncher {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
-            val chooser = Intent.createChooser(sendIntent, "Share").apply {
+            val chooser = Intent.createChooser(sendIntent, context.getString(com.theblankstate.preamble.R.string.common_share)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

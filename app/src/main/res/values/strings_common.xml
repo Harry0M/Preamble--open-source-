@@ -21,4 +21,9 @@
   <string name="common_clear">Clear</string>
   <string name="common_dismiss">Dismiss</string>
   <string name="common_sign_in_with_google">Sign in with Google</string>
+  <!-- Shared words added in FEAT-002 -->
+  <string name="common_today">Today</string>
+  <string name="common_tomorrow">Tomorrow</string>
+  <string name="common_previous_month">Previous Month</string>
+  <string name="common_next_month">Next Month</string>
 </resources>

@@ -36,7 +36,7 @@ data class AdminTask(
     val imageUrl: String? = null,
     val actionUrl: String? = null,         // External URL (opens browser)
     val deepLink: String? = null,          // In-app deep link (preamble://settings/theme)
-    val actionLabel: String = "Open Now",  // Button text
+    val actionLabel: String = DEFAULT_ACTION_LABEL,  // Button text
     val type: String = "announcement",     // announcement, feature, promotion, social
     val tags: List<AdminTaskTag> = emptyList(),
     val directRedirect: Boolean = false,   // True = tap opens link directly, no detail sheet
@@ -58,6 +58,9 @@ data class AdminTask(
         const val FEATURE_SMART_BREAKDOWN = "smart_breakdown"
         const val FEATURE_PERMANENT_NOTIFICATION = "permanent_notification"
 
+        /** Fallback when a broadcast has no label. Screens show it in the user's language (admin_open_now). */
+        const val DEFAULT_ACTION_LABEL = "Open Now"
+
         /**
          * Parse a Firestore document map into an AdminTask.
          */
@@ -77,7 +80,7 @@ data class AdminTask(
                 imageUrl = map["imageUrl"] as? String,
                 actionUrl = map["actionUrl"] as? String,
                 deepLink = map["deepLink"] as? String,
-                actionLabel = map["actionLabel"] as? String ?: "Open Now",
+                actionLabel = map["actionLabel"] as? String ?: DEFAULT_ACTION_LABEL,
                 type = map["type"] as? String ?: "announcement",
                 tags = tagsList,
                 directRedirect = map["directRedirect"] as? Boolean ?: false,

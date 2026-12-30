@@ -47,6 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
 
 @Composable
 private fun Modifier.expressivePressScale(
@@ -101,7 +104,7 @@ fun CustomDurationBottomSheet(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Custom Timer Duration",
+                    text = stringResource(R.string.focus_custom_duration_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -112,7 +115,7 @@ fun CustomDurationBottomSheet(
             val currentMins = selectedMinutes.roundToInt().coerceIn(1, 180)
             val hours = currentMins / 60
             val mins = currentMins % 60
-            val displayTimeStr = if (hours > 0) "${hours}h ${mins}m" else "${currentMins} mins"
+            val displayTimeStr = if (hours > 0) stringResource(R.string.focus_duration_hm, hours, mins) else pluralStringResource(R.plurals.focus_minutes_count, currentMins, currentMins)
 
             Text(
                 text = displayTimeStr,
@@ -125,7 +128,7 @@ fun CustomDurationBottomSheet(
             )
 
             Text(
-                text = "Drag slider or tap preset shortcuts to set focus time",
+                text = stringResource(R.string.focus_custom_duration_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 20.dp)
@@ -163,7 +166,7 @@ fun CustomDurationBottomSheet(
 
             // Larger horizontally scrollable quick preset chips
             Text(
-                text = "Quick Presets",
+                text = stringResource(R.string.focus_quick_presets),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Start).padding(bottom = 8.dp)
@@ -228,7 +231,7 @@ fun CustomDurationBottomSheet(
             ) {
                 Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Set ${currentMins} Min Timer", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                Text(stringResource(R.string.focus_set_minute_timer, currentMins), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
             }
         }
     }

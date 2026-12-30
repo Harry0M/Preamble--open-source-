@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Home screen: greetings and header -->
+  <string name="home_greeting_morning">早安</string>
+  <string name="home_greeting_late_morning">衝吧</string>
+  <string name="home_greeting_afternoon">午後專注</string>
+  <string name="home_greeting_evening">傍晚放鬆</string>
+  <string name="home_greeting_late_evening">快完成了</string>
+  <string name="home_greeting_night">夜貓子模式</string>
+  <string name="home_greeting_named">%2$s，%1$s</string>
+  <string name="home_cheer_great_job">做得好！</string>
+  <string name="home_cheer_keep_it_up">繼續保持！</string>
+  <string name="home_cheer_nice">不錯！</string>
+  <string name="home_cheer_doing_great">你做得很棒！</string>
+  <string name="home_cheer_awesome">太棒了！</string>
+  <string name="home_voice_listening">正在聆聽...</string>
+  <string name="home_voice_saved">已儲存：%1$s</string>
+  <string name="home_friends">好友</string>
+  <string name="home_friend_avatar">好友頭像</string>
+  <string name="home_more_friends">更多好友</string>
+  <string name="home_alarms">鬧鐘</string>
+  <string name="home_toggle_views_filters">切換檢視和篩選</string>
+  <string name="home_add_task_cd">新增任務</string>
+  <string name="home_add_task">新增任務</string>
+  <string name="home_signed_out_banner">登入即可使用 AI 和任務共享</string>
+  <string name="home_signed_out_dismiss">關閉</string>
+  <string name="home_late_night">已經很晚了，別忘了休息。任務會等你的。</string>
+  <!-- Home screen: search and filters -->
+  <string name="home_search_tasks">搜尋任務...</string>
+  <string name="home_eisenhower_matrix">艾森豪矩陣</string>
+  <string name="home_timeline_view">時間軸檢視</string>
+  <string name="home_filter_all">全部</string>
+  <plurals name="home_search_results">
+    <item quantity="other">%1$d 個結果</item>
+  </plurals>
+  <!-- Home screen: progress and empty states -->
+  <string name="home_progress_0">新的開始在等你</string>
+  <string name="home_progress_25">你正在暖身</string>
+  <string name="home_progress_50">漸入佳境！</string>
+  <string name="home_progress_75">已過半程</string>
+  <string name="home_progress_almost">快到了，繼續加油！</string>
+  <string name="home_progress_done">全部完成！你太棒了</string>
+  <string name="home_progress_title">今日進度</string>
+  <string name="home_last_task">再完成一個任務就是完美的一天</string>
+  <string name="home_empty_morning">你的一天是一張白紙</string>
+  <string name="home_empty_morning_named">%1$s，你的一天是一張白紙</string>
+  <string name="home_empty_morning_sub">今天你想創造什麼？</string>
+  <string name="home_empty_afternoon">沒有待辦</string>
+  <string name="home_empty_afternoon_named">%1$s，沒有待辦</string>
+  <string name="home_empty_afternoon_sub">是時候未雨綢繆，規劃明天了</string>
+  <string name="home_empty_evening">全部清空</string>
+  <string name="home_empty_evening_named">%1$s，全部清空</string>
+  <string name="home_empty_evening_sub">好好享受今晚吧，這是你應得的</string>
+  <string name="home_no_tasks_today">今天沒有任務</string>
+  <string name="home_no_tasks_today_named">%1$s，今天沒有任務</string>
+  <string name="home_no_tasks_today_sub">輕觸 + 新增你的第一個任務</string>
+  <plurals name="home_more_tasks">
+    <item quantity="other">另外 %1$d 個任務</item>
+  </plurals>
+  <string name="home_paywall_ai_out">你今天的 AI 訊息已用完。</string>
+  <!-- Home screen: delete dialog and easter egg -->
+  <string name="home_delete_recurring_title">刪除重複任務？</string>
+  <string name="home_delete_task_title">刪除任務？</string>
+  <string name="home_delete_this_instance">僅刪除此次</string>
+  <string name="home_delete_all_recurrences">刪除所有重複</string>
+  <string name="home_easter_egg_title">你發現了</string>
+  <string name="home_easter_egg_body">在安靜的時光裡打造，獻給不斷前行的人。</string>
+  <!-- Home screen: alarms sheet -->
+  <string name="home_alarm_snoozed">已延後提醒 → %1$s</string>
+  <string name="home_alarm_sheet_title">已設定的鬧鐘</string>
+  <string name="home_alarm_next_system">下一個系統鬧鐘：%1$s</string>
+  <string name="home_alarm_none">沒有即將到來的提醒</string>
+  <string name="home_alarm_edited">• 已編輯</string>
+  <string name="home_alarm_edit_time">編輯時間</string>
+  <string name="home_alarm_minus_minutes">-%1$d分鐘</string>
+  <string name="home_alarm_plus_minutes">+%1$d分鐘</string>
+  <!-- Home screen: incoming tasks and tools -->
+  <string name="home_incoming">收到的任務</string>
+  <string name="home_assigned_by">由 %1$s 指派</string>
+  <string name="home_accept">接受</string>
+  <string name="home_decline">拒絕</string>
+  <string name="home_plan_my_day">規劃我的一天</string>
+  <string name="home_focus_timer">專注計時</string>
+  <string name="home_voice_stop">停止</string>
+  <string name="home_voice_input">語音輸入</string>
+  <string name="home_close_tools">關閉工具</string>
+  <string name="home_tools_menu">工具選單</string>
+  <!-- Home screen widget -->
+  <string name="widget_todays_tasks">今日任務</string>
+  <string name="widget_all_caught_up">全部完成了</string>
+  <string name="widget_loading_tasks">正在載入任務...</string>
+  <!-- Sharing and celebrations -->
+  <string name="share_perfect_day_headline">完美的一天</string>
+  <string name="share_perfect_day_metric">已完成 %1$d/%2$d</string>
+  <plurals name="share_perfect_day_subtitle">
+    <item quantity="other">今天完成了全部 %1$d 個任務</item>
+  </plurals>
+  <string name="share_perfect_day_caption">我在 Preamble 上度過了完美的一天 ✅</string>
+  <string name="share_image_failed">無法建立圖片，請再試一次。</string>
+  <string name="share_try_again">再試一次</string>
+  <plurals name="celebration_tasks_crushed">
+    <item quantity="other">已搞定 %1$d 個任務。</item>
+  </plurals>
+  <string name="celebration_perfect_day">完美的一天。已完成 %1$d/%2$d。</string>
+  <!-- Feature discovery cards (generated on each fetch, never stored) -->
+  <string name="admin_theme_title">個人化你的 App</string>
+  <string name="admin_theme_body">讓 Preamble 真正屬於你：解鎖自訂配色主題，選一個符合你風格的顏色。</string>
+  <string name="admin_try_now">立即試用</string>
+  <string name="admin_tag_new_feature">新功能</string>
+  <string name="admin_calendar_title">連結 Google Calendar</string>
+  <string name="admin_calendar_body">在任務旁查看日曆活動，不再錯過會議或截止日期。</string>
+  <string name="admin_link_now">立即連結</string>
+  <string name="admin_tag_integration">整合</string>
+  <string name="admin_voice_sync_title">將語音任務同步到 Google</string>
+  <string name="admin_voice_sync_body">你建立的語音任務會自動同步到 Google Tasks，可在任何裝置上查看。</string>
+  <string name="admin_enable">啟用</string>
+  <string name="admin_tag_productivity">效率</string>
+  <string name="admin_breakdown_title">試試智慧任務拆解</string>
+  <string name="admin_breakdown_body">讓 AI 自動把複雜任務拆成可執行的子任務。只要新增任務並輕觸 AI 按鈕。</string>
+  <string name="admin_try_it">試一試</string>
+  <string name="admin_notification_title">保持節奏</string>
+  <string name="admin_notification_body">開啟常駐通知，不必開啟 App 就能快速新增任務並查看今日進度。</string>
+  <string name="admin_tag_tip">小提示</string>
+  <string name="admin_open_now">立即開啟</string>
+</resources>

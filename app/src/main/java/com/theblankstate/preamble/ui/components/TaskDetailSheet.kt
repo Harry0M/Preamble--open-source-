@@ -94,6 +94,10 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.theblankstate.preamble.R
+import com.theblankstate.preamble.util.LocaleFormats
 
 // Color constants
 private val GoogleBlue = Color(0xFF4285F4)
@@ -215,7 +219,7 @@ fun TaskDetailSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Edit Task",
+                    text = stringResource(R.string.task_edit_title),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -227,7 +231,7 @@ fun TaskDetailSheet(
                         }) {
                             Icon(
                                 Icons.Default.Timer,
-                                contentDescription = "Focus Timer",
+                                contentDescription = stringResource(R.string.home_focus_timer),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -239,7 +243,7 @@ fun TaskDetailSheet(
                         }) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "Delete",
+                                contentDescription = stringResource(R.string.common_delete),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -285,7 +289,7 @@ fun TaskDetailSheet(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (task.isCompleted) "Completed $daysRolledOver days late" else "Pending for $daysRolledOver days",
+                            text = if (task.isCompleted) pluralStringResource(R.plurals.task_completed_days_late, daysRolledOver, daysRolledOver) else pluralStringResource(R.plurals.task_pending_for_days, daysRolledOver, daysRolledOver),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
@@ -298,8 +302,7 @@ fun TaskDetailSheet(
                 val isSnoozed = task.snoozedUntil != null && task.snoozedUntil > System.currentTimeMillis()
                 if (isSnoozed && onUnsnooze != null) {
                     val snoozedUntilText = remember(task.snoozedUntil) {
-                        val sdf = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
-                        sdf.format(java.util.Date(task.snoozedUntil!!))
+                        LocaleFormats.format(task.snoozedUntil!!, LocaleFormats.TIME)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -310,7 +313,7 @@ fun TaskDetailSheet(
                                 onUnsnooze()
                                 onDismiss()
                             },
-                            label = { Text("Snoozed until $snoozedUntilText") },
+                            label = { Text(stringResource(R.string.task_snoozed_until, snoozedUntilText)) },
                             icon = {
                                 Icon(
                                     imageVector = Icons.Default.Schedule,
@@ -336,14 +339,14 @@ fun TaskDetailSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Snooze:",
+                            text = stringResource(R.string.task_snooze_label),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         listOf(
-                            "1 Hour" to 1 * 60 * 60 * 1000L,
-                            "4 Hours" to 4 * 60 * 60 * 1000L,
-                            "Tomorrow" to 24 * 60 * 60 * 1000L
+                            pluralStringResource(R.plurals.task_snooze_hours, 1, 1) to 1 * 60 * 60 * 1000L,
+                            pluralStringResource(R.plurals.task_snooze_hours, 4, 4) to 4 * 60 * 60 * 1000L,
+                            stringResource(R.string.common_tomorrow) to 24 * 60 * 60 * 1000L
                         ).forEach { (label, duration) ->
                             SuggestionChip(
                                 onClick = {
@@ -385,7 +388,7 @@ fun TaskDetailSheet(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "Saved locally. Will sync when online.",
+                            text = stringResource(R.string.task_saved_locally),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -397,7 +400,7 @@ fun TaskDetailSheet(
             // ═══════════════════════════════════════════════════════════════
             // TITLE
             // ═══════════════════════════════════════════════════════════════
-            EditSection(title = "Title", icon = Icons.Default.Description) {
+            EditSection(title = stringResource(R.string.task_title_label), icon = Icons.Default.Description) {
                 OutlinedTextField(
                     value = taskTitle,
                     onValueChange = {
@@ -406,7 +409,7 @@ fun TaskDetailSheet(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("What needs to be done?") },
+                    placeholder = { Text(stringResource(R.string.task_title_hint)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     textStyle = MaterialTheme.typography.bodyLarge,
@@ -423,7 +426,7 @@ fun TaskDetailSheet(
             // ASSIGNED MEMBERS & STATUS
             // ═══════════════════════════════════════════════════════════════
             if (task.collabAdminUid != null || task.collabAssignees.isNotEmpty()) {
-                EditSection(title = "Assigned Members & Status", icon = Icons.Default.Group) {
+                EditSection(title = stringResource(R.string.task_assigned_members_status), icon = Icons.Default.Group) {
                     // Shared collaborator-list rendering (task 14.1) so the edit sheet and the
                     // read-only tap-to-open sheet cannot drift (Requirements 20, 21). Role
                     // controls are enabled here (showRoleControls = true); the remove/transfer/
@@ -488,7 +491,7 @@ fun TaskDetailSheet(
             // ═══════════════════════════════════════════════════════════════
             // DATE & TIME
             // ═══════════════════════════════════════════════════════════════
-            EditSection(title = "Schedule", icon = Icons.Default.Event) {
+            EditSection(title = stringResource(R.string.task_schedule_cd), icon = Icons.Default.Event) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -513,12 +516,12 @@ fun TaskDetailSheet(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = "Date",
+                                    text = stringResource(R.string.task_date),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = selectedDate?.let { formatShortDate(it) } ?: "Not set",
+                                    text = selectedDate?.let { formatShortDate(it) } ?: stringResource(R.string.task_not_set),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -546,12 +549,12 @@ fun TaskDetailSheet(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = "Time",
+                                    text = stringResource(R.string.task_time),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = selectedTime ?: "All day",
+                                    text = selectedTime ?: stringResource(R.string.task_all_day),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -571,7 +574,7 @@ fun TaskDetailSheet(
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Clear time", style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.task_clear_time), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -582,34 +585,34 @@ fun TaskDetailSheet(
             // ═══════════════════════════════════════════════════════════════
             // PRIORITY
             // ═══════════════════════════════════════════════════════════════
-            EditSection(title = "Priority", icon = Icons.Default.Flag) {
+            EditSection(title = stringResource(R.string.task_priority), icon = Icons.Default.Flag) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PriorityOption(
-                        label = "None",
+                        label = stringResource(R.string.task_priority_none),
                         color = MaterialTheme.colorScheme.outline,
                         isSelected = selectedPriority == 0,
                         onClick = { selectedPriority = 0 },
                         modifier = Modifier.weight(1f)
                     )
                     PriorityOption(
-                        label = "Low",
+                        label = stringResource(R.string.task_priority_low),
                         color = Color(0xFF388E3C),
                         isSelected = selectedPriority == 1,
                         onClick = { selectedPriority = 1 },
                         modifier = Modifier.weight(1f)
                     )
                     PriorityOption(
-                        label = "Medium",
+                        label = stringResource(R.string.task_priority_medium),
                         color = Color(0xFFF57C00),
                         isSelected = selectedPriority == 2,
                         onClick = { selectedPriority = 2 },
                         modifier = Modifier.weight(1f)
                     )
                     PriorityOption(
-                        label = "High",
+                        label = stringResource(R.string.task_priority_high),
                         color = Color(0xFFD32F2F),
                         isSelected = selectedPriority == 3,
                         onClick = { selectedPriority = 3 },
@@ -637,7 +640,7 @@ fun TaskDetailSheet(
             // ═══════════════════════════════════════════════════════════════
             // DESCRIPTION
             // ═══════════════════════════════════════════════════════════════
-            EditSection(title = "Description", icon = Icons.Default.Description) {
+            EditSection(title = stringResource(R.string.task_description), icon = Icons.Default.Description) {
                 OutlinedTextField(
                     value = taskDescription,
                     onValueChange = {
@@ -646,7 +649,7 @@ fun TaskDetailSheet(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Add notes or details...") },
+                    placeholder = { Text(stringResource(R.string.task_description_hint)) },
                     minLines = 3,
                     maxLines = 5,
                     shape = RoundedCornerShape(12.dp),
@@ -662,7 +665,7 @@ fun TaskDetailSheet(
             // ═══════════════════════════════════════════════════════════════
             // TAGS
             // ═══════════════════════════════════════════════════════════════
-            EditSection(title = "Tags", icon = Icons.Default.LocalOffer) {
+            EditSection(title = stringResource(R.string.task_tags), icon = Icons.Default.LocalOffer) {
                 TagPicker(
                     selectedTags = selectedTags,
                     onTagsChanged = { selectedTags = it },
@@ -676,14 +679,14 @@ fun TaskDetailSheet(
             // Rollover toggle
             if (recurrenceType == null || recurrenceType == "rollover") {
                 Spacer(modifier = Modifier.height(20.dp))
-                EditSection(title = "Rollover", icon = Icons.Default.Refresh) {
+                EditSection(title = stringResource(R.string.task_rollover), icon = Icons.Default.Refresh) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Keep active until completed",
+                            stringResource(R.string.task_keep_active_until_completed),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         androidx.compose.material3.Switch(
@@ -700,7 +703,7 @@ fun TaskDetailSheet(
             // Recurrence (for template tasks)
             if ((task.isRecurrenceTemplate || task.recurrenceParentId == null) && recurrenceType != "rollover") {
                 Spacer(modifier = Modifier.height(20.dp))
-                EditSection(title = "Repeat", icon = Icons.Default.Repeat) {
+                EditSection(title = stringResource(R.string.task_repeat), icon = Icons.Default.Repeat) {
                     RecurrencePicker(
                         recurrenceType = recurrenceType,
                         recurrenceInterval = recurrenceInterval,
@@ -724,7 +727,7 @@ fun TaskDetailSheet(
 
             // Event toggle section (can be any type of task)
             Spacer(modifier = Modifier.height(20.dp))
-            EditSection(title = "Custom Event", icon = Icons.AutoMirrored.Filled.EventNote) {
+            EditSection(title = stringResource(R.string.task_custom_event), icon = Icons.AutoMirrored.Filled.EventNote) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -734,7 +737,7 @@ fun TaskDetailSheet(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (isEvent) "Event mode active" else "Designate as event",
+                            text = if (isEvent) stringResource(R.string.task_event_mode_active) else stringResource(R.string.task_designate_as_event),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         androidx.compose.material3.Switch(
@@ -758,7 +761,7 @@ fun TaskDetailSheet(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Event Icon",
+                                text = stringResource(R.string.task_event_icon),
                                 style = MaterialTheme.typography.titleSmall
                             )
                             val eventIconsList = listOf(
@@ -796,7 +799,7 @@ fun TaskDetailSheet(
                             }
 
                             Text(
-                                text = "Event Color",
+                                text = stringResource(R.string.task_event_color),
                                 style = MaterialTheme.typography.titleSmall
                             )
                             val colors = listOf(
@@ -833,14 +836,14 @@ fun TaskDetailSheet(
             // Habit toggle (local recurring/rollover tasks only)
             if (recurrenceType != null && recurrenceType != "rollover" && task.source == "local" && onToggleHabit != null) {
                 Spacer(modifier = Modifier.height(20.dp))
-                EditSection(title = "Habit", icon = Icons.Default.LocalFireDepartment) {
+                EditSection(title = stringResource(R.string.task_habit), icon = Icons.Default.LocalFireDepartment) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (isHabit) "🔥 Habit mode active" else "Track as a habit",
+                            text = if (isHabit) stringResource(R.string.task_habit_mode_active) else stringResource(R.string.task_track_as_habit),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         androidx.compose.material3.Switch(
@@ -866,13 +869,13 @@ fun TaskDetailSheet(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 EditMetadataItem(
-                    label = "Created",
+                    label = stringResource(R.string.task_created),
                     value = formatDisplayDate(task.createdDate),
                     modifier = Modifier.weight(1f)
                 )
                 if (task.isCompleted && task.completedTimestamp != null) {
                     EditMetadataItem(
-                        label = "Completed",
+                        label = stringResource(R.string.task_status_completed),
                         value = formatTimestamp(task.completedTimestamp),
                         modifier = Modifier.weight(1f)
                     )
@@ -899,7 +902,7 @@ fun TaskDetailSheet(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "This ${task.eventType ?: "event"} can only be modified in Google Calendar.",
+                            text = stringResource(R.string.task_event_google_only),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
@@ -951,7 +954,7 @@ fun TaskDetailSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    "Save Changes",
+                    stringResource(R.string.task_save_changes),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                 )
             }
@@ -981,10 +984,10 @@ fun TaskDetailSheet(
                 TextButton(onClick = {
                     selectedTime = String.format(Locale.US, "%02d:%02d", timePickerState.hour, timePickerState.minute)
                     showTimePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         ) {
             TimePicker(
@@ -1010,10 +1013,10 @@ fun TaskDetailSheet(
                         selectedDate = sdf.format(Date(millis))
                     }
                     showDatePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = datePickerState)
@@ -1023,8 +1026,8 @@ fun TaskDetailSheet(
     memberPendingRemoval?.let { (memberUid, memberName) ->
         AlertDialog(
             onDismissRequest = { memberPendingRemoval = null },
-            title = { Text("Remove member?") },
-            text = { Text("$memberName will lose access to this shared task. Their completion state will be kept in history but hidden from the active member list.") },
+            title = { Text(stringResource(R.string.task_remove_member_title)) },
+            text = { Text(stringResource(R.string.task_remove_member_body, memberName)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -1033,12 +1036,12 @@ fun TaskDetailSheet(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Remove")
+                    Text(stringResource(R.string.common_remove))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { memberPendingRemoval = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -1047,8 +1050,8 @@ fun TaskDetailSheet(
     memberPendingTransfer?.let { (memberUid, memberName) ->
         AlertDialog(
             onDismissRequest = { memberPendingTransfer = null },
-            title = { Text("Transfer ownership?") },
-            text = { Text("$memberName will become admin of this shared task. You will stay as a member unless you leave later.") },
+            title = { Text(stringResource(R.string.task_transfer_title)) },
+            text = { Text(stringResource(R.string.task_transfer_body, memberName)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -1056,12 +1059,12 @@ fun TaskDetailSheet(
                         memberPendingTransfer = null
                     }
                 ) {
-                    Text("Transfer")
+                    Text(stringResource(R.string.task_transfer))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { memberPendingTransfer = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -1070,8 +1073,8 @@ fun TaskDetailSheet(
     if (showLeaveTaskConfirm) {
         AlertDialog(
             onDismissRequest = { showLeaveTaskConfirm = false },
-            title = { Text("Leave shared task?") },
-            text = { Text("This task will be removed from your list. Other members will keep their copy and progress.") },
+            title = { Text(stringResource(R.string.task_leave_title)) },
+            text = { Text(stringResource(R.string.task_leave_body)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -1081,12 +1084,12 @@ fun TaskDetailSheet(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Leave")
+                    Text(stringResource(R.string.task_leave))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLeaveTaskConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -1113,7 +1116,7 @@ private fun EditSourceBadge(task: Task) {
         )
         else -> Triple(
             Icons.Default.TaskAlt,
-            "Local Task",
+            stringResource(R.string.task_local_task),
             MaterialTheme.colorScheme.primary
         )
     }
@@ -1237,8 +1240,7 @@ private fun EditMetadataItem(
 private fun formatDisplayDate(dateStr: String): String {
     return try {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val displaySdf = SimpleDateFormat("MMM d, yyyy", Locale.US)
-        displaySdf.format(sdf.parse(dateStr)!!)
+        LocaleFormats.format(sdf.parse(dateStr)!!, LocaleFormats.DATE)
     } catch (_: Exception) {
         dateStr
     }
@@ -1247,14 +1249,11 @@ private fun formatDisplayDate(dateStr: String): String {
 private fun formatShortDate(dateStr: String): String {
     return try {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val displaySdf = SimpleDateFormat("EEE, MMM d", Locale.US)
-        displaySdf.format(sdf.parse(dateStr)!!)
+        LocaleFormats.format(sdf.parse(dateStr)!!, LocaleFormats.WEEKDAY_MONTH_DAY)
     } catch (_: Exception) {
         dateStr
     }
 }
 
-private fun formatTimestamp(timestamp: Long): String {
-    val sdf = SimpleDateFormat("MMM d, yyyy", Locale.US)
-    return sdf.format(Date(timestamp))
-}
+private fun formatTimestamp(timestamp: Long): String =
+    LocaleFormats.format(timestamp, LocaleFormats.DATE)
