@@ -1,0 +1,24 @@
+# Justified exceptions for scripts/verify-no-hardcoded-strings.ps1.
+# Format: relative/path | exact literal or * | reason
+# path matches the end of the file path; the literal is the source text between
+# the quotes; '*' covers a whole non-UI file and is only for prompt builders,
+# SQL/migration files, keyword tables and dead code.
+# reason: protocol, ai-prompt, log, brand, license, format-pattern, dead-code, test-asserted
+
+# Prompt builders and AI input: the model reads English instructions; the user's
+# language is handled by the prompt rules, not by the UI locale.
+ai/AiPromptFactory.kt | * | ai-prompt
+ai/ChatPromptFactory.kt | * | ai-prompt
+ai/TaskTools.kt | * | ai-prompt
+ai/TaskContextBuilder.kt | * | ai-prompt
+ai/ChatSummarizer.kt | * | ai-prompt
+ai/MemoryExtractor.kt | * | ai-prompt
+ai/MemoryMaintenance.kt | * | ai-prompt
+collab/AssigneeResolver.kt | * | ai-prompt
+
+# Room migrations: SQL.
+data/PreambleDatabase.kt | * | protocol
+
+# Unreferenced files, not shipped to any screen.
+ui/screens/NotificationDebugScreen.kt | * | dead-code
+analytics/PostHogExamples.kt | * | dead-code
