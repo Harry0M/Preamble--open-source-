@@ -17,7 +17,8 @@ param([string[]]$Include = @())
 # Exceptions live in scripts/hardcoded-strings-allowlist.txt, one per line:
 #   relative/path | exact literal or * | reason
 # path is matched against the end of the file path (forward slashes); the
-# literal is the source text between the quotes; '*' covers a whole non-UI
+# literal is the source text between the quotes (leading and trailing
+# whitespace ignored, since allowlist lines are trimmed); '*' covers a whole non-UI
 # file. reason is one of protocol, ai-prompt, log, brand, license,
 # format-pattern, dead-code, test-asserted.
 #
@@ -63,7 +64,8 @@ if (Test-Path $allowPath) {
 function Find-Allow([string]$rel, [string]$literal) {
     foreach ($a in $script:allow) {
         if (-not $rel.EndsWith($a.path)) { continue }
-        if ($a.literal -eq "*" -or $a.literal -eq $literal) { return $a }
+        # Allowlist lines are trimmed, so compare the trimmed literal too.
+        if ($a.literal -eq "*" -or $a.literal -eq $literal -or $a.literal -eq $literal.Trim()) { return $a }
     }
     return $null
 }

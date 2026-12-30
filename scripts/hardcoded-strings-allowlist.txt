@@ -298,3 +298,162 @@ ui/screens/SettingsScreen.kt | pc$i | protocol
 ui/screens/SettingsScreen.kt | vs$i | protocol
 viewmodel/DayPlanViewModel.kt | 12 am | protocol
 viewmodel/DayPlanViewModel.kt | Unknown ViewModel class: ${modelClass.name} | protocol
+
+# FEAT-004 (social, notifications, services and the remaining app files).
+# '*' entries are non-UI files: render-block protocol, AI provider and Cloud Functions clients,
+# the reminder-planner prompt, analytics names, the social repositories (their English errors are
+# mapped to resources by ui/viewmodels/SocialErrorText.kt), timer pref keys and the mapping table.
+# protocol: ids, intent actions, Firestore paths, pref keys, LazyColumn keys, animation labels,
+# filter keys mapped at display, require() invariants, names written to shared Firestore docs,
+# server-field fallbacks and exception matchers. log: Log/analytics text. format-pattern: parse/log
+# date patterns. brand: Preamble and AI provider names.
+MainActivity.kt | invite/$it | protocol
+MainActivity.kt | MainActivity | log
+MainActivity.kt | onResume sync skipped — no syncToken yet, full sync in progress | log
+MainActivity.kt | Auto-synced ${summary.calendarEvents} calendar events + ${summary.googleTasks} Google tasks | log
+MainActivity.kt | HomeScreen | protocol
+MainActivity.kt | StatsScreen | protocol
+MainActivity.kt | CalendarScreen | protocol
+MainActivity.kt | WorkspaceScreen | protocol
+MainActivity.kt | SettingsScreen | protocol
+PreambleApplication.kt | FirebaseNetworkException | protocol
+PreambleApplication.kt | A network error | protocol
+PreambleApplication.kt | ThreadPool | protocol
+ai/AiMemoryRepository.kt | USER CONTEXT (long-term memory — use naturally, don't announce): | ai-prompt
+ai/AiMemoryRepository.kt |   Use only when relevant; latest user message overrides memory if there is conflict. | ai-prompt
+ai/AiMemoryRepository.kt |   - Name: $it | ai-prompt
+ai/AiMemoryRepository.kt |   - Role: $it | ai-prompt
+ai/AiMemoryRepository.kt |   - Primary goals: $it | ai-prompt
+ai/AiProvider.kt | Mistral | brand
+ai/AiProvider.kt | OpenAI | brand
+ai/AiProvider.kt | Gemini | brand
+ai/AiProvider.kt | Claude | brand
+ai/AiProviders.kt | * | protocol
+ai/AiRenderBlockFactory.kt | * | protocol
+ai/CloudAiService.kt | * | protocol
+ai/CollaborativeSendWorker.kt | collab-send-$taskId | protocol
+ai/ReminderPlanner.kt | * | ai-prompt
+analytics/AnalyticsManager.kt | * | protocol
+billing/RevenueCatManager.kt | REVENUECAT_API_KEY missing. Add it to local.properties — subscriptions are DISABLED. | log
+billing/RevenueCatManager.kt | REVENUECAT_API_KEY is a SECRET key. Use the public goog_ key — subscriptions are DISABLED. | log
+billing/RevenueCatManager.kt | REVENUECAT_API_KEY is not a Google key (expected goog_ prefix) — subscriptions are DISABLED. | log
+billing/RevenueCatManager.kt | RevenueCat is not configured | protocol
+circles/CircleDocument.kt | adminUid is required | protocol
+circles/CircleTask.kt | circleId is required | protocol
+circles/CircleTask.kt | adminUid is required | protocol
+circles/CircleTask.kt | authorUid is required | protocol
+collab/CollaborativeDocument.kt | adminUid is required | protocol
+collab/CollaborativeMemberOps.kt | Transfer ownership before leaving a task you administer. | protocol
+collab/CollaborativeMemberOps.kt | Preamble user | protocol
+collab/InviteValidation.kt | senderUid is required | protocol
+collab/InviteValidation.kt | targetUid is required | protocol
+data/ProblemReport.kt | Attachment | protocol
+data/ProblemReport.kt | Problem report | protocol
+notification/AiReminderScheduler.kt | yyyy-MM-dd HH:mm | format-pattern
+notification/AlarmBootReceiver.kt | yyyy-MM-dd HH:mm | format-pattern
+notification/EveningReminderScheduler.kt | yyyy-MM-dd HH:mm | format-pattern
+notification/NotificationReceiver.kt | NotifReceiver | log
+notification/NotificationReceiver.kt | QuickAdd onReceive->finish: ${System.currentTimeMillis() - receivedAt}ms  | log
+notification/NotificationReceiver.kt | (hasText=${rawTask != null}, len=${taskText?.length ?: 0}) | log
+notification/PreambleFcmService.kt | Preamble | brand
+notification/TaskAlarmManager.kt | com.theblankstate.preamble.TASK_ALARM_${taskId} | protocol
+notification/TaskAlarmManager.kt | yyyy-MM-dd HH:mm:ss | format-pattern
+notification/TaskAlarmManager.kt | com.theblankstate.preamble.TASK_REMINDER_${taskId}_$i | protocol
+notification/TaskAlarmManager.kt | com.theblankstate.preamble.TASK_REMINDER_${taskId}_$reminderIndex | protocol
+notification/TaskNotificationService.kt | Preamble | brand
+notification/VoiceTaskService.kt | gtask_$googleTaskId | protocol
+notification/VoiceTaskService.kt | yyyy-MM-dd HH:mm | format-pattern
+recurrence/RecurrenceGenerator.kt | vri_${templateId}_$date | protocol
+referral/ReferralRepository.kt | Sign in to record a referral attribution | protocol
+repository/CircleRepository.kt | * | protocol
+repository/ProblemReportRepository.kt | application/json; charset=utf-8 | protocol
+repository/ProblemReportRepository.kt | attachment_${System.currentTimeMillis()} | protocol
+repository/ProblemReportRepository.kt | users/${user.uid}/problem_reports/$reportId/media/${index}_${sanitizeFileName(item.name)} | protocol
+repository/ProblemReportRepository.kt | $FUNCTIONS_BASE_URL/submitProblemReport | protocol
+repository/ProblemReportRepository.kt | Authorization | protocol
+repository/ProblemReportRepository.kt | Bearer $token | protocol
+repository/TaskRepository.kt | vri_${template.id}_$date | protocol
+repository/TaskRepository.kt | Rejected task write due to length limits: id=${task.id} titleLen=${task.title.length} descLen=${task.description?.length ?: 0} | log
+repository/TaskRepository.kt | Google Calendar | protocol
+repository/TaskRepository.kt | Google Tasks | protocol
+repository/TimerSessionRepository.kt | * | protocol
+repository/WorkspaceRepository.kt | * | protocol
+share/ShareableImageRenderer.kt | Shareable capture produced no bitmap | protocol
+sync/FirebaseTaskSyncManager.kt | verifyMirrorParity completed for uid=$uid: isMatch=${summary.isMatch} tasks=${summary.tasksBaselineCount}/${summary.tasksFirestoreCount} tagOverrides=${summary.tagOverridesBaselineCount}/${summary.tagOverridesFirestoreCount} | log
+sync/FirebaseTaskSyncManager.kt | Parity OK for $label uid=$uid count=${baselineIds.size} | log
+sync/FirebaseTaskSyncManager.kt | Parity mismatch for $label uid=$uid baseline=${baselineIds.size} firestore=${firestoreIds.size}  | log
+sync/FirebaseTaskSyncManager.kt | missingInFirestore=${missingInFirestore.size} missingInBaseline=${missingInBaseline.size}  | log
+sync/FirebaseTaskSyncManager.kt | sampleMissingInFirestore=$missingInFirestore sampleMissingInBaseline=$missingInBaseline | log
+sync/GoogleCalendarManager.kt | sync_token_$calendarId | protocol
+sync/GoogleCalendarManager.kt | forceFullSync=$forceFullSync isManual=$isManual isBackground=$isBackground | log
+sync/GoogleCalendarManager.kt | mutex.isLocked=${syncMutex.isLocked} | log
+sync/GoogleCalendarManager.kt | Preamble | brand
+sync/GoogleCalendarManager.kt | token=${if (tok != null) "EXISTS(${tok.take(15)}...)" else "NONE→FULL_SYNC"} | log
+sync/GoogleCalendarManager.kt | allIncremental=$allIncremental anyCalendarFailed=$anyCalendarFailed  | log
+sync/GoogleCalendarManager.kt | effectiveIncremental=$effectiveIncremental  | log
+sync/GoogleCalendarManager.kt | mode=${if (effectiveIncremental) "🔄 INCREMENTAL (safe)" else "🔄 FULL"} | log
+sync/GoogleCalendarManager.kt | mode=${if (wasIncremental) "INCREMENTAL" else "FULL"}  | log
+sync/GoogleCalendarManager.kt | storedToken=${if (storedSyncToken != null) storedSyncToken.take(20)+"..." else "null"} | log
+sync/GoogleCalendarManager.kt | items=$itemCount  | log
+sync/GoogleCalendarManager.kt | nextPageToken=${if (nextPageTok != null) nextPageTok.take(10)+"..." else "null"}  | log
+sync/GoogleCalendarManager.kt | nextSyncToken=${if (nextSyncTok != null) nextSyncTok.take(20)+"..." else "null"} | log
+sync/GoogleCalendarManager.kt | gcal_${event.id} | protocol
+sync/GoogleCalendarManager.kt | eventsThisPage=${pageEvents.size} totalSoFar=${events.size}  | log
+sync/GoogleCalendarManager.kt | hasMorePages=${pageToken != null} | log
+sync/GoogleCalendarManager.kt | [HINT: If this persists, Google may not support tokens for this calendar type] | log
+sync/GoogleCalendarManager.kt | totalEvents=${events.size} mode=${if (wasIncremental) "INCREMENTAL" else "FULL"} | log
+sync/GoogleCalendarManager.kt | gcal_${event.recurringEventId} | protocol
+sync/GoogleCalendarManager.kt | FREQ=$freq | protocol
+sync/GoogleCalendarManager.kt | INTERVAL=$interval | protocol
+sync/GoogleCalendarManager.kt | BYDAY=$byDay | protocol
+sync/GoogleCalendarManager.kt | UNTIL=$until | protocol
+sync/GoogleCalendarManager.kt | No Calendar service | protocol
+sync/GoogleSyncCoordinator.kt | isIncremental=${calendarResult.isIncremental}  | log
+sync/GoogleSyncCoordinator.kt | usedIncrementalCalendar=$usedIncrementalCalendar | log
+sync/GoogleSyncCoordinator.kt | incrementalCal=$usedIncrementalCalendar incrementalTasks=$usedIncrementalTasks | log
+sync/GoogleSyncCoordinator.kt | calStale=$calendarStale(${calStaleSecs}s ago)  | log
+sync/GoogleSyncCoordinator.kt | tasksStale=$tasksStale(${tasksStaleSecs}s ago) | log
+sync/GoogleSyncQueueWorker.kt | gcal_$eventId | protocol
+sync/GoogleSyncQueueWorker.kt | gtask_$googleId | protocol
+sync/GoogleSyncQueueWorker.kt | Unknown error | log
+sync/GoogleSyncWorker.kt | Background Google sync completed: calendar=${summary.calendarEvents}, tasks=${summary.googleTasks} | log
+sync/GoogleTasksManager.kt | Preamble | brand
+sync/GoogleTasksManager.kt | gtask_${gTask.id} | protocol
+sync/GoogleTasksManager.kt | No Tasks service | protocol
+sync/GoogleTasksManager.kt | No task list | protocol
+ui/screens/CircleDetailScreen.kt | circle_task_${it.id} | protocol
+ui/screens/CirclesScreen.kt | circle_${circle.id} | protocol
+ui/screens/FriendsScreen.kt | leaderboard_${entry.uid} | protocol
+ui/screens/FriendsScreen.kt | outgoing_${it.targetUid} | protocol
+ui/screens/FriendsScreen.kt | incoming_${it.id} | protocol
+ui/screens/FriendsScreen.kt | friend_${it.uid} | protocol
+ui/screens/FriendsScreen.kt | Not Found | protocol
+ui/screens/FriendsScreen.kt | Error | protocol
+ui/screens/FriendsScreen.kt | all_outgoing_${it.targetUid} | protocol
+ui/screens/FriendsScreen.kt | all_incoming_${it.id} | protocol
+ui/screens/NotificationCenterScreen.kt | All | protocol
+ui/screens/NotificationCenterScreen.kt | Incoming | protocol
+ui/screens/NotificationCenterScreen.kt | Outgoing | protocol
+ui/screens/NotificationCenterScreen.kt | in_req_${it.id} | protocol
+ui/screens/NotificationCenterScreen.kt | accepted_req_${it.uid} | protocol
+ui/screens/NotificationCenterScreen.kt | out_req_${it.targetUid} | protocol
+ui/screens/NotificationCenterScreen.kt | in_task_${it.id} | protocol
+ui/screens/NotificationCenterScreen.kt | Friend | protocol
+ui/screens/NotificationCenterScreen.kt | out_task_${it.id} | protocol
+ui/screens/SocialHubScreen.kt | hubTab_${entry.name} | protocol
+ui/screens/TaskCollaboratorsScreen.kt | All | protocol
+ui/screens/TaskCollaboratorsScreen.kt | Accepted | protocol
+ui/screens/TaskCollaboratorsScreen.kt | Pending | protocol
+ui/screens/TaskCollaboratorsScreen.kt | Completed | protocol
+ui/viewmodels/CircleViewModel.kt | Circles | log
+ui/viewmodels/CircleViewModel.kt | optimistic-${System.nanoTime()} | protocol
+ui/viewmodels/CircleViewModel.kt | Circle tasks | log
+ui/viewmodels/SocialErrorText.kt | * | protocol
+ui/viewmodels/WorkspaceViewModel.kt | Preamble user | protocol
+ui/viewmodels/WorkspaceViewModel.kt | outgoing invites | log
+ui/viewmodels/WorkspaceViewModel.kt | collaborative tasks | log
+util/OemHelper.kt | package:${context.packageName} | protocol
+viewmodel/TaskViewModel.kt | Anonymous User | protocol
+viewmodel/TaskViewModel.kt | TaskViewModel | log
+viewmodel/TaskViewModel.kt | Collaborative assignment failed; retaining local copy | log
+viewmodel/TaskViewModel.kt | yyyy-MM-dd HH:mm | format-pattern
