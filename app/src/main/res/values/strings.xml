@@ -1,6 +1,6 @@
 <resources>
   <!-- Product -->
-  <string name="app_name">Preamble</string>
+  <string name="app_name" translatable="false">Preamble</string>
   <string name="widget_name">Preamble Tasks</string>
   <string name="widget_description">Shows today\'s pending tasks with quick completion</string>
   <string name="shortcut_add_short">Add task</string>
@@ -18,8 +18,7 @@
   <string name="analytics_consent_setting_subtitle">Share app usage and crash reports to help improve Preamble</string>
   <!-- Onboarding -->
   <string name="onboarding_age_prompt">Drag to set your age</string>
-  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet.
-       English only on purpose: a later localization workflow adds values-xx. -->
+  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet. -->
   <string name="billing_period_month">month</string>
   <string name="billing_period_quarter">3 months</string>
   <string name="billing_period_year">year</string>

@@ -1,5 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Traditional Chinese (zh-rTW). Product name is left untranslated by design. -->
+  <!-- Machine translation; needs native review. -->
+  <!-- Product -->
   <string name="widget_name">Preamble 任務</string>
   <string name="widget_description">顯示今天未完成的任務，可直接標記完成</string>
   <string name="shortcut_add_short">新增任務</string>
@@ -11,6 +13,62 @@
   <string name="ai_limit_resets_at">將於 %1$s 重設。</string>
   <string name="ai_limit_pro_resets">你的額度將於 %1$s 重設。</string>
   <string name="ai_premium_bigger_limit">升級會員，獲得更高額度</string>
+  <!-- Analytics consent (opt-in in the EEA, Switzerland and the UK) -->
+  <string name="analytics_consent_onboarding">分享使用情況分析和當機報告，協助改善 Preamble。你可以隨時在設定中變更。</string>
+  <string name="analytics_consent_setting_title">使用情況分析和當機報告</string>
+  <string name="analytics_consent_setting_subtitle">分享應用程式使用情況和當機報告，協助改善 Preamble</string>
+  <!-- Onboarding -->
+  <string name="onboarding_age_prompt">拖曳以設定你的年齡</string>
+  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet. The period strings are inserted into billing_disclosure_price; translations fold the word "every" into them where grammar needs it. -->
+  <string name="billing_period_month">每月</string>
+  <string name="billing_period_quarter">每 3 個月</string>
+  <string name="billing_period_year">每年</string>
+  <string name="billing_disclosure_price">%2$s %1$s，由 Google Play 以你當地的貨幣收取，含稅。</string>
+  <string name="billing_disclosure_trial">前 %1$s 免費，之後收取 %2$s，除非你在試用期結束前取消。</string>
+  <string name="billing_disclosure_renewal">在你於 Google Play 的「訂閱」中取消之前，此方案會以相同價格自動續訂。</string>
+  <string name="billing_disclosure_student_eligibility">學生價：年齡介於 16 至 24 歲，且擁有 JetBrains SWOT 名錄認可的大專院校電子郵件地址，即可享有。</string>
+  <string name="billing_disclosure_student_verification">我們會寄送 6 位數驗證碼到該地址進行驗證。</string>
+  <string name="billing_disclosure_student_after_eligibility">學生認證失效後不會有任何變化：只要訂閱持續，價格和權益都維持不變。</string>
+  <string name="billing_terms_link">訂閱條款</string>
+  <plurals name="billing_trial_days">
+    <item quantity="other">%1$d 天</item>
+  </plurals>
+  <plurals name="billing_trial_months">
+    <item quantity="other">%1$d 個月</item>
+  </plurals>
+  <!-- Verify as student, shown under the purchase option at every touchpoint -->
+  <string name="paywall_student_row_title">學生認證</string>
+  <string name="paywall_student_row_price">%1$s · 學生價 %2$s/月</string>
+  <string name="paywall_student_row_price_from">%1$s · 學生價 %2$s/月起</string>
+  <string name="paywall_student_row_action">認證</string>
+  <!-- Student offer screen, shown once after onboarding to an eligible profile -->
+  <string name="student_offer_title">學生優惠</string>
+  <string name="student_offer_eyebrow">你符合資格</string>
+  <string name="student_offer_headline">恭喜，你可以享有學生價</string>
+  <string name="student_offer_body">Preamble Pro（雲端備份、Google Calendar 和 Google Tasks 同步、更高的每日 AI 額度），享學生價。</string>
+  <string name="student_offer_ticket_caption">16 至 24 歲，擁有大專院校電子郵件地址</string>
+  <string name="student_offer_banner">你符合學生方案的資格。</string>
+  <string name="student_offer_cta">驗證我的學校電子郵件</string>
+  <string name="student_offer_not_now">以後再說</string>
+  <!-- Student plan pricing. "from" variants are indicative: no live store price has loaded, so the figure must not be stated as the exact charge. -->
+  <string name="student_price_pair">%1$s/月 或 %2$s/年</string>
+  <string name="student_price_pair_from">%1$s/月 或 %2$s/年起</string>
+  <string name="student_price_indicative_note">價格僅供參考。確認前 Google Play 會顯示確切金額。</string>
+  <string name="student_sheet_subtitle">以 %1$s/月 取得 Preamble Pro</string>
+  <string name="student_sheet_subtitle_from">Preamble Pro 低至 %1$s/月</string>
+  <string name="student_tile_yearly_caption">相當於 %1$s/月</string>
+  <string name="student_tile_save_badge">省 %1$d%%</string>
+  <string name="student_purchase_cta">前往 Google Play</string>
+  <string name="student_age_prompt_title">你的年齡是？</string>
+  <string name="student_age_prompt_body">學生方案適用於 16 至 24 歲的使用者，因此在填寫電子郵件前需要你的年齡。我們會將它儲存到你的個人資料。</string>
+  <string name="student_age_prompt_continue">繼續</string>
+  <string name="student_not_eligible_title">學生方案適用於 16 至 24 歲的使用者</string>
+  <string name="student_not_eligible_body">根據你的個人資料，你不在此年齡範圍內，因此無法使用此優惠。其他所有方案仍可使用。</string>
+  <!-- Premium touchpoints for the capabilities that used to fail silently -->
+  <string name="premium_locked_badge">會員</string>
+  <string name="premium_backup_row_title">雲端備份 · 會員</string>
+  <string name="premium_backup_row_subtitle">免費方案下，你的任務和專注記錄只會保存在此裝置上。</string>
+  <!-- Markdown / chat rendering -->
   <string name="action_copy">複製</string>
   <string name="action_copy_code">複製程式碼</string>
   <string name="copied_toast">已複製</string>

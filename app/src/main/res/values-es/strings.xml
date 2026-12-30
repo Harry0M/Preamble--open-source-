@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Product -->
+  <string name="widget_name">Preamble Tareas</string>
+  <string name="widget_description">Muestra las tareas pendientes de hoy y te permite completarlas al instante</string>
+  <string name="shortcut_add_short">Añadir tarea</string>
+  <string name="shortcut_add_long">Añadir una tarea rápida</string>
+  <string name="shortcut_stats_short">Historial de enfoque</string>
+  <string name="shortcut_stats_long">Ver el tiempo de enfoque por tarea</string>
+  <!-- AI chat quota and premium -->
+  <string name="ai_limit_title">Ya no te quedan mensajes por hoy</string>
+  <string name="ai_limit_resets_at">Se restablece a las %1$s.</string>
+  <string name="ai_limit_pro_resets">Tu límite se restablece a las %1$s.</string>
+  <string name="ai_premium_bigger_limit">Hazte Premium para tener un límite mayor</string>
+  <!-- Analytics consent (opt-in in the EEA, Switzerland and the UK) -->
+  <string name="analytics_consent_onboarding">Comparte analíticas de uso e informes de errores para ayudar a mejorar Preamble. Puedes cambiarlo cuando quieras en Ajustes.</string>
+  <string name="analytics_consent_setting_title">Analíticas de uso e informes de errores</string>
+  <string name="analytics_consent_setting_subtitle">Comparte el uso de la app e informes de errores para mejorar Preamble</string>
+  <!-- Onboarding -->
+  <string name="onboarding_age_prompt">Desliza para indicar tu edad</string>
+  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet. The period strings are inserted into billing_disclosure_price; translations fold the word "every" into them where grammar needs it. -->
+  <string name="billing_period_month">al mes</string>
+  <string name="billing_period_quarter">cada 3 meses</string>
+  <string name="billing_period_year">al año</string>
+  <string name="billing_disclosure_price">%1$s %2$s, cobrados por Google Play en tu moneda local con impuestos incluidos.</string>
+  <string name="billing_disclosure_trial">Gratis durante %1$s; después, %2$s, salvo que canceles antes de que termine la prueba.</string>
+  <string name="billing_disclosure_renewal">El plan se renueva automáticamente a ese precio hasta que lo canceles en Google Play, en Suscripciones.</string>
+  <string name="billing_disclosure_student_eligibility">Precio para estudiantes: puedes acceder si tienes entre 16 y 24 años y un correo de una universidad o centro de estudios superiores que reconozca el registro JetBrains SWOT.</string>
+  <string name="billing_disclosure_student_verification">Lo verificamos enviando un código de 6 dígitos a esa dirección.</string>
+  <string name="billing_disclosure_student_after_eligibility">Cuando tu verificación de estudiante caduque, nada cambia: el precio y las ventajas se mantienen mientras siga la suscripción.</string>
+  <string name="billing_terms_link">Condiciones de la suscripción</string>
+  <plurals name="billing_trial_days">
+    <item quantity="one">%1$d día</item>
+    <item quantity="many">%1$d días</item>
+    <item quantity="other">%1$d días</item>
+  </plurals>
+  <plurals name="billing_trial_months">
+    <item quantity="one">%1$d mes</item>
+    <item quantity="many">%1$d meses</item>
+    <item quantity="other">%1$d meses</item>
+  </plurals>
+  <!-- Verify as student, shown under the purchase option at every touchpoint -->
+  <string name="paywall_student_row_title">Verificar como estudiante</string>
+  <string name="paywall_student_row_price">%1$s · precio para estudiantes %2$s/mes</string>
+  <string name="paywall_student_row_price_from">%1$s · precio para estudiantes desde %2$s/mes</string>
+  <string name="paywall_student_row_action">Verificar</string>
+  <!-- Student offer screen, shown once after onboarding to an eligible profile -->
+  <string name="student_offer_title">Oferta para estudiantes</string>
+  <string name="student_offer_eyebrow">CUMPLES LOS REQUISITOS</string>
+  <string name="student_offer_headline">Enhorabuena, el precio para estudiantes es tuyo</string>
+  <string name="student_offer_body">Preamble Pro (copia de seguridad en la nube, sincronización con Google Calendar y Google Tasks, y límites diarios de IA más altos) al precio para estudiantes.</string>
+  <string name="student_offer_ticket_caption">De 16 a 24 años, con un correo universitario</string>
+  <string name="student_offer_banner">Cumples los requisitos del plan para estudiantes.</string>
+  <string name="student_offer_cta">Verificar mi correo universitario</string>
+  <string name="student_offer_not_now">Ahora no</string>
+  <!-- Student plan pricing. "from" variants are indicative: no live store price has loaded, so the figure must not be stated as the exact charge. -->
+  <string name="student_price_pair">%1$s/mes o %2$s/año</string>
+  <string name="student_price_pair_from">Desde %1$s/mes o %2$s/año</string>
+  <string name="student_price_indicative_note">Precios orientativos. Google Play te muestra el importe exacto antes de confirmar.</string>
+  <string name="student_sheet_subtitle">Consigue Preamble Pro por %1$s/mes</string>
+  <string name="student_sheet_subtitle_from">Consigue Preamble Pro desde %1$s/mes</string>
+  <string name="student_tile_yearly_caption">equivale a %1$s/mes</string>
+  <string name="student_tile_save_badge">AHORRA UN %1$d %%</string>
+  <string name="student_purchase_cta">Continuar en Google Play</string>
+  <string name="student_age_prompt_title">¿Cuántos años tienes?</string>
+  <string name="student_age_prompt_body">El plan para estudiantes es para personas de 16 a 24 años, así que necesitamos tu edad antes del paso del correo. La guardamos en tu perfil.</string>
+  <string name="student_age_prompt_continue">Continuar</string>
+  <string name="student_not_eligible_title">El plan para estudiantes es para personas de 16 a 24 años</string>
+  <string name="student_not_eligible_body">Según tu perfil, estás fuera de ese rango, así que esta oferta no está disponible para ti. Todos los demás planes sí.</string>
+  <!-- Premium touchpoints for the capabilities that used to fail silently -->
+  <string name="premium_locked_badge">Premium</string>
+  <string name="premium_backup_row_title">Copia de seguridad en la nube · Premium</string>
+  <string name="premium_backup_row_subtitle">En el plan gratuito, tus tareas y tu historial de enfoque se quedan en este dispositivo.</string>
+  <!-- Markdown / chat rendering -->
+  <string name="action_copy">Copiar</string>
+  <string name="action_copy_code">Copiar código</string>
+  <string name="copied_toast">Copiado</string>
+  <string name="task_state_completed">Completada</string>
+  <string name="task_state_not_completed">Sin completar</string>
+</resources>

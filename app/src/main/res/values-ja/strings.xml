@@ -1,5 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Japanese (ja). Product name is left untranslated by design. -->
+  <!-- Machine translation; needs native review. -->
+  <!-- Product -->
   <string name="widget_name">Preamble タスク</string>
   <string name="widget_description">今日の未完了タスクを表示し、その場で完了できます</string>
   <string name="shortcut_add_short">タスク追加</string>
@@ -11,6 +13,62 @@
   <string name="ai_limit_resets_at">%1$s にリセットされます。</string>
   <string name="ai_limit_pro_resets">上限は %1$s にリセットされます。</string>
   <string name="ai_premium_bigger_limit">プレミアムで上限を増やす</string>
+  <!-- Analytics consent (opt-in in the EEA, Switzerland and the UK) -->
+  <string name="analytics_consent_onboarding">使用状況の分析データとクラッシュレポートを共有して、Preamble の改善に協力します。設定からいつでも変更できます。</string>
+  <string name="analytics_consent_setting_title">使用状況の分析とクラッシュレポート</string>
+  <string name="analytics_consent_setting_subtitle">アプリの使用状況とクラッシュレポートを共有して Preamble の改善に協力します</string>
+  <!-- Onboarding -->
+  <string name="onboarding_age_prompt">ドラッグして年齢を設定してください</string>
+  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet. The period strings are inserted into billing_disclosure_price; translations fold the word "every" into them where grammar needs it. -->
+  <string name="billing_period_month">毎月</string>
+  <string name="billing_period_quarter">3 か月ごと</string>
+  <string name="billing_period_year">毎年</string>
+  <string name="billing_disclosure_price">%2$s %1$s を、Google Play が現地通貨（税込）で請求します。</string>
+  <string name="billing_disclosure_trial">最初の %1$s は無料です。試用期間の終了前に解約しない限り、その後は %2$s が請求されます。</string>
+  <string name="billing_disclosure_renewal">Google Play の［定期購入］で解約するまで、プランは同じ価格で自動更新されます。</string>
+  <string name="billing_disclosure_student_eligibility">学生価格：16〜24 歳で、JetBrains SWOT レジストリが認識する大学・専門学校のメールアドレスをお持ちの方が対象です。</string>
+  <string name="billing_disclosure_student_verification">そのアドレスに 6 桁のコードをメールで送信して確認します。</string>
+  <string name="billing_disclosure_student_after_eligibility">学生認証の有効期限が切れても変更はありません。定期購入が続く限り、価格も特典もそのままです。</string>
+  <string name="billing_terms_link">定期購入の規約</string>
+  <plurals name="billing_trial_days">
+    <item quantity="other">%1$d 日間</item>
+  </plurals>
+  <plurals name="billing_trial_months">
+    <item quantity="other">%1$d か月間</item>
+  </plurals>
+  <!-- Verify as student, shown under the purchase option at every touchpoint -->
+  <string name="paywall_student_row_title">学生として認証</string>
+  <string name="paywall_student_row_price">%1$s · 学生価格 %2$s/月</string>
+  <string name="paywall_student_row_price_from">%1$s · 学生価格 %2$s/月から</string>
+  <string name="paywall_student_row_action">認証する</string>
+  <!-- Student offer screen, shown once after onboarding to an eligible profile -->
+  <string name="student_offer_title">学生向けオファー</string>
+  <string name="student_offer_eyebrow">対象です</string>
+  <string name="student_offer_headline">おめでとうございます。学生価格をご利用いただけます</string>
+  <string name="student_offer_body">Preamble Pro（クラウドバックアップ、Google Calendar と Google Tasks の同期、1 日あたりの AI 上限の引き上げ）を学生価格で。</string>
+  <string name="student_offer_ticket_caption">16〜24 歳で、大学・専門学校のメールアドレスをお持ちの方</string>
+  <string name="student_offer_banner">学生プランの対象です。</string>
+  <string name="student_offer_cta">大学のメールアドレスを認証する</string>
+  <string name="student_offer_not_now">今はしない</string>
+  <!-- Student plan pricing. "from" variants are indicative: no live store price has loaded, so the figure must not be stated as the exact charge. -->
+  <string name="student_price_pair">%1$s/月 または %2$s/年</string>
+  <string name="student_price_pair_from">%1$s/月 または %2$s/年から</string>
+  <string name="student_price_indicative_note">表示価格は目安です。確定する前に Google Play で正確な金額が表示されます。</string>
+  <string name="student_sheet_subtitle">Preamble Pro を %1$s/月で</string>
+  <string name="student_sheet_subtitle_from">Preamble Pro を %1$s/月から</string>
+  <string name="student_tile_yearly_caption">月あたり %1$s 相当</string>
+  <string name="student_tile_save_badge">%1$d%% お得</string>
+  <string name="student_purchase_cta">Google Play へ進む</string>
+  <string name="student_age_prompt_title">年齢を教えてください</string>
+  <string name="student_age_prompt_body">学生プランは 16〜24 歳の方が対象のため、メールの手順の前に年齢をお聞きしています。年齢はプロフィールに保存されます。</string>
+  <string name="student_age_prompt_continue">続ける</string>
+  <string name="student_not_eligible_title">学生プランは 16〜24 歳の方が対象です</string>
+  <string name="student_not_eligible_body">プロフィールの年齢が対象外のため、このオファーはご利用いただけません。その他のプランはすべてご利用いただけます。</string>
+  <!-- Premium touchpoints for the capabilities that used to fail silently -->
+  <string name="premium_locked_badge">プレミアム</string>
+  <string name="premium_backup_row_title">クラウドバックアップ · プレミアム</string>
+  <string name="premium_backup_row_subtitle">無料プランでは、タスクと集中履歴はこの端末にのみ保存されます。</string>
+  <!-- Markdown / chat rendering -->
   <string name="action_copy">コピー</string>
   <string name="action_copy_code">コードをコピー</string>
   <string name="copied_toast">コピーしました</string>

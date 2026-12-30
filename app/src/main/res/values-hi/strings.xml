@@ -1,5 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Hindi (hi). Product name is left untranslated by design. -->
+  <!-- Machine translation; needs native review. -->
+  <!-- Product -->
   <string name="widget_name">Preamble टास्क</string>
   <string name="widget_description">आज के बाकी टास्क दिखाता है, जिन्हें यहीं पूरा कर सकते हैं</string>
   <string name="shortcut_add_short">टास्क जोड़ें</string>
@@ -11,6 +13,64 @@
   <string name="ai_limit_resets_at">%1$s पर रीसेट होगा।</string>
   <string name="ai_limit_pro_resets">आपकी लिमिट %1$s पर रीसेट होगी।</string>
   <string name="ai_premium_bigger_limit">ज़्यादा लिमिट के लिए प्रीमियम लें</string>
+  <!-- Analytics consent (opt-in in the EEA, Switzerland and the UK) -->
+  <string name="analytics_consent_onboarding">Preamble को बेहतर बनाने में मदद के लिए यूसेज एनालिटिक्स और क्रैश रिपोर्ट शेयर करें। आप इसे कभी भी सेटिंग्स में बदल सकते हैं।</string>
+  <string name="analytics_consent_setting_title">यूसेज एनालिटिक्स और क्रैश रिपोर्ट</string>
+  <string name="analytics_consent_setting_subtitle">Preamble को बेहतर बनाने के लिए ऐप यूसेज और क्रैश रिपोर्ट शेयर करें</string>
+  <!-- Onboarding -->
+  <string name="onboarding_age_prompt">अपनी उम्र सेट करने के लिए खींचें</string>
+  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet. The period strings are inserted into billing_disclosure_price; translations fold the word "every" into them where grammar needs it. -->
+  <string name="billing_period_month">हर महीने</string>
+  <string name="billing_period_quarter">हर 3 महीने</string>
+  <string name="billing_period_year">हर साल</string>
+  <string name="billing_disclosure_price">%2$s %1$s, जो Google Play आपकी स्थानीय मुद्रा में टैक्स सहित चार्ज करता है।</string>
+  <string name="billing_disclosure_trial">पहले %1$s मुफ़्त, फिर %2$s, जब तक आप ट्रायल ख़त्म होने से पहले रद्द न करें।</string>
+  <string name="billing_disclosure_renewal">जब तक आप Google Play में सदस्यताएं के तहत इसे रद्द नहीं करते, प्लान इसी कीमत पर अपने आप रिन्यू होता रहेगा।</string>
+  <string name="billing_disclosure_student_eligibility">स्टूडेंट कीमत: आप योग्य हैं अगर आपकी उम्र 16 से 24 साल है और आपके पास कॉलेज या यूनिवर्सिटी का ऐसा ईमेल पता है जिसे JetBrains SWOT रजिस्ट्री पहचानती है।</string>
+  <string name="billing_disclosure_student_verification">हम उस पते पर 6 अंकों का कोड ईमेल करके इसकी पुष्टि करते हैं।</string>
+  <string name="billing_disclosure_student_after_eligibility">स्टूडेंट वेरिफ़िकेशन ख़त्म होने पर कुछ नहीं बदलता: सब्सक्रिप्शन जारी रहने तक कीमत और फ़ायदे वही रहते हैं।</string>
+  <string name="billing_terms_link">सब्सक्रिप्शन की शर्तें</string>
+  <plurals name="billing_trial_days">
+    <item quantity="one">%1$d दिन</item>
+    <item quantity="other">%1$d दिन</item>
+  </plurals>
+  <plurals name="billing_trial_months">
+    <item quantity="one">%1$d महीना</item>
+    <item quantity="other">%1$d महीने</item>
+  </plurals>
+  <!-- Verify as student, shown under the purchase option at every touchpoint -->
+  <string name="paywall_student_row_title">स्टूडेंट के रूप में वेरिफ़ाई करें</string>
+  <string name="paywall_student_row_price">%1$s · स्टूडेंट कीमत %2$s/महीना</string>
+  <string name="paywall_student_row_price_from">%1$s · स्टूडेंट कीमत %2$s/महीना से शुरू</string>
+  <string name="paywall_student_row_action">वेरिफ़ाई करें</string>
+  <!-- Student offer screen, shown once after onboarding to an eligible profile -->
+  <string name="student_offer_title">स्टूडेंट ऑफ़र</string>
+  <string name="student_offer_eyebrow">आप योग्य हैं</string>
+  <string name="student_offer_headline">बधाई हो, स्टूडेंट कीमत आपके लिए है</string>
+  <string name="student_offer_body">Preamble Pro — क्लाउड बैकअप, Google Calendar और Google Tasks सिंक, और रोज़ की ज़्यादा AI लिमिट — स्टूडेंट कीमत पर।</string>
+  <string name="student_offer_ticket_caption">16 से 24 साल की उम्र, कॉलेज या यूनिवर्सिटी ईमेल पते के साथ</string>
+  <string name="student_offer_banner">आप स्टूडेंट प्लान के लिए योग्य हैं।</string>
+  <string name="student_offer_cta">मेरा कॉलेज ईमेल वेरिफ़ाई करें</string>
+  <string name="student_offer_not_now">अभी नहीं</string>
+  <!-- Student plan pricing. "from" variants are indicative: no live store price has loaded, so the figure must not be stated as the exact charge. -->
+  <string name="student_price_pair">%1$s/महीना या %2$s/साल</string>
+  <string name="student_price_pair_from">%1$s/महीना या %2$s/साल से शुरू</string>
+  <string name="student_price_indicative_note">कीमतें अनुमानित हैं। पुष्टि करने से पहले Google Play सही रकम दिखाता है।</string>
+  <string name="student_sheet_subtitle">%1$s/महीना में Preamble Pro पाएं</string>
+  <string name="student_sheet_subtitle_from">%1$s/महीना से Preamble Pro पाएं</string>
+  <string name="student_tile_yearly_caption">%1$s/महीना के बराबर</string>
+  <string name="student_tile_save_badge">%1$d%% बचत</string>
+  <string name="student_purchase_cta">Google Play पर जारी रखें</string>
+  <string name="student_age_prompt_title">आपकी उम्र क्या है?</string>
+  <string name="student_age_prompt_body">स्टूडेंट प्लान 16 से 24 साल के लोगों के लिए है, इसलिए ईमेल वाले स्टेप से पहले हमें आपकी उम्र चाहिए। हम इसे आपकी प्रोफ़ाइल में सेव करते हैं।</string>
+  <string name="student_age_prompt_continue">जारी रखें</string>
+  <string name="student_not_eligible_title">स्टूडेंट प्लान 16 से 24 साल के लोगों के लिए है</string>
+  <string name="student_not_eligible_body">आपकी प्रोफ़ाइल के हिसाब से आप इस उम्र सीमा से बाहर हैं, इसलिए यह ऑफ़र आपके लिए उपलब्ध नहीं है। बाकी सभी प्लान उपलब्ध हैं।</string>
+  <!-- Premium touchpoints for the capabilities that used to fail silently -->
+  <string name="premium_locked_badge">प्रीमियम</string>
+  <string name="premium_backup_row_title">क्लाउड बैकअप · प्रीमियम</string>
+  <string name="premium_backup_row_subtitle">फ़्री प्लान में आपके टास्क और फ़ोकस हिस्ट्री इसी डिवाइस पर रहते हैं।</string>
+  <!-- Markdown / chat rendering -->
   <string name="action_copy">कॉपी</string>
   <string name="action_copy_code">कोड कॉपी करें</string>
   <string name="copied_toast">कॉपी हो गया</string>

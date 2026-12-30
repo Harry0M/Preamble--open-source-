@@ -1,5 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Korean (ko). Product name is left untranslated by design. -->
+  <!-- Machine translation; needs native review. -->
+  <!-- Product -->
   <string name="widget_name">Preamble 할 일</string>
   <string name="widget_description">오늘 남은 할 일을 보여주고 바로 완료할 수 있습니다</string>
   <string name="shortcut_add_short">할 일 추가</string>
@@ -11,6 +13,62 @@
   <string name="ai_limit_resets_at">%1$s에 초기화됩니다.</string>
   <string name="ai_limit_pro_resets">사용량은 %1$s에 초기화됩니다.</string>
   <string name="ai_premium_bigger_limit">프리미엄으로 사용량 늘리기</string>
+  <!-- Analytics consent (opt-in in the EEA, Switzerland and the UK) -->
+  <string name="analytics_consent_onboarding">사용 분석 데이터와 비정상 종료 보고서를 공유해 Preamble 개선에 도움을 줍니다. 설정에서 언제든지 변경할 수 있습니다.</string>
+  <string name="analytics_consent_setting_title">사용 분석 및 비정상 종료 보고서</string>
+  <string name="analytics_consent_setting_subtitle">앱 사용 정보와 비정상 종료 보고서를 공유해 Preamble 개선에 도움을 줍니다</string>
+  <!-- Onboarding -->
+  <string name="onboarding_age_prompt">드래그하여 나이를 설정하세요</string>
+  <!-- Pre-purchase disclosure, shared by the paywall and the student sheet. The period strings are inserted into billing_disclosure_price; translations fold the word "every" into them where grammar needs it. -->
+  <string name="billing_period_month">매월</string>
+  <string name="billing_period_quarter">3개월마다</string>
+  <string name="billing_period_year">매년</string>
+  <string name="billing_disclosure_price">%2$s %1$s이(가) Google Play를 통해 현지 통화(세금 포함)로 청구됩니다.</string>
+  <string name="billing_disclosure_trial">처음 %1$s 동안 무료이며, 체험 기간이 끝나기 전에 해지하지 않으면 이후 %2$s이(가) 청구됩니다.</string>
+  <string name="billing_disclosure_renewal">Google Play의 [정기 결제]에서 해지할 때까지 같은 가격으로 자동 갱신됩니다.</string>
+  <string name="billing_disclosure_student_eligibility">학생 가격: 16~24세이며 JetBrains SWOT 레지스트리가 인정하는 대학교 이메일 주소가 있으면 대상입니다.</string>
+  <string name="billing_disclosure_student_verification">해당 주소로 6자리 코드를 이메일로 보내 확인합니다.</string>
+  <string name="billing_disclosure_student_after_eligibility">학생 인증이 만료되어도 달라지는 것은 없습니다. 구독이 유지되는 동안 가격과 혜택은 그대로입니다.</string>
+  <string name="billing_terms_link">구독 약관</string>
+  <plurals name="billing_trial_days">
+    <item quantity="other">%1$d일</item>
+  </plurals>
+  <plurals name="billing_trial_months">
+    <item quantity="other">%1$d개월</item>
+  </plurals>
+  <!-- Verify as student, shown under the purchase option at every touchpoint -->
+  <string name="paywall_student_row_title">학생 인증하기</string>
+  <string name="paywall_student_row_price">%1$s · 학생 가격 월 %2$s</string>
+  <string name="paywall_student_row_price_from">%1$s · 학생 가격 월 %2$s부터</string>
+  <string name="paywall_student_row_action">인증</string>
+  <!-- Student offer screen, shown once after onboarding to an eligible profile -->
+  <string name="student_offer_title">학생 혜택</string>
+  <string name="student_offer_eyebrow">대상입니다</string>
+  <string name="student_offer_headline">축하합니다. 학생 가격을 이용할 수 있습니다</string>
+  <string name="student_offer_body">Preamble Pro(클라우드 백업, Google Calendar 및 Google Tasks 동기화, 더 높은 일일 AI 사용량)를 학생 가격으로 이용하세요.</string>
+  <string name="student_offer_ticket_caption">16~24세이며 대학교 이메일 주소가 있는 분</string>
+  <string name="student_offer_banner">학생 요금제 대상입니다.</string>
+  <string name="student_offer_cta">대학교 이메일 인증하기</string>
+  <string name="student_offer_not_now">나중에</string>
+  <!-- Student plan pricing. "from" variants are indicative: no live store price has loaded, so the figure must not be stated as the exact charge. -->
+  <string name="student_price_pair">월 %1$s 또는 연 %2$s</string>
+  <string name="student_price_pair_from">월 %1$s 또는 연 %2$s부터</string>
+  <string name="student_price_indicative_note">표시된 가격은 참고용입니다. 확인하기 전에 Google Play에서 정확한 금액을 보여 줍니다.</string>
+  <string name="student_sheet_subtitle">월 %1$s에 Preamble Pro 이용하기</string>
+  <string name="student_sheet_subtitle_from">월 %1$s부터 Preamble Pro 이용하기</string>
+  <string name="student_tile_yearly_caption">월 %1$s 상당</string>
+  <string name="student_tile_save_badge">%1$d%% 할인</string>
+  <string name="student_purchase_cta">Google Play로 계속</string>
+  <string name="student_age_prompt_title">나이를 알려 주세요</string>
+  <string name="student_age_prompt_body">학생 요금제는 16~24세가 대상이므로 이메일 단계 전에 나이가 필요합니다. 나이는 프로필에 저장됩니다.</string>
+  <string name="student_age_prompt_continue">계속</string>
+  <string name="student_not_eligible_title">학생 요금제는 16~24세 대상입니다</string>
+  <string name="student_not_eligible_body">프로필상 나이가 해당 범위를 벗어나 이 혜택을 이용할 수 없습니다. 다른 요금제는 모두 이용할 수 있습니다.</string>
+  <!-- Premium touchpoints for the capabilities that used to fail silently -->
+  <string name="premium_locked_badge">프리미엄</string>
+  <string name="premium_backup_row_title">클라우드 백업 · 프리미엄</string>
+  <string name="premium_backup_row_subtitle">무료 요금제에서는 할 일과 집중 기록이 이 기기에만 저장됩니다.</string>
+  <!-- Markdown / chat rendering -->
   <string name="action_copy">복사</string>
   <string name="action_copy_code">코드 복사</string>
   <string name="copied_toast">복사했습니다</string>
