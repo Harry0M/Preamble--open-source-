@@ -36,6 +36,7 @@ const requireFromFunctions = createRequire(new URL("../functions/package.json", 
 const { initializeApp, deleteApp } = requireFromFunctions("firebase-admin/app");
 const { getAuth } = requireFromFunctions("firebase-admin/auth");
 const { getFirestore, FieldValue } = requireFromFunctions("firebase-admin/firestore");
+const { getStorage } = requireFromFunctions("firebase-admin/storage");
 
 const adminApp = initializeApp(
   { projectId: PROJECT_ID, storageBucket: `${PROJECT_ID}.appspot.com` },
@@ -43,7 +44,33 @@ const adminApp = initializeApp(
 );
 export const adminAuth = getAuth(adminApp);
 export const adminDb = getFirestore(adminApp, DATABASE_ID);
+/** The default bucket, which the functions see as getStorage().bucket(). */
+export const adminBucket = getStorage(adminApp).bucket();
 export { FieldValue };
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Polls `probe` until it returns a truthy value (returned) or `timeoutMs` passes (null). */
+export async function waitFor(probe, timeoutMs, intervalMs = 500) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const value = await probe();
+    if (value) return value;
+    if (Date.now() >= deadline) return null;
+    await sleep(intervalMs);
+  }
+}
+
+/**
+ * Turns the functions emulator's background (Firestore) triggers off or on,
+ * through the emulator hub. Seeds written while they are off fire nothing.
+ * Turning them on reloads the functions and returns once they are registered.
+ */
+export async function setBackgroundTriggers(enabled) {
+  const action = enabled ? "enableBackgroundTriggers" : "disableBackgroundTriggers";
+  const res = await fetch(`http://${hub}/functions/${action}`, { method: "PUT" });
+  if (!res.ok) throw new Error(`${action} failed: HTTP ${res.status} ${await res.text()}`);
+}
 
 const clientApps = [];
 

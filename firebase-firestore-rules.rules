@@ -341,9 +341,11 @@ service cloud.firestore {
         || !request.resource.data.memberUids.removeAll(beforeMembers).hasAny(get(path).data.get('uids', []));
     }
 
-    // Public directory for discovering users by Preamble ID.
+    // Public directory for discovering users by Preamble ID. Get only: every
+    // build looks an ID up by document id (WorkspaceRepository.resolvePreambleId)
+    // and none lists or queries the directory, so it cannot be enumerated.
     match /preambleIds/{preambleId} {
-      allow read: if signedIn();
+      allow get: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
@@ -408,7 +410,12 @@ service cloud.firestore {
              .difference(entitlementLabelKeys().toSet()))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(entitlementLabelKeys())
             || writesLegacyPromoSeed(resource.data));
-      allow delete: if isOwner(uid);
+      // No client deletes its own profile: the shipped builds v9 (943b25f),
+      // v11 (5227481), v12 (8312d3d) and v17 (42dd8e0) only delete documents in
+      // its subcollections, and the deleteAccount function deletes the profile
+      // with the Admin SDK. This closes a client wipe of the server-owned
+      // entitlement and usage counters stored on it.
+      allow delete: if false;
 
       // Local history is independent of subscriptions. Only the owner may
       // restore or back up sessions, or delete an old backup after expiry.

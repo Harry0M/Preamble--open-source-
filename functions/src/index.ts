@@ -34,6 +34,10 @@ export { onCollaborativeTaskReaction } from "./kudos";
 // Safety: user blocking, abuse reports and AI-response reports (Admin SDK)
 export { setUserBlocked, submitAbuseReport, reportAiResponse } from "./safety";
 
+// Account deletion: in-app callable, admin-panel email requests, daily retention sweep
+export { deleteAccount, onDeletionRequested } from "./account-deletion";
+export { retentionSweep } from "./retention";
+
 // WS7 social/collaborative notifications: invite-accepted + task assigned/changed/completed (data-only FCM)
 export { onInviteAccepted, onCollaborativeTaskCreated, onCollaborativeTaskUpdated } from "./social-notifications";
 

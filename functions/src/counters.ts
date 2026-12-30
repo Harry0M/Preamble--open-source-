@@ -1,5 +1,6 @@
 import { onDocumentCreated, onDocumentDeleted } from "firebase-functions/v2/firestore";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { isDeletedAccount } from "./account-deletion";
 
 // Increment taskCount when a task is created
 export const onTaskCreated = onDocumentCreated(
@@ -40,6 +41,8 @@ export const onTaskDeleted = onDocumentDeleted(
     if (!snap) return;
     const data = snap.data();
     if (!data || !data.uid) return;
+    // Account deletion removes the user's tasks: no tombstone for an account that is gone.
+    if (await isDeletedAccount(getFirestore("preamble"), data.uid)) return;
 
     const db = getFirestore();
     const userRef = db.collection("users").doc(data.uid);

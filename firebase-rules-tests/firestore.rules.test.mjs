@@ -623,6 +623,47 @@ try {
     }
   }
 
+  // Account deletion runs on the server (deleteAccount, Admin SDK). No build
+  // deletes its own users/{uid} document, so a client delete is refused, and
+  // the Preamble ID directory answers lookups by id but cannot be listed.
+  await clear();
+  {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "users/bob"), { uid: "bob", name: "Bob", preambleId: "BOB" });
+      await setDoc(doc(db, "users/bob/ai_memory/m1"), { text: "Likes mornings" });
+      await setDoc(doc(db, "users/bob/ai_chat/c1/messages/m1"), { role: "user", content: "Hi" });
+      await setDoc(doc(db, "preambleIds/ALICE"), { uid: "alice" });
+      await setDoc(doc(db, "preambleIds/BOB"), { uid: "bob" });
+      await setDoc(doc(db, "deletedAccounts/bob"), { uid: "bob", status: "completed" });
+      await setDoc(doc(db, "deletionRequests/bob"), { uid: "bob", source: "email" });
+    });
+    const alice = authed("alice");
+    const bob = authed("bob");
+    const anon = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(deleteDoc(doc(bob, "users/bob")));
+    await assertFails(deleteDoc(doc(alice, "users/bob")));
+    // The owner still reads and updates the profile, and deletes in its subcollections.
+    await assertSucceeds(getDoc(doc(bob, "users/bob")));
+    await assertSucceeds(updateDoc(doc(bob, "users/bob"), { name: "Bobby", updatedTimestamp: now }));
+    await assertSucceeds(deleteDoc(doc(bob, "users/bob/ai_memory/m1")));
+    await assertSucceeds(deleteDoc(doc(bob, "users/bob/ai_chat/c1/messages/m1")));
+
+    await assertSucceeds(getDoc(doc(bob, "preambleIds/ALICE")));
+    await assertFails(getDoc(doc(anon, "preambleIds/ALICE")));
+    await assertFails(getDocs(collection(bob, "preambleIds")));
+    await assertFails(getDocs(query(collection(bob, "preambleIds"), where("uid", "==", "alice"))));
+
+    // The owner cannot read their deletion record, nor request or cancel a deletion.
+    for (const path of ["deletedAccounts/bob", "deletionRequests/bob"]) {
+      await assertFails(getDoc(doc(bob, path)));
+      await assertFails(setDoc(doc(bob, path), { uid: "bob", source: "in_app" }));
+      await assertFails(deleteDoc(doc(bob, path)));
+    }
+    await assertFails(setDoc(doc(alice, "deletionRequests/alice"), { uid: "alice", source: "email" }));
+  }
+
   console.log("Firestore rules tests passed");
 } finally {
   await testEnv.cleanup();

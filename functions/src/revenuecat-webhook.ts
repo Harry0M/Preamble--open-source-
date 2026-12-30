@@ -22,6 +22,7 @@
  *     RENEWAL and downgrade a paying user.
  */
 import { onRequest } from "firebase-functions/v2/https";
+import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { hasVerifiedStudent, writeEntitlement, type AccessState, type Tier } from "./entitlement";
 
@@ -98,11 +99,35 @@ export const revenueCatWebhook = onRequest(
       const db = getFirestore("preamble");
       const now = Date.now();
 
+      // --- Deleted-account guard ----------------------------------------
+      // writeEntitlement merges into users/{uid}, so an event for a deleted
+      // account would recreate its profile. Ignore events while the deletion
+      // record exists, and for a uid with neither a profile nor an Auth user.
+      const [profileSnap, deletionSnap] = await db.getAll(
+        db.doc(`users/${uid}`),
+        db.doc(`deletedAccounts/${uid}`)
+      );
+      if (deletionSnap.exists) {
+        console.log("revenueCatWebhook: ignoring event for a deleted account", { uid, type });
+        res.status(200).json({ status: "ignored_deleted_account" });
+        return;
+      }
+      if (!profileSnap.exists) {
+        try {
+          await getAuth().getUser(uid);
+        } catch (err: any) {
+          if (err?.code !== "auth/user-not-found") throw err; // 500, so RevenueCat retries
+          console.log("revenueCatWebhook: ignoring event for an unknown uid", { uid, type });
+          res.status(200).json({ status: "ignored_unknown_user" });
+          return;
+        }
+      }
+
       // --- Ordering guard -------------------------------------------------
       // Drop an event that is older than the one already applied. Retries of
       // the same event are harmless (the write is idempotent), but a delayed
       // EXPIRATION arriving after a RENEWAL must not win.
-      const existing = (await db.doc(`users/${uid}`).get()).data() || {};
+      const existing = profileSnap.data() || {};
       const appliedAt = Number(existing.revenuecat_event_at || 0);
       if (appliedAt > 0 && eventAtMs < appliedAt) {
         console.log("revenueCatWebhook: dropping out-of-order event", { uid, type, eventAtMs, appliedAt });
