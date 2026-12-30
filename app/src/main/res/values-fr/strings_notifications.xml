@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Notification channels (names are set when a channel is first created) -->
+  <string name="notif_channel_broadcast">Mises à jour et annonces</string>
+  <string name="notif_channel_broadcast_desc">Mises à jour importantes, nouvelles fonctionnalités et annonces de Preamble</string>
+  <string name="notif_channel_promo">Offres et astuces</string>
+  <string name="notif_channel_promo_desc">Offres spéciales, astuces et suggestions de fonctionnalités</string>
+  <string name="notif_channel_invites">Invitations et amis</string>
+  <string name="notif_channel_invites_desc">Quand vos amis acceptent vos invitations</string>
+  <string name="notif_channel_collab">Tâches partagées</string>
+  <string name="notif_channel_collab_desc">Attributions, modifications et achèvements de vos tâches partagées</string>
+  <string name="notif_channel_kudos">Encouragements et relances</string>
+  <string name="notif_channel_kudos_desc">Réactions et relances de vos coéquipiers</string>
+  <string name="notif_channel_tasks">Tâches Preamble</string>
+  <string name="notif_channel_tasks_desc">Notification permanente des tâches</string>
+  <string name="notif_channel_morning">Point du matin</string>
+  <string name="notif_channel_morning_desc">Point quotidien à 6 h sur les tâches en attente</string>
+  <string name="notif_channel_voice">Saisie vocale</string>
+  <string name="notif_channel_voice_desc">Enregistrement de tâches vocales</string>
+  <string name="notif_channel_alarms">Rappels de tâches</string>
+  <string name="notif_channel_alarms_desc">Rappels des échéances de tâches</string>
+  <string name="notif_channel_timer">Minuteur de tâche</string>
+  <string name="notif_channel_timer_desc">Notifications du minuteur de tâche</string>
+  <!-- Persistent task notification -->
+  <string name="notif_type_task">Saisir une tâche…</string>
+  <string name="notif_quick_add">Ajout rapide</string>
+  <string name="notif_voice">Voix</string>
+  <plurals name="notif_tasks_pending">
+    <item quantity="one">%1$d tâche en attente</item>
+    <item quantity="many">%1$d tâches en attente</item>
+    <item quantity="other">%1$d tâches en attente</item>
+  </plurals>
+  <string name="notif_all_caught_up_long">Tout est à jour</string>
+  <plurals name="notif_task_count">
+    <item quantity="one">%1$d tâche</item>
+    <item quantity="many">%1$d tâches</item>
+    <item quantity="other">%1$d tâches</item>
+  </plurals>
+  <string name="notif_all_caught_up">Tout est fait</string>
+  <string name="notif_pending_tasks">Tâches en attente</string>
+  <plurals name="notif_more_count">
+    <item quantity="one">+%1$d autre</item>
+    <item quantity="many">+%1$d autres</item>
+    <item quantity="other">+%1$d autres</item>
+  </plurals>
+  <string name="notif_day_new_year">Nouvel An</string>
+  <string name="notif_day_republic">Fête de la République</string>
+  <string name="notif_day_valentine">Saint-Valentin</string>
+  <string name="notif_day_women">Journée de la femme</string>
+  <string name="notif_day_april_fools">Poisson d\'avril</string>
+  <string name="notif_day_earth">Jour de la Terre</string>
+  <string name="notif_day_may">Fête du Travail</string>
+  <string name="notif_day_environment">Journée de l\'environnement</string>
+  <string name="notif_day_yoga">Journée du yoga</string>
+  <string name="notif_day_independence">Fête de l\'Indépendance</string>
+  <string name="notif_day_gandhi">Gandhi Jayanti</string>
+  <string name="notif_day_halloween">Halloween</string>
+  <string name="notif_day_children">Journée de l\'enfance</string>
+  <string name="notif_day_christmas">Noël</string>
+  <string name="notif_day_new_years_eve">Saint-Sylvestre</string>
+  <!-- Morning briefing (6 AM) -->
+  <plurals name="notif_more_overflow">
+    <item quantity="one">+%1$d autre…</item>
+    <item quantity="many">+%1$d autres…</item>
+    <item quantity="other">+%1$d autres…</item>
+  </plurals>
+  <string name="notif_good_morning_name">Bonjour %1$s</string>
+  <string name="notif_good_morning">Bonjour</string>
+  <string name="notif_morning_mon_title">Lundi, c\'est parti ! 🚀</string>
+  <plurals name="notif_morning_mon_body">
+    <item quantity="one">%1$s — %2$d tâche vous attend aujourd\'hui. Nouvelle semaine, nouveau départ.</item>
+    <item quantity="many">%1$s — %2$d tâches vous attendent aujourd\'hui. Nouvelle semaine, nouveau départ.</item>
+    <item quantity="other">%1$s — %2$d tâches vous attendent aujourd\'hui. Nouvelle semaine, nouveau départ.</item>
+  </plurals>
+  <string name="notif_morning_tue_title">Le point du mardi ☀️</string>
+  <plurals name="notif_morning_tue_body">
+    <item quantity="one">Debout, on planifie — %1$d tâche au programme aujourd\'hui. Vous allez y arriver.</item>
+    <item quantity="many">Debout, on planifie — %1$d tâches au programme aujourd\'hui. Vous allez y arriver.</item>
+    <item quantity="other">Debout, on planifie — %1$d tâches au programme aujourd\'hui. Vous allez y arriver.</item>
+  </plurals>
+  <string name="notif_morning_wed_title">Matin de mi-semaine ⚡</string>
+  <plurals name="notif_morning_wed_body">
+    <item quantity="one">Bonjour ! %1$d tâche aujourd\'hui. La semaine est à moitié faite — gardez le rythme.</item>
+    <item quantity="many">Bonjour ! %1$d tâches aujourd\'hui. La semaine est à moitié faite — gardez le rythme.</item>
+    <item quantity="other">Bonjour ! %1$d tâches aujourd\'hui. La semaine est à moitié faite — gardez le rythme.</item>
+  </plurals>
+  <string name="notif_morning_thu_title">Le point du jeudi �️</string>
+  <plurals name="notif_morning_thu_body">
+    <item quantity="one">Bientôt vendredi ! %1$d tâche à traiter aujourd\'hui. Finissez en beauté.</item>
+    <item quantity="many">Bientôt vendredi ! %1$d tâches à traiter aujourd\'hui. Finissez en beauté.</item>
+    <item quantity="other">Bientôt vendredi ! %1$d tâches à traiter aujourd\'hui. Finissez en beauté.</item>
+  </plurals>
+  <string name="notif_morning_fri_title">Vendredi matin 🎯</string>
+  <plurals name="notif_morning_fri_body">
+    <item quantity="one">Dernier sprint de la semaine — %1$d tâche aujourd\'hui. Videz la liste avant le week-end.</item>
+    <item quantity="many">Dernier sprint de la semaine — %1$d tâches aujourd\'hui. Videz la liste avant le week-end.</item>
+    <item quantity="other">Dernier sprint de la semaine — %1$d tâches aujourd\'hui. Videz la liste avant le week-end.</item>
+  </plurals>
+  <string name="notif_morning_sat_title">Samedi matin 🌿</string>
+  <plurals name="notif_morning_sat_body">
+    <item quantity="one">Rien ne presse, mais %1$d tâche vous attend. Même un petit progrès compte.</item>
+    <item quantity="many">Rien ne presse, mais %1$d tâches vous attendent. Même un petit progrès compte.</item>
+    <item quantity="other">Rien ne presse, mais %1$d tâches vous attendent. Même un petit progrès compte.</item>
+  </plurals>
+  <string name="notif_morning_sun_title">Lever de soleil du dimanche 🌅</string>
+  <plurals name="notif_morning_sun_body">
+    <item quantity="one">Un matin calme, %1$d tâche sur la liste. Donnez le ton de votre semaine.</item>
+    <item quantity="many">Un matin calme, %1$d tâches sur la liste. Donnez le ton de votre semaine.</item>
+    <item quantity="other">Un matin calme, %1$d tâches sur la liste. Donnez le ton de votre semaine.</item>
+  </plurals>
+  <string name="notif_morning_default_title">Le point du matin 🌞</string>
+  <plurals name="notif_morning_default_body">
+    <item quantity="one">%1$s — %2$d tâche vous attend aujourd\'hui.</item>
+    <item quantity="many">%1$s — %2$d tâches vous attendent aujourd\'hui.</item>
+    <item quantity="other">%1$s — %2$d tâches vous attendent aujourd\'hui.</item>
+  </plurals>
+  <!-- Voice task service -->
+  <string name="notif_listening">Écoute en cours…</string>
+  <string name="notif_saving_task">Enregistrement de la tâche…</string>
+  <string name="notif_recording_voice">Preamble enregistre votre tâche vocale</string>
+  <string name="notif_please_wait">Veuillez patienter</string>
+  <string name="notif_speech_unavailable">Reconnaissance vocale indisponible</string>
+  <string name="notif_could_not_hear">Je n\'ai pas entendu, réessayez</string>
+  <string name="notif_no_speech">Aucune parole détectée</string>
+  <string name="notif_task_exists_toast">⚠️ La tâche existe déjà : « %1$s »</string>
+  <string name="notif_task_exists_title">La tâche existe déjà</string>
+  <string name="notif_task_exists_body">« %1$s » est déjà dans la liste du jour</string>
+  <!-- Alarms -->
+  <string name="notif_task_reminder">Rappel de tâche</string>
+  <string name="notif_alarm_title">⏰ Rappel de tâche</string>
+  <string name="notif_stop">Arrêter</string>
+  <string name="notif_alarm_complete">✓ Terminer</string>
+  <string name="notif_alarm_snooze">⏰ Reporter</string>
+  <!-- Focus timer -->
+  <string name="notif_focus_title">Concentration : %1$s</string>
+  <string name="notif_task_timer">Minuteur de tâche</string>
+  <string name="notif_focus_paused">En pause · %1$s</string>
+  <string name="notif_resume">Reprendre</string>
+  <string name="notif_pause">Pause</string>
+  <!-- Main activity -->
+  <string name="notif_mic_permission_title">Autorisation du micro requise</string>
+  <string name="notif_mic_permission_body">Pour utiliser les tâches vocales depuis la notification, autorisez le micro dans les paramètres de l\'application.</string>
+  <string name="notif_go_to_settings">Ouvrir les paramètres</string>
+  <string name="nav_tasks">Tâches</string>
+  <string name="nav_stats">Stats</string>
+  <string name="nav_calendar">Calendrier</string>
+  <string name="nav_circles">Cercles</string>
+  <string name="nav_settings">Paramètres</string>
+</resources>

@@ -70,11 +70,11 @@ class EveningReminderReceiver : BroadcastReceiver() {
             val userName = com.theblankstate.preamble.data.UserProfileStore.load(context)
                 .name?.trim()?.takeIf { it.isNotBlank() }
 
-            val (title, body) = getDayStyle(dow, count, userName)
+            val (title, body) = getDayStyle(context, dow, count, userName)
 
             // Build BigTextStyle with task list
             val listLines = taskTitles.take(5).joinToString("\n") { "  •  $it" }
-            val overflow = if (count > 5) "\n  +${count - 5} more…" else ""
+            val overflow = if (count > 5) "\n  " + context.resources.getQuantityString(R.plurals.notif_more_overflow, count - 5, count - 5) else ""
             val bigText = "$body\n\n$listLines$overflow"
 
             val openIntent = PendingIntent.getActivity(
@@ -103,42 +103,43 @@ class EveningReminderReceiver : BroadcastReceiver() {
      * 7 unique styles — one per day of week.
      * Returns Pair(title, bodyText).
      */
-    private fun getDayStyle(dayOfWeek: Int, count: Int, userName: String? = null): Pair<String, String> {
+    private fun getDayStyle(context: Context, dayOfWeek: Int, count: Int, userName: String? = null): Pair<String, String> {
         val n = count
-        val tasks = if (n == 1) "task" else "tasks"
-        val greet = userName?.let { "Good morning, $it" } ?: "Good morning"
+        val res = context.resources
+        val greet = userName?.let { context.getString(R.string.notif_good_morning_name, it) }
+            ?: context.getString(R.string.notif_good_morning)
         return when (dayOfWeek) {
             Calendar.MONDAY -> Pair(
-                "Monday, let's go! 🚀",
-                "$greet — $n $tasks ahead of you today. New week, fresh start."
+                context.getString(R.string.notif_morning_mon_title),
+                res.getQuantityString(R.plurals.notif_morning_mon_body, n, greet, n)
             )
             Calendar.TUESDAY -> Pair(
-                "Tuesday Briefing ☀️",
-                "Rise and plan — $n $tasks on your plate today. You've got this."
+                context.getString(R.string.notif_morning_tue_title),
+                res.getQuantityString(R.plurals.notif_morning_tue_body, n, n)
             )
             Calendar.WEDNESDAY -> Pair(
-                "Midweek Morning ⚡",
-                "Good morning! $n $tasks today. Halfway through the week — keep the rhythm."
+                context.getString(R.string.notif_morning_wed_title),
+                res.getQuantityString(R.plurals.notif_morning_wed_body, n, n)
             )
             Calendar.THURSDAY -> Pair(
-                "Thursday Check-In �️",
-                "Almost Friday! $n $tasks to tackle today. Finish strong."
+                context.getString(R.string.notif_morning_thu_title),
+                res.getQuantityString(R.plurals.notif_morning_thu_body, n, n)
             )
             Calendar.FRIDAY -> Pair(
-                "Friday Morning 🎯",
-                "Last sprint of the week — $n $tasks today. Clear the board before the weekend."
+                context.getString(R.string.notif_morning_fri_title),
+                res.getQuantityString(R.plurals.notif_morning_fri_body, n, n)
             )
             Calendar.SATURDAY -> Pair(
-                "Saturday Morning 🌿",
-                "No rush, but $n $tasks are waiting. Even slow progress counts."
+                context.getString(R.string.notif_morning_sat_title),
+                res.getQuantityString(R.plurals.notif_morning_sat_body, n, n)
             )
             Calendar.SUNDAY -> Pair(
-                "Sunday Sunrise 🌅",
-                "A calm morning, $n $tasks on the list. Set the tone for your week."
+                context.getString(R.string.notif_morning_sun_title),
+                res.getQuantityString(R.plurals.notif_morning_sun_body, n, n)
             )
             else -> Pair(
-                "Morning Briefing 🌞",
-                "$greet — $n $tasks are waiting for you today."
+                context.getString(R.string.notif_morning_default_title),
+                res.getQuantityString(R.plurals.notif_morning_default_body, n, greet, n)
             )
         }
     }
@@ -149,10 +150,10 @@ class EveningReminderReceiver : BroadcastReceiver() {
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Morning Briefing",
+            context.getString(R.string.notif_channel_morning),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Daily 6 AM morning briefing of pending tasks"
+            description = context.getString(R.string.notif_channel_morning_desc)
             enableVibration(false)
             setShowBadge(true)
         }

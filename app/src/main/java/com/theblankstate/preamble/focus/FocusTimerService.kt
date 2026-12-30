@@ -238,7 +238,7 @@ class FocusTimerService : Service() {
         val seconds = state.remainingSeconds % 60
         val timeText = String.format(java.util.Locale.US, "%02d:%02d", minutes, seconds)
 
-        val title = if (state.taskTitle != null) "Focus: ${state.taskTitle}" else "Task Timer"
+        val title = if (state.taskTitle != null) getString(R.string.notif_focus_title, state.taskTitle) else getString(R.string.notif_task_timer)
         val deadline = System.currentTimeMillis() + (clock?.remainingMs(SystemClock.elapsedRealtime()) ?: 0L)
 
         val openIntent = PendingIntent.getActivity(
@@ -250,7 +250,7 @@ class FocusTimerService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notif_timer)
             .setContentTitle(title)
-            .setContentText(if (state.isPaused) "Paused · $timeText" else null)
+            .setContentText(if (state.isPaused) getString(R.string.notif_focus_paused, timeText) else null)
             .setWhen(deadline)
             .setShowWhen(!state.isPaused)
             .setUsesChronometer(!state.isPaused)
@@ -266,14 +266,14 @@ class FocusTimerService : Service() {
                 Intent(this, FocusTimerReceiver::class.java).apply { action = ACTION_RESUME },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            builder.addAction(R.drawable.ic_notif_play, "Resume", resumeIntent)
+            builder.addAction(R.drawable.ic_notif_play, getString(R.string.notif_resume), resumeIntent)
         } else {
             val pauseIntent = PendingIntent.getBroadcast(
                 this, 2,
                 Intent(this, FocusTimerReceiver::class.java).apply { action = ACTION_PAUSE },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            builder.addAction(R.drawable.ic_notif_pause, "Pause", pauseIntent)
+            builder.addAction(R.drawable.ic_notif_pause, getString(R.string.notif_pause), pauseIntent)
         }
 
         val stopIntent = PendingIntent.getBroadcast(
@@ -281,7 +281,7 @@ class FocusTimerService : Service() {
             Intent(this, FocusTimerReceiver::class.java).apply { action = ACTION_STOP },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        builder.addAction(R.drawable.ic_notif_stop, "Stop", stopIntent)
+        builder.addAction(R.drawable.ic_notif_stop, getString(R.string.notif_stop), stopIntent)
 
         return builder.build()
     }
@@ -290,10 +290,10 @@ class FocusTimerService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Task Timer",
+                getString(R.string.notif_channel_timer),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Task timer notifications"
+                description = getString(R.string.notif_channel_timer_desc)
                 setShowBadge(false)
             }
             val nm = getSystemService(NotificationManager::class.java)

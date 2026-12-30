@@ -74,7 +74,7 @@ class AlarmRingtoneService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
         val taskId = intent?.getStringExtra("task_id")
-        val taskTitle = intent?.getStringExtra("task_title") ?: "Task Reminder"
+        val taskTitle = intent?.getStringExtra("task_title") ?: getString(R.string.notif_task_reminder)
 
         Log.d(TAG, "Service onStartCommand: action=$action, taskId=$taskId, title=$taskTitle")
 
@@ -174,7 +174,7 @@ class AlarmRingtoneService : Service() {
         // Build the notification
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("⏰ Task Reminder")
+            .setContentTitle(getString(R.string.notif_alarm_title))
             .setContentText(taskTitle)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -182,9 +182,9 @@ class AlarmRingtoneService : Service() {
             .setOngoing(true)
             .setDefaults(0) // No default sound — we play our own
             .setFullScreenIntent(fullScreenPi, true) // Shows over lock screen
-            .addAction(R.drawable.ic_launcher_foreground, "Stop", stopPi)
-            .addAction(R.drawable.ic_launcher_foreground, "✓ Complete", completePi)
-            .addAction(R.drawable.ic_launcher_foreground, "⏰ Snooze", snoozePi)
+            .addAction(R.drawable.ic_launcher_foreground, getString(R.string.notif_stop), stopPi)
+            .addAction(R.drawable.ic_launcher_foreground, getString(R.string.notif_alarm_complete), completePi)
+            .addAction(R.drawable.ic_launcher_foreground, getString(R.string.notif_alarm_snooze), snoozePi)
             .setVibrate(longArrayOf(0)) // Minimal vibrate to show heads-up
             .build()
 
@@ -210,10 +210,10 @@ class AlarmRingtoneService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Task Reminders",
+                getString(R.string.notif_channel_alarms),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Reminders for task deadlines"
+                description = getString(R.string.notif_channel_alarms_desc)
                 // Don't set channel sound — service plays its own audio
                 setSound(null, null)
                 enableVibration(false)

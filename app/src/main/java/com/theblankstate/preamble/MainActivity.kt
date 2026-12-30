@@ -187,8 +187,8 @@ class MainActivity : ComponentActivity() {
                         if (requestMic) {
                             androidx.compose.material3.AlertDialog(
                                 onDismissRequest = { _requestMicPermission.value = false },
-                                title = { androidx.compose.material3.Text("Microphone Permission Required") },
-                                text = { androidx.compose.material3.Text("To use the voice task feature from the notification, please enable the microphone permission in app settings.") },
+                                title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.notif_mic_permission_title)) },
+                                text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.notif_mic_permission_body)) },
                                 confirmButton = {
                                     androidx.compose.material3.TextButton(onClick = {
                                         _requestMicPermission.value = false
@@ -197,12 +197,12 @@ class MainActivity : ComponentActivity() {
                                         }
                                         startActivity(settingsIntent)
                                     }) {
-                                        androidx.compose.material3.Text("Go to Settings")
+                                        androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.notif_go_to_settings))
                                     }
                                 },
                                 dismissButton = {
                                     androidx.compose.material3.TextButton(onClick = { _requestMicPermission.value = false }) {
-                                        androidx.compose.material3.Text("Cancel")
+                                        androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.common_cancel))
                                     }
                                 }
                             )
@@ -459,15 +459,22 @@ fun PreambleApp(
     // shortcut on Home and by deep links, consumed exactly once by SocialHubScreen.
     var socialHubInitialRoute by remember { mutableStateOf<SocialHubRoute?>(null) }
 
-    val expressiveNavItems = remember(socialHubBadgeCount) {
+    val navLabels = listOf(
+        androidx.compose.ui.res.stringResource(R.string.nav_tasks),
+        androidx.compose.ui.res.stringResource(R.string.nav_stats),
+        androidx.compose.ui.res.stringResource(R.string.nav_calendar),
+        androidx.compose.ui.res.stringResource(R.string.nav_circles),
+        androidx.compose.ui.res.stringResource(R.string.nav_settings),
+    )
+    val expressiveNavItems = remember(socialHubBadgeCount, navLabels) {
         listOf(
-            ExpressiveNavItem("Tasks", Icons.Default.Home),
-            ExpressiveNavItem("Stats", Icons.Filled.Analytics),
-            ExpressiveNavItem("Calendar", Icons.Default.DateRange),
+            ExpressiveNavItem(navLabels[0], Icons.Default.Home),
+            ExpressiveNavItem(navLabels[1], Icons.Filled.Analytics),
+            ExpressiveNavItem(navLabels[2], Icons.Default.DateRange),
             // "Circles" (formerly "Workspace"): the single merged entry point for Friends,
             // Leaderboard, Circles, and shared/assigned Tasks (SocialHubScreen).
-            ExpressiveNavItem("Circles", Icons.Default.Groups, badgeCount = socialHubBadgeCount),
-            ExpressiveNavItem("Settings", Icons.Default.Settings),
+            ExpressiveNavItem(navLabels[3], Icons.Default.Groups, badgeCount = socialHubBadgeCount),
+            ExpressiveNavItem(navLabels[4], Icons.Default.Settings),
         )
     }
 

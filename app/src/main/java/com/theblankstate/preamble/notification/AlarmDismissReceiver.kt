@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.theblankstate.preamble.R
 
 /**
  * Handles alarm dismissal from notification actions.
@@ -15,7 +16,7 @@ class AlarmDismissReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val notificationId = intent.getIntExtra("notification_id", 0)
         val taskId = intent.getStringExtra("task_id")
-        val taskTitle = intent.getStringExtra("task_title") ?: "Task Reminder"
+        val taskTitle = intent.getStringExtra("task_title") ?: context.getString(R.string.notif_task_reminder)
 
         Log.d("PreambleAlarm", "AlarmDismissReceiver: action=${intent.action}, taskId=$taskId")
 

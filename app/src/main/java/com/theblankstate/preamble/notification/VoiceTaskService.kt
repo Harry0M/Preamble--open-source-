@@ -79,10 +79,10 @@ class VoiceTaskService : Service() {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             VOICE_CHANNEL_ID,
-            "Voice Input",
+            getString(R.string.notif_channel_voice),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Voice task recording"
+            description = getString(R.string.notif_channel_voice_desc)
         }
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(channel)
@@ -91,8 +91,8 @@ class VoiceTaskService : Service() {
     private fun startForegroundService(isVoice: Boolean) {
         val notification = NotificationCompat.Builder(this, VOICE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (isVoice) "Listening..." else "Saving Task...")
-            .setContentText(if (isVoice) "Preamble is recording your voice task" else "Please wait")
+            .setContentTitle(if (isVoice) getString(R.string.notif_listening) else getString(R.string.notif_saving_task))
+            .setContentText(if (isVoice) getString(R.string.notif_recording_voice) else getString(R.string.notif_please_wait))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
             .build()
@@ -119,7 +119,7 @@ class VoiceTaskService : Service() {
 
     private fun startListening() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            Toast.makeText(this, "Speech recognition not available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.notif_speech_unavailable), Toast.LENGTH_SHORT).show()
             stopSelf()
             return
         }
@@ -127,7 +127,7 @@ class VoiceTaskService : Service() {
         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
         speechRecognizer?.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
-                Toast.makeText(this@VoiceTaskService, "Listening...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@VoiceTaskService, getString(R.string.notif_listening), Toast.LENGTH_SHORT).show()
             }
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(rmsdB: Float) {}
@@ -135,7 +135,7 @@ class VoiceTaskService : Service() {
             override fun onEndOfSpeech() {}
             override fun onError(error: Int) {
                 Log.e("VoiceTaskService", "Speech error: $error")
-                Toast.makeText(this@VoiceTaskService, "Could not hear, try again", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@VoiceTaskService, getString(R.string.notif_could_not_hear), Toast.LENGTH_SHORT).show()
                 stopSelf()
             }
             override fun onResults(results: Bundle?) {
@@ -158,7 +158,7 @@ class VoiceTaskService : Service() {
                     }
                     saveTask(spokenText, rawTask.id)
                 } else {
-                    Toast.makeText(this@VoiceTaskService, "No speech detected", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@VoiceTaskService, getString(R.string.notif_no_speech), Toast.LENGTH_SHORT).show()
                     stopSelf()
                 }
             }
@@ -319,7 +319,7 @@ class VoiceTaskService : Service() {
                                         CoroutineScope(Dispatchers.Main).launch {
                                             Toast.makeText(
                                                 applicationContext,
-                                                "⚠️ Task already exists: \"$existingTitle\"",
+                                                applicationContext.getString(R.string.notif_task_exists_toast, existingTitle),
                                                 Toast.LENGTH_LONG
                                             ).show()
                                         }
@@ -700,16 +700,16 @@ class VoiceTaskService : Service() {
         val channelId = "preamble_ai_feedback"
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             val channel = android.app.NotificationChannel(
-                channelId, "Preamble AI Feedback",
+                channelId, getString(R.string.ai_feedback_channel_name),
                 android.app.NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "AI task parsing feedback" }
+            ).apply { description = getString(R.string.ai_feedback_channel_desc) }
             nm.createNotificationChannel(channel)
         }
 
         val notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Task already exists")
-            .setContentText("\"$existingTitle\" is already in today's list")
+            .setContentTitle(getString(R.string.notif_task_exists_title))
+            .setContentText(getString(R.string.notif_task_exists_body, existingTitle))
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()

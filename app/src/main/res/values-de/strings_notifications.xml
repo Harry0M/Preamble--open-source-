@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Notification channels (names are set when a channel is first created) -->
+  <string name="notif_channel_broadcast">Updates &amp; Ankündigungen</string>
+  <string name="notif_channel_broadcast_desc">Wichtige Updates, neue Funktionen und Ankündigungen von Preamble</string>
+  <string name="notif_channel_promo">Angebote &amp; Tipps</string>
+  <string name="notif_channel_promo_desc">Sonderangebote, Tipps und Funktionsvorschläge</string>
+  <string name="notif_channel_invites">Einladungen &amp; Freunde</string>
+  <string name="notif_channel_invites_desc">Wenn Freunde deine Einladungen annehmen</string>
+  <string name="notif_channel_collab">Geteilte Aufgaben</string>
+  <string name="notif_channel_collab_desc">Zuweisungen, Änderungen und Erledigungen bei deinen geteilten Aufgaben</string>
+  <string name="notif_channel_kudos">Lob &amp; Anstupser</string>
+  <string name="notif_channel_kudos_desc">Reaktionen und Anstupser deines Teams</string>
+  <string name="notif_channel_tasks">Preamble-Aufgaben</string>
+  <string name="notif_channel_tasks_desc">Dauerhafte Aufgabenbenachrichtigung</string>
+  <string name="notif_channel_morning">Morgen-Briefing</string>
+  <string name="notif_channel_morning_desc">Tägliches Briefing um 6 Uhr zu offenen Aufgaben</string>
+  <string name="notif_channel_voice">Spracheingabe</string>
+  <string name="notif_channel_voice_desc">Aufnahme von Sprachaufgaben</string>
+  <string name="notif_channel_alarms">Aufgabenerinnerungen</string>
+  <string name="notif_channel_alarms_desc">Erinnerungen an Fälligkeiten</string>
+  <string name="notif_channel_timer">Aufgaben-Timer</string>
+  <string name="notif_channel_timer_desc">Benachrichtigungen des Aufgaben-Timers</string>
+  <!-- Persistent task notification -->
+  <string name="notif_type_task">Aufgabe eingeben …</string>
+  <string name="notif_quick_add">Schnell hinzufügen</string>
+  <string name="notif_voice">Sprache</string>
+  <plurals name="notif_tasks_pending">
+    <item quantity="one">%1$d Aufgabe offen</item>
+    <item quantity="other">%1$d Aufgaben offen</item>
+  </plurals>
+  <string name="notif_all_caught_up_long">Du hast alles erledigt</string>
+  <plurals name="notif_task_count">
+    <item quantity="one">%1$d Aufgabe</item>
+    <item quantity="other">%1$d Aufgaben</item>
+  </plurals>
+  <string name="notif_all_caught_up">Alles erledigt</string>
+  <string name="notif_pending_tasks">Offene Aufgaben</string>
+  <plurals name="notif_more_count">
+    <item quantity="one">+%1$d weitere</item>
+    <item quantity="other">+%1$d weitere</item>
+  </plurals>
+  <string name="notif_day_new_year">Neujahr</string>
+  <string name="notif_day_republic">Tag der Republik</string>
+  <string name="notif_day_valentine">Valentinstag</string>
+  <string name="notif_day_women">Frauentag</string>
+  <string name="notif_day_april_fools">Aprilscherz</string>
+  <string name="notif_day_earth">Tag der Erde</string>
+  <string name="notif_day_may">Maifeiertag</string>
+  <string name="notif_day_environment">Tag der Umwelt</string>
+  <string name="notif_day_yoga">Weltyogatag</string>
+  <string name="notif_day_independence">Unabhängigkeitstag</string>
+  <string name="notif_day_gandhi">Gandhi Jayanti</string>
+  <string name="notif_day_halloween">Halloween</string>
+  <string name="notif_day_children">Kindertag</string>
+  <string name="notif_day_christmas">Weihnachten</string>
+  <string name="notif_day_new_years_eve">Silvester</string>
+  <!-- Morning briefing (6 AM) -->
+  <plurals name="notif_more_overflow">
+    <item quantity="one">+%1$d weitere …</item>
+    <item quantity="other">+%1$d weitere …</item>
+  </plurals>
+  <string name="notif_good_morning_name">Guten Morgen, %1$s</string>
+  <string name="notif_good_morning">Guten Morgen</string>
+  <string name="notif_morning_mon_title">Montag, los geht\'s! 🚀</string>
+  <plurals name="notif_morning_mon_body">
+    <item quantity="one">%1$s — heute liegt %2$d Aufgabe vor dir. Neue Woche, neuer Start.</item>
+    <item quantity="other">%1$s — heute liegen %2$d Aufgaben vor dir. Neue Woche, neuer Start.</item>
+  </plurals>
+  <string name="notif_morning_tue_title">Dienstags-Briefing ☀️</string>
+  <plurals name="notif_morning_tue_body">
+    <item quantity="one">Aufstehen und planen — heute steht %1$d Aufgabe an. Du schaffst das.</item>
+    <item quantity="other">Aufstehen und planen — heute stehen %1$d Aufgaben an. Du schaffst das.</item>
+  </plurals>
+  <string name="notif_morning_wed_title">Bergfest-Morgen ⚡</string>
+  <plurals name="notif_morning_wed_body">
+    <item quantity="one">Guten Morgen! Heute %1$d Aufgabe. Die halbe Woche ist geschafft — bleib im Rhythmus.</item>
+    <item quantity="other">Guten Morgen! Heute %1$d Aufgaben. Die halbe Woche ist geschafft — bleib im Rhythmus.</item>
+  </plurals>
+  <string name="notif_morning_thu_title">Donnerstags-Check-in �️</string>
+  <plurals name="notif_morning_thu_body">
+    <item quantity="one">Fast Freitag! Heute ist %1$d Aufgabe dran. Bleib stark bis zum Schluss.</item>
+    <item quantity="other">Fast Freitag! Heute sind %1$d Aufgaben dran. Bleib stark bis zum Schluss.</item>
+  </plurals>
+  <string name="notif_morning_fri_title">Freitagmorgen 🎯</string>
+  <plurals name="notif_morning_fri_body">
+    <item quantity="one">Letzter Sprint der Woche — heute %1$d Aufgabe. Räum alles ab vor dem Wochenende.</item>
+    <item quantity="other">Letzter Sprint der Woche — heute %1$d Aufgaben. Räum alles ab vor dem Wochenende.</item>
+  </plurals>
+  <string name="notif_morning_sat_title">Samstagmorgen 🌿</string>
+  <plurals name="notif_morning_sat_body">
+    <item quantity="one">Keine Eile, aber %1$d Aufgabe wartet. Auch langsamer Fortschritt zählt.</item>
+    <item quantity="other">Keine Eile, aber %1$d Aufgaben warten. Auch langsamer Fortschritt zählt.</item>
+  </plurals>
+  <string name="notif_morning_sun_title">Sonntagmorgen 🌅</string>
+  <plurals name="notif_morning_sun_body">
+    <item quantity="one">Ein ruhiger Morgen, %1$d Aufgabe auf der Liste. Gib deiner Woche den Ton vor.</item>
+    <item quantity="other">Ein ruhiger Morgen, %1$d Aufgaben auf der Liste. Gib deiner Woche den Ton vor.</item>
+  </plurals>
+  <string name="notif_morning_default_title">Morgen-Briefing 🌞</string>
+  <plurals name="notif_morning_default_body">
+    <item quantity="one">%1$s — heute wartet %2$d Aufgabe auf dich.</item>
+    <item quantity="other">%1$s — heute warten %2$d Aufgaben auf dich.</item>
+  </plurals>
+  <!-- Voice task service -->
+  <string name="notif_listening">Ich höre zu …</string>
+  <string name="notif_saving_task">Aufgabe wird gespeichert …</string>
+  <string name="notif_recording_voice">Preamble nimmt deine Sprachaufgabe auf</string>
+  <string name="notif_please_wait">Bitte warten</string>
+  <string name="notif_speech_unavailable">Spracherkennung nicht verfügbar</string>
+  <string name="notif_could_not_hear">Nicht verstanden, versuch es noch einmal</string>
+  <string name="notif_no_speech">Keine Sprache erkannt</string>
+  <string name="notif_task_exists_toast">⚠️ Aufgabe existiert bereits: „%1$s“</string>
+  <string name="notif_task_exists_title">Aufgabe existiert bereits</string>
+  <string name="notif_task_exists_body">„%1$s“ steht schon auf der heutigen Liste</string>
+  <!-- Alarms -->
+  <string name="notif_task_reminder">Aufgabenerinnerung</string>
+  <string name="notif_alarm_title">⏰ Aufgabenerinnerung</string>
+  <string name="notif_stop">Stopp</string>
+  <string name="notif_alarm_complete">✓ Erledigt</string>
+  <string name="notif_alarm_snooze">⏰ Schlummern</string>
+  <!-- Focus timer -->
+  <string name="notif_focus_title">Fokus: %1$s</string>
+  <string name="notif_task_timer">Aufgaben-Timer</string>
+  <string name="notif_focus_paused">Pausiert · %1$s</string>
+  <string name="notif_resume">Fortsetzen</string>
+  <string name="notif_pause">Pausieren</string>
+  <!-- Main activity -->
+  <string name="notif_mic_permission_title">Mikrofonberechtigung erforderlich</string>
+  <string name="notif_mic_permission_body">Um Sprachaufgaben aus der Benachrichtigung zu nutzen, erlaube das Mikrofon in den App-Einstellungen.</string>
+  <string name="notif_go_to_settings">Zu den Einstellungen</string>
+  <string name="nav_tasks">Aufgaben</string>
+  <string name="nav_stats">Statistik</string>
+  <string name="nav_calendar">Kalender</string>
+  <string name="nav_circles">Circles</string>
+  <string name="nav_settings">Einstellungen</string>
+</resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
@@ -14,7 +15,7 @@
         android:id="@+id/notif_day_badge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Sunday"
+        tools:text="Sunday"
         android:textSize="11sp"
         android:textColor="#333333"
         android:textStyle="bold"
@@ -46,7 +47,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="15 June"
+        tools:text="15 June"
         android:textAppearance="@style/TextAppearance.Compat.Notification"
         android:textSize="12sp" />
 
@@ -55,7 +56,7 @@
         android:id="@+id/notif_task_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="3 tasks"
+        tools:text="3 tasks"
         android:textAppearance="@style/TextAppearance.Compat.Notification"
         android:textSize="11sp"
         android:textStyle="italic" />

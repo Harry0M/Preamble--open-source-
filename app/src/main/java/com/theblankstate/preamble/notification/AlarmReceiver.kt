@@ -8,6 +8,7 @@ import com.theblankstate.preamble.PreambleApplication
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.theblankstate.preamble.R
 
 /**
  * Thin bridge from AlarmManager → AlarmRingtoneService.
@@ -19,7 +20,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val taskId = intent.getStringExtra("task_id") ?: return
-        val taskTitle = intent.getStringExtra("task_title") ?: "Task Reminder"
+        val taskTitle = intent.getStringExtra("task_title") ?: context.getString(R.string.notif_task_reminder)
 
         Log.d("PreambleAlarm", "AlarmReceiver fired for '$taskTitle' (id=$taskId)")
 

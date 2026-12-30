@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Notification channels (names are set when a channel is first created) -->
+  <string name="notif_channel_broadcast">업데이트 및 공지</string>
+  <string name="notif_channel_broadcast_desc">Preamble의 중요한 업데이트, 새 기능, 공지</string>
+  <string name="notif_channel_promo">혜택 및 팁</string>
+  <string name="notif_channel_promo_desc">특별 혜택, 팁, 기능 추천</string>
+  <string name="notif_channel_invites">초대 및 친구</string>
+  <string name="notif_channel_invites_desc">친구가 초대를 수락했을 때</string>
+  <string name="notif_channel_collab">공유 할 일</string>
+  <string name="notif_channel_collab_desc">공유 할 일의 할당, 변경, 완료</string>
+  <string name="notif_channel_kudos">칭찬 및 재촉</string>
+  <string name="notif_channel_kudos_desc">팀원의 반응과 재촉</string>
+  <string name="notif_channel_tasks">Preamble 할 일</string>
+  <string name="notif_channel_tasks_desc">상시 할 일 알림</string>
+  <string name="notif_channel_morning">아침 브리핑</string>
+  <string name="notif_channel_morning_desc">매일 오전 6시 남은 할 일 브리핑</string>
+  <string name="notif_channel_voice">음성 입력</string>
+  <string name="notif_channel_voice_desc">음성 할 일 녹음</string>
+  <string name="notif_channel_alarms">할 일 알림</string>
+  <string name="notif_channel_alarms_desc">할 일 마감 알림</string>
+  <string name="notif_channel_timer">할 일 타이머</string>
+  <string name="notif_channel_timer_desc">할 일 타이머 알림</string>
+  <!-- Persistent task notification -->
+  <string name="notif_type_task">할 일 입력…</string>
+  <string name="notif_quick_add">빠른 추가</string>
+  <string name="notif_voice">음성</string>
+  <plurals name="notif_tasks_pending">
+    <item quantity="other">남은 할 일 %1$d개</item>
+  </plurals>
+  <string name="notif_all_caught_up_long">모두 끝냈습니다</string>
+  <plurals name="notif_task_count">
+    <item quantity="other">할 일 %1$d개</item>
+  </plurals>
+  <string name="notif_all_caught_up">모두 완료</string>
+  <string name="notif_pending_tasks">남은 할 일</string>
+  <plurals name="notif_more_count">
+    <item quantity="other">외 %1$d개</item>
+  </plurals>
+  <string name="notif_day_new_year">새해</string>
+  <string name="notif_day_republic">공화국의 날</string>
+  <string name="notif_day_valentine">밸런타인데이</string>
+  <string name="notif_day_women">세계 여성의 날</string>
+  <string name="notif_day_april_fools">만우절</string>
+  <string name="notif_day_earth">지구의 날</string>
+  <string name="notif_day_may">노동절</string>
+  <string name="notif_day_environment">환경의 날</string>
+  <string name="notif_day_yoga">세계 요가의 날</string>
+  <string name="notif_day_independence">독립기념일</string>
+  <string name="notif_day_gandhi">간디 탄생 기념일</string>
+  <string name="notif_day_halloween">핼러윈</string>
+  <string name="notif_day_children">어린이날</string>
+  <string name="notif_day_christmas">크리스마스</string>
+  <string name="notif_day_new_years_eve">새해 전날</string>
+  <!-- Morning briefing (6 AM) -->
+  <plurals name="notif_more_overflow">
+    <item quantity="other">외 %1$d개…</item>
+  </plurals>
+  <string name="notif_good_morning_name">좋은 아침이에요, %1$s님</string>
+  <string name="notif_good_morning">좋은 아침이에요</string>
+  <string name="notif_morning_mon_title">월요일, 시작해 볼까요! 🚀</string>
+  <plurals name="notif_morning_mon_body">
+    <item quantity="other">%1$s — 오늘 할 일이 %2$d개 있습니다. 새로운 한 주, 새로운 시작입니다.</item>
+  </plurals>
+  <string name="notif_morning_tue_title">화요일 브리핑 ☀️</string>
+  <plurals name="notif_morning_tue_body">
+    <item quantity="other">일어나서 계획해요 — 오늘 할 일이 %1$d개 있습니다. 할 수 있어요.</item>
+  </plurals>
+  <string name="notif_morning_wed_title">한 주의 중간, 아침 ⚡</string>
+  <plurals name="notif_morning_wed_body">
+    <item quantity="other">좋은 아침이에요! 오늘 할 일은 %1$d개입니다. 한 주의 절반이 지났어요 — 리듬을 유지하세요.</item>
+  </plurals>
+  <string name="notif_morning_thu_title">목요일 체크인 �️</string>
+  <plurals name="notif_morning_thu_body">
+    <item quantity="other">곧 금요일이에요! 오늘 처리할 할 일이 %1$d개 있습니다. 끝까지 힘내세요.</item>
+  </plurals>
+  <string name="notif_morning_fri_title">금요일 아침 🎯</string>
+  <plurals name="notif_morning_fri_body">
+    <item quantity="other">이번 주 마지막 스퍼트 — 오늘 할 일은 %1$d개입니다. 주말 전에 모두 끝내세요.</item>
+  </plurals>
+  <string name="notif_morning_sat_title">토요일 아침 🌿</string>
+  <plurals name="notif_morning_sat_body">
+    <item quantity="other">서두르지 않아도 돼요. 하지만 할 일 %1$d개가 기다리고 있어요. 느린 진전도 진전입니다.</item>
+  </plurals>
+  <string name="notif_morning_sun_title">일요일의 해돋이 🌅</string>
+  <plurals name="notif_morning_sun_body">
+    <item quantity="other">여유로운 아침, 목록에 할 일 %1$d개가 있습니다. 한 주의 분위기를 만들어 보세요.</item>
+  </plurals>
+  <string name="notif_morning_default_title">아침 브리핑 🌞</string>
+  <plurals name="notif_morning_default_body">
+    <item quantity="other">%1$s — 오늘 할 일 %2$d개가 기다리고 있습니다.</item>
+  </plurals>
+  <!-- Voice task service -->
+  <string name="notif_listening">듣는 중…</string>
+  <string name="notif_saving_task">할 일 저장 중…</string>
+  <string name="notif_recording_voice">Preamble이 음성 할 일을 녹음하고 있습니다</string>
+  <string name="notif_please_wait">잠시 기다려 주세요</string>
+  <string name="notif_speech_unavailable">음성 인식을 사용할 수 없습니다</string>
+  <string name="notif_could_not_hear">잘 들리지 않았습니다. 다시 시도하세요</string>
+  <string name="notif_no_speech">음성이 감지되지 않았습니다</string>
+  <string name="notif_task_exists_toast">⚠️ 이미 있는 할 일입니다: \"%1$s\"</string>
+  <string name="notif_task_exists_title">이미 있는 할 일입니다</string>
+  <string name="notif_task_exists_body">\"%1$s\"은(는) 이미 오늘 목록에 있습니다</string>
+  <!-- Alarms -->
+  <string name="notif_task_reminder">할 일 알림</string>
+  <string name="notif_alarm_title">⏰ 할 일 알림</string>
+  <string name="notif_stop">중지</string>
+  <string name="notif_alarm_complete">✓ 완료</string>
+  <string name="notif_alarm_snooze">⏰ 다시 알림</string>
+  <!-- Focus timer -->
+  <string name="notif_focus_title">집중: %1$s</string>
+  <string name="notif_task_timer">할 일 타이머</string>
+  <string name="notif_focus_paused">일시중지됨 · %1$s</string>
+  <string name="notif_resume">재개</string>
+  <string name="notif_pause">일시중지</string>
+  <!-- Main activity -->
+  <string name="notif_mic_permission_title">마이크 권한이 필요합니다</string>
+  <string name="notif_mic_permission_body">알림에서 음성 할 일 기능을 사용하려면 앱 설정에서 마이크 권한을 허용하세요.</string>
+  <string name="notif_go_to_settings">설정으로 이동</string>
+  <string name="nav_tasks">할 일</string>
+  <string name="nav_stats">통계</string>
+  <string name="nav_calendar">캘린더</string>
+  <string name="nav_circles">서클</string>
+  <string name="nav_settings">설정</string>
+</resources>

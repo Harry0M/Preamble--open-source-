@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Notification channels (names are set when a channel is first created) -->
+  <string name="notif_channel_broadcast">अपडेट और घोषणाएं</string>
+  <string name="notif_channel_broadcast_desc">Preamble के ज़रूरी अपडेट, नए फ़ीचर और घोषणाएं</string>
+  <string name="notif_channel_promo">ऑफ़र और टिप्स</string>
+  <string name="notif_channel_promo_desc">खास ऑफ़र, टिप्स और फ़ीचर सुझाव</string>
+  <string name="notif_channel_invites">इनवाइट और दोस्त</string>
+  <string name="notif_channel_invites_desc">जब दोस्त आपका इनवाइट स्वीकार करें</string>
+  <string name="notif_channel_collab">शेयर किए गए टास्क</string>
+  <string name="notif_channel_collab_desc">आपके शेयर्ड टास्क में असाइनमेंट, बदलाव और पूरे होने की जानकारी</string>
+  <string name="notif_channel_kudos">तारीफ़ और रिमाइंडर</string>
+  <string name="notif_channel_kudos_desc">टीम के साथियों के रिएक्शन और रिमाइंडर</string>
+  <string name="notif_channel_tasks">Preamble टास्क</string>
+  <string name="notif_channel_tasks_desc">हमेशा दिखने वाला टास्क नोटिफ़िकेशन</string>
+  <string name="notif_channel_morning">सुबह की ब्रीफ़िंग</string>
+  <string name="notif_channel_morning_desc">रोज़ सुबह 6 बजे पेंडिंग टास्क की ब्रीफ़िंग</string>
+  <string name="notif_channel_voice">वॉइस इनपुट</string>
+  <string name="notif_channel_voice_desc">वॉइस टास्क रिकॉर्डिंग</string>
+  <string name="notif_channel_alarms">टास्क रिमाइंडर</string>
+  <string name="notif_channel_alarms_desc">टास्क की डेडलाइन के रिमाइंडर</string>
+  <string name="notif_channel_timer">टास्क टाइमर</string>
+  <string name="notif_channel_timer_desc">टास्क टाइमर नोटिफ़िकेशन</string>
+  <!-- Persistent task notification -->
+  <string name="notif_type_task">टास्क लिखें…</string>
+  <string name="notif_quick_add">झटपट जोड़ें</string>
+  <string name="notif_voice">वॉइस</string>
+  <plurals name="notif_tasks_pending">
+    <item quantity="one">%1$d टास्क पेंडिंग</item>
+    <item quantity="other">%1$d टास्क पेंडिंग</item>
+  </plurals>
+  <string name="notif_all_caught_up_long">सब काम पूरे हो गए</string>
+  <plurals name="notif_task_count">
+    <item quantity="one">%1$d टास्क</item>
+    <item quantity="other">%1$d टास्क</item>
+  </plurals>
+  <string name="notif_all_caught_up">सब पूरा</string>
+  <string name="notif_pending_tasks">पेंडिंग टास्क</string>
+  <plurals name="notif_more_count">
+    <item quantity="one">+%1$d और</item>
+    <item quantity="other">+%1$d और</item>
+  </plurals>
+  <string name="notif_day_new_year">नया साल</string>
+  <string name="notif_day_republic">गणतंत्र दिवस</string>
+  <string name="notif_day_valentine">वैलेंटाइन डे</string>
+  <string name="notif_day_women">महिला दिवस</string>
+  <string name="notif_day_april_fools">अप्रैल फ़ूल</string>
+  <string name="notif_day_earth">पृथ्वी दिवस</string>
+  <string name="notif_day_may">मई दिवस</string>
+  <string name="notif_day_environment">पर्यावरण दिवस</string>
+  <string name="notif_day_yoga">योग दिवस</string>
+  <string name="notif_day_independence">स्वतंत्रता दिवस</string>
+  <string name="notif_day_gandhi">गांधी जयंती</string>
+  <string name="notif_day_halloween">हैलोवीन</string>
+  <string name="notif_day_children">बाल दिवस</string>
+  <string name="notif_day_christmas">क्रिसमस</string>
+  <string name="notif_day_new_years_eve">नए साल की पूर्व संध्या</string>
+  <!-- Morning briefing (6 AM) -->
+  <plurals name="notif_more_overflow">
+    <item quantity="one">+%1$d और…</item>
+    <item quantity="other">+%1$d और…</item>
+  </plurals>
+  <string name="notif_good_morning_name">सुप्रभात, %1$s</string>
+  <string name="notif_good_morning">सुप्रभात</string>
+  <string name="notif_morning_mon_title">सोमवार, चलिए शुरू करें! 🚀</string>
+  <plurals name="notif_morning_mon_body">
+    <item quantity="one">%1$s — आज आपके सामने %2$d टास्क है। नया हफ़्ता, नई शुरुआत।</item>
+    <item quantity="other">%1$s — आज आपके सामने %2$d टास्क हैं। नया हफ़्ता, नई शुरुआत।</item>
+  </plurals>
+  <string name="notif_morning_tue_title">मंगलवार की ब्रीफ़िंग ☀️</string>
+  <plurals name="notif_morning_tue_body">
+    <item quantity="one">उठिए और प्लान कीजिए — आज आपके पास %1$d टास्क है। आप कर लेंगे।</item>
+    <item quantity="other">उठिए और प्लान कीजिए — आज आपके पास %1$d टास्क हैं। आप कर लेंगे।</item>
+  </plurals>
+  <string name="notif_morning_wed_title">हफ़्ते के बीच की सुबह ⚡</string>
+  <plurals name="notif_morning_wed_body">
+    <item quantity="one">सुप्रभात! आज %1$d टास्क है। आधा हफ़्ता निकल गया — लय बनाए रखें।</item>
+    <item quantity="other">सुप्रभात! आज %1$d टास्क हैं। आधा हफ़्ता निकल गया — लय बनाए रखें।</item>
+  </plurals>
+  <string name="notif_morning_thu_title">गुरुवार का चेक-इन �️</string>
+  <plurals name="notif_morning_thu_body">
+    <item quantity="one">लगभग शुक्रवार! आज %1$d टास्क निपटाना है। ज़ोरदार तरीके से खत्म करें।</item>
+    <item quantity="other">लगभग शुक्रवार! आज %1$d टास्क निपटाने हैं। ज़ोरदार तरीके से खत्म करें।</item>
+  </plurals>
+  <string name="notif_morning_fri_title">शुक्रवार की सुबह 🎯</string>
+  <plurals name="notif_morning_fri_body">
+    <item quantity="one">हफ़्ते की आखिरी दौड़ — आज %1$d टास्क है। वीकेंड से पहले सब निपटा दें।</item>
+    <item quantity="other">हफ़्ते की आखिरी दौड़ — आज %1$d टास्क हैं। वीकेंड से पहले सब निपटा दें।</item>
+  </plurals>
+  <string name="notif_morning_sat_title">शनिवार की सुबह 🌿</string>
+  <plurals name="notif_morning_sat_body">
+    <item quantity="one">कोई जल्दी नहीं, पर %1$d टास्क इंतज़ार कर रहा है। धीमी प्रगति भी मायने रखती है।</item>
+    <item quantity="other">कोई जल्दी नहीं, पर %1$d टास्क इंतज़ार कर रहे हैं। धीमी प्रगति भी मायने रखती है।</item>
+  </plurals>
+  <string name="notif_morning_sun_title">रविवार का सूर्योदय 🌅</string>
+  <plurals name="notif_morning_sun_body">
+    <item quantity="one">एक शांत सुबह, लिस्ट में %1$d टास्क है। अपने हफ़्ते की शुरुआत तय करें।</item>
+    <item quantity="other">एक शांत सुबह, लिस्ट में %1$d टास्क हैं। अपने हफ़्ते की शुरुआत तय करें।</item>
+  </plurals>
+  <string name="notif_morning_default_title">सुबह की ब्रीफ़िंग 🌞</string>
+  <plurals name="notif_morning_default_body">
+    <item quantity="one">%1$s — आज %2$d टास्क आपका इंतज़ार कर रहा है।</item>
+    <item quantity="other">%1$s — आज %2$d टास्क आपका इंतज़ार कर रहे हैं।</item>
+  </plurals>
+  <!-- Voice task service -->
+  <string name="notif_listening">सुन रहे हैं...</string>
+  <string name="notif_saving_task">टास्क सेव हो रहा है...</string>
+  <string name="notif_recording_voice">Preamble आपका वॉइस टास्क रिकॉर्ड कर रहा है</string>
+  <string name="notif_please_wait">कृपया इंतज़ार करें</string>
+  <string name="notif_speech_unavailable">स्पीच रिकग्निशन उपलब्ध नहीं है</string>
+  <string name="notif_could_not_hear">सुनाई नहीं दिया, फिर से कोशिश करें</string>
+  <string name="notif_no_speech">कोई आवाज़ नहीं मिली</string>
+  <string name="notif_task_exists_toast">⚠️ टास्क पहले से मौजूद है: \"%1$s\"</string>
+  <string name="notif_task_exists_title">टास्क पहले से मौजूद है</string>
+  <string name="notif_task_exists_body">\"%1$s\" आज की लिस्ट में पहले से है</string>
+  <!-- Alarms -->
+  <string name="notif_task_reminder">टास्क रिमाइंडर</string>
+  <string name="notif_alarm_title">⏰ टास्क रिमाइंडर</string>
+  <string name="notif_stop">रोकें</string>
+  <string name="notif_alarm_complete">✓ पूरा करें</string>
+  <string name="notif_alarm_snooze">⏰ स्नूज़</string>
+  <!-- Focus timer -->
+  <string name="notif_focus_title">फ़ोकस: %1$s</string>
+  <string name="notif_task_timer">टास्क टाइमर</string>
+  <string name="notif_focus_paused">रुका हुआ · %1$s</string>
+  <string name="notif_resume">फिर शुरू करें</string>
+  <string name="notif_pause">रोकें</string>
+  <!-- Main activity -->
+  <string name="notif_mic_permission_title">माइक्रोफ़ोन की अनुमति ज़रूरी है</string>
+  <string name="notif_mic_permission_body">नोटिफ़िकेशन से वॉइस टास्क इस्तेमाल करने के लिए ऐप सेटिंग में माइक्रोफ़ोन की अनुमति चालू करें।</string>
+  <string name="notif_go_to_settings">सेटिंग में जाएं</string>
+  <string name="nav_tasks">टास्क</string>
+  <string name="nav_stats">आंकड़े</string>
+  <string name="nav_calendar">कैलेंडर</string>
+  <string name="nav_circles">सर्कल</string>
+  <string name="nav_settings">सेटिंग</string>
+</resources>

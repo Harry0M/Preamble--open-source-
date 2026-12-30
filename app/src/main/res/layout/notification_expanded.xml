@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -21,14 +22,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Pending Tasks"
+            android:text="@string/notif_pending_tasks"
             android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
 
         <TextView
             android:id="@+id/notif_exp_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0"
+            tools:text="0"
             android:textAppearance="@style/TextAppearance.Compat.Notification" />
     </LinearLayout>
 
@@ -196,7 +197,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        android:text="You\u0027re all caught up"
+        android:text="@string/notif_all_caught_up_long"
         android:textAppearance="@style/TextAppearance.Compat.Notification"
         android:textSize="13sp"
         android:gravity="center"

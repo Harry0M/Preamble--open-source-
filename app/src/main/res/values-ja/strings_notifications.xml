@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Notification channels (names are set when a channel is first created) -->
+  <string name="notif_channel_broadcast">最新情報とお知らせ</string>
+  <string name="notif_channel_broadcast_desc">Preamble からの重要なお知らせ、新機能、最新情報</string>
+  <string name="notif_channel_promo">お得な情報とヒント</string>
+  <string name="notif_channel_promo_desc">特別なお得情報、ヒント、おすすめ機能</string>
+  <string name="notif_channel_invites">招待と友達</string>
+  <string name="notif_channel_invites_desc">友達が招待を承認したとき</string>
+  <string name="notif_channel_collab">共有タスク</string>
+  <string name="notif_channel_collab_desc">共有タスクの割り当て、変更、完了</string>
+  <string name="notif_channel_kudos">リアクションと催促</string>
+  <string name="notif_channel_kudos_desc">チームメンバーからのリアクションと催促</string>
+  <string name="notif_channel_tasks">Preamble のタスク</string>
+  <string name="notif_channel_tasks_desc">常時表示のタスク通知</string>
+  <string name="notif_channel_morning">朝のブリーフィング</string>
+  <string name="notif_channel_morning_desc">毎朝6時に未完了タスクをお知らせ</string>
+  <string name="notif_channel_voice">音声入力</string>
+  <string name="notif_channel_voice_desc">音声でのタスク録音</string>
+  <string name="notif_channel_alarms">タスクのリマインダー</string>
+  <string name="notif_channel_alarms_desc">タスクの期限のリマインダー</string>
+  <string name="notif_channel_timer">タスクタイマー</string>
+  <string name="notif_channel_timer_desc">タスクタイマーの通知</string>
+  <!-- Persistent task notification -->
+  <string name="notif_type_task">タスクを入力…</string>
+  <string name="notif_quick_add">クイック追加</string>
+  <string name="notif_voice">音声</string>
+  <plurals name="notif_tasks_pending">
+    <item quantity="other">未完了のタスク %1$d 件</item>
+  </plurals>
+  <string name="notif_all_caught_up_long">すべて完了しています</string>
+  <plurals name="notif_task_count">
+    <item quantity="other">タスク %1$d 件</item>
+  </plurals>
+  <string name="notif_all_caught_up">完了</string>
+  <string name="notif_pending_tasks">未完了のタスク</string>
+  <plurals name="notif_more_count">
+    <item quantity="other">他 %1$d 件</item>
+  </plurals>
+  <string name="notif_day_new_year">元日</string>
+  <string name="notif_day_republic">共和国記念日</string>
+  <string name="notif_day_valentine">バレンタインデー</string>
+  <string name="notif_day_women">国際女性デー</string>
+  <string name="notif_day_april_fools">エイプリルフール</string>
+  <string name="notif_day_earth">アースデー</string>
+  <string name="notif_day_may">メーデー</string>
+  <string name="notif_day_environment">環境の日</string>
+  <string name="notif_day_yoga">国際ヨガの日</string>
+  <string name="notif_day_independence">独立記念日</string>
+  <string name="notif_day_gandhi">ガンジー生誕記念日</string>
+  <string name="notif_day_halloween">ハロウィン</string>
+  <string name="notif_day_children">こどもの日</string>
+  <string name="notif_day_christmas">クリスマス</string>
+  <string name="notif_day_new_years_eve">大晦日</string>
+  <!-- Morning briefing (6 AM) -->
+  <plurals name="notif_more_overflow">
+    <item quantity="other">他 %1$d 件…</item>
+  </plurals>
+  <string name="notif_good_morning_name">おはようございます、%1$sさん</string>
+  <string name="notif_good_morning">おはようございます</string>
+  <string name="notif_morning_mon_title">月曜日、さあ始めましょう！🚀</string>
+  <plurals name="notif_morning_mon_body">
+    <item quantity="other">%1$s — 今日のタスクは %2$d 件です。新しい週、新しいスタートです。</item>
+  </plurals>
+  <string name="notif_morning_tue_title">火曜日のブリーフィング ☀️</string>
+  <plurals name="notif_morning_tue_body">
+    <item quantity="other">起きて計画しましょう — 今日のタスクは %1$d 件です。きっとできます。</item>
+  </plurals>
+  <string name="notif_morning_wed_title">週の真ん中の朝 ⚡</string>
+  <plurals name="notif_morning_wed_body">
+    <item quantity="other">おはようございます！今日のタスクは %1$d 件です。週の半分まで来ました — このペースを保ちましょう。</item>
+  </plurals>
+  <string name="notif_morning_thu_title">木曜日のチェックイン �️</string>
+  <plurals name="notif_morning_thu_body">
+    <item quantity="other">もうすぐ金曜日！今日取り組むタスクは %1$d 件です。最後まで力強く。</item>
+  </plurals>
+  <string name="notif_morning_fri_title">金曜日の朝 🎯</string>
+  <plurals name="notif_morning_fri_body">
+    <item quantity="other">今週最後のひと踏ん張り — 今日のタスクは %1$d 件です。週末の前に片付けましょう。</item>
+  </plurals>
+  <string name="notif_morning_sat_title">土曜日の朝 🌿</string>
+  <plurals name="notif_morning_sat_body">
+    <item quantity="other">急がなくて大丈夫。でも %1$d 件のタスクが待っています。少しずつでも前進です。</item>
+  </plurals>
+  <string name="notif_morning_sun_title">日曜日の朝日 🌅</string>
+  <plurals name="notif_morning_sun_body">
+    <item quantity="other">穏やかな朝。リストには %1$d 件のタスクがあります。1週間の流れを作りましょう。</item>
+  </plurals>
+  <string name="notif_morning_default_title">朝のブリーフィング 🌞</string>
+  <plurals name="notif_morning_default_body">
+    <item quantity="other">%1$s — 今日は %2$d 件のタスクが待っています。</item>
+  </plurals>
+  <!-- Voice task service -->
+  <string name="notif_listening">聞き取り中…</string>
+  <string name="notif_saving_task">タスクを保存中…</string>
+  <string name="notif_recording_voice">Preamble が音声タスクを録音しています</string>
+  <string name="notif_please_wait">お待ちください</string>
+  <string name="notif_speech_unavailable">音声認識を利用できません</string>
+  <string name="notif_could_not_hear">聞き取れませんでした。もう一度お試しください</string>
+  <string name="notif_no_speech">音声が検出されませんでした</string>
+  <string name="notif_task_exists_toast">⚠️ タスクはすでにあります：「%1$s」</string>
+  <string name="notif_task_exists_title">タスクはすでにあります</string>
+  <string name="notif_task_exists_body">「%1$s」は今日のリストにすでにあります</string>
+  <!-- Alarms -->
+  <string name="notif_task_reminder">タスクのリマインダー</string>
+  <string name="notif_alarm_title">⏰ タスクのリマインダー</string>
+  <string name="notif_stop">停止</string>
+  <string name="notif_alarm_complete">✓ 完了</string>
+  <string name="notif_alarm_snooze">⏰ スヌーズ</string>
+  <!-- Focus timer -->
+  <string name="notif_focus_title">集中：%1$s</string>
+  <string name="notif_task_timer">タスクタイマー</string>
+  <string name="notif_focus_paused">一時停止中 · %1$s</string>
+  <string name="notif_resume">再開</string>
+  <string name="notif_pause">一時停止</string>
+  <!-- Main activity -->
+  <string name="notif_mic_permission_title">マイクの許可が必要です</string>
+  <string name="notif_mic_permission_body">通知から音声タスクを使うには、アプリの設定でマイクを許可してください。</string>
+  <string name="notif_go_to_settings">設定を開く</string>
+  <string name="nav_tasks">タスク</string>
+  <string name="nav_stats">統計</string>
+  <string name="nav_calendar">カレンダー</string>
+  <string name="nav_circles">サークル</string>
+  <string name="nav_settings">設定</string>
+</resources>

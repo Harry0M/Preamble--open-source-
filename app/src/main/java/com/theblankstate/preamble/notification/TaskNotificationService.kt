@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import com.theblankstate.preamble.util.LocaleFormats
 
 /**
  * Foreground service with an aggressively persistent notification.
@@ -132,10 +133,10 @@ class TaskNotificationService : Service() {
 
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Preamble Tasks",
+            getString(R.string.notif_channel_tasks),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Permanent task notification"
+            description = getString(R.string.notif_channel_tasks_desc)
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)
@@ -327,7 +328,7 @@ class TaskNotificationService : Service() {
 
         // Quick add
         val remoteInput = RemoteInput.Builder(TaskNotificationManager.KEY_TASK_TEXT)
-            .setLabel("Type task…")
+            .setLabel(getString(R.string.notif_type_task))
             .build()
         val addIntent = PendingIntent.getBroadcast(
             this, 0,
@@ -337,7 +338,7 @@ class TaskNotificationService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
         val addAction = NotificationCompat.Action.Builder(
-            R.drawable.ic_notif_add, "Quick Add", addIntent
+            R.drawable.ic_notif_add, getString(R.string.notif_quick_add), addIntent
         ).addRemoteInput(remoteInput).build()
 
         // Voice
@@ -347,12 +348,12 @@ class TaskNotificationService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val voiceAction = NotificationCompat.Action.Builder(
-            R.drawable.ic_notif_mic, "Voice", voiceIntent
+            R.drawable.ic_notif_mic, getString(R.string.notif_voice), voiceIntent
         ).build()
 
         val contentText = if (pendingCount > 0)
-            "$pendingCount task${if (pendingCount > 1) "s" else ""} pending"
-        else "You're all caught up"
+            resources.getQuantityString(R.plurals.notif_tasks_pending, pendingCount, pendingCount)
+        else getString(R.string.notif_all_caught_up_long)
 
         // ── Collapsed custom view ──
         val collapsedView = RemoteViews(packageName, R.layout.notification_collapsed)
@@ -360,7 +361,7 @@ class TaskNotificationService : Service() {
         // Day name badge with per-day color
         val calendar = java.util.Calendar.getInstance()
         val dayOfWeek = calendar.get(java.util.Calendar.DAY_OF_WEEK)
-        val dayName = java.text.SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format(calendar.time)
+        val dayName = LocaleFormats.format(calendar.time, LocaleFormats.WEEKDAY)
         collapsedView.setTextViewText(R.id.notif_day_badge, dayName)
 
         val dayBadgeBg = when (dayOfWeek) {
@@ -386,18 +387,18 @@ class TaskNotificationService : Service() {
         }
 
         // Date text
-        val dateText = java.text.SimpleDateFormat("d MMMM", java.util.Locale.getDefault()).format(calendar.time)
+        val dateText = LocaleFormats.format(calendar.time, LocaleFormats.LONG_MONTH_DAY)
         collapsedView.setTextViewText(R.id.notif_date, dateText)
 
         // Task count
         val countText = if (pendingCount > 0)
-            "$pendingCount task${if (pendingCount > 1) "s" else ""}"
-        else "All caught up"
+            resources.getQuantityString(R.plurals.notif_task_count, pendingCount, pendingCount)
+        else getString(R.string.notif_all_caught_up)
         collapsedView.setTextViewText(R.id.notif_task_count, countText)
 
         // ── Expanded custom view with 2-column task grid ──
         val expandedView = RemoteViews(packageName, R.layout.notification_expanded)
-        expandedView.setTextViewText(R.id.notif_exp_title, "Pending Tasks")
+        expandedView.setTextViewText(R.id.notif_exp_title, getString(R.string.notif_pending_tasks))
         expandedView.setTextViewText(R.id.notif_exp_count, if (pendingCount > 0) "$pendingCount" else "")
 
         // Left column IDs and right column IDs
@@ -432,7 +433,7 @@ class TaskNotificationService : Service() {
                 }
             }
             if (pendingCount > 10) {
-                expandedView.setTextViewText(R.id.notif_more, "+${pendingCount - 10} more")
+                expandedView.setTextViewText(R.id.notif_more, resources.getQuantityString(R.plurals.notif_more_count, pendingCount - 10, pendingCount - 10))
                 expandedView.setViewVisibility(R.id.notif_more, android.view.View.VISIBLE)
             }
         }
@@ -490,21 +491,21 @@ class TaskNotificationService : Service() {
         val month = calendar.get(java.util.Calendar.MONTH) // 0-based
         val day = calendar.get(java.util.Calendar.DAY_OF_MONTH)
         val specialDays = mapOf(
-            (0 to 1) to "New Year",
-            (0 to 26) to "Republic Day",
-            (1 to 14) to "Valentine's Day",
-            (2 to 8) to "Women's Day",
-            (3 to 1) to "April Fools",
-            (3 to 22) to "Earth Day",
-            (4 to 1) to "May Day",
-            (5 to 5) to "Environment Day",
-            (5 to 21) to "Yoga Day",
-            (7 to 15) to "Independence Day",
-            (9 to 2) to "Gandhi Jayanti",
-            (9 to 31) to "Halloween",
-            (10 to 14) to "Children's Day",
-            (11 to 25) to "Christmas",
-            (11 to 31) to "New Year's Eve",
+            (0 to 1) to getString(R.string.notif_day_new_year),
+            (0 to 26) to getString(R.string.notif_day_republic),
+            (1 to 14) to getString(R.string.notif_day_valentine),
+            (2 to 8) to getString(R.string.notif_day_women),
+            (3 to 1) to getString(R.string.notif_day_april_fools),
+            (3 to 22) to getString(R.string.notif_day_earth),
+            (4 to 1) to getString(R.string.notif_day_may),
+            (5 to 5) to getString(R.string.notif_day_environment),
+            (5 to 21) to getString(R.string.notif_day_yoga),
+            (7 to 15) to getString(R.string.notif_day_independence),
+            (9 to 2) to getString(R.string.notif_day_gandhi),
+            (9 to 31) to getString(R.string.notif_day_halloween),
+            (10 to 14) to getString(R.string.notif_day_children),
+            (11 to 25) to getString(R.string.notif_day_christmas),
+            (11 to 31) to getString(R.string.notif_day_new_years_eve),
         )
         return specialDays[month to day]
     }

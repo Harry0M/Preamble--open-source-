@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Machine translation; needs native review. -->
+  <!-- Notification channels (names are set when a channel is first created) -->
+  <string name="notif_channel_broadcast">更新與公告</string>
+  <string name="notif_channel_broadcast_desc">來自 Preamble 的重要更新、新功能和公告</string>
+  <string name="notif_channel_promo">優惠與提示</string>
+  <string name="notif_channel_promo_desc">特別優惠、提示和功能推薦</string>
+  <string name="notif_channel_invites">邀請與好友</string>
+  <string name="notif_channel_invites_desc">好友接受你的邀請時</string>
+  <string name="notif_channel_collab">共享任務</string>
+  <string name="notif_channel_collab_desc">共用任務的指派、變更和完成</string>
+  <string name="notif_channel_kudos">按讚與提醒</string>
+  <string name="notif_channel_kudos_desc">來自團隊成員的回應和提醒</string>
+  <string name="notif_channel_tasks">Preamble 任務</string>
+  <string name="notif_channel_tasks_desc">常駐任務通知</string>
+  <string name="notif_channel_morning">早晨簡報</string>
+  <string name="notif_channel_morning_desc">每天早上 6 點的待辦任務簡報</string>
+  <string name="notif_channel_voice">語音輸入</string>
+  <string name="notif_channel_voice_desc">語音任務錄製</string>
+  <string name="notif_channel_alarms">任務提醒</string>
+  <string name="notif_channel_alarms_desc">任務截止提醒</string>
+  <string name="notif_channel_timer">任務計時器</string>
+  <string name="notif_channel_timer_desc">任務計時器通知</string>
+  <!-- Persistent task notification -->
+  <string name="notif_type_task">輸入任務…</string>
+  <string name="notif_quick_add">快速新增</string>
+  <string name="notif_voice">語音</string>
+  <plurals name="notif_tasks_pending">
+    <item quantity="other">%1$d 個任務待完成</item>
+  </plurals>
+  <string name="notif_all_caught_up_long">全部完成了</string>
+  <plurals name="notif_task_count">
+    <item quantity="other">%1$d 個任務</item>
+  </plurals>
+  <string name="notif_all_caught_up">全部完成</string>
+  <string name="notif_pending_tasks">待完成任務</string>
+  <plurals name="notif_more_count">
+    <item quantity="other">還有 %1$d 個</item>
+  </plurals>
+  <string name="notif_day_new_year">元旦</string>
+  <string name="notif_day_republic">共和國日</string>
+  <string name="notif_day_valentine">情人節</string>
+  <string name="notif_day_women">婦女節</string>
+  <string name="notif_day_april_fools">愚人節</string>
+  <string name="notif_day_earth">地球日</string>
+  <string name="notif_day_may">勞動節</string>
+  <string name="notif_day_environment">環境日</string>
+  <string name="notif_day_yoga">瑜伽日</string>
+  <string name="notif_day_independence">獨立紀念日</string>
+  <string name="notif_day_gandhi">甘地誕辰紀念日</string>
+  <string name="notif_day_halloween">萬聖節</string>
+  <string name="notif_day_children">兒童節</string>
+  <string name="notif_day_christmas">聖誕節</string>
+  <string name="notif_day_new_years_eve">跨年夜</string>
+  <!-- Morning briefing (6 AM) -->
+  <plurals name="notif_more_overflow">
+    <item quantity="other">還有 %1$d 個…</item>
+  </plurals>
+  <string name="notif_good_morning_name">早安，%1$s</string>
+  <string name="notif_good_morning">早安</string>
+  <string name="notif_morning_mon_title">週一，出發！🚀</string>
+  <plurals name="notif_morning_mon_body">
+    <item quantity="other">%1$s — 今天有 %2$d 個任務等著你。新的一週，新的開始。</item>
+  </plurals>
+  <string name="notif_morning_tue_title">週二簡報 ☀️</string>
+  <plurals name="notif_morning_tue_body">
+    <item quantity="other">起床做計畫 — 今天有 %1$d 個任務。你可以的。</item>
+  </plurals>
+  <string name="notif_morning_wed_title">週中早晨 ⚡</string>
+  <plurals name="notif_morning_wed_body">
+    <item quantity="other">早安！今天有 %1$d 個任務。一週已過半 — 保持節奏。</item>
+  </plurals>
+  <string name="notif_morning_thu_title">週四打卡 �️</string>
+  <plurals name="notif_morning_thu_body">
+    <item quantity="other">快到週五了！今天要處理 %1$d 個任務。堅持到底。</item>
+  </plurals>
+  <string name="notif_morning_fri_title">週五早晨 🎯</string>
+  <plurals name="notif_morning_fri_body">
+    <item quantity="other">本週最後衝刺 — 今天有 %1$d 個任務。週末前全部清空。</item>
+  </plurals>
+  <string name="notif_morning_sat_title">週六早晨 🌿</string>
+  <plurals name="notif_morning_sat_body">
+    <item quantity="other">不急，但有 %1$d 個任務在等你。慢慢來也是進步。</item>
+  </plurals>
+  <string name="notif_morning_sun_title">週日日出 🌅</string>
+  <plurals name="notif_morning_sun_body">
+    <item quantity="other">寧靜的早晨，清單上有 %1$d 個任務。為這一週定個基調。</item>
+  </plurals>
+  <string name="notif_morning_default_title">早晨簡報 🌞</string>
+  <plurals name="notif_morning_default_body">
+    <item quantity="other">%1$s — 今天有 %2$d 個任務在等你。</item>
+  </plurals>
+  <!-- Voice task service -->
+  <string name="notif_listening">正在聆聽…</string>
+  <string name="notif_saving_task">正在儲存任務…</string>
+  <string name="notif_recording_voice">Preamble 正在錄製你的語音任務</string>
+  <string name="notif_please_wait">請稍候</string>
+  <string name="notif_speech_unavailable">無法使用語音辨識</string>
+  <string name="notif_could_not_hear">沒聽清楚，請再試一次</string>
+  <string name="notif_no_speech">未偵測到語音</string>
+  <string name="notif_task_exists_toast">⚠️ 任務已存在：「%1$s」</string>
+  <string name="notif_task_exists_title">任務已存在</string>
+  <string name="notif_task_exists_body">「%1$s」已在今天的清單中</string>
+  <!-- Alarms -->
+  <string name="notif_task_reminder">任務提醒</string>
+  <string name="notif_alarm_title">⏰ 任務提醒</string>
+  <string name="notif_stop">停止</string>
+  <string name="notif_alarm_complete">✓ 完成</string>
+  <string name="notif_alarm_snooze">⏰ 延後提醒</string>
+  <!-- Focus timer -->
+  <string name="notif_focus_title">專注：%1$s</string>
+  <string name="notif_task_timer">任務計時器</string>
+  <string name="notif_focus_paused">已暫停 · %1$s</string>
+  <string name="notif_resume">繼續</string>
+  <string name="notif_pause">暫停</string>
+  <!-- Main activity -->
+  <string name="notif_mic_permission_title">需要麥克風權限</string>
+  <string name="notif_mic_permission_body">若要從通知使用語音任務，請在應用程式設定中開啟麥克風權限。</string>
+  <string name="notif_go_to_settings">前往設定</string>
+  <string name="nav_tasks">任務</string>
+  <string name="nav_stats">統計</string>
+  <string name="nav_calendar">日曆</string>
+  <string name="nav_circles">圈子</string>
+  <string name="nav_settings">設定</string>
+</resources>

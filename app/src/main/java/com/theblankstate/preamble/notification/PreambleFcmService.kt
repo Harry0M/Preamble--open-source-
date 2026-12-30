@@ -45,42 +45,42 @@ class PreambleFcmService : FirebaseMessagingService() {
 
                 val broadcastChannel = NotificationChannel(
                     CHANNEL_BROADCAST,
-                    "Updates & Announcements",
+                    context.getString(R.string.notif_channel_broadcast),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Important updates, new features, and announcements from Preamble"
+                    description = context.getString(R.string.notif_channel_broadcast_desc)
                 }
 
                 val promoChannel = NotificationChannel(
                     CHANNEL_PROMO,
-                    "Offers & Tips",
+                    context.getString(R.string.notif_channel_promo),
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Special offers, tips, and feature suggestions"
+                    description = context.getString(R.string.notif_channel_promo_desc)
                 }
 
                 val socialInvitesChannel = NotificationChannel(
                     CHANNEL_SOCIAL_INVITES,
-                    "Invites & Friends",
+                    context.getString(R.string.notif_channel_invites),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "When friends accept your invites"
+                    description = context.getString(R.string.notif_channel_invites_desc)
                 }
 
                 val socialCollabChannel = NotificationChannel(
                     CHANNEL_SOCIAL_COLLAB,
-                    "Shared Tasks",
+                    context.getString(R.string.notif_channel_collab),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Assignments, changes, and completions on your shared tasks"
+                    description = context.getString(R.string.notif_channel_collab_desc)
                 }
 
                 val socialKudosChannel = NotificationChannel(
                     CHANNEL_SOCIAL_KUDOS,
-                    "Kudos & Nudges",
+                    context.getString(R.string.notif_channel_kudos),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Reactions and nudges from your teammates"
+                    description = context.getString(R.string.notif_channel_kudos_desc)
                 }
 
                 nm.createNotificationChannel(broadcastChannel)

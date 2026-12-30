@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Notification channels (names are set when a channel is first created) -->
+  <string name="notif_channel_broadcast">Updates &amp; Announcements</string>
+  <string name="notif_channel_broadcast_desc">Important updates, new features, and announcements from Preamble</string>
+  <string name="notif_channel_promo">Offers &amp; Tips</string>
+  <string name="notif_channel_promo_desc">Special offers, tips, and feature suggestions</string>
+  <string name="notif_channel_invites">Invites &amp; Friends</string>
+  <string name="notif_channel_invites_desc">When friends accept your invites</string>
+  <string name="notif_channel_collab">Shared Tasks</string>
+  <string name="notif_channel_collab_desc">Assignments, changes, and completions on your shared tasks</string>
+  <string name="notif_channel_kudos">Kudos &amp; Nudges</string>
+  <string name="notif_channel_kudos_desc">Reactions and nudges from your teammates</string>
+  <string name="notif_channel_tasks">Preamble Tasks</string>
+  <string name="notif_channel_tasks_desc">Permanent task notification</string>
+  <string name="notif_channel_morning">Morning Briefing</string>
+  <string name="notif_channel_morning_desc">Daily 6 AM morning briefing of pending tasks</string>
+  <string name="notif_channel_voice">Voice Input</string>
+  <string name="notif_channel_voice_desc">Voice task recording</string>
+  <string name="notif_channel_alarms">Task Reminders</string>
+  <string name="notif_channel_alarms_desc">Reminders for task deadlines</string>
+  <string name="notif_channel_timer">Task Timer</string>
+  <string name="notif_channel_timer_desc">Task timer notifications</string>
+  <!-- Persistent task notification -->
+  <string name="notif_type_task">Type task…</string>
+  <string name="notif_quick_add">Quick Add</string>
+  <string name="notif_voice">Voice</string>
+  <plurals name="notif_tasks_pending">
+    <item quantity="one">%1$d task pending</item>
+    <item quantity="other">%1$d tasks pending</item>
+  </plurals>
+  <string name="notif_all_caught_up_long">You\'re all caught up</string>
+  <plurals name="notif_task_count">
+    <item quantity="one">%1$d task</item>
+    <item quantity="other">%1$d tasks</item>
+  </plurals>
+  <string name="notif_all_caught_up">All caught up</string>
+  <string name="notif_pending_tasks">Pending Tasks</string>
+  <plurals name="notif_more_count">
+    <item quantity="one">+%1$d more</item>
+    <item quantity="other">+%1$d more</item>
+  </plurals>
+  <string name="notif_day_new_year">New Year</string>
+  <string name="notif_day_republic">Republic Day</string>
+  <string name="notif_day_valentine">Valentine\'s Day</string>
+  <string name="notif_day_women">Women\'s Day</string>
+  <string name="notif_day_april_fools">April Fools</string>
+  <string name="notif_day_earth">Earth Day</string>
+  <string name="notif_day_may">May Day</string>
+  <string name="notif_day_environment">Environment Day</string>
+  <string name="notif_day_yoga">Yoga Day</string>
+  <string name="notif_day_independence">Independence Day</string>
+  <string name="notif_day_gandhi">Gandhi Jayanti</string>
+  <string name="notif_day_halloween">Halloween</string>
+  <string name="notif_day_children">Children\'s Day</string>
+  <string name="notif_day_christmas">Christmas</string>
+  <string name="notif_day_new_years_eve">New Year\'s Eve</string>
+  <!-- Morning briefing (6 AM) -->
+  <plurals name="notif_more_overflow">
+    <item quantity="one">+%1$d more…</item>
+    <item quantity="other">+%1$d more…</item>
+  </plurals>
+  <string name="notif_good_morning_name">Good morning, %1$s</string>
+  <string name="notif_good_morning">Good morning</string>
+  <string name="notif_morning_mon_title">Monday, let\'s go! 🚀</string>
+  <plurals name="notif_morning_mon_body">
+    <item quantity="one">%1$s — %2$d task ahead of you today. New week, fresh start.</item>
+    <item quantity="other">%1$s — %2$d tasks ahead of you today. New week, fresh start.</item>
+  </plurals>
+  <string name="notif_morning_tue_title">Tuesday Briefing ☀️</string>
+  <plurals name="notif_morning_tue_body">
+    <item quantity="one">Rise and plan — %1$d task on your plate today. You\'ve got this.</item>
+    <item quantity="other">Rise and plan — %1$d tasks on your plate today. You\'ve got this.</item>
+  </plurals>
+  <string name="notif_morning_wed_title">Midweek Morning ⚡</string>
+  <plurals name="notif_morning_wed_body">
+    <item quantity="one">Good morning! %1$d task today. Halfway through the week — keep the rhythm.</item>
+    <item quantity="other">Good morning! %1$d tasks today. Halfway through the week — keep the rhythm.</item>
+  </plurals>
+  <string name="notif_morning_thu_title">Thursday Check-In �️</string>
+  <plurals name="notif_morning_thu_body">
+    <item quantity="one">Almost Friday! %1$d task to tackle today. Finish strong.</item>
+    <item quantity="other">Almost Friday! %1$d tasks to tackle today. Finish strong.</item>
+  </plurals>
+  <string name="notif_morning_fri_title">Friday Morning 🎯</string>
+  <plurals name="notif_morning_fri_body">
+    <item quantity="one">Last sprint of the week — %1$d task today. Clear the board before the weekend.</item>
+    <item quantity="other">Last sprint of the week — %1$d tasks today. Clear the board before the weekend.</item>
+  </plurals>
+  <string name="notif_morning_sat_title">Saturday Morning 🌿</string>
+  <plurals name="notif_morning_sat_body">
+    <item quantity="one">No rush, but %1$d task is waiting. Even slow progress counts.</item>
+    <item quantity="other">No rush, but %1$d tasks are waiting. Even slow progress counts.</item>
+  </plurals>
+  <string name="notif_morning_sun_title">Sunday Sunrise 🌅</string>
+  <plurals name="notif_morning_sun_body">
+    <item quantity="one">A calm morning, %1$d task on the list. Set the tone for your week.</item>
+    <item quantity="other">A calm morning, %1$d tasks on the list. Set the tone for your week.</item>
+  </plurals>
+  <string name="notif_morning_default_title">Morning Briefing 🌞</string>
+  <plurals name="notif_morning_default_body">
+    <item quantity="one">%1$s — %2$d task is waiting for you today.</item>
+    <item quantity="other">%1$s — %2$d tasks are waiting for you today.</item>
+  </plurals>
+  <!-- Voice task service -->
+  <string name="notif_listening">Listening...</string>
+  <string name="notif_saving_task">Saving Task...</string>
+  <string name="notif_recording_voice">Preamble is recording your voice task</string>
+  <string name="notif_please_wait">Please wait</string>
+  <string name="notif_speech_unavailable">Speech recognition not available</string>
+  <string name="notif_could_not_hear">Could not hear, try again</string>
+  <string name="notif_no_speech">No speech detected</string>
+  <string name="notif_task_exists_toast">⚠️ Task already exists: \"%1$s\"</string>
+  <string name="notif_task_exists_title">Task already exists</string>
+  <string name="notif_task_exists_body">\"%1$s\" is already in today\'s list</string>
+  <!-- Alarms -->
+  <string name="notif_task_reminder">Task Reminder</string>
+  <string name="notif_alarm_title">⏰ Task Reminder</string>
+  <string name="notif_stop">Stop</string>
+  <string name="notif_alarm_complete">✓ Complete</string>
+  <string name="notif_alarm_snooze">⏰ Snooze</string>
+  <!-- Focus timer -->
+  <string name="notif_focus_title">Focus: %1$s</string>
+  <string name="notif_task_timer">Task Timer</string>
+  <string name="notif_focus_paused">Paused · %1$s</string>
+  <string name="notif_resume">Resume</string>
+  <string name="notif_pause">Pause</string>
+  <!-- Main activity -->
+  <string name="notif_mic_permission_title">Microphone Permission Required</string>
+  <string name="notif_mic_permission_body">To use the voice task feature from the notification, please enable the microphone permission in app settings.</string>
+  <string name="notif_go_to_settings">Go to Settings</string>
+  <string name="nav_tasks">Tasks</string>
+  <string name="nav_stats">Stats</string>
+  <string name="nav_calendar">Calendar</string>
+  <string name="nav_circles">Circles</string>
+  <string name="nav_settings">Settings</string>
+</resources>
