@@ -468,6 +468,19 @@ class TaskNotificationService : Service() {
 
     // ── Lifecycle ─────────────────────────────────────────────────────────
 
+    /**
+     * The observers above only rebuild when today's tasks change, so after the
+     * user switches the app language the shade kept the old language until the
+     * next task change. Rebuild from the cached tasks with the new resources.
+     */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!isServiceRunning || !isNotificationPreferenceEnabled()) return
+        val notification = buildNotification(lastPendingCount, lastPendingTasks)
+        lastBuiltNotification = notification
+        promoteToForeground(notification)
+    }
+
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         if (isNotificationPreferenceEnabled()) {
