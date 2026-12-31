@@ -101,24 +101,34 @@ export const revenueCatWebhook = onRequest(
 
       // --- Deleted-account guard ----------------------------------------
       // writeEntitlement merges into users/{uid}, so an event for a deleted
-      // account would recreate its profile. Ignore events while the deletion
-      // record exists, and for a uid with neither a profile nor an Auth user.
+      // account would recreate its profile. Ignore events while a deletion
+      // runs or after it completed, and for a uid with neither a profile nor
+      // an Auth user. A failed run is different: the Auth user is deleted
+      // last, so the account may still be live, and the retention sweep
+      // stops retrying after 10 attempts. Its events still apply unless the
+      // Auth user is gone.
       const [profileSnap, deletionSnap] = await db.getAll(
         db.doc(`users/${uid}`),
         db.doc(`deletedAccounts/${uid}`)
       );
-      if (deletionSnap.exists) {
+      const deletionFailed = deletionSnap.get("status") === "failed";
+      if (deletionSnap.exists && !deletionFailed) {
         console.log("revenueCatWebhook: ignoring event for a deleted account", { uid, type });
         res.status(200).json({ status: "ignored_deleted_account" });
         return;
       }
-      if (!profileSnap.exists) {
+      if (deletionFailed || !profileSnap.exists) {
         try {
           await getAuth().getUser(uid);
         } catch (err: any) {
           if (err?.code !== "auth/user-not-found") throw err; // 500, so RevenueCat retries
-          console.log("revenueCatWebhook: ignoring event for an unknown uid", { uid, type });
-          res.status(200).json({ status: "ignored_unknown_user" });
+          if (deletionFailed) {
+            console.log("revenueCatWebhook: ignoring event for a deleted account", { uid, type });
+            res.status(200).json({ status: "ignored_deleted_account" });
+          } else {
+            console.log("revenueCatWebhook: ignoring event for an unknown uid", { uid, type });
+            res.status(200).json({ status: "ignored_unknown_user" });
+          }
           return;
         }
       }

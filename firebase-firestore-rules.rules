@@ -465,15 +465,26 @@ service cloud.firestore {
 
       // Outgoing-invite mirror (social-hub-redesign Req 4.1): the sender's private
       // copy of each Friend_Request they have sent, keyed by the recipient's uid at
-      // /users/{senderUid}/outgoingInvites/{targetUid}. It is owner-private — only the
-      // sender reads, creates (in the same batch as the recipient's incoming invite),
-      // and deletes (withdraw) it; it is never updated in place and is never exposed to
-      // anyone else.
+      // /users/{senderUid}/outgoingInvites/{targetUid}. Only the sender reads and
+      // creates it (in the same batch as the recipient's incoming invite); it is never
+      // updated in place and never exposed to anyone else.
+      //
+      // It is deleted by the sender (withdraw), and by the one user it names once
+      // their incoming invite from the sender is gone. acceptInvite and removeFriend
+      // (v12 8312d3d, v17 42dd8e0 and later; v14/v15 by inference) delete
+      // users/{sender}/outgoingInvites/{me} in the same batch as
+      // users/{me}/invites/{sender}. The target is the document id, which sendInvite
+      // sets to the recipient's uid. The stored targetUid field is not used: the
+      // sender writes it unchecked, and removeFriend also deletes mirrors that do not
+      // exist, where there is no resource to read.
       match /outgoingInvites/{targetId} {
         allow read: if isOwner(uid);
         allow create: if isOwner(uid);
         allow update: if false;
-        allow delete: if isOwner(uid);
+        allow delete: if isOwner(uid)
+          || (signedIn()
+              && targetId == request.auth.uid
+              && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/invites/$(uid)));
       }
 
       // Deny the buggy per-user collaborative task copy path. Shared tasks now live

@@ -117,6 +117,72 @@ function collaborativeTask(overrides = {}) {
   };
 }
 
+// Friend requests exactly as the shipped builds write them. sendInvite,
+// acceptInvite and removeFriend are the same batches in v12 (8312d3d
+// repository/WorkspaceRepository.kt:173-188, 191-242, 275-307), v17 (42dd8e0
+// :193-208, 211-262, 295-327) and HEAD (:193-208, 211-262, 295-327). The
+// documents are Friend, WorkspaceInvite and OutgoingInvite as the Android SDK
+// serializes them (every getter, so Friend carries displayName too).
+function shippedFriend(uid, name) {
+  return {
+    uid,
+    name,
+    preambleId: name.toUpperCase(),
+    addedAt: now,
+    productivityPoints: 0,
+    photoUrl: null,
+    displayName: name,
+  };
+}
+
+function shippedInvite(senderUid, targetUid) {
+  return {
+    id: senderUid,
+    senderUid,
+    targetUid,
+    senderName: senderUid,
+    senderPreambleId: senderUid.toUpperCase(),
+    timestamp: now,
+  };
+}
+
+function sendInviteAsShipped(db, me, targetUid) {
+  const batch = writeBatch(db);
+  batch.set(doc(db, `users/${targetUid}/invites/${me}`), shippedInvite(me, targetUid));
+  batch.set(doc(db, `users/${me}/outgoingInvites/${targetUid}`), {
+    targetUid,
+    targetPreambleId: targetUid.toUpperCase(),
+    timestamp: now,
+  });
+  return batch.commit();
+}
+
+// Two friend documents, then the accepter's invite and the sender's mirror.
+function acceptInviteAsShipped(db, me, senderUid) {
+  const batch = writeBatch(db);
+  batch.set(doc(db, `users/${me}/friends/${senderUid}`), shippedFriend(senderUid, senderUid));
+  batch.set(doc(db, `users/${senderUid}/friends/${me}`), shippedFriend(me, me));
+  batch.delete(doc(db, `users/${me}/invites/${senderUid}`));
+  batch.delete(doc(db, `users/${senderUid}/outgoingInvites/${me}`));
+  return batch.commit();
+}
+
+// Both friend documents, both mirrors and both invites, whether or not they exist.
+function removeFriendAsShipped(db, me, friendUid) {
+  const batch = writeBatch(db);
+  for (const path of [
+    `users/${me}/friends/${friendUid}`,
+    `users/${friendUid}/friends/${me}`,
+    `users/${me}/outgoingInvites/${friendUid}`,
+    `users/${friendUid}/outgoingInvites/${me}`,
+    `users/${me}/invites/${friendUid}`,
+    `users/${friendUid}/invites/${me}`,
+  ]) {
+    batch.delete(doc(db, path));
+  }
+  return batch.commit();
+}
+
 async function clear() {
   await testEnv.clearFirestore();
 }
@@ -231,6 +297,83 @@ try {
   acceptBatch.set(doc(bobDb, "users/alice/friends/bob"), friend("bob", "Bob"));
   acceptBatch.delete(doc(bobDb, "users/bob/invites/alice"));
   await assertSucceeds(acceptBatch.commit());
+
+  // Friend requests end to end, with the batches the shipped builds send. The
+  // invite's target may delete the one mirror that names them, and only once
+  // their invite from the sender is gone, which is what accept and remove do.
+  await clear();
+  {
+    const exists = async (path) => {
+      let found;
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        found = (await getDoc(doc(context.firestore(), path))).exists();
+      });
+      return found;
+    };
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "users/alice/outgoingInvites/carol"), {
+        targetUid: "carol", targetPreambleId: "CAROL", timestamp: now,
+      });
+    });
+
+    await assertSucceeds(sendInviteAsShipped(aliceDb, "alice", "bob"));
+
+    // Nobody but the sender touches a pending invite's mirror.
+    await assertFails(deleteDoc(doc(charlieDb, "users/alice/outgoingInvites/bob")));
+    await assertFails(deleteDoc(doc(bobDb, "users/alice/outgoingInvites/bob")));
+    await assertFails(deleteDoc(doc(bobDb, "users/alice/outgoingInvites/carol")));
+    await assertFails(getDoc(doc(bobDb, "users/alice/outgoingInvites/bob")));
+    await assertFails(updateDoc(doc(bobDb, "users/alice/outgoingInvites/bob"), { timestamp: now + 1 }));
+    await assertFails(setDoc(doc(bobDb, "users/alice/outgoingInvites/bob"), { targetUid: "bob" }));
+    await assertFails(setDoc(doc(bobDb, "users/alice/outgoingInvites/dave"), { targetUid: "dave" }));
+
+    await assertSucceeds(acceptInviteAsShipped(bobDb, "bob", "alice"));
+    assert.equal(await exists("users/bob/friends/alice"), true);
+    assert.equal(await exists("users/alice/friends/bob"), true);
+    assert.equal(await exists("users/bob/invites/alice"), false);
+    assert.equal(await exists("users/alice/outgoingInvites/bob"), false);
+    assert.equal(await exists("users/alice/outgoingInvites/carol"), true);
+
+    // Once resolved, a mirror that no longer exists may be deleted again.
+    await assertSucceeds(deleteDoc(doc(bobDb, "users/alice/outgoingInvites/bob")));
+    await assertFails(deleteDoc(doc(charlieDb, "users/alice/outgoingInvites/bob")));
+
+    // removeFriend from either side, with none of the mirrors and invites left.
+    await assertSucceeds(removeFriendAsShipped(aliceDb, "alice", "bob"));
+    assert.equal(await exists("users/bob/friends/alice"), false);
+    assert.equal(await exists("users/alice/friends/bob"), false);
+    await assertSucceeds(sendInviteAsShipped(bobDb, "bob", "alice"));
+    await assertSucceeds(acceptInviteAsShipped(aliceDb, "alice", "bob"));
+    await assertSucceeds(removeFriendAsShipped(bobDb, "bob", "alice"));
+
+    // removeFriend with invites and mirrors left in both directions.
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "users/alice/friends/bob"), shippedFriend("bob", "bob"));
+      await setDoc(doc(db, "users/bob/friends/alice"), shippedFriend("alice", "alice"));
+      await setDoc(doc(db, "users/bob/invites/alice"), shippedInvite("alice", "bob"));
+      await setDoc(doc(db, "users/alice/invites/bob"), shippedInvite("bob", "alice"));
+      await setDoc(doc(db, "users/alice/outgoingInvites/bob"), { targetUid: "bob", targetPreambleId: "BOB", timestamp: now });
+      await setDoc(doc(db, "users/bob/outgoingInvites/alice"), { targetUid: "alice", targetPreambleId: "ALICE", timestamp: now });
+    });
+    await assertFails(deleteDoc(doc(charlieDb, "users/alice/outgoingInvites/bob")));
+    await assertSucceeds(removeFriendAsShipped(bobDb, "bob", "alice"));
+    for (const path of [
+      "users/alice/friends/bob", "users/bob/friends/alice", "users/bob/invites/alice",
+      "users/alice/invites/bob", "users/alice/outgoingInvites/bob", "users/bob/outgoingInvites/alice",
+    ]) {
+      assert.equal(await exists(path), false, path);
+    }
+
+    // Decline and withdraw are unchanged.
+    await assertSucceeds(sendInviteAsShipped(aliceDb, "alice", "bob"));
+    await assertSucceeds(deleteDoc(doc(bobDb, "users/bob/invites/alice")));
+    await assertSucceeds(sendInviteAsShipped(charlieDb, "charlie", "bob"));
+    const withdraw = writeBatch(charlieDb);
+    withdraw.delete(doc(charlieDb, "users/bob/invites/charlie"));
+    withdraw.delete(doc(charlieDb, "users/charlie/outgoingInvites/bob"));
+    await assertSucceeds(withdraw.commit());
+  }
 
   await clear();
 
@@ -569,6 +712,21 @@ try {
     blockedAccept.delete(doc(bob, "users/bob/invites/alice"));
     await assertFails(blockedAccept.commit());
     await assertFails(setDoc(doc(bob, "users/bob/friends/alice"), friend("alice", "Alice")));
+    // The batch the shipped builds send, which may now delete the sender's
+    // mirror, is refused as a whole, in either direction.
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "users/alice/outgoingInvites/bob"), { targetUid: "bob", targetPreambleId: "BOB", timestamp: now });
+      await setDoc(doc(db, "users/alice/invites/bob"), invite("bob", "alice"));
+      await setDoc(doc(db, "users/bob/outgoingInvites/alice"), { targetUid: "alice", targetPreambleId: "ALICE", timestamp: now });
+    });
+    await assertFails(acceptInviteAsShipped(bob, "bob", "alice"));
+    await assertFails(acceptInviteAsShipped(alice, "alice", "bob"));
+    // Nor can a friendship be brought back from a side that was left behind.
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "users/bob/friends/alice"), shippedFriend("alice", "alice"));
+    });
+    await assertFails(setDoc(doc(bob, "users/alice/friends/bob"), shippedFriend("bob", "bob")));
 
     // Shared tasks: bob cannot add alice; existing tasks stay editable.
     await assertFails(setDoc(doc(bob, "collaborativeTasks/new-with-alice"), taskOf("new-with-alice", ["bob", "alice"])));

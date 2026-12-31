@@ -42,7 +42,17 @@ export const onTaskDeleted = onDocumentDeleted(
     const data = snap.data();
     if (!data || !data.uid) return;
     // Account deletion removes the user's tasks: no tombstone for an account that is gone.
-    if (await isDeletedAccount(getFirestore("preamble"), data.uid)) return;
+    // Fail open: when the record cannot be read, write the tombstone as before this check.
+    let deletedAccount = false;
+    try {
+      deletedAccount = await isDeletedAccount(getFirestore("preamble"), data.uid);
+    } catch (err: any) {
+      console.error("onTaskDeleted: deletedAccounts read failed, writing the tombstone", {
+        taskId: event.params.taskId,
+        error: err?.message,
+      });
+    }
+    if (deletedAccount) return;
 
     const db = getFirestore();
     const userRef = db.collection("users").doc(data.uid);

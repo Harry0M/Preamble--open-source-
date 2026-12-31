@@ -13,11 +13,12 @@
  * swallows — a delivery failure never blocks the data operation or other
  * recipients, and handlers never re-throw.
  *
- * NOTE: the three trigger exports (onInviteAccepted, onCollaborativeTaskCreated,
- * onCollaborativeTaskUpdated) are added in tasks 3.2/3.3/3.4.
+ * Trigger exports: onFriendRequestAccepted (which replaced onInviteAccepted),
+ * onCollaborativeTaskCreated and onCollaborativeTaskUpdated.
  */
 import {
   onDocumentCreated,
+  onDocumentDeleted,
   onDocumentUpdated,
 } from "firebase-functions/v2/firestore";
 import { FieldPath, FieldValue, getFirestore } from "firebase-admin/firestore";
@@ -27,6 +28,7 @@ import { calendarFieldsPresent } from "./shared-task-privacy";
 import {
   buildPayload,
   classifyTaskUpdate,
+  inviteAcceptedKey,
   NotificationPayload,
   selectRecipients,
   TaskDoc,
@@ -162,76 +164,127 @@ async function stripCalendarFields(
 }
 
 // ---------------------------------------------------------------------------
-// onInviteAccepted — Inviter notification on invite acceptance (D5)
+// onFriendRequestAccepted — Inviter notification on invite acceptance
 // ---------------------------------------------------------------------------
 
+/** The later of two timestamps. */
+function laterOf(
+  a: FirebaseFirestore.Timestamp,
+  b: FirebaseFirestore.Timestamp
+): FirebaseFirestore.Timestamp {
+  return a.seconds > b.seconds || (a.seconds === b.seconds && a.nanoseconds >= b.nanoseconds) ? a : b;
+}
+
 /**
- * onInviteAccepted — `onDocumentCreated` trigger on a friend-doc creation.
+ * Claims the acceptance notification of one friendship, at most once.
  *
- * `acceptInvite` writes BOTH `users/{accepterUid}/friends/{senderUid}` and
- * `users/{senderUid}/friends/{accepterUid}` in one batch and LEAVES the sender's
- * `users/{senderUid}/outgoingInvites/{accepterUid}` mirror in place, so this
- * trigger fires twice — once per friend doc. We must notify ONLY the Inviter and
- * NEVER the Actor/accepter (Req 7.1).
+ * The ledger entry is keyed by the friendship (both uids and the time its
+ * friend documents were created), not by the CloudEvent id, and the
+ * transaction refuses the claim when either direction is already claimed.
+ * So a redelivered event claims nothing, and neither does a later deletion of
+ * another invite between the same two friends: when both had invited each
+ * other, accepting one invite leaves the other behind, and declining that one
+ * later must not announce an acceptance.
  *
- * Disambiguation (Decision D5): the Inviter is the `ownerUid` for whom the mirror
- * `users/{ownerUid}/outgoingInvites/{friendUid}` exists. The reciprocal firing
- * (the accepter's side) finds no such mirror and returns without notifying.
+ * Same failure policy as claimEvent: an unexpected ledger failure proceeds,
+ * because a rare duplicate is better than a lost notification.
+ */
+async function claimInviteAccepted(
+  db: FirebaseFirestore.Firestore,
+  inviterUid: string,
+  accepterUid: string,
+  since: FirebaseFirestore.Timestamp
+): Promise<boolean> {
+  const ledger = db.collection("notificationEvents");
+  const claim = ledger.doc(inviteAcceptedKey(inviterUid, accepterUid, since));
+  const reverse = ledger.doc(inviteAcceptedKey(accepterUid, inviterUid, since));
+  try {
+    return await db.runTransaction(async (tx) => {
+      const [claimSnap, reverseSnap] = await tx.getAll(claim, reverse);
+      if (claimSnap.exists || reverseSnap.exists) return false;
+      tx.create(claim, { at: Date.now() });
+      return true;
+    });
+  } catch (err: any) {
+    console.error("claimInviteAccepted: unexpected ledger failure, proceeding", {
+      inviterUid,
+      accepterUid,
+      error: err?.message,
+    });
+    return true;
+  }
+}
+
+/**
+ * onFriendRequestAccepted — `onDocumentDeleted` trigger on an incoming invite,
+ * `users/{targetUid}/invites/{senderUid}`. It notifies the Inviter (the sender)
+ * and never the Actor (the accepter) (Req 7.1).
  *
- * The friend doc created under the Inviter carries the ACCEPTER's display `name`,
- * which we use for the notification copy (falling back to a `users/{friendUid}`
- * lookup, then "Someone").
+ * Every build with friends (v12 8312d3d, v17 42dd8e0, HEAD) accepts with one
+ * batch: it creates `users/{target}/friends/{sender}` and
+ * `users/{sender}/friends/{target}`, deletes this invite, and deletes the
+ * sender's `users/{sender}/outgoingInvites/{target}` mirror. After that commit
+ * the mirror is gone and the two friend documents look alike, so the direction
+ * comes from the deleted invite: its document id is the sender, which the
+ * rules require on create.
  *
- * Post-commit discipline (Req 9.4): all failures are logged-and-swallowed; the
+ * An invite is also deleted when it is declined or withdrawn, and by
+ * removeFriend, setUserBlocked and account deletion. Only an accept leaves the
+ * friendship in place, so the trigger notifies only when both friend
+ * documents exist, and claimInviteAccepted lets each friendship notify once.
+ *
+ * It replaces onInviteAccepted, which ran on the two friend-document
+ * creations and notified the owner who still held the mirror. A deployed
+ * function cannot change its event type, hence the new name.
+ *
+ * Post-commit discipline (Req 9.4): all failures are logged and swallowed; the
  * handler never re-throws.
  */
-export const onInviteAccepted = onDocumentCreated(
+export const onFriendRequestAccepted = onDocumentDeleted(
   {
     database: "preamble",
-    document: "users/{ownerUid}/friends/{friendUid}",
+    document: "users/{targetUid}/invites/{senderUid}",
   },
   async (event) => {
     try {
-      const ownerUid = event.params?.ownerUid;
-      const friendUid = event.params?.friendUid;
-      // Defensive: missing data/params ⇒ nothing to do (Req 9.4).
-      if (!event.data || !ownerUid || !friendUid) return;
+      const targetUid = event.params?.targetUid;
+      const senderUid = event.params?.senderUid;
+      // Defensive: missing params ⇒ nothing to do (Req 9.4).
+      if (!targetUid || !senderUid || targetUid === senderUid) return;
 
       const db = getFirestore("preamble");
+      const users = db.collection("users");
+      const [inviterSide, accepterSide] = await db.getAll(
+        users.doc(senderUid).collection("friends").doc(targetUid),
+        users.doc(targetUid).collection("friends").doc(senderUid)
+      );
+      // Declined, withdrawn or cleaned up: no friendship, no notification.
+      if (!inviterSide.exists || !accepterSide.exists) return;
+      if (!inviterSide.createTime || !accepterSide.createTime) return;
 
-      // Disambiguate Inviter vs Actor (Decision D5). The Inviter is the owner who
-      // holds the outgoingInvites mirror for this friend. The accepter's side has
-      // no such mirror, so it returns and is never notified (Req 7.1).
-      const mirrorSnap = await db
-        .collection("users")
-        .doc(ownerUid)
-        .collection("outgoingInvites")
-        .doc(friendUid)
-        .get();
-      if (!mirrorSnap.exists) return;
-
-      // Idempotency: skip retries of the same CloudEvent delivery (Req 8.3/8.4).
-      const claimed = await claimEvent(db, event.id);
+      // An accept creates both friend documents in one commit; the later of the
+      // two creation times identifies this friendship.
+      const since = laterOf(inviterSide.createTime, accepterSide.createTime);
+      const claimed = await claimInviteAccepted(db, senderUid, targetUid, since);
       if (!claimed) return;
 
-      // Resolve the accepter's display name: prefer the just-created friend doc's
-      // `name`, then a users/{friendUid} lookup, else "Someone".
+      // The friend document under the Inviter carries the accepter's display
+      // `name`; fall back to a users/{targetUid} lookup, else "Someone".
       let accepterName: string | undefined;
-      const friendData = event.data.data();
-      if (typeof friendData?.name === "string" && friendData.name.length > 0) {
-        accepterName = friendData.name;
+      const friendName = inviterSide.get("name");
+      if (typeof friendName === "string" && friendName.length > 0) {
+        accepterName = friendName;
       } else {
         try {
-          const accepterSnap = await db.collection("users").doc(friendUid).get();
-          const accepterData = accepterSnap.data();
+          const accepterData = (await users.doc(targetUid).get()).data();
           const displayName = accepterData?.displayName ?? accepterData?.name;
           if (typeof displayName === "string" && displayName.length > 0) {
             accepterName = displayName;
           }
         } catch (err: any) {
-          console.error("onInviteAccepted: accepter name lookup failed", {
-            ownerUid,
-            friendUid,
+          console.error("onFriendRequestAccepted: accepter name lookup failed", {
+            senderUid,
+            targetUid,
             error: err?.message,
           });
         }
@@ -243,14 +296,14 @@ export const onInviteAccepted = onDocumentCreated(
       });
 
       // Notify only the Inviter. sendToRecipients skips a missing token (Req 1.5).
-      await sendToRecipients(db, [ownerUid], payload, {
-        function: "onInviteAccepted",
-        ownerUid,
-        friendUid,
-      }, friendUid);
+      await sendToRecipients(db, [senderUid], payload, {
+        function: "onFriendRequestAccepted",
+        senderUid,
+        targetUid,
+      }, targetUid);
     } catch (err: any) {
       // Post-commit trigger: never re-throw (Req 9.4).
-      console.error("onInviteAccepted: unexpected failure", {
+      console.error("onFriendRequestAccepted: unexpected failure", {
         eventId: event.id,
         error: err?.message,
       });

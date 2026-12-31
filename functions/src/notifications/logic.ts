@@ -6,6 +6,25 @@
  * without a Firestore emulator. All side-effecting concerns (token lookup,
  * FCM send, idempotency ledger) live in `social-notifications.ts`.
  */
+import crypto from "crypto";
+
+/**
+ * Idempotency-ledger id for "inviterUid's friend request to accepterUid was
+ * accepted", for the friendship whose friend documents were created at
+ * `since`. The id is a hash, so the ledger stores no uid and two pairs of
+ * uids can never produce the same id.
+ */
+export function inviteAcceptedKey(
+  inviterUid: string,
+  accepterUid: string,
+  since: { seconds: number; nanoseconds: number }
+): string {
+  const digest = crypto
+    .createHash("sha256")
+    .update(JSON.stringify([inviterUid, accepterUid, since.seconds, since.nanoseconds]))
+    .digest("hex");
+  return `invite_accepted_${digest}`;
+}
 
 /** Member status as stored in `memberStates[uid].status`. */
 export type Status =

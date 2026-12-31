@@ -57,6 +57,44 @@ test("an event for a uid that never existed is ignored", async () => {
   assert.equal((await adminDb.doc("users/never-existed").get()).exists, false);
 });
 
+test("events for a live account whose deletion failed are applied", async () => {
+  // Auth is deleted last, so a failed run (here after the sweep's 10 attempts)
+  // leaves the account signed in and paying.
+  await seedUser("failed-live", "Farah");
+  await adminDb.doc("deletedAccounts/failed-live").set({
+    uid: "failed-live", status: "failed", attempts: 10, lastError: "storage: timeout", updatedAt: Date.now(),
+  });
+  const renewal = await postEvent("RENEWAL", "failed-live");
+  assert.equal(renewal.status, 200);
+  assert.equal(renewal.body.success, true);
+  const profile = (await adminDb.doc("users/failed-live").get()).data();
+  assert.equal(profile.is_premium, true);
+  assert.equal(profile.entitlement_tier, "PREMIUM");
+  assert.equal(profile.name, "Farah");
+  assert.equal((await adminDb.doc("deletedAccounts/failed-live").get()).data().status, "failed");
+});
+
+test("a failed deletion whose Auth user is gone still ignores events", async () => {
+  await adminDb.doc("deletedAccounts/failed-gone").set({
+    uid: "failed-gone", status: "failed", attempts: 2, lastError: "storage: timeout", updatedAt: Date.now(),
+  });
+  const { status, body } = await postEvent("RENEWAL", "failed-gone");
+  assert.equal(status, 200);
+  assert.deepEqual(body, { status: "ignored_deleted_account" });
+  assert.equal((await adminDb.doc("users/failed-gone").get()).exists, false);
+});
+
+test("a deletion in progress ignores events while its Auth user still exists", async () => {
+  await seedUser("deleting", "Dev");
+  await adminDb.doc("deletedAccounts/deleting").set({
+    uid: "deleting", status: "in_progress", attempts: 1, updatedAt: Date.now(),
+  });
+  const { status, body } = await postEvent("RENEWAL", "deleting");
+  assert.equal(status, 200);
+  assert.deepEqual(body, { status: "ignored_deleted_account" });
+  assert.equal((await adminDb.doc("users/deleting").get()).data().is_premium, undefined);
+});
+
 test("events for existing users are still applied", async () => {
   // An Auth user whose profile has not been written yet (a first purchase).
   await adminAuth.createUser({ uid: "buyer", email: "buyer@example.com" });
