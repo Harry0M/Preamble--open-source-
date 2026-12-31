@@ -222,4 +222,7 @@
   <plurals name="settings_ai_languages_save">
     <item quantity="other">保存（已选 %d 种）</item>
   </plurals>
+  <!-- Legal page titles (rows in Settings; the pages open on the website) -->
+  <string name="legal_privacy_title">隐私政策</string>
+  <string name="legal_terms_title">条款和条件</string>
 </resources>

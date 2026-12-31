@@ -758,8 +758,6 @@ fun LoginPage(
     val scaleFactor = rememberScaleFactor()
     var isLoading by remember { mutableStateOf(false) }
     var termsAccepted by remember { mutableStateOf(false) }
-    var showPrivacySheet by remember { mutableStateOf(false) }
-    var showTermsSheet by remember { mutableStateOf(false) }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val heroHeight = (maxHeight * 0.28f).coerceIn(110.dp, 210.dp * scaleFactor)
@@ -848,7 +846,7 @@ fun LoginPage(
                             addLink(
                                 androidx.compose.ui.text.LinkAnnotation.Clickable(
                                     tag = "PRIVACY",
-                                    linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.PRIVACY_URL) },
+                                    linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.privacyUrl(context)) },
                                 ),
                                 privacyStart,
                                 privacyEnd,
@@ -859,7 +857,7 @@ fun LoginPage(
                             addLink(
                                 androidx.compose.ui.text.LinkAnnotation.Clickable(
                                     tag = "TERMS",
-                                    linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.TERMS_URL) },
+                                    linkInteractionListener = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.termsUrl(context)) },
                                 ),
                                 termsStart,
                                 termsStart + termsLabel.length,
@@ -964,22 +962,6 @@ fun LoginPage(
                 }
             }
         }
-    }
-
-    if (showPrivacySheet) {
-        LegalDocumentSheet(
-            title = stringResource(R.string.legal_privacy_title),
-            sections = privacyPolicySections(),
-            onDismiss = { showPrivacySheet = false },
-        )
-    }
-
-    if (showTermsSheet) {
-        LegalDocumentSheet(
-            title = stringResource(R.string.legal_terms_title),
-            sections = termsAndConditionsSections(),
-            onDismiss = { showTermsSheet = false },
-        )
     }
 }
 

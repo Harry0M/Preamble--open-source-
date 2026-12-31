@@ -62,8 +62,7 @@ import com.theblankstate.preamble.R
 import com.theblankstate.preamble.billing.PremiumCatalog
 import com.theblankstate.preamble.billing.PremiumState
 import com.theblankstate.preamble.billing.RevenueCatManager
-import com.theblankstate.preamble.ui.screens.LegalDocumentSheet
-import com.theblankstate.preamble.ui.screens.termsAndConditionsSections
+import com.theblankstate.preamble.ui.legal.PolicyLinks
 
 /**
  * The paywall.
@@ -97,7 +96,6 @@ fun PremiumPaywallSheet(
         com.theblankstate.preamble.locale.LanguageCatalog.detectSuggestion(context).countryCode
     }
     var showStudentSheet by remember { mutableStateOf(false) }
-    var showTerms by remember { mutableStateOf(false) }
 
     var isPurchasing by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
@@ -244,7 +242,7 @@ fun PremiumPaywallSheet(
                     }) {
                         Text(stringResource(R.string.paywall_restore), style = MaterialTheme.typography.labelLarge)
                     }
-                    TextButton(onClick = { showTerms = true }) {
+                    TextButton(onClick = { PolicyLinks.open(context, PolicyLinks.termsUrl(context)) }) {
                         Text(
                             stringResource(R.string.billing_terms_link),
                             style = MaterialTheme.typography.labelLarge,
@@ -275,14 +273,6 @@ fun PremiumPaywallSheet(
                 showStudentSheet = false
                 onDismissRequest()
             },
-        )
-    }
-
-    if (showTerms) {
-        LegalDocumentSheet(
-            title = stringResource(R.string.legal_terms_title),
-            sections = termsAndConditionsSections(),
-            onDismiss = { showTerms = false },
         )
     }
 }

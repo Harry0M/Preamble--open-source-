@@ -153,8 +153,6 @@ fun SettingsScreen(
 
     var alarmToneName by remember { mutableStateOf(getCurrentAlarmToneName(context)) }
     var showReviewSheet by remember { mutableStateOf(false) }
-    var showPrivacySheet by remember { mutableStateOf(false) }
-    var showTermsSheet by remember { mutableStateOf(false) }
     var settingsSubscreen by remember { mutableStateOf(SettingsSubscreen.Main) }
     var selectedReport by remember { mutableStateOf<ProblemReport?>(null) }
 
@@ -436,8 +434,8 @@ fun SettingsScreen(
                         SupportAndAboutSubscreen(
                             onOpenReportProblem = { settingsSubscreen = SettingsSubscreen.ReportProblem },
                             onOpenLicenses = { settingsSubscreen = SettingsSubscreen.OssLicenses },
-                            onOpenPrivacy = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.PRIVACY_URL) },
-                            onOpenTerms = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.TERMS_URL) },
+                            onOpenPrivacy = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.privacyUrl(context)) },
+                            onOpenTerms = { com.theblankstate.preamble.ui.legal.PolicyLinks.open(context, com.theblankstate.preamble.ui.legal.PolicyLinks.termsUrl(context)) },
                             onOpenReview = { showReviewSheet = true },
                             scaleFactor = scaleFactor
                         )
@@ -702,22 +700,6 @@ fun SettingsScreen(
                         reviewManager.launchReviewFlow(forceFake = false)
                     }
                 }
-            )
-        }
-
-        if (showPrivacySheet) {
-            LegalDocumentSheet(
-                title = stringResource(R.string.legal_privacy_title),
-                sections = privacyPolicySections(),
-                onDismiss = { showPrivacySheet = false },
-            )
-        }
-
-        if (showTermsSheet) {
-            LegalDocumentSheet(
-                title = stringResource(R.string.legal_terms_title),
-                sections = termsAndConditionsSections(),
-                onDismiss = { showTermsSheet = false },
             )
         }
     }

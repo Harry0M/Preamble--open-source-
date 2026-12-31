@@ -487,3 +487,11 @@ collab/TaskProjection.kt | Preamble user | protocol
 data/AdminTask.kt | Open Now | protocol
 ui/viewmodels/CircleViewModel.kt | Preamble user | protocol
 ui/viewmodels/CircleViewModel.kt | Only the task's author or the Circle admin can change this task. | dead-code
+
+# Converge 2, after the rebase onto ai-intensive 985273f. protocol: exception messages that the
+# compliance UI never shows (DeleteAccountSheet shows delete_account_failed, the safety sheets show
+# safety_*_failed), the seed name of the e2e emulator build, and a BCP 47 script code.
+account/AccountDeletionRepository.kt | The account could not be deleted | protocol
+safety/SafetyRepository.kt | $name failed | protocol
+debug/EmulatorBridge.kt | Alice E2E | protocol
+repository/PmMessageRepository.kt | Hant | protocol

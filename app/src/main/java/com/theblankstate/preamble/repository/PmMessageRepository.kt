@@ -38,8 +38,27 @@ object PmMessageRepository {
         val active: Boolean,
         val targetType: String,  // all, user
         val targetUids: List<String>?,
-        val priority: Int
+        val priority: Int,
+        /** Language of headline/subtitle: en, hi, ja, ko, zh-CN, zh-TW, de, fr, es or it. Missing = "en". */
+        val lang: String = DEFAULT_LANG
     )
+
+    private const val DEFAULT_LANG = "en"
+    private val APP_LANGS = setOf("en", "hi", "ja", "ko", "de", "fr", "es", "it")
+
+    /**
+     * The app language as a pm_messages `lang` tag. Languages the app has no strings for show
+     * English text, so they count as "en".
+     */
+    private fun appLang(context: Context): String {
+        val locale = context.resources.configuration.locales[0]
+        if (locale.language == "zh") {
+            val traditional = locale.script == "Hant" ||
+                (locale.script.isEmpty() && locale.country in setOf("TW", "HK", "MO"))
+            return if (traditional) "zh-TW" else "zh-CN"
+        }
+        return if (locale.language in APP_LANGS) locale.language else DEFAULT_LANG
+    }
 
     private var cachedMessages: List<PmMessage>? = null
 
@@ -50,9 +69,11 @@ object PmMessageRepository {
     fun getMessage(context: Context, type: String, condition: String): PmMessage? {
         val messages = getCachedMessages(context)
         val uid = FirebaseAuth.getInstance().currentUser?.uid
+        val lang = appLang(context)
 
         return messages
             .filter { it.active && it.type == type }
+            .filter { it.lang == lang }
             .filter { it.condition == condition || it.condition == "default" }
             .filter { msg ->
                 // Target check: all = everyone, user = specific UIDs only
@@ -68,9 +89,11 @@ object PmMessageRepository {
     fun getMessages(context: Context, type: String): List<PmMessage> {
         val messages = getCachedMessages(context)
         val uid = FirebaseAuth.getInstance().currentUser?.uid
+        val lang = appLang(context)
 
         return messages
             .filter { it.active && it.type == type }
+            .filter { it.lang == lang }
             .filter { msg ->
                 msg.targetType == "all" || (msg.targetType == "user" && uid != null && msg.targetUids?.contains(uid) == true)
             }
@@ -97,7 +120,8 @@ object PmMessageRepository {
                         active = data["active"] as? Boolean ?: true,
                         targetType = data["targetType"] as? String ?: "all",
                         targetUids = (data["targetUids"] as? List<*>)?.mapNotNull { it as? String },
-                        priority = (data["priority"] as? Long)?.toInt() ?: 0
+                        priority = (data["priority"] as? Long)?.toInt() ?: 0,
+                        lang = (data["lang"] as? String)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_LANG
                     )
                 } catch (e: Exception) {
                     Log.w(TAG, "Error parsing pm_message ${doc.id}", e)
@@ -118,6 +142,7 @@ object PmMessageRepository {
                     put("targetType", msg.targetType)
                     put("targetUids", JSONArray(msg.targetUids ?: emptyList<String>()))
                     put("priority", msg.priority)
+                    put("lang", msg.lang)
                 }
                 jsonArray.put(obj)
             }
@@ -167,7 +192,8 @@ object PmMessageRepository {
                         val uids = obj.optJSONArray("targetUids")
                         if (uids != null) (0 until uids.length()).map { uids.getString(it) } else null
                     },
-                    priority = obj.optInt("priority", 0)
+                    priority = obj.optInt("priority", 0),
+                    lang = obj.optString("lang", DEFAULT_LANG).ifEmpty { DEFAULT_LANG }
                 ))
             }
             cachedMessages = list

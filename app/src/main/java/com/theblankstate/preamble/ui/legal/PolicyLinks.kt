@@ -12,8 +12,23 @@ import com.theblankstate.preamble.R
  * reads in the app is the same text as the store listing and the website.
  */
 object PolicyLinks {
+    private const val SITE = "https://preamble.theblankstate.com"
     const val PRIVACY_URL = "https://preamble.theblankstate.com/privacy"
     const val TERMS_URL = "https://preamble.theblankstate.com/terms"
+
+    /** App languages that have their own /<lang>/privacy and /<lang>/terms pages. */
+    private val LOCALIZED_PAGE_LANGUAGES = setOf("ja", "ko", "de", "fr", "es", "it")
+
+    /** The privacy policy in the app language where the website has it, otherwise in English. */
+    fun privacyUrl(context: Context): String = localized(context, "privacy", PRIVACY_URL)
+
+    /** The terms in the app language where the website has them, otherwise in English. */
+    fun termsUrl(context: Context): String = localized(context, "terms", TERMS_URL)
+
+    private fun localized(context: Context, page: String, english: String): String {
+        val language = context.resources.configuration.locales[0].language
+        return if (language in LOCALIZED_PAGE_LANGUAGES) "$SITE/$language/$page" else english
+    }
     const val DELETE_ACCOUNT_URL = "https://preamble.theblankstate.com/delete-account"
     const val PLAY_SUBSCRIPTIONS_URL =
         "https://play.google.com/store/account/subscriptions?package=com.theblankstate.preamble"

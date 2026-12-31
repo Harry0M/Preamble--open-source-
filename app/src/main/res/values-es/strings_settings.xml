@@ -224,4 +224,7 @@
     <item quantity="many">Guardar (%d seleccionados)</item>
     <item quantity="other">Guardar (%d seleccionados)</item>
   </plurals>
+  <!-- Legal page titles (rows in Settings; the pages open on the website) -->
+  <string name="legal_privacy_title">Política de privacidad</string>
+  <string name="legal_terms_title">Términos y condiciones</string>
 </resources>
