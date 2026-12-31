@@ -2,6 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { MessageSquare, Plus, Trash2, X, RefreshCw, Power } from 'lucide-react';
 import Header from '../components/Header';
 
+// App languages a message can target. Empty means English: no lang is stored.
+const LANGUAGES = [
+  { value: '', label: 'Default (English)' },
+  { value: 'en', label: 'English (en)' },
+  { value: 'hi', label: 'Hindi (hi)' },
+  { value: 'ja', label: 'Japanese (ja)' },
+  { value: 'ko', label: 'Korean (ko)' },
+  { value: 'zh-CN', label: 'Chinese, Simplified (zh-CN)' },
+  { value: 'zh-TW', label: 'Chinese, Traditional (zh-TW)' },
+  { value: 'de', label: 'German (de)' },
+  { value: 'fr', label: 'French (fr)' },
+  { value: 'es', label: 'Spanish (es)' },
+  { value: 'it', label: 'Italian (it)' }
+];
+
 export default function PmMessages() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,6 +27,7 @@ export default function PmMessages() {
   const [condition, setCondition] = useState('default');
   const [headline, setHeadline] = useState('');
   const [subtitle, setSubtitle] = useState('');
+  const [lang, setLang] = useState('');
   const [priority, setPriority] = useState(0);
   const [targetType, setTargetType] = useState('all');
   const [targetUidsInput, setTargetUidsInput] = useState('');
@@ -51,6 +67,7 @@ export default function PmMessages() {
           condition,
           headline: headline.trim(),
           subtitle: subtitle.trim() || null,
+          lang: lang || undefined,
           priority,
           targetType,
           targetUids
@@ -73,6 +90,7 @@ export default function PmMessages() {
     setCondition('default');
     setHeadline('');
     setSubtitle('');
+    setLang('');
     setPriority(0);
     setTargetType('all');
     setTargetUidsInput('');
@@ -168,6 +186,9 @@ export default function PmMessages() {
                   <span className="px-1.5 py-0.5 bg-dark-900 border border-dark-800 text-dark-400 rounded">
                     Priority: {item.priority}
                   </span>
+                  <span className="px-1.5 py-0.5 bg-dark-900 border border-dark-800 text-dark-400 rounded">
+                    Lang: {item.lang || 'default (en)'}
+                  </span>
                 </div>
               </div>
 
@@ -257,6 +278,22 @@ export default function PmMessages() {
                   placeholder="Enter secondary message context..."
                   className="w-full bg-dark-900 border border-dark-800 px-3 py-2.5 rounded text-white focus:outline-none"
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-dark-500 font-bold">Language (Optional)</label>
+                <select
+                  value={lang}
+                  onChange={e => setLang(e.target.value)}
+                  className="w-full bg-dark-900 border border-dark-800 text-white px-3 py-2.5 rounded focus:outline-none"
+                >
+                  {LANGUAGES.map(option => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-dark-500">
+                  The app shows this message only when its language matches. App builds without the language filter show it in every language.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4 border border-dark-800 bg-dark-900/10 p-4 rounded-xl">

@@ -53,8 +53,13 @@ try {
 
 const ADMIN_EMAIL = 'palhariom698@gmail.com';
 const PORT = process.env.PORT || 3000;
+const IS_PRODUCTION = process.env.NODE_ENV === 'production' || !!process.env.K_SERVICE;
 
 const app = express();
+
+// Cloud Run appends the address it received the request from as the last
+// X-Forwarded-For entry; trusting one hop makes req.ip that address.
+if (process.env.K_SERVICE) app.set('trust proxy', 1);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -74,7 +79,7 @@ function sessionCookieOptions() {
   return {
     httpOnly: true,
     sameSite: 'strict',
-    secure: process.env.NODE_ENV === 'production' || !!process.env.K_SERVICE,
+    secure: IS_PRODUCTION,
     path: '/'
   };
 }
@@ -85,7 +90,12 @@ async function adminRoleFor(decoded, { useCache }) {
   if (useCache && cached && cached.expiresAt > Date.now()) return cached.role;
 
   const adminDoc = await firestoreDb.collection('admins').doc(decoded.uid).get();
-  const isSuperAdmin = decoded.email === ADMIN_EMAIL;
+  // The super admin is the Google account itself: the address must be verified
+  // and the sign-in must be Google's, so the same address on another account
+  // or provider does not match.
+  const isSuperAdmin = decoded.email === ADMIN_EMAIL
+    && decoded.email_verified === true
+    && decoded.firebase?.sign_in_provider === 'google.com';
   const role = isSuperAdmin ? 'super_admin' : (adminDoc.exists ? (adminDoc.data()?.role || 'admin') : null);
   adminRoleCache.set(decoded.uid, { role, expiresAt: Date.now() + ADMIN_CHECK_TTL_MS });
   return role;
@@ -122,12 +132,70 @@ async function requireAuth(req, res, next) {
   next();
 }
 
-app.post('/api/auth/login', async (req, res) => {
+// CSRF check on top of SameSite=Strict. Browsers send Origin on every POST,
+// PUT and DELETE, so such a request from another site's page arrives with
+// that site's Origin (or "null") and is refused. Requests without Origin do
+// not come from a web page, so they cannot be cross-site request forgery.
+const ALLOWED_ORIGINS = new Set([
+  'https://preambl-fbea6.web.app',
+  'https://preambl-fbea6.firebaseapp.com'
+]);
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+function isAllowedOrigin(origin) {
+  return ALLOWED_ORIGINS.has(origin) || (!IS_PRODUCTION && LOCAL_ORIGIN.test(origin));
+}
+
+app.use('/api', (req, res, next) => {
+  const origin = req.get('origin');
+  if (SAFE_METHODS.has(req.method) || origin === undefined || isAllowedOrigin(origin)) return next();
+  res.status(403).json({ error: 'Cross-origin request rejected' });
+});
+
+// Login rate limit, per instance and per req.ip: on the run.app URL that is
+// the client; through Firebase Hosting it is the Google front end that
+// forwarded the request, so Hosting visitors share buckets.
+const LOGIN_RATE_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_RATE_MAX = 10;
+const loginAttempts = new Map(); // ip -> { count, resetAt }
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of loginAttempts) {
+    if (entry.resetAt <= now) loginAttempts.delete(ip);
+  }
+}, 60 * 1000).unref();
+
+function loginRateLimit(req, res, next) {
+  const now = Date.now();
+  const ip = req.ip || 'unknown';
+  let entry = loginAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    entry = { count: 0, resetAt: now + LOGIN_RATE_WINDOW_MS };
+    loginAttempts.set(ip, entry);
+  }
+  entry.count += 1;
+  if (entry.count > LOGIN_RATE_MAX) {
+    res.set('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
+    return res.status(429).json({ error: 'Too many login attempts. Try again later.' });
+  }
+  next();
+}
+
+// A session is created only from a sign-in made in the last 5 minutes.
+const LOGIN_MAX_AUTH_AGE_S = 5 * 60;
+
+app.post('/api/auth/login', loginRateLimit, async (req, res) => {
   try {
     const { idToken } = req.body;
-    if (!idToken) return res.status(400).json({ error: 'Missing ID token' });
+    if (!idToken) return res.status(401).json({ error: 'Missing ID token' });
 
-    const decoded = await admin.auth().verifyIdToken(idToken);
+    // checkRevoked also refuses disabled accounts and tokens issued before a revocation.
+    const decoded = await admin.auth().verifyIdToken(idToken, true);
+    if (typeof decoded.auth_time !== 'number' || Date.now() / 1000 - decoded.auth_time > LOGIN_MAX_AUTH_AGE_S) {
+      return res.status(401).json({ error: 'Recent sign-in required. Sign in again.' });
+    }
 
     // Check if UID exists in Firestore 'admins' collection or is the fail-safe ADMIN_EMAIL
     const role = await adminRoleFor(decoded, { useCache: false });
@@ -988,6 +1056,10 @@ app.get('/api/notifications/history', requireAuth, async (req, res) => {
 
 // ─── PERSONAL MODE MESSAGE OVERRIDES ───
 
+// App languages a message can target. A message without lang is English, so
+// an empty choice leaves the field out of the document.
+const PM_LANGS = ['en', 'hi', 'ja', 'ko', 'zh-CN', 'zh-TW', 'de', 'fr', 'es', 'it'];
+
 app.get('/api/pm-messages', requireAuth, async (req, res) => {
   try {
     const snap = await firestoreDb.collection('pm_messages').orderBy('createdAt', 'desc').get();
@@ -1001,6 +1073,10 @@ app.get('/api/pm-messages', requireAuth, async (req, res) => {
 
 app.post('/api/pm-messages', requireAuth, async (req, res) => {
   try {
+    const lang = req.body.lang || null;
+    if (lang !== null && !PM_LANGS.includes(lang)) {
+      return res.status(400).json({ error: 'Invalid language' });
+    }
     const id = generateId();
     const msg = {
       type: req.body.type || 'greeting',
@@ -1014,6 +1090,7 @@ app.post('/api/pm-messages', requireAuth, async (req, res) => {
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
+    if (lang) msg.lang = lang;
     await firestoreDb.collection('pm_messages').doc(id).set(msg);
     res.json({ success: true, id, message: msg });
   } catch (err) {
@@ -1027,6 +1104,10 @@ app.put('/api/pm-messages/:id', requireAuth, async (req, res) => {
     const updates = { ...req.body, updatedAt: Date.now() };
     delete updates.id;
     if (updates.priority) updates.priority = parseInt(updates.priority);
+    if ('lang' in updates) {
+      if (!updates.lang) updates.lang = admin.firestore.FieldValue.delete();
+      else if (!PM_LANGS.includes(updates.lang)) return res.status(400).json({ error: 'Invalid language' });
+    }
 
     await firestoreDb.collection('pm_messages').doc(req.params.id).update(updates);
     res.json({ success: true });
