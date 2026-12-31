@@ -336,4 +336,18 @@
   <string name="social_selected">Selezionato</string>
   <string name="social_err_share_task_saved">Impossibile condividere l\'attività con i collaboratori. La tua copia è stata salvata.</string>
   <string name="social_err_share_task_kept">Impossibile condividere «%1$s» con i collaboratori. La tua copia è salvata.</string>
+  <!-- Rejection reasons of the Circle, shared-task, status and reaction ops (const val, mapped by SocialErrorText) -->
+  <string name="social_err_circle_not_friend">Solo gli amici possono essere aggiunti a un cerchio.</string>
+  <string name="social_err_circle_already_member">Questa persona fa già parte di questo cerchio.</string>
+  <string name="social_err_circle_full">Questo cerchio ha raggiunto il numero massimo di membri.</string>
+  <string name="social_err_circle_admin_leave">Elimina il cerchio invece di abbandonarlo.</string>
+  <string name="social_err_circle_admin_remove_self">Elimina il cerchio invece di rimuovere te stesso.</string>
+  <string name="social_err_circle_not_admin">Solo l\'admin del cerchio può modificare i membri.</string>
+  <string name="social_err_circle_not_member">Questa persona non fa parte di questo cerchio.</string>
+  <string name="social_err_transfer_non_member">Il nuovo admin deve essere già membro dell\'attività.</string>
+  <string name="social_err_transfer_to_admin">Scegli un membro diverso dall\'admin attuale.</string>
+  <string name="social_err_not_task_member_self">Non sei membro di questa attività.</string>
+  <string name="social_err_task_not_pending">Questa attività non è in attesa.</string>
+  <string name="social_err_task_not_accepted">Questa attività deve essere accettata prima di poter essere completata.</string>
+  <string name="social_err_reaction_invalid">Questa emoji non è una reazione consentita.</string>
 </resources>

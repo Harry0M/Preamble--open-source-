@@ -316,4 +316,18 @@
   <string name="social_selected">選択済み</string>
   <string name="social_err_share_task_saved">共同作業者とタスクを共有できませんでした。あなたのコピーは保存されています。</string>
   <string name="social_err_share_task_kept">「%1$s」を共同作業者と共有できませんでした。あなたのコピーは保存されています。</string>
+  <!-- Rejection reasons of the Circle, shared-task, status and reaction ops (const val, mapped by SocialErrorText) -->
+  <string name="social_err_circle_not_friend">サークルに追加できるのは友達だけです。</string>
+  <string name="social_err_circle_already_member">この人はすでにこのサークルのメンバーです。</string>
+  <string name="social_err_circle_full">このサークルはメンバー数の上限に達しています。</string>
+  <string name="social_err_circle_admin_leave">サークルから抜けるのではなく、サークルを削除してください。</string>
+  <string name="social_err_circle_admin_remove_self">自分をメンバーから外すのではなく、サークルを削除してください。</string>
+  <string name="social_err_circle_not_admin">メンバーを変更できるのはサークルの管理者だけです。</string>
+  <string name="social_err_circle_not_member">この人はこのサークルのメンバーではありません。</string>
+  <string name="social_err_transfer_non_member">新しい管理者は、すでにタスクのメンバーである必要があります。</string>
+  <string name="social_err_transfer_to_admin">現在の管理者以外のメンバーを選んでください。</string>
+  <string name="social_err_not_task_member_self">あなたはこのタスクのメンバーではありません。</string>
+  <string name="social_err_task_not_pending">このタスクは保留中ではありません。</string>
+  <string name="social_err_task_not_accepted">完了にする前に、このタスクを承認する必要があります。</string>
+  <string name="social_err_reaction_invalid">その絵文字はリアクションに使えません。</string>
 </resources>

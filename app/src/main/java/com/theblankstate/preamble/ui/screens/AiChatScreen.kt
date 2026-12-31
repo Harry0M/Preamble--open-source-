@@ -1470,7 +1470,11 @@ private fun MetadataRow(items: List<AiRenderItem>) {
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
             ) {
                 Text(
-                    stringResource(R.string.ai_card_metadata, localizedRenderText(item.label.orEmpty()), item.value.orEmpty()),
+                    stringResource(
+                        R.string.ai_card_metadata,
+                        localizedRenderText(item.label.orEmpty()),
+                        localizedMetadataValue(item.label.orEmpty(), item.value.orEmpty()),
+                    ),
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

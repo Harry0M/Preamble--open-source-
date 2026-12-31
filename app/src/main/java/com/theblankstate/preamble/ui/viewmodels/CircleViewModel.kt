@@ -102,7 +102,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
         val uid = currentUid ?: return
         val normalized = CircleDocument.normalizeName(name)
         if (normalized.isEmpty()) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_EMPTY_NAME)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_EMPTY_NAME))
             return
         }
 
@@ -137,7 +137,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
     fun renameCircle(circle: Circle, newName: String) {
         val normalized = CircleDocument.normalizeName(newName)
         if (normalized.isEmpty()) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_EMPTY_NAME)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_EMPTY_NAME))
             return
         }
 
@@ -164,15 +164,15 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
     fun addMember(circle: Circle, friend: Friend) {
         // Friends-only gate (Req 4.3, Decision D6): only a uid in the user's friend list may be added.
         if (_friends.value.none { it.uid == friend.uid }) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_NOT_FRIEND)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_NOT_FRIEND))
             return
         }
         if (friend.uid in circle.memberUids) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_ALREADY_MEMBER)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_ALREADY_MEMBER))
             return
         }
         if (circle.memberUids.size + 1 > CircleDocument.MAX_MEMBERS) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_CIRCLE_FULL)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_CIRCLE_FULL))
             return
         }
 
@@ -212,11 +212,11 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun removeMember(circle: Circle, memberUid: String) {
         if (memberUid == circle.adminUid) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_ADMIN_CANNOT_REMOVE_SELF)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_ADMIN_CANNOT_REMOVE_SELF))
             return
         }
         if (memberUid !in circle.memberUids) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_NOT_A_MEMBER)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_NOT_A_MEMBER))
             return
         }
 
@@ -253,7 +253,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
     fun leaveCircle(circle: Circle) {
         val uid = currentUid ?: return
         if (uid == circle.adminUid) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_ADMIN_CANNOT_LEAVE)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_ADMIN_CANNOT_LEAVE))
             return
         }
 
@@ -277,7 +277,7 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteCircle(circle: Circle) {
         val uid = currentUid ?: return
         if (uid != circle.adminUid) {
-            _uiState.value = CircleUiState.Error(CircleMemberOps.REASON_NOT_ADMIN)
+            _uiState.value = CircleUiState.Error(reasonText(CircleMemberOps.REASON_NOT_ADMIN))
             return
         }
 
@@ -481,6 +481,8 @@ class CircleViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun str(@StringRes id: Int, vararg args: Any): String = getApplication<Application>().getString(id, *args)
+
+    private fun reasonText(reason: String): String = SocialErrorText.localize(getApplication(), reason)
 
     private fun Throwable.userMessage(fallback: String): String = when {
         // A timeout's technical message is not useful to the user; use the caller's friendly text.

@@ -264,7 +264,17 @@ object AiReminderEngine {
     fun ensureChannel(context: Context) {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        val existing = nm.getNotificationChannel(CHANNEL_ID)
+        if (existing != null) {
+            // Android updates only the name and description of an existing channel, so this
+            // keeps them in the app language without touching the user's channel settings.
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.ai_rem_channel_name), existing.importance).apply {
+                    description = context.getString(R.string.ai_rem_channel_desc)
+                }
+            )
+            return
+        }
         val ch = NotificationChannel(
             CHANNEL_ID,
             context.getString(R.string.ai_rem_channel_name),

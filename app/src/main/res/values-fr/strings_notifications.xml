@@ -45,7 +45,7 @@
     <item quantity="other">+%1$d autres</item>
   </plurals>
   <string name="notif_day_new_year">Nouvel An</string>
-  <string name="notif_day_republic">Fête de la République</string>
+  <string name="notif_day_republic">Fête de la République indienne</string>
   <string name="notif_day_valentine">Saint-Valentin</string>
   <string name="notif_day_women">Journée de la femme</string>
   <string name="notif_day_april_fools">Poisson d\'avril</string>
@@ -53,10 +53,10 @@
   <string name="notif_day_may">Fête du Travail</string>
   <string name="notif_day_environment">Journée de l\'environnement</string>
   <string name="notif_day_yoga">Journée du yoga</string>
-  <string name="notif_day_independence">Fête de l\'Indépendance</string>
+  <string name="notif_day_independence">Fête de l\'Indépendance de l\'Inde</string>
   <string name="notif_day_gandhi">Gandhi Jayanti</string>
   <string name="notif_day_halloween">Halloween</string>
-  <string name="notif_day_children">Journée de l\'enfance</string>
+  <string name="notif_day_children">Journée des enfants en Inde</string>
   <string name="notif_day_christmas">Noël</string>
   <string name="notif_day_new_years_eve">Saint-Sylvestre</string>
   <!-- Morning briefing (6 AM) -->
@@ -85,7 +85,7 @@
     <item quantity="many">Bonjour ! %1$d tâches aujourd\'hui. La semaine est à moitié faite — gardez le rythme.</item>
     <item quantity="other">Bonjour ! %1$d tâches aujourd\'hui. La semaine est à moitié faite — gardez le rythme.</item>
   </plurals>
-  <string name="notif_morning_thu_title">Le point du jeudi �️</string>
+  <string name="notif_morning_thu_title">Le point du jeudi</string>
   <plurals name="notif_morning_thu_body">
     <item quantity="one">Bientôt vendredi ! %1$d tâche à traiter aujourd\'hui. Finissez en beauté.</item>
     <item quantity="many">Bientôt vendredi ! %1$d tâches à traiter aujourd\'hui. Finissez en beauté.</item>

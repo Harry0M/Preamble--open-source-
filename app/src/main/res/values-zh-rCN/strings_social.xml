@@ -316,4 +316,18 @@
   <string name="social_selected">已选择</string>
   <string name="social_err_share_task_saved">无法与协作者共享任务。你的副本已保存。</string>
   <string name="social_err_share_task_kept">无法与协作者共享“%1$s”。你的副本已保存。</string>
+  <!-- Rejection reasons of the Circle, shared-task, status and reaction ops (const val, mapped by SocialErrorText) -->
+  <string name="social_err_circle_not_friend">只能将好友添加到圈子。</string>
+  <string name="social_err_circle_already_member">此人已在这个圈子中。</string>
+  <string name="social_err_circle_full">这个圈子的成员已达上限。</string>
+  <string name="social_err_circle_admin_leave">请删除圈子，而不是退出圈子。</string>
+  <string name="social_err_circle_admin_remove_self">请删除圈子，而不是移除自己。</string>
+  <string name="social_err_circle_not_admin">只有圈子管理员可以更改成员。</string>
+  <string name="social_err_circle_not_member">此人不在这个圈子中。</string>
+  <string name="social_err_transfer_non_member">新管理员必须已是任务成员。</string>
+  <string name="social_err_transfer_to_admin">请选择当前管理员以外的成员。</string>
+  <string name="social_err_not_task_member_self">你不是此任务的成员。</string>
+  <string name="social_err_task_not_pending">此任务不处于待处理状态。</string>
+  <string name="social_err_task_not_accepted">必须先接受此任务才能完成。</string>
+  <string name="social_err_reaction_invalid">该表情不能用作回应。</string>
 </resources>

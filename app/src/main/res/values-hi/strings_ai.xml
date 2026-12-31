@@ -358,4 +358,6 @@
   <string name="ai_sugg_50">मेरी आदतों की स्ट्रीक का सारांश दो</string>
   <string name="ai_sugg_51">अगले मंगलवार डॉक्टर का अपॉइंटमेंट जोड़ो</string>
   <string name="ai_sugg_52">दिन के अंत का रिफ़्लेक्शन नोट तैयार करो</string>
+  <!-- Joins the details of a tool result (Date: ..., Priority: ...), one pair at a time -->
+  <string name="ai_tool_details_join">%1$s, %2$s</string>
 </resources>

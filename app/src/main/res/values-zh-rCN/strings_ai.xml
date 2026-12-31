@@ -354,4 +354,6 @@
   <string name="ai_sugg_50">总结我的习惯连续记录</string>
   <string name="ai_sugg_51">下周二添加看医生预约</string>
   <string name="ai_sugg_52">准备一份今日复盘笔记</string>
+  <!-- Joins the details of a tool result (Date: ..., Priority: ...), one pair at a time -->
+  <string name="ai_tool_details_join">%1$s，%2$s</string>
 </resources>

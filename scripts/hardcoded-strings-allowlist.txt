@@ -457,3 +457,33 @@ viewmodel/TaskViewModel.kt | Anonymous User | protocol
 viewmodel/TaskViewModel.kt | TaskViewModel | log
 viewmodel/TaskViewModel.kt | Collaborative assignment failed; retaining local copy | log
 viewmodel/TaskViewModel.kt | yyyy-MM-dd HH:mm | format-pattern
+
+# Converge 2: sentence-like const val values (the check now scans them).
+# protocol: rejection reasons returned by the pure ops objects, mapped to social_err_* by
+# ui/viewmodels/SocialErrorText.kt wherever they are shown; the display-name fallback written to
+# shared Firestore documents; the HTTP auth scheme; the broadcast fallback label, which
+# AdminTaskDetailSheet compares and shows as admin_open_now. dead-code: an unreferenced constant.
+billing/StudentVerificationRepository.kt | Bearer | protocol
+circles/CircleDocument.kt | Preamble user | protocol
+circles/CircleMemberOps.kt | Only friends can be added to a Circle. | protocol
+circles/CircleMemberOps.kt | That person is already in this Circle. | protocol
+circles/CircleMemberOps.kt | This Circle has reached the maximum number of members. | protocol
+circles/CircleMemberOps.kt | Delete the Circle instead of leaving it. | protocol
+circles/CircleMemberOps.kt | Delete the Circle instead of removing yourself. | protocol
+circles/CircleMemberOps.kt | Only the Circle admin can change membership. | protocol
+circles/CircleMemberOps.kt | That person is not in this Circle. | protocol
+circles/CircleMemberOps.kt | A Circle name is required. | protocol
+circles/CircleMemberOps.kt | Preamble user | protocol
+circles/CircleTask.kt | Preamble user | protocol
+collab/CollaborativeDocument.kt | Preamble user | protocol
+collab/CollaborativeMemberOps.kt | The new admin must already be a task member. | protocol
+collab/CollaborativeMemberOps.kt | Choose a member other than the current admin. | protocol
+collab/CollaborativeMemberOps.kt | You are not a member of this task. | protocol
+collab/InviteValidation.kt | Preamble user | protocol
+collab/MemberStatusTransitions.kt | This task is not in a pending state. | protocol
+collab/MemberStatusTransitions.kt | This task must be accepted before it can be completed. | protocol
+collab/Reactions.kt | That emoji is not an allowed reaction. | protocol
+collab/TaskProjection.kt | Preamble user | protocol
+data/AdminTask.kt | Open Now | protocol
+ui/viewmodels/CircleViewModel.kt | Preamble user | protocol
+ui/viewmodels/CircleViewModel.kt | Only the task's author or the Circle admin can change this task. | dead-code

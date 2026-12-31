@@ -39,7 +39,7 @@
     <item quantity="other">외 %1$d개</item>
   </plurals>
   <string name="notif_day_new_year">새해</string>
-  <string name="notif_day_republic">공화국의 날</string>
+  <string name="notif_day_republic">인도 공화국의 날</string>
   <string name="notif_day_valentine">밸런타인데이</string>
   <string name="notif_day_women">세계 여성의 날</string>
   <string name="notif_day_april_fools">만우절</string>
@@ -47,10 +47,10 @@
   <string name="notif_day_may">노동절</string>
   <string name="notif_day_environment">환경의 날</string>
   <string name="notif_day_yoga">세계 요가의 날</string>
-  <string name="notif_day_independence">독립기념일</string>
+  <string name="notif_day_independence">인도 독립기념일</string>
   <string name="notif_day_gandhi">간디 탄생 기념일</string>
   <string name="notif_day_halloween">핼러윈</string>
-  <string name="notif_day_children">어린이날</string>
+  <string name="notif_day_children">인도 어린이날</string>
   <string name="notif_day_christmas">크리스마스</string>
   <string name="notif_day_new_years_eve">새해 전날</string>
   <!-- Morning briefing (6 AM) -->
@@ -71,7 +71,7 @@
   <plurals name="notif_morning_wed_body">
     <item quantity="other">좋은 아침이에요! 오늘 할 일은 %1$d개입니다. 한 주의 절반이 지났어요 — 리듬을 유지하세요.</item>
   </plurals>
-  <string name="notif_morning_thu_title">목요일 체크인 �️</string>
+  <string name="notif_morning_thu_title">목요일 체크인</string>
   <plurals name="notif_morning_thu_body">
     <item quantity="other">곧 금요일이에요! 오늘 처리할 할 일이 %1$d개 있습니다. 끝까지 힘내세요.</item>
   </plurals>

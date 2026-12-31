@@ -336,4 +336,18 @@
   <string name="social_selected">Seleccionado</string>
   <string name="social_err_share_task_saved">No se pudo compartir la tarea con los colaboradores. Tu copia se guardó.</string>
   <string name="social_err_share_task_kept">No se pudo compartir «%1$s» con los colaboradores. Tu copia está guardada.</string>
+  <!-- Rejection reasons of the Circle, shared-task, status and reaction ops (const val, mapped by SocialErrorText) -->
+  <string name="social_err_circle_not_friend">Solo puedes añadir amigos a un círculo.</string>
+  <string name="social_err_circle_already_member">Esa persona ya está en este círculo.</string>
+  <string name="social_err_circle_full">Este círculo ha alcanzado el número máximo de miembros.</string>
+  <string name="social_err_circle_admin_leave">Elimina el círculo en lugar de salir de él.</string>
+  <string name="social_err_circle_admin_remove_self">Elimina el círculo en lugar de quitarte a ti mismo.</string>
+  <string name="social_err_circle_not_admin">Solo el admin del círculo puede cambiar los miembros.</string>
+  <string name="social_err_circle_not_member">Esa persona no está en este círculo.</string>
+  <string name="social_err_transfer_non_member">El nuevo admin ya debe ser miembro de la tarea.</string>
+  <string name="social_err_transfer_to_admin">Elige un miembro distinto del admin actual.</string>
+  <string name="social_err_not_task_member_self">No eres miembro de esta tarea.</string>
+  <string name="social_err_task_not_pending">Esta tarea no está pendiente.</string>
+  <string name="social_err_task_not_accepted">Debes aceptar esta tarea antes de completarla.</string>
+  <string name="social_err_reaction_invalid">Ese emoji no es una reacción permitida.</string>
 </resources>

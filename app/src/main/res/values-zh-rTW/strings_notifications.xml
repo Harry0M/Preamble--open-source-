@@ -39,7 +39,7 @@
     <item quantity="other">還有 %1$d 個</item>
   </plurals>
   <string name="notif_day_new_year">元旦</string>
-  <string name="notif_day_republic">共和國日</string>
+  <string name="notif_day_republic">印度共和國日</string>
   <string name="notif_day_valentine">情人節</string>
   <string name="notif_day_women">婦女節</string>
   <string name="notif_day_april_fools">愚人節</string>
@@ -47,10 +47,10 @@
   <string name="notif_day_may">勞動節</string>
   <string name="notif_day_environment">環境日</string>
   <string name="notif_day_yoga">瑜伽日</string>
-  <string name="notif_day_independence">獨立紀念日</string>
+  <string name="notif_day_independence">印度獨立紀念日</string>
   <string name="notif_day_gandhi">甘地誕辰紀念日</string>
   <string name="notif_day_halloween">萬聖節</string>
-  <string name="notif_day_children">兒童節</string>
+  <string name="notif_day_children">印度兒童節</string>
   <string name="notif_day_christmas">聖誕節</string>
   <string name="notif_day_new_years_eve">跨年夜</string>
   <!-- Morning briefing (6 AM) -->
@@ -71,7 +71,7 @@
   <plurals name="notif_morning_wed_body">
     <item quantity="other">早安！今天有 %1$d 個任務。一週已過半 — 保持節奏。</item>
   </plurals>
-  <string name="notif_morning_thu_title">週四打卡 �️</string>
+  <string name="notif_morning_thu_title">週四打卡</string>
   <plurals name="notif_morning_thu_body">
     <item quantity="other">快到週五了！今天要處理 %1$d 個任務。堅持到底。</item>
   </plurals>

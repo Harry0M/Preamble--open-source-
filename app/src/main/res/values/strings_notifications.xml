@@ -41,7 +41,7 @@
     <item quantity="other">+%1$d more</item>
   </plurals>
   <string name="notif_day_new_year">New Year</string>
-  <string name="notif_day_republic">Republic Day</string>
+  <string name="notif_day_republic">Indian Republic Day</string>
   <string name="notif_day_valentine">Valentine\'s Day</string>
   <string name="notif_day_women">Women\'s Day</string>
   <string name="notif_day_april_fools">April Fools</string>
@@ -49,10 +49,10 @@
   <string name="notif_day_may">May Day</string>
   <string name="notif_day_environment">Environment Day</string>
   <string name="notif_day_yoga">Yoga Day</string>
-  <string name="notif_day_independence">Independence Day</string>
+  <string name="notif_day_independence">Indian Independence Day</string>
   <string name="notif_day_gandhi">Gandhi Jayanti</string>
   <string name="notif_day_halloween">Halloween</string>
-  <string name="notif_day_children">Children\'s Day</string>
+  <string name="notif_day_children">Children\'s Day (India)</string>
   <string name="notif_day_christmas">Christmas</string>
   <string name="notif_day_new_years_eve">New Year\'s Eve</string>
   <!-- Morning briefing (6 AM) -->
@@ -77,7 +77,7 @@
     <item quantity="one">Good morning! %1$d task today. Halfway through the week — keep the rhythm.</item>
     <item quantity="other">Good morning! %1$d tasks today. Halfway through the week — keep the rhythm.</item>
   </plurals>
-  <string name="notif_morning_thu_title">Thursday Check-In �️</string>
+  <string name="notif_morning_thu_title">Thursday Check-In</string>
   <plurals name="notif_morning_thu_body">
     <item quantity="one">Almost Friday! %1$d task to tackle today. Finish strong.</item>
     <item quantity="other">Almost Friday! %1$d tasks to tackle today. Finish strong.</item>

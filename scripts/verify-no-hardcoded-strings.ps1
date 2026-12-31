@@ -10,7 +10,9 @@ param([string[]]$Include = @())
 # ${...} templates, it holds a run of 2+ letters and has whitespace, starts
 # with a capital followed by a lowercase letter, or carries a template. Not
 # candidates: identifiers and paths (^[a-z0-9_.:/-]+$), ALL_CAPS, URLs. Lines
-# containing 'Log.', 'const val', '@Query(' or '@Suppress' are skipped.
+# containing 'Log.', '@Query(' or '@Suppress' are skipped. On a 'const val'
+# line only a value that starts with a capital and holds whitespace is a
+# candidate.
 # XML (res/layout, res/xml): android:text|hint|contentDescription|label|title
 # values that do not start with @ or ?.
 #
@@ -90,8 +92,10 @@ foreach ($f in (Get-ChildItem $javaRoot -Recurse -Filter *.kt)) {
         if (-not $m.Groups[1].Success) { continue }
         while ($lineNo + 1 -lt $lineStarts.Count -and $lineStarts[$lineNo + 1] -le $m.Index) { $lineNo++ }
         $src = $lines[$lineNo]
-        if ($src.Contains("Log.") -or $src.Contains("const val") -or $src.Contains("@Query(") -or $src.Contains("@Suppress")) { continue }
+        if ($src.Contains("Log.") -or $src.Contains("@Query(") -or $src.Contains("@Suppress")) { continue }
         $lit = $m.Groups[1].Value
+        # A const val is a key or a URL unless its value reads like a sentence.
+        if ($src.Contains("const val") -and -not ($lit -cmatch '^\p{Lu}' -and $lit -match '\s')) { continue }
         if ($lit -cmatch '^[a-z0-9_.:/-]+$') { continue }
         if ($lit -cmatch '^[A-Z0-9_]+$') { continue }
         if ($lit -match '^[a-zA-Z][a-zA-Z0-9+.-]*://') { continue }

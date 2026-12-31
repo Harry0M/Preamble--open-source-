@@ -1021,7 +1021,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         val updatedReactions: List<TaskReaction> =
             when (val result = Reactions.apply(reactionsMap, uid, emoji, null, now)) {
                 is Reactions.ReactionResult.Rejected -> {
-                    _uiState.value = WorkspaceUiState.Error(result.reason)
+                    _uiState.value = WorkspaceUiState.Error(SocialErrorText.localize(getApplication(), result.reason))
                     return
                 }
                 is Reactions.ReactionResult.Updated ->

@@ -78,7 +78,7 @@
     <item quantity="one">सुप्रभात! आज %1$d टास्क है। आधा हफ़्ता निकल गया — लय बनाए रखें।</item>
     <item quantity="other">सुप्रभात! आज %1$d टास्क हैं। आधा हफ़्ता निकल गया — लय बनाए रखें।</item>
   </plurals>
-  <string name="notif_morning_thu_title">गुरुवार का चेक-इन �️</string>
+  <string name="notif_morning_thu_title">गुरुवार का चेक-इन</string>
   <plurals name="notif_morning_thu_body">
     <item quantity="one">लगभग शुक्रवार! आज %1$d टास्क निपटाना है। ज़ोरदार तरीके से खत्म करें।</item>
     <item quantity="other">लगभग शुक्रवार! आज %1$d टास्क निपटाने हैं। ज़ोरदार तरीके से खत्म करें।</item>

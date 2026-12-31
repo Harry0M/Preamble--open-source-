@@ -128,6 +128,13 @@ class TaskNotificationService : Service() {
                 return // Use existing channel
             }
         } else if (existing != null) {
+            // Android updates only the name and description of an existing channel, so this
+            // keeps them in the app language without touching the user's channel settings.
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel_tasks), existing.importance).apply {
+                    description = getString(R.string.notif_channel_tasks_desc)
+                }
+            )
             return
         }
 

@@ -362,4 +362,6 @@
   <string name="ai_sugg_50">Résume mes séries d\'habitudes</string>
   <string name="ai_sugg_51">Ajoute un rendez-vous médical mardi prochain</string>
   <string name="ai_sugg_52">Prépare une note de bilan de fin de journée</string>
+  <!-- Joins the details of a tool result (Date: ..., Priority: ...), one pair at a time -->
+  <string name="ai_tool_details_join">%1$s, %2$s</string>
 </resources>

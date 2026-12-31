@@ -108,7 +108,7 @@
   <string name="ai_card_reminder_dtg">Reminder set for %1$s at %2$s tagged %3$s</string>
   <!-- Chat cards: TaskTools result sentences -->
   <string name="ai_tool_task_added">Task \"%1$s\" added successfully</string>
-  <string name="ai_tool_task_added_details">Task \"%1$s\" added successfully %2$s</string>
+  <string name="ai_tool_task_added_details">Task \"%1$s\" added successfully (%2$s)</string>
   <string name="ai_tool_task_modified">Task \"%1$s\" modified successfully</string>
   <string name="ai_tool_task_deleted">Task \"%1$s\" deleted successfully</string>
   <string name="ai_tool_task_completed">Task \"%1$s\" marked as completed ✓</string>
@@ -358,4 +358,6 @@
   <string name="ai_sugg_50">Summarize my habit streaks</string>
   <string name="ai_sugg_51">Add doctor appointment next Tuesday</string>
   <string name="ai_sugg_52">Prepare end-of-day reflection note</string>
+  <!-- Joins the details of a tool result (Date: ..., Priority: ...), one pair at a time -->
+  <string name="ai_tool_details_join">%1$s, %2$s</string>
 </resources>

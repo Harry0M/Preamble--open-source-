@@ -326,4 +326,18 @@
   <string name="social_selected">चुना गया</string>
   <string name="social_err_share_task_saved">सहयोगियों के साथ टास्क शेयर नहीं हो सका। आपकी कॉपी सेव हो गई है।</string>
   <string name="social_err_share_task_kept">\"%1$s\" सहयोगियों के साथ शेयर नहीं हो सका। आपकी कॉपी सेव है।</string>
+  <!-- Rejection reasons of the Circle, shared-task, status and reaction ops (const val, mapped by SocialErrorText) -->
+  <string name="social_err_circle_not_friend">सर्कल में सिर्फ़ दोस्तों को जोड़ा जा सकता है।</string>
+  <string name="social_err_circle_already_member">यह व्यक्ति पहले से इस सर्कल में है।</string>
+  <string name="social_err_circle_full">यह सर्कल सदस्यों की अधिकतम संख्या तक पहुँच गया है।</string>
+  <string name="social_err_circle_admin_leave">सर्कल छोड़ने के बजाय उसे डिलीट करें।</string>
+  <string name="social_err_circle_admin_remove_self">ख़ुद को हटाने के बजाय सर्कल डिलीट करें।</string>
+  <string name="social_err_circle_not_admin">सिर्फ़ सर्कल का एडमिन सदस्य बदल सकता है।</string>
+  <string name="social_err_circle_not_member">यह व्यक्ति इस सर्कल में नहीं है।</string>
+  <string name="social_err_transfer_non_member">नया एडमिन पहले से टास्क का सदस्य होना चाहिए।</string>
+  <string name="social_err_transfer_to_admin">मौजूदा एडमिन के अलावा कोई और सदस्य चुनें।</string>
+  <string name="social_err_not_task_member_self">आप इस टास्क के सदस्य नहीं हैं।</string>
+  <string name="social_err_task_not_pending">यह टास्क पेंडिंग स्थिति में नहीं है।</string>
+  <string name="social_err_task_not_accepted">इस टास्क को पूरा करने से पहले स्वीकार करना होगा।</string>
+  <string name="social_err_reaction_invalid">यह इमोजी रिएक्शन के लिए मान्य नहीं है।</string>
 </resources>

@@ -514,7 +514,13 @@ fun AiReminderSettingsCard() {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.ai_rem_time), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "%02d:%02d".format(hour, minute),
+                            LocaleFormats.format(
+                                java.util.Calendar.getInstance().apply {
+                                    set(java.util.Calendar.HOUR_OF_DAY, hour)
+                                    set(java.util.Calendar.MINUTE, minute)
+                                }.time,
+                                LocaleFormats.TIME,
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )

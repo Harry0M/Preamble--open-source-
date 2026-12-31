@@ -354,4 +354,6 @@
   <string name="ai_sugg_50">습관 연속 기록 요약</string>
   <string name="ai_sugg_51">다음 주 화요일 병원 예약 추가</string>
   <string name="ai_sugg_52">하루 마무리 회고 메모 준비</string>
+  <!-- Joins the details of a tool result (Date: ..., Priority: ...), one pair at a time -->
+  <string name="ai_tool_details_join">%1$s, %2$s</string>
 </resources>

@@ -2,10 +2,15 @@ package com.theblankstate.preamble.ui.viewmodels
 
 import android.content.Context
 import com.theblankstate.preamble.R
+import com.theblankstate.preamble.circles.CircleMemberOps
+import com.theblankstate.preamble.collab.CollaborativeMemberOps
+import com.theblankstate.preamble.collab.MemberStatusTransitions
+import com.theblankstate.preamble.collab.Reactions
 
 /**
  * Maps the English messages thrown by the social repositories (WorkspaceRepository,
- * CircleRepository, CollaborativeMemberOps) to display strings.
+ * CircleRepository, CollaborativeMemberOps) and the rejection reasons of the Circle, shared-task,
+ * status and reaction ops to display strings.
  *
  * The repositories keep throwing English: the messages are internal, they reach the user only
  * through the view models' error states, and keeping them fixed keeps the repositories free of
@@ -52,6 +57,20 @@ internal object SocialErrorText {
             "Circle no longer exists" -> R.string.social_err_circle_gone
             "A task title is required" -> R.string.social_err_title_required
             "Sign in to use Circles" -> R.string.social_err_sign_in_circles
+            CircleMemberOps.REASON_NOT_FRIEND -> R.string.social_err_circle_not_friend
+            CircleMemberOps.REASON_ALREADY_MEMBER -> R.string.social_err_circle_already_member
+            CircleMemberOps.REASON_CIRCLE_FULL -> R.string.social_err_circle_full
+            CircleMemberOps.REASON_ADMIN_CANNOT_LEAVE -> R.string.social_err_circle_admin_leave
+            CircleMemberOps.REASON_ADMIN_CANNOT_REMOVE_SELF -> R.string.social_err_circle_admin_remove_self
+            CircleMemberOps.REASON_NOT_ADMIN -> R.string.social_err_circle_not_admin
+            CircleMemberOps.REASON_NOT_A_MEMBER -> R.string.social_err_circle_not_member
+            CircleMemberOps.REASON_EMPTY_NAME -> R.string.social_err_circle_name_required
+            CollaborativeMemberOps.REASON_TRANSFER_NON_MEMBER -> R.string.social_err_transfer_non_member
+            CollaborativeMemberOps.REASON_TRANSFER_TO_ADMIN -> R.string.social_err_transfer_to_admin
+            CollaborativeMemberOps.REASON_NOT_A_MEMBER -> R.string.social_err_not_task_member_self
+            MemberStatusTransitions.REASON_NOT_PENDING -> R.string.social_err_task_not_pending
+            MemberStatusTransitions.REASON_NOT_ACCEPTED -> R.string.social_err_task_not_accepted
+            Reactions.REASON_INVALID_EMOJI -> R.string.social_err_reaction_invalid
             else -> return message
         }
         return context.getString(id)

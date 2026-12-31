@@ -3,8 +3,15 @@ package com.theblankstate.preamble.ui.screens
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.theblankstate.preamble.R
+import com.theblankstate.preamble.data.PredefinedTags
+import com.theblankstate.preamble.util.LocaleFormats
+import java.text.ParsePosition
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** A display string: a resource id and the arguments to format it with. */
 data class RenderText(@StringRes val res: Int, val args: List<String> = emptyList())
@@ -127,15 +134,115 @@ object AiRenderLabels {
     }
 }
 
+/**
+ * Shows the protocol values inside chat-card text in the UI locale: `yyyy-MM-dd` dates and
+ * `HH:mm` times through [LocaleFormats], predefined tag names through [PredefinedTags], and the
+ * English details suffix of "Task "X" added successfully …" as localized label/value pairs.
+ * A value that does not parse is shown as written.
+ */
+private object RenderValues {
+    private enum class Kind { TEXT, DATE, TIME, TAGS, DETAILS }
+
+    private val D = Kind.DATE
+    private val T = Kind.TIME
+    private val G = Kind.TAGS
+    private val X = Kind.TEXT
+
+    private fun kinds(res: Int): List<Kind> = when (res) {
+        R.string.ai_card_added_d, R.string.ai_card_reminder_d,
+        R.string.ai_card_tasks_for, R.string.ai_tool_no_tasks_for -> listOf(D)
+        R.string.ai_card_added_t, R.string.ai_card_reminder_t -> listOf(T)
+        R.string.ai_card_added_dt, R.string.ai_card_reminder_dt -> listOf(D, T)
+        R.string.ai_card_added_g, R.string.ai_card_reminder_g -> listOf(G)
+        R.string.ai_card_added_dg, R.string.ai_card_reminder_dg -> listOf(D, G)
+        R.string.ai_card_added_tg, R.string.ai_card_reminder_tg -> listOf(T, G)
+        R.string.ai_card_added_dtg, R.string.ai_card_reminder_dtg -> listOf(D, T, G)
+        R.string.ai_tool_reminder_today -> listOf(X, T)
+        R.string.ai_tool_reminder_on -> listOf(X, T, D)
+        R.string.ai_tool_task_added_details -> listOf(X, Kind.DETAILS)
+        else -> emptyList()
+    }
+
+    fun args(context: Context, m: RenderText): Array<String> {
+        val kinds = kinds(m.res)
+        return m.args.mapIndexed { i, value ->
+            when (kinds.getOrElse(i) { X }) {
+                Kind.TEXT -> value
+                Kind.DATE -> date(value)
+                Kind.TIME -> time(value)
+                Kind.TAGS -> tags(context, value)
+                Kind.DETAILS -> details(context, value)
+            }
+        }.toTypedArray()
+    }
+
+    /** A metadata chip value, keyed by the chip's English protocol label. */
+    fun metadataValue(context: Context, label: String, value: String): String = when (label.trim()) {
+        "Date" -> date(value)
+        "Time" -> time(value)
+        "Tags" -> tags(context, value)
+        else -> value
+    }
+
+    private fun parseExact(value: String, pattern: String): Date? {
+        val pos = ParsePosition(0)
+        val parsed = SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }.parse(value, pos)
+        return if (parsed != null && pos.index == value.length) parsed else null
+    }
+
+    private fun date(value: String): String =
+        parseExact(value.trim(), "yyyy-MM-dd")?.let { LocaleFormats.format(it, LocaleFormats.DATE) } ?: value
+
+    private fun time(value: String): String =
+        parseExact(value.trim(), "HH:mm")?.let { LocaleFormats.format(it, LocaleFormats.TIME) } ?: value
+
+    private val TAG_NAME = Regex("""[^,|]+""")
+
+    private fun tags(context: Context, value: String): String = TAG_NAME.replace(value) { m ->
+        val name = m.value.trim()
+        if (name.isEmpty()) m.value else m.value.replace(name, PredefinedTags.displayName(context, name))
+    }
+
+    // TaskTools: " for D", " with deadline at T", " [Priority P]", " [Tag: X]", " [Rollover]",
+    // " [Recurring: R]", " with N subtasks", in this order, each optional.
+    private val DETAILS = Regex(
+        """^(?:for (\S+))?\s*(?:with deadline at (\S+))?\s*(?:\[Priority (\d+)])?\s*""" +
+            """(?:\[Tag: ([^\]]*)])?\s*(\[Rollover])?\s*(?:\[Recurring: ([^\]]*)])?\s*(?:with (\d+) subtasks)?$""",
+    )
+
+    private fun details(context: Context, value: String): String {
+        val m = DETAILS.matchEntire(value.trim()) ?: return value
+        val (d, t, priority, tag, rollover, recurring, subtasks) = m.destructured
+        fun pair(@StringRes label: Int, v: String) =
+            context.getString(R.string.ai_card_metadata, context.getString(label), v)
+        val parts = listOfNotNull(
+            d.takeIf { it.isNotEmpty() }?.let { pair(R.string.ai_card_date, date(it)) },
+            t.takeIf { it.isNotEmpty() }?.let { pair(R.string.ai_card_time, time(it)) },
+            priority.takeIf { it.isNotEmpty() }?.let { pair(R.string.ai_card_priority, it) },
+            tag.takeIf { it.isNotEmpty() }?.let { pair(R.string.ai_card_tags, tags(context, it)) },
+            rollover.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.ai_card_rollover) },
+            recurring.takeIf { it.isNotEmpty() }?.let { pair(R.string.ai_card_repeats, it) },
+            subtasks.takeIf { it.isNotEmpty() }?.let { pair(R.string.ai_card_subtasks, it) },
+        )
+        if (parts.isEmpty()) return value
+        return parts.reduce { acc, part -> context.getString(R.string.ai_tool_details_join, acc, part) }
+    }
+}
+
 /** Non-composable form of [localizedRenderText], for toasts and view-model callbacks. */
 fun localizedRenderText(context: Context, text: String): String {
     val m = AiRenderLabels.map(text) ?: return text
-    return context.getString(m.res, *m.args.toTypedArray())
+    return context.getString(m.res, *RenderValues.args(context, m))
 }
 
 /** [text] in the UI language when [AiRenderLabels] knows it, otherwise unchanged. */
 @Composable
 fun localizedRenderText(text: String): String {
     val m = AiRenderLabels.map(text) ?: return text
-    return stringResource(m.res, *m.args.toTypedArray())
+    return stringResource(m.res, *RenderValues.args(LocalContext.current, m))
 }
+
+/** A metadata chip value ([label] is the English protocol label) in the UI locale. */
+@Composable
+fun localizedMetadataValue(label: String, value: String): String =
+    RenderValues.metadataValue(LocalContext.current, label, value)

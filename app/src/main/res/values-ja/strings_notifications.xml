@@ -39,7 +39,7 @@
     <item quantity="other">他 %1$d 件</item>
   </plurals>
   <string name="notif_day_new_year">元日</string>
-  <string name="notif_day_republic">共和国記念日</string>
+  <string name="notif_day_republic">インド共和国記念日</string>
   <string name="notif_day_valentine">バレンタインデー</string>
   <string name="notif_day_women">国際女性デー</string>
   <string name="notif_day_april_fools">エイプリルフール</string>
@@ -47,10 +47,10 @@
   <string name="notif_day_may">メーデー</string>
   <string name="notif_day_environment">環境の日</string>
   <string name="notif_day_yoga">国際ヨガの日</string>
-  <string name="notif_day_independence">独立記念日</string>
+  <string name="notif_day_independence">インド独立記念日</string>
   <string name="notif_day_gandhi">ガンジー生誕記念日</string>
   <string name="notif_day_halloween">ハロウィン</string>
-  <string name="notif_day_children">こどもの日</string>
+  <string name="notif_day_children">インドのこどもの日</string>
   <string name="notif_day_christmas">クリスマス</string>
   <string name="notif_day_new_years_eve">大晦日</string>
   <!-- Morning briefing (6 AM) -->
@@ -71,7 +71,7 @@
   <plurals name="notif_morning_wed_body">
     <item quantity="other">おはようございます！今日のタスクは %1$d 件です。週の半分まで来ました — このペースを保ちましょう。</item>
   </plurals>
-  <string name="notif_morning_thu_title">木曜日のチェックイン �️</string>
+  <string name="notif_morning_thu_title">木曜日のチェックイン</string>
   <plurals name="notif_morning_thu_body">
     <item quantity="other">もうすぐ金曜日！今日取り組むタスクは %1$d 件です。最後まで力強く。</item>
   </plurals>

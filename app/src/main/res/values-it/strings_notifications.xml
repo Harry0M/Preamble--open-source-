@@ -45,7 +45,7 @@
     <item quantity="other">+%1$d altre</item>
   </plurals>
   <string name="notif_day_new_year">Capodanno</string>
-  <string name="notif_day_republic">Festa della Repubblica</string>
+  <string name="notif_day_republic">Festa della Repubblica indiana</string>
   <string name="notif_day_valentine">San Valentino</string>
   <string name="notif_day_women">Festa della donna</string>
   <string name="notif_day_april_fools">Pesce d\'aprile</string>
@@ -53,10 +53,10 @@
   <string name="notif_day_may">Festa dei lavoratori</string>
   <string name="notif_day_environment">Giornata dell\'ambiente</string>
   <string name="notif_day_yoga">Giornata dello yoga</string>
-  <string name="notif_day_independence">Giorno dell\'indipendenza</string>
+  <string name="notif_day_independence">Festa dell\'Indipendenza indiana</string>
   <string name="notif_day_gandhi">Gandhi Jayanti</string>
   <string name="notif_day_halloween">Halloween</string>
-  <string name="notif_day_children">Giornata dei bambini</string>
+  <string name="notif_day_children">Giornata dei bambini in India</string>
   <string name="notif_day_christmas">Natale</string>
   <string name="notif_day_new_years_eve">San Silvestro</string>
   <!-- Morning briefing (6 AM) -->
@@ -85,7 +85,7 @@
     <item quantity="many">Buongiorno! Oggi %1$d attività. Sei a metà settimana — mantieni il ritmo.</item>
     <item quantity="other">Buongiorno! Oggi %1$d attività. Sei a metà settimana — mantieni il ritmo.</item>
   </plurals>
-  <string name="notif_morning_thu_title">Check-in del giovedì �️</string>
+  <string name="notif_morning_thu_title">Check-in del giovedì</string>
   <plurals name="notif_morning_thu_body">
     <item quantity="one">Quasi venerdì! Oggi hai %1$d attività da affrontare. Chiudi alla grande.</item>
     <item quantity="many">Quasi venerdì! Oggi hai %1$d attività da affrontare. Chiudi alla grande.</item>
