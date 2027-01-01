@@ -181,7 +181,11 @@ private fun ProcrastinationScoreCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            // The title side takes the remaining width, so a long translated
+            // title wraps inside it instead of squeezing the score badge
+            // ("46/ 100" in es, "46/1 00" in it).
             Row(
+                modifier = Modifier.weight(1f).padding(end = 8.dp * scale),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp * scale)
             ) {
@@ -219,7 +223,9 @@ private fun ProcrastinationScoreCard(
                     "${summary.score}/100",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = pillText
+                    color = pillText,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

@@ -95,4 +95,5 @@
   <string name="focus_complete_session">सेशन पूरा करें</string>
   <string name="focus_back_to_home">होम पर वापस जाएं</string>
   <string name="focus_task_timer">टास्क टाइमर</string>
+    <string name="focus_add_minutes_chip">%1$d मि.</string>
 </resources>

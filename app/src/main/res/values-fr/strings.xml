@@ -78,4 +78,5 @@
   <string name="copied_toast">Copié</string>
   <string name="task_state_completed">Terminée</string>
   <string name="task_state_not_completed">Non terminée</string>
+  <string name="home_first_task_hint">Touchez + pour commencer, ou utilisez « Ajout rapide » quand les notifications de tâches sont activées.</string>
 </resources>

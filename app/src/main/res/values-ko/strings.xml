@@ -74,4 +74,5 @@
   <string name="copied_toast">복사했습니다</string>
   <string name="task_state_completed">완료</string>
   <string name="task_state_not_completed">미완료</string>
+  <string name="home_first_task_hint">+를 눌러 시작하거나, 작업 알림이 켜져 있으면 ‘빠른 추가’를 사용하세요.</string>
 </resources>

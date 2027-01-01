@@ -76,4 +76,5 @@
   <string name="copied_toast">Kopiert</string>
   <string name="task_state_completed">Erledigt</string>
   <string name="task_state_not_completed">Nicht erledigt</string>
+  <string name="home_first_task_hint">Tippe auf +, um zu starten, oder nutze „Schnell hinzufügen“, wenn Aufgabenbenachrichtigungen aktiv sind.</string>
 </resources>

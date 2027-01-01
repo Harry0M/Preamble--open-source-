@@ -279,14 +279,14 @@ fun TaskTimerScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp * scaleFactor),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val timeAddButtons = listOf(
-                                "+5m" to 300,
-                                "+10m" to 600,
-                                "+15m" to 900,
-                                "+30m" to 1800
-                            )
+                            // Minutes to add. The leading "+" is the Add icon; the unit
+                            // comes from focus_add_minutes_chip so it is localized
+                            // ("min", "Min.", "分", "분"...), which "+5m" never was.
+                            val timeAddMinutes = listOf(5, 10, 15, 30)
 
-                            timeAddButtons.forEach { (label, addSeconds) ->
+                            timeAddMinutes.forEach { minutes ->
+                                val addSeconds = minutes * 60
+                                val label = stringResource(R.string.focus_add_minutes_chip, minutes)
                                 val interactionSource = remember { MutableInteractionSource() }
                                 Surface(
                                     shape = RoundedCornerShape(50),
@@ -318,7 +318,9 @@ fun TaskTimerScreen(
                                         )
                                         Spacer(Modifier.width(2.dp * scaleFactor))
                                         Text(
-                                            text = label.removePrefix("+"),
+                                            text = label,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             style = MaterialTheme.typography.labelMedium.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 13.sp * scaleFactor

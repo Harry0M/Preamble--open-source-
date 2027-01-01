@@ -76,4 +76,5 @@
   <string name="copied_toast">कॉपी हो गया</string>
   <string name="task_state_completed">पूरा</string>
   <string name="task_state_not_completed">अपूर्ण</string>
+  <string name="home_first_task_hint">शुरू करने के लिए + दबाएँ, या टास्क नोटिफ़िकेशन चालू हों तो “झटपट जोड़ें” इस्तेमाल करें।</string>
 </resources>

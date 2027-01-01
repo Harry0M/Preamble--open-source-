@@ -74,4 +74,5 @@
   <string name="copied_toast">已复制</string>
   <string name="task_state_completed">已完成</string>
   <string name="task_state_not_completed">未完成</string>
+  <string name="home_first_task_hint">点按 + 开始，或在任务通知开启时使用“快速添加”。</string>
 </resources>

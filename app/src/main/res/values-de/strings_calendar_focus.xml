@@ -95,4 +95,5 @@
   <string name="focus_complete_session">Sitzung abschließen</string>
   <string name="focus_back_to_home">Zurück zur Startseite</string>
   <string name="focus_task_timer">Aufgaben-Timer</string>
+    <string name="focus_add_minutes_chip">%1$d Min.</string>
 </resources>

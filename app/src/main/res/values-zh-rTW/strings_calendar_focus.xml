@@ -90,4 +90,5 @@
   <string name="focus_complete_session">完成工作階段</string>
   <string name="focus_back_to_home">返回首頁</string>
   <string name="focus_task_timer">任務計時</string>
+    <string name="focus_add_minutes_chip">%1$d分鐘</string>
 </resources>

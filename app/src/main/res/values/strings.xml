@@ -76,4 +76,5 @@
   <string name="copied_toast">Copied</string>
   <string name="task_state_completed">Completed</string>
   <string name="task_state_not_completed">Not completed</string>
+  <string name="home_first_task_hint">Tap + to start, or use Quick Add when task notifications are on.</string>
 </resources>

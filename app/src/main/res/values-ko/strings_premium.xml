@@ -2,7 +2,7 @@
 <resources>
   <!-- Machine translation; needs native review. -->
   <!-- Premium: names and the header chip -->
-  <string name="premium_chip_try_pro">Pro 체험</string>
+  <string name="premium_chip_try_pro">Pro 알아보기</string>
   <string name="premium_chip_trial">체험 중</string>
   <string name="premium_chip_paused">일시 중지됨</string>
   <string name="premium_chip_renew">다시 구독</string>

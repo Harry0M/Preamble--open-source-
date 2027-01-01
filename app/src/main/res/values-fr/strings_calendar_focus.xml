@@ -76,7 +76,7 @@
     <item quantity="other">Sessions des %1$d derniers jours</item>
   </plurals>
   <string name="focus_sessions">Sessions</string>
-  <string name="focus_stats">Statistiques de concentration</string>
+  <string name="focus_stats">Statistiques</string>
   <plurals name="focus_last_days">
     <item quantity="one">Dernier jour (%1$d)</item>
     <item quantity="many">%1$d derniers jours</item>
@@ -100,4 +100,5 @@
   <string name="focus_complete_session">Terminer la session</string>
   <string name="focus_back_to_home">Retour à l\'accueil</string>
   <string name="focus_task_timer">Minuteur de tâche</string>
+    <string name="focus_add_minutes_chip">%1$d min</string>
 </resources>

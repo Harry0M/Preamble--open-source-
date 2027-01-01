@@ -23,6 +23,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -116,11 +117,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import com.theblankstate.preamble.data.Task
 import com.theblankstate.preamble.data.PredefinedTags
 import com.theblankstate.preamble.repository.Friend
@@ -1065,13 +1074,9 @@ fun HomeScreen(
                 // Today's tasks with timeline view
                 if (tasks.isNotEmpty()) {
                     item(key = "progress_bar") {
-                        val baseCompleted = remember(tasks) { tasks.count { it.isCompleted } }
-                        val baseTotal = tasks.size
-                        
-                        val completed = baseCompleted
-                        val total = baseTotal
-                        
-                        val progress = if (total > 0) completed.toFloat() / total else 0f
+                        val completed = remember(tasks) { tasks.count { it.isCompleted } }
+                        val total = tasks.size
+                        val progress = completed.toFloat() / total
                         val primaryColor = MaterialTheme.colorScheme.primary
 
                         // Smart progress label
@@ -1107,20 +1112,22 @@ fun HomeScreen(
                             ) {
                                 Text(
                                     progressLabel,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    letterSpacing = (-0.5).sp,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     "$completed / $total",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = primaryColor
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
 
-                            // Progress bar with sparkle sheen when at 100%
+                            // Preserve the completion sheen and haptic in Personal Mode.
                             val sparkleVisible = personalMode && pmSparkle && progress >= 1f
                             val sparkleAlpha by androidx.compose.animation.core.animateFloatAsState(
                                 targetValue = if (sparkleVisible) 1f else 0f,
@@ -1130,17 +1137,12 @@ fun HomeScreen(
                             
                             androidx.compose.runtime.LaunchedEffect(sparkleVisible) {
                                 if (sparkleVisible) {
-                                    kotlinx.coroutines.delay(200) // Wait for bar to fill
+                                    kotlinx.coroutines.delay(200)
                                     haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                 }
                             }
-                            Box {
-                                WaveProgressBar(
-                                    progress = progress,
-                                    modifier = Modifier.fillMaxWidth().height(24.dp),
-                                    activeColor = primaryColor,
-                                    inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                                )
+                            Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))) {
+                                DayHorizon(progress, Modifier.matchParentSize().progressSemantics(progress))
                                 if (sparkleAlpha > 0f) {
                                     // Animate the sheen only while all tasks are completed
                                     val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shine")
@@ -1153,12 +1155,9 @@ fun HomeScreen(
                                         ),
                                         label = "shinePulse"
                                     )
-                                    // Full-width vertical sheen (top-bright → bottom-transparent)
-                                    // covers every segment, no border artifact
                                     Box(
                                         modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(24.dp)
+                                            .matchParentSize()
                                             .background(
                                                 androidx.compose.ui.graphics.Brush.verticalGradient(
                                                     listOf(
@@ -1339,6 +1338,9 @@ fun HomeScreen(
                         }
                         val emptyHeadline: String
                         val emptySub: String
+                        val firstTaskHint = if (pastTasks.isEmpty() && incomingTasks.isEmpty() && selectedTagFilter == null) {
+                            stringResource(R.string.home_first_task_hint)
+                        } else null
                         if (personalMode && pmSmartEmpty) {
                             val emptyCondition = when {
                                 currentHour in 5..11  -> "morning"
@@ -1353,38 +1355,48 @@ fun HomeScreen(
                                 when {
                                     currentHour in 5..11 -> {
                                         emptyHeadline = userName?.let { stringResource(R.string.home_empty_morning_named, it) } ?: stringResource(R.string.home_empty_morning)
-                                        emptySub = stringResource(R.string.home_empty_morning_sub)
+                                        emptySub = firstTaskHint ?: stringResource(R.string.home_empty_morning_sub)
                                     }
                                     currentHour in 12..16 -> {
                                         emptyHeadline = userName?.let { stringResource(R.string.home_empty_afternoon_named, it) } ?: stringResource(R.string.home_empty_afternoon)
-                                        emptySub = stringResource(R.string.home_empty_afternoon_sub)
+                                        emptySub = firstTaskHint ?: stringResource(R.string.home_empty_afternoon_sub)
                                     }
                                     else -> {
                                         emptyHeadline = userName?.let { stringResource(R.string.home_empty_evening_named, it) } ?: stringResource(R.string.home_empty_evening)
-                                        emptySub = stringResource(R.string.home_empty_evening_sub)
+                                        emptySub = firstTaskHint ?: stringResource(R.string.home_empty_evening_sub)
                                     }
                                 }
                             }
                         } else {
                             emptyHeadline = userName?.let { stringResource(R.string.home_no_tasks_today_named, it) } ?: stringResource(R.string.home_no_tasks_today)
-                            emptySub = stringResource(R.string.home_no_tasks_today_sub)
+                            emptySub = firstTaskHint ?: stringResource(R.string.home_no_tasks_today_sub)
                         }
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 32.dp)
+                                .padding(vertical = 24.dp)
                         ) {
+                            // Leave room for earlier dates and incoming assignments on small screens.
+                            if (firstTaskHint != null && androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 560) {
+                                EmptyDayLandscape()
+                                Spacer(Modifier.height(24.dp))
+                            }
                             Text(
                                 text = emptyHeadline,
+                                modifier = Modifier.padding(horizontal = 12.dp),
                                 style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = (-0.5).sp,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = emptySub,
-                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(horizontal = 20.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                                letterSpacing = 0.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
@@ -1950,17 +1962,11 @@ fun HomeScreen(
                             if (entry.isLegacy) {
                                 // Nudge and pause controls for legacy alarms
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(
-                                        onClick = { onUpdateAlarmStatus(task, triggerMs - (10 * 60 * 1000L), task.isAlarmPaused) },
-                                        modifier = Modifier.size(32.dp)
-                                    ) {
-                                        Text(stringResource(R.string.home_alarm_minus_minutes, 10), style = MaterialTheme.typography.labelSmall)
+                                    AlarmNudgeChip(stringResource(R.string.home_alarm_minus_minutes, 10)) {
+                                        onUpdateAlarmStatus(task, triggerMs - (10 * 60 * 1000L), task.isAlarmPaused)
                                     }
-                                    IconButton(
-                                        onClick = { onUpdateAlarmStatus(task, triggerMs + (10 * 60 * 1000L), task.isAlarmPaused) },
-                                        modifier = Modifier.size(32.dp)
-                                    ) {
-                                        Text(stringResource(R.string.home_alarm_plus_minutes, 10), style = MaterialTheme.typography.labelSmall)
+                                    AlarmNudgeChip(stringResource(R.string.home_alarm_plus_minutes, 10)) {
+                                        onUpdateAlarmStatus(task, triggerMs + (10 * 60 * 1000L), task.isAlarmPaused)
                                     }
                                     androidx.compose.material3.Switch(
                                         checked = !task.isAlarmPaused,
@@ -2180,35 +2186,75 @@ fun BottomWaveAnimation(modifier: Modifier = Modifier, color: Color) {
     }
 }
 
+/**
+ * Alarm nudge control (-10 / +10 minutes). It grows with its label instead of
+ * sitting in a fixed 32dp square, which clipped "-10 min" in fr, es and it and
+ * wrapped "-10 Min." in de.
+ */
 @Composable
-fun WaveProgressBar(
-    progress: Float,
-    modifier: Modifier = Modifier,
-    activeColor: Color,
-    inactiveColor: Color
-) {
-    Canvas(modifier = modifier) {
+private fun AlarmNudgeChip(label: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .height(32.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+    }
+}
+
+/** The sun follows the completed fraction, with the exact count shown above the landscape. */
+@Composable
+private fun DayHorizon(progress: Float, modifier: Modifier = Modifier) {
+    val fraction by animateFloatAsState(progress, animationSpec = tween(450), label = "dayProgress")
+    val colors = MaterialTheme.colorScheme
+    val accent = colors.primary
+    val dark = colors.surface.luminance() < .3f
+    val sun = if (accent.red == accent.green && accent.green == accent.blue) {
+        lerp(colors.surface, colors.onSurface, if (dark) .82f else .55f)
+    } else Color(0xFFFF885C)
+    Canvas(modifier) {
         val w = size.width
         val h = size.height
-        val segmentCount = 20
-        val gapRatio = 0.3f
-        val totalGaps = (segmentCount - 1) * gapRatio
-        val segW = w / (segmentCount + totalGaps)
-        val gapW = segW * gapRatio
-        val filledSegments = (segmentCount * progress).toInt()
-        val cornerR = h / 2f
-
-        for (i in 0 until segmentCount) {
-            val x = i * (segW + gapW)
-            val isActive = i < filledSegments
-
-            drawRoundRect(
-                color = if (isActive) activeColor else inactiveColor,
-                topLeft = Offset(x, 0f),
-                size = androidx.compose.ui.geometry.Size(segW, h),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerR, cornerR)
-            )
+        val radius = minOf(h * 0.36f, w * 0.19f)
+        val position = if (layoutDirection == LayoutDirection.Rtl) 1f - fraction else fraction
+        drawCircle(sun, radius, Offset(radius + (w - 2f * radius) * position, h * 0.39f))
+        fun ridge(start: Float, peak: Float, dip: Float, end: Float, tone: Float) {
+            val path = Path().apply {
+                moveTo(0f, h * start)
+                cubicTo(w * .18f, h * peak, w * .30f, h * peak, w * .5f, h * (peak + dip) / 2)
+                cubicTo(w * .70f, h * dip, w * .82f, h * dip, w, h * end)
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(path, lerp(colors.surface, accent, if (dark) tone * .64f else tone))
         }
+        ridge(.68f, .36f, .90f, .47f, .28f)
+        ridge(.55f, .95f, .38f, .69f, .58f)
+        ridge(.84f, .61f, .97f, .67f, .95f)
+    }
+}
+
+@Composable
+private fun EmptyDayLandscape() {
+    val context = LocalContext.current
+    val deer = remember(context) {
+        ImageRequest.Builder(context)
+            .data(R.raw.wildlife)
+            .decoderFactory(SvgDecoder.Factory())
+            .build()
+    }
+    Box(Modifier.fillMaxWidth().height(168.dp).clip(RoundedCornerShape(24.dp))) {
+        DayHorizon(.29f, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(100.dp))
+        AsyncImage(
+            model = deer,
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+            modifier = Modifier.align(Alignment.TopCenter).size(144.dp)
+        )
     }
 }
 
