@@ -1084,6 +1084,7 @@ private fun AppearanceSubscreen(scaleFactor: Float = 1f) {
     val context = LocalContext.current
     val colorfulCards by ThemePreferences.colorfulCards.collectAsState()
     val showCategoryTags by ThemePreferences.showCategoryTags.collectAsState()
+    val horizonProgress by ThemePreferences.horizonProgress.collectAsState()
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp * scaleFactor)) {
         SettingsGroupSection(title = stringResource(R.string.settings_group_appearance), scaleFactor = scaleFactor) {
@@ -1097,6 +1098,17 @@ private fun AppearanceSubscreen(scaleFactor: Float = 1f) {
                 iconBgColor = Color(0xFFF3E8FD),
                 checked = colorfulCards,
                 onToggle = { v -> ThemePreferences.setColorfulCards(context, v) },
+                scaleFactor = scaleFactor
+            )
+
+            SettingsToggleItemRow(
+                title = stringResource(R.string.settings_horizon_progress),
+                subtitle = stringResource(R.string.settings_horizon_progress_subtitle),
+                icon = Icons.Default.WbSunny,
+                iconTint = Color(0xFF9334E6),
+                iconBgColor = Color(0xFFF3E8FD),
+                checked = horizonProgress,
+                onToggle = { v -> ThemePreferences.setHorizonProgress(context, v) },
                 scaleFactor = scaleFactor
             )
 

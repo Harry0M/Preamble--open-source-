@@ -225,4 +225,6 @@
   <!-- Legal page titles (rows in Settings; the pages open on the website) -->
   <string name="legal_privacy_title">プライバシーポリシー</string>
   <string name="legal_terms_title">利用規約</string>
+    <string name="settings_horizon_progress">ホライズン進捗バー</string>
+    <string name="settings_horizon_progress_subtitle">今日の進捗を、丘の上を進む太陽で表示します</string>
 </resources>

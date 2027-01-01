@@ -308,6 +308,7 @@ fun HomeScreen(
     }
     val pmGreeting      by ThemePreferences.pmGreeting.collectAsState()
     val pmSmartProgress by ThemePreferences.pmSmartProgress.collectAsState()
+    val horizonProgress by ThemePreferences.horizonProgress.collectAsState()
     val pmLateNight     by ThemePreferences.pmLateNight.collectAsState()
     val pmSmartEmpty    by ThemePreferences.pmSmartEmpty.collectAsState()
     val pmLastTask      by ThemePreferences.pmLastTask.collectAsState()
@@ -1105,27 +1106,43 @@ fun HomeScreen(
                                 .fillMaxWidth()
                                 .padding(vertical = 8.dp)
                         ) {
+                            // Classic segmented bar by default; the DayHorizon look is
+                            // opt-in under Settings > Appearance (horizon_progress).
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    progressLabel,
-                                    modifier = Modifier.weight(1f).padding(end = 12.dp),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    letterSpacing = (-0.5).sp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    "$completed / $total",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                if (horizonProgress) {
+                                    Text(
+                                        progressLabel,
+                                        modifier = Modifier.weight(1f).padding(end = 12.dp),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        letterSpacing = (-0.5).sp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        "$completed / $total",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else {
+                                    Text(
+                                        progressLabel,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        "$completed / $total",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = primaryColor
+                                    )
+                                }
                             }
 
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(if (horizonProgress) 4.dp else 8.dp))
 
                             // Preserve the completion sheen and haptic in Personal Mode.
                             val sparkleVisible = personalMode && pmSparkle && progress >= 1f
@@ -1141,8 +1158,20 @@ fun HomeScreen(
                                     haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                 }
                             }
-                            Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))) {
-                                DayHorizon(progress, Modifier.matchParentSize().progressSemantics(progress))
+                            Box(
+                                if (horizonProgress) Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
+                                else Modifier.fillMaxWidth()
+                            ) {
+                                if (horizonProgress) {
+                                    DayHorizon(progress, Modifier.matchParentSize().progressSemantics(progress))
+                                } else {
+                                    WaveProgressBar(
+                                        progress = progress,
+                                        modifier = Modifier.fillMaxWidth().height(24.dp).progressSemantics(progress),
+                                        activeColor = primaryColor,
+                                        inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                                    )
+                                }
                                 if (sparkleAlpha > 0f) {
                                     // Animate the sheen only while all tasks are completed
                                     val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shine")
@@ -2181,6 +2210,39 @@ fun BottomWaveAnimation(modifier: Modifier = Modifier, color: Color) {
                 end = Offset(x + barWidth / 2, midY + barHeight / 2),
                 strokeWidth = barWidth * 0.5f,
                 cap = StrokeCap.Round
+            )
+        }
+    }
+}
+
+/** The classic segmented progress bar: Home's default, restored alongside DayHorizon. */
+@Composable
+fun WaveProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    activeColor: Color,
+    inactiveColor: Color
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val segmentCount = 20
+        val gapRatio = 0.3f
+        val totalGaps = (segmentCount - 1) * gapRatio
+        val segW = w / (segmentCount + totalGaps)
+        val gapW = segW * gapRatio
+        val filledSegments = (segmentCount * progress).toInt()
+        val cornerR = h / 2f
+
+        for (i in 0 until segmentCount) {
+            val x = i * (segW + gapW)
+            val isActive = i < filledSegments
+
+            drawRoundRect(
+                color = if (isActive) activeColor else inactiveColor,
+                topLeft = Offset(x, 0f),
+                size = androidx.compose.ui.geometry.Size(segW, h),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerR, cornerR)
             )
         }
     }

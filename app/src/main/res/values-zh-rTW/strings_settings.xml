@@ -225,4 +225,6 @@
   <!-- Legal page titles (rows in Settings; the pages open on the website) -->
   <string name="legal_privacy_title">隱私權政策</string>
   <string name="legal_terms_title">條款及細則</string>
+    <string name="settings_horizon_progress">地平線進度列</string>
+    <string name="settings_horizon_progress_subtitle">用山丘上移動的太陽顯示今天的進度</string>
 </resources>

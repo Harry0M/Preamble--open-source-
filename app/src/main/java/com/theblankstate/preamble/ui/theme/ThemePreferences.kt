@@ -15,6 +15,7 @@ object ThemePreferences {
     private const val KEY_TIMELINE_UI = "timeline_ui"
     private const val KEY_SHOW_RECURRENCE_LABEL = "show_recurrence_label"
     private const val KEY_SHOW_CATEGORY_TAGS = "show_category_tags"
+    private const val KEY_HORIZON_PROGRESS = "horizon_progress"
 
     // Personal Mode keys
     private const val KEY_PERSONAL_MODE       = "pm_enabled"
@@ -50,6 +51,11 @@ object ThemePreferences {
 
     private val _showCategoryTags = MutableStateFlow(false)
     val showCategoryTags: StateFlow<Boolean> = _showCategoryTags.asStateFlow()
+
+    // Home progress style: false = classic segmented bar (default),
+    // true = the DayHorizon sun-over-hills bar.
+    private val _horizonProgress = MutableStateFlow(false)
+    val horizonProgress: StateFlow<Boolean> = _horizonProgress.asStateFlow()
 
     // Personal Mode flows
     private val _personalMode     = MutableStateFlow(false)
@@ -99,6 +105,8 @@ object ThemePreferences {
             }
         }
         _themeMode.value = ThemeMode.valueOf(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
+        // New and returning users alike start on the classic bar.
+        _horizonProgress.value = prefs.getBoolean(KEY_HORIZON_PROGRESS, false)
 
         // ═══════════════════════════════════════════════════════════
         //  FIRST LAUNCH — All features ON by default
@@ -239,6 +247,15 @@ object ThemePreferences {
             .putBoolean(KEY_SHOW_CATEGORY_TAGS, enabled)
             .apply()
         trackFeatureToggle("show_category_tags", enabled)
+    }
+
+    fun setHorizonProgress(context: Context, enabled: Boolean) {
+        _horizonProgress.value = enabled
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_HORIZON_PROGRESS, enabled)
+            .apply()
+        trackFeatureToggle("horizon_progress", enabled)
     }
 
     // Personal Mode setters — har toggle PostHog mein track hoga

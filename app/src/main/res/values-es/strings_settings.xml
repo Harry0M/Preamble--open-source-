@@ -227,4 +227,6 @@
   <!-- Legal page titles (rows in Settings; the pages open on the website) -->
   <string name="legal_privacy_title">Política de privacidad</string>
   <string name="legal_terms_title">Términos y condiciones</string>
+    <string name="settings_horizon_progress">Barra de progreso horizonte</string>
+    <string name="settings_horizon_progress_subtitle">Muestra el progreso de hoy como un sol sobre las colinas</string>
 </resources>

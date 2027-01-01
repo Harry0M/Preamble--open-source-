@@ -226,4 +226,6 @@
   <!-- Legal page titles (rows in Settings; the pages open on the website) -->
   <string name="legal_privacy_title">निजता नीति</string>
   <string name="legal_terms_title">नियम और शर्तें</string>
+    <string name="settings_horizon_progress">होराइज़न प्रोग्रेस बार</string>
+    <string name="settings_horizon_progress_subtitle">आज की प्रगति पहाड़ों के ऊपर चलते सूरज की तरह दिखाएँ</string>
 </resources>
