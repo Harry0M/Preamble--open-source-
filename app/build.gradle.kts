@@ -14,6 +14,15 @@ rootProject.file("local.properties").let { file ->
     if (file.exists()) FileInputStream(file).use { localProperties.load(it) }
 }
 
+// AdMob. Google's published test IDs (developers.google.com/admob/android/test-ads)
+// and the real IDs from local.properties, which never enter version control.
+val ADMOB_TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+val ADMOB_TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
+val ADMOB_TEST_NATIVE_ID = "ca-app-pub-3940256099942544/2247696110"
+val admobAppId = localProperties.getProperty("ADMOB_APP_ID", "").trim()
+val admobBannerId = localProperties.getProperty("ADMOB_BANNER_UNIT_ID", "").trim()
+val admobNativeId = localProperties.getProperty("ADMOB_NATIVE_UNIT_ID", "").trim()
+
 // Resolved before the android block so the missing-keystore warning can fire
 // at configuration time, while the build is still cheap to abandon.
 val uploadKeystore = localProperties.getProperty("PREAMBLE_KEYSTORE_FILE")
@@ -129,6 +138,12 @@ android {
             buildConfigField("boolean", "USE_FIREBASE_EMULATORS", "false")
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
             buildConfigField("String", "E2E_TEST_EMAIL", "\"\"")
+            // Debug builds always use Google's public AdMob test IDs, whatever
+            // local.properties says: tapping your own live ads from a dev build
+            // counts as invalid traffic and can get the AdMob account suspended.
+            manifestPlaceholders["admobAppId"] = ADMOB_TEST_APP_ID
+            buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$ADMOB_TEST_BANNER_ID\"")
+            buildConfigField("String", "ADMOB_NATIVE_UNIT_ID", "\"$ADMOB_TEST_NATIVE_ID\"")
         }
         release {
             isMinifyEnabled = true
@@ -148,6 +163,14 @@ android {
             buildConfigField("boolean", "USE_FIREBASE_EMULATORS", "false")
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
             buildConfigField("String", "E2E_TEST_EMAIL", "\"\"")
+
+            // Real AdMob IDs come from local.properties (ADMOB_APP_ID,
+            // ADMOB_BANNER_UNIT_ID, ADMOB_NATIVE_UNIT_ID). With no unit IDs the
+            // release build requests no ads at all. The app ID falls back to the
+            // test ID only because the SDK refuses to start without one.
+            manifestPlaceholders["admobAppId"] = admobAppId.ifBlank { ADMOB_TEST_APP_ID }
+            buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobBannerId\"")
+            buildConfigField("String", "ADMOB_NATIVE_UNIT_ID", "\"$admobNativeId\"")
         }
         // End-to-end tests on an Android emulator against the local Firebase
         // emulators (auth, firestore, functions, storage); 10.0.2.2 is the host
@@ -264,9 +287,15 @@ dependencies {
     // PostHog analytics
     implementation("com.posthog:posthog-android:3.7.4")
 
-    // No ad SDK. Preamble is subscription-funded; removing the AdMob dependency
-    // is what lets the Play "advertising ID" declaration be answered "No" and
-    // keeps the Data Safety form free of an advertising-ID entry.
+    // AdMob, for free users only: one native ad in the Home task list and one
+    // banner in the task detail sheet. Premium users never load an ad.
+    // 24.9.0 is the newest line whose minimum Kotlin (2.1) this project's Kotlin
+    // 2.0.21 compiler can still read; 25.6.0 requires Kotlin 2.3. Adding it means
+    // the Play "advertising ID" and "Ads" declarations must both be "Yes".
+    implementation("com.google.android.gms:play-services-ads:24.9.0")
+    // Google's certified consent platform. Required for AdMob in the EEA, the UK
+    // and Switzerland; also handles US state privacy messages.
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 
     // Konfetti — confetti celebration animations
     implementation("nl.dionsegijn:konfetti-compose:2.0.5")

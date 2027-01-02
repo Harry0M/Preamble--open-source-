@@ -51,6 +51,12 @@ object PremiumCatalog {
             detail = R.string.premium_benefit_ai_detail,
             freeValue = R.string.premium_benefit_ai_free,
         ),
+        // Enforced in ads/AdSlots.kt: rememberCanShowAds() is false for Pro.
+        Benefit(
+            title = R.string.premium_benefit_no_ads_title,
+            detail = R.string.premium_benefit_no_ads_detail,
+            freeValue = R.string.premium_benefit_no_ads_free,
+        ),
     )
 
     /**

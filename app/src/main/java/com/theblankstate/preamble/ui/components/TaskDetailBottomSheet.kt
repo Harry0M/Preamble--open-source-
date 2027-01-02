@@ -1579,6 +1579,10 @@ fun TaskDetailBottomSheet(
                 }
             }
 
+            // One banner for free users while the sheet is open, at the end,
+            // with 24dp on both sides so it sits well apart from the buttons.
+            com.theblankstate.preamble.ads.SheetBannerAd(Modifier.padding(top = 24.dp))
+
             // ═══════════════════════════════════════════════════════════════
             // ACTIONS (Edit / Delete)
             // ═══════════════════════════════════════════════════════════════

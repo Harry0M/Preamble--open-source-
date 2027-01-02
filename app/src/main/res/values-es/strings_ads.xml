@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_label">Anuncio</string>
+    <string name="ad_privacy_choices_title">Opciones de privacidad de anuncios</string>
+    <string name="ad_privacy_choices_subtitle">Revisa o cambia tu consentimiento para anuncios</string>
+    <string name="premium_benefit_no_ads_title">Sin anuncios</string>
+    <string name="premium_benefit_no_ads_detail">Sin anuncios en la lista ni en los detalles de tareas.</string>
+    <string name="premium_benefit_no_ads_free">Algunos anuncios</string>
+</resources>

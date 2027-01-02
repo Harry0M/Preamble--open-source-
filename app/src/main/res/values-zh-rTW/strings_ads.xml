@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_label">廣告</string>
+    <string name="ad_privacy_choices_title">廣告隱私選項</string>
+    <string name="ad_privacy_choices_subtitle">查看或變更你對廣告的同意</string>
+    <string name="premium_benefit_no_ads_title">無廣告</string>
+    <string name="premium_benefit_no_ads_detail">任務清單和任務詳情中不顯示廣告。</string>
+    <string name="premium_benefit_no_ads_free">少量廣告</string>
+</resources>

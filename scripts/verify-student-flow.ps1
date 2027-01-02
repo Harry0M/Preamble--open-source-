@@ -106,10 +106,13 @@ elseif ($consentLine.LineNumber -lt $setupLine.LineNumber) {
     Fail "consent applied before PostHog" ("applyConsent at :{0} runs after setup at :{1}" -f $consentLine.LineNumber, $setupLine.LineNumber)
 }
 
-# The AD_ID removal cleared two Play Console blockers; nothing here may undo it.
+# Free users see AdMob ads, and AdMob needs AD_ID on Android 13+, so AD_ID must
+# NOT be stripped and the AdMob app ID must be declared. The Play Console
+# "Ads" and "Advertising ID" declarations must both say Yes to match.
 $manifest = Get-Content "app\src\main\AndroidManifest.xml" -Raw
-if ($manifest -match 'permission\.AD_ID"\s*\r?\n\s*tools:node="remove"') { Pass "AD_ID permission removed" "AndroidManifest.xml" }
-else { Fail "AD_ID permission removed" "tools:node=`"remove`" is no longer on AD_ID" }
+if ($manifest -match 'permission\.AD_ID"\s*\r?\n\s*tools:node="remove"') { Fail "AD_ID kept for AdMob" "AD_ID is stripped, but AdMob ads need it" }
+elseif ($manifest -notmatch 'com\.google\.android\.gms\.ads\.APPLICATION_ID') { Fail "AD_ID kept for AdMob" "AdMob APPLICATION_ID meta-data is missing" }
+else { Pass "AD_ID kept for AdMob" "AndroidManifest.xml" }
 # Firebase Analytics also brings the Privacy Sandbox ad-services permissions.
 foreach ($perm in @("ACCESS_ADSERVICES_AD_ID", "ACCESS_ADSERVICES_ATTRIBUTION")) {
     if ($manifest -match ('permission\.' + $perm + '"\s*\r?\n\s*tools:node="remove"')) { Pass "$perm removed" "AndroidManifest.xml" }

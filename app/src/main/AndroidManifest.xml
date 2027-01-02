@@ -15,33 +15,24 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!--
-      Advertising ID is explicitly NOT collected.
+      Advertising ID: used by AdMob, for free users only.
 
-      Removing the AdMob SDK is not enough on its own: both firebase-analytics
-      and the RevenueCat SDK depend on play-services-ads-identifier, whose own
-      manifest declares this permission, so the manifest merger re-adds it
-      transitively. tools:node="remove" is Google's documented way to strip it
-      back out.
-
-      Keep this in sync with the Play Console advertising-ID declaration ("No").
-      A mismatch between the two is exactly what triggers the upload error
-      "your advertising ID declaration says your app uses advertising ID".
-
-      Consequence, accepted deliberately: Firebase Analytics still works (it
-      identifies installs by app-instance ID), but ad-ID-based audience export
-      and ad-network install attribution are unavailable. Neither is used —
-      Preamble serves no ads and runs no paid install campaigns.
+      play-services-ads declares com.google.android.gms.permission.AD_ID in its
+      own manifest and the merger adds it here; AdMob needs it on Android 13+.
+      It is no longer stripped. Keep the Play Console declarations in sync:
+      "Ads: Yes" and "Advertising ID: Yes, for advertising". A mismatch is what
+      triggers the upload error "your advertising ID declaration says ...".
+      Firebase Analytics still does not collect it (meta-data further down).
+    -->
+    <!--
+      The Privacy Sandbox ad-services permissions stay stripped. Firebase
+      Analytics and the ads SDK declare them for the AdServices advertising-ID,
+      attribution and topics APIs; ads still serve without them, and the app
+      shares less about the user.
     -->
     <uses-permission
-        android:name="com.google.android.gms.permission.AD_ID"
+        android:name="android.permission.ACCESS_ADSERVICES_TOPICS"
         tools:node="remove" />
-    <!--
-      The Privacy Sandbox ad-services permissions, stripped for the same reason.
-      play-services-measurement-api (Firebase Analytics) declares both so it can
-      reach the AdServices advertising-ID and attribution APIs. Preamble serves
-      no ads and its privacy policy says it uses no advertising ID, so the merged
-      manifest must not ask for either.
-    -->
     <uses-permission
         android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
         tools:node="remove" />
@@ -209,13 +200,25 @@
         </receiver>
 
         <!--
-          Belt and braces with the AD_ID removal above: tell Firebase Analytics
-          itself not to collect the advertising identifier, rather than relying
-          only on the permission being absent.
+          Firebase Analytics must not collect the advertising identifier. Only
+          AdMob uses it, and only for free users who can be shown ads.
         -->
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
             android:value="false" />
+
+        <!--
+          AdMob app ID. The value comes from app/build.gradle.kts: Google's test
+          ID in debug builds, local.properties ADMOB_APP_ID in release builds.
+          DELAY_APP_MEASUREMENT_INIT keeps the SDK from starting its measurement
+          before the consent flow in AdsManager has run.
+        -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+        <meta-data
+            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
+            android:value="true" />
 
         <!--
           Analytics and crash collection start OFF, so nothing is collected in

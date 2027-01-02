@@ -1616,6 +1616,25 @@ private fun SupportAndAboutSubscreen(
                 },
                 scaleFactor = scaleFactor
             )
+            // Required by Google's EU user consent policy wherever UMP says so
+            // (EEA, UK, Switzerland): a way to change the ad consent later.
+            val adPrivacyCached = remember { com.theblankstate.preamble.ads.AdsManager.isPrivacyOptionsRequired(context) }
+            val adPrivacyLive by com.theblankstate.preamble.ads.AdsManager.privacyOptionsRequired.collectAsState()
+            if (adPrivacyLive || adPrivacyCached) {
+                SettingsItemRow(
+                    title = stringResource(R.string.ad_privacy_choices_title),
+                    subtitle = stringResource(R.string.ad_privacy_choices_subtitle),
+                    icon = Icons.Default.PrivacyTip,
+                    iconTint = Color(0xFF546E7A),
+                    iconBgColor = Color(0xFFECEFF1),
+                    scaleFactor = scaleFactor,
+                    onClick = {
+                        (context as? android.app.Activity)?.let {
+                            com.theblankstate.preamble.ads.AdsManager.showPrivacyOptions(it)
+                        }
+                    },
+                )
+            }
             SettingsItemRow(
                 title = stringResource(R.string.legal_terms_title),
                 subtitle = stringResource(R.string.settings_terms_subtitle),

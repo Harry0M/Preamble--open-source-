@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_label">विज्ञापन</string>
+    <string name="ad_privacy_choices_title">विज्ञापन गोपनीयता विकल्प</string>
+    <string name="ad_privacy_choices_subtitle">विज्ञापनों के लिए अपनी सहमति देखें या बदलें</string>
+    <string name="premium_benefit_no_ads_title">कोई विज्ञापन नहीं</string>
+    <string name="premium_benefit_no_ads_detail">टास्क लिस्ट और टास्क डिटेल में कोई विज्ञापन नहीं।</string>
+    <string name="premium_benefit_no_ads_free">कुछ विज्ञापन</string>
+</resources>

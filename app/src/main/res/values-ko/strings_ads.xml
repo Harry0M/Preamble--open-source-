@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_label">광고</string>
+    <string name="ad_privacy_choices_title">광고 개인정보 선택</string>
+    <string name="ad_privacy_choices_subtitle">광고에 대한 동의를 확인하거나 변경합니다</string>
+    <string name="premium_benefit_no_ads_title">광고 없음</string>
+    <string name="premium_benefit_no_ads_detail">작업 목록과 작업 세부정보에 광고가 표시되지 않습니다.</string>
+    <string name="premium_benefit_no_ads_free">약간의 광고</string>
+</resources>

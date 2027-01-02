@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_label">Anzeige</string>
+    <string name="ad_privacy_choices_title">Datenschutzoptionen für Anzeigen</string>
+    <string name="ad_privacy_choices_subtitle">Einwilligung für Anzeigen prüfen oder ändern</string>
+    <string name="premium_benefit_no_ads_title">Keine Werbung</string>
+    <string name="premium_benefit_no_ads_detail">Keine Werbung in der Aufgabenliste oder den Aufgabendetails.</string>
+    <string name="premium_benefit_no_ads_free">Wenige Anzeigen</string>
+</resources>

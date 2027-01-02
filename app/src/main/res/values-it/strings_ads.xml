@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_label">Annuncio</string>
+    <string name="ad_privacy_choices_title">Scelte sulla privacy degli annunci</string>
+    <string name="ad_privacy_choices_subtitle">Rivedi o modifica il consenso per gli annunci</string>
+    <string name="premium_benefit_no_ads_title">Nessuna pubblicità</string>
+    <string name="premium_benefit_no_ads_detail">Nessuna pubblicità nell\'elenco o nei dettagli delle attività.</string>
+    <string name="premium_benefit_no_ads_free">Pochi annunci</string>
+</resources>

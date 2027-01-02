@@ -309,6 +309,8 @@ fun HomeScreen(
     val pmGreeting      by ThemePreferences.pmGreeting.collectAsState()
     val pmSmartProgress by ThemePreferences.pmSmartProgress.collectAsState()
     val horizonProgress by ThemePreferences.horizonProgress.collectAsState()
+    // Loaded here, outside the LazyColumn, so scrolling never reloads it.
+    val nativeTaskAd = com.theblankstate.preamble.ads.rememberNativeTaskAd()
     val pmLateNight     by ThemePreferences.pmLateNight.collectAsState()
     val pmSmartEmpty    by ThemePreferences.pmSmartEmpty.collectAsState()
     val pmLastTask      by ThemePreferences.pmLastTask.collectAsState()
@@ -1358,6 +1360,15 @@ fun HomeScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+                    // One native ad for free users, after today's tasks.
+                    if (nativeTaskAd != null) {
+                        item(key = "native_task_ad") {
+                            com.theblankstate.preamble.ads.NativeTaskAdCard(
+                                ad = nativeTaskAd,
+                                modifier = Modifier.padding(vertical = 6.dp)
+                            )
                         }
                     }
                 } else if (!isInitialLoad) {

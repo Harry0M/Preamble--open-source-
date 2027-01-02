@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_label">広告</string>
+    <string name="ad_privacy_choices_title">広告のプライバシー設定</string>
+    <string name="ad_privacy_choices_subtitle">広告に関する同意を確認・変更します</string>
+    <string name="premium_benefit_no_ads_title">広告なし</string>
+    <string name="premium_benefit_no_ads_detail">タスクリストとタスクの詳細に広告が表示されません。</string>
+    <string name="premium_benefit_no_ads_free">少しの広告</string>
+</resources>
